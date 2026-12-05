@@ -2,6 +2,12 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.10.1] – 2026-12-05
+
+### Değişenler
+
+1. **6897 sürümünün oyun verisi.** Bütün herolarda temel can yaklaşık %5 düştü, boon başına can ve mermi hasarı arttı; birçok yetenek ve altı eşya değişti (Dispel Magic, Sharpshooter, Capacitor, Cheat Death, Spirit Burn, Spiritual Overflow). Oyunun Türkçe metinleri yeniden okundu.
+
 ## [0.10.0] – 2026-11-04
 
 Bir maçta eşyalarının ve yetenek sıranın ne yaptığı, her hero için bir rehber, ve etiketleyip paylaşabileceğin maçlar.

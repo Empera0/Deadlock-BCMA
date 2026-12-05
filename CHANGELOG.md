@@ -2,6 +2,12 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.10.1] – 2026-12-05
+
+### Changed
+
+1. **Game data for version 6897.** Every hero's base health is down about 5%, with health and bullet damage per boon up; many abilities and six items changed (Dispel Magic, Sharpshooter, Capacitor, Cheat Death, Spirit Burn, Spiritual Overflow). The game's Turkish texts were read again.
+
 ## [0.10.0] – 2026-11-04
 
 What your items and ability order did in a match, a guide for every hero, and matches you can tag and share.
@@ -718,6 +724,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.10.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.8.2...v0.9.0
 [0.8.2]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.8.1...v0.8.2
