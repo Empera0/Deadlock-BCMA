@@ -29,6 +29,16 @@ pub const KINDS: [&str; 7] = [
     "Waiting",
     "Dead",
 ];
+/// Where souls come from, in the order of `PhaseHabits::income`, as the game's soul source ids.
+pub const INCOME: [(&str, &[u64]); 6] = [
+    ("Heroes", &[1, 6]),
+    ("Lane troopers", &[2, 7]),
+    ("Neutral camps", &[3]),
+    ("Objectives", &[4]),
+    ("Boxes, statues and urns", &[5, 12]),
+    ("Other", &[8, 9, 10, 11, 13]),
+];
+
 /// The laning phase looked at minute by minute.
 const LANE_S: u32 = 600;
 
@@ -47,6 +57,9 @@ pub struct PhaseHabits {
     /// Souls carried unspent, on average, from the game's own counter; `None` for matches from game versions
     /// that no longer count them.
     pub unspent: Option<f64>,
+    /// Souls a minute by where they came from (`INCOME`), in this part of the match.
+    #[serde(default)]
+    pub income: Vec<f64>,
 }
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
@@ -88,7 +101,26 @@ fn along(curve: &[(u32, f64)], time: u32) -> f64 {
     }
 }
 
-fn phase(track: &Track, team: u32, from: u32, to: u32, curve: &[(u32, f64)]) -> PhaseHabits {
+/// Souls earned so far from each source of `INCOME` at each snapshot of the match, from zero at the start.
+fn income_curves(player: &Value) -> Vec<Vec<(u32, f64)>> {
+    INCOME
+        .iter()
+        .map(|(_, ids)| {
+            let mut out = vec![(0, 0.0)];
+            for s in list(player, "stats") {
+                let got: f64 = list(s, "gold_sources")
+                    .iter()
+                    .filter(|r| r.get("source").and_then(Value::as_u64).is_some_and(|id| ids.contains(&id)))
+                    .map(|r| num(r, "gold") + num(r, "gold_orbs"))
+                    .sum();
+                out.push((int(s, "time_stamp_s"), got));
+            }
+            out
+        })
+        .collect()
+}
+
+fn phase(track: &Track, team: u32, from: u32, to: u32, curve: &[(u32, f64)], income: &[Vec<(u32, f64)>]) -> PhaseHabits {
     let to = to.min(track.len() as u32);
     if from >= to {
         return PhaseHabits::default();
@@ -137,6 +169,7 @@ fn phase(track: &Track, team: u32, from: u32, to: u32, curve: &[(u32, f64)]) -> 
         own_half: share(own, alive),
         enemy_half: share(alive - base - own, alive),
         unspent: (curve.len() > 1).then(|| (along(curve, to) - along(curve, from)) / (seconds as f64 / 60.0)),
+        income: income.iter().map(|c| (along(c, to) - along(c, from)).max(0.0) / (seconds as f64 / 60.0)).collect(),
     }
 }
 
@@ -163,11 +196,12 @@ fn habits_of(info: &Value, slot: u32) -> Option<Habits> {
     let track = tracks.iter().find(|t| t.slot == slot)?;
     let duration = int(info, "duration_s");
     let curve = unspent_curve(info, player);
+    let income = income_curves(player);
     let mut phases: Vec<PhaseHabits> = PHASES
         .iter()
-        .map(|(from, to)| phase(track, team, *from, (*to).min(duration), &curve))
+        .map(|(from, to)| phase(track, team, *from, (*to).min(duration), &curve, &income))
         .collect();
-    phases.push(phase(track, team, 0, duration, &curve));
+    phases.push(phase(track, team, 0, duration, &curve, &income));
     Some(Habits { phases, matches: 1 })
 }
 
@@ -209,6 +243,7 @@ pub fn average(all: &[Habits]) -> Habits {
                     let known: Vec<f64> = present.iter().filter_map(|p| p.unspent).collect();
                     (!known.is_empty()).then(|| known.iter().sum::<f64>() / known.len() as f64)
                 },
+                income: mean_of(&|p| &p.income, INCOME.len()),
             }
         })
         .collect();

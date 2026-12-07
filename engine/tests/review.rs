@@ -217,3 +217,16 @@ fn three_lessons_at_most() {
         println!("{} ({:.1}): {}", l.title, l.points, l.detail);
     }
 }
+
+#[test]
+fn income_adds_up_to_the_souls() {
+    let report = matches::parse(&data(), MATCH).unwrap();
+    for p in &report.players {
+        let whole = &review::habits(MATCH, p.slot).unwrap().phases[3];
+        assert_eq!(whole.income.len(), review::INCOME.len());
+        let per_min: f64 = whole.income.iter().sum();
+        let souls_from_sources: f64 = p.souls.iter().map(|s| s.amount).sum();
+        let minutes = report.duration_s as f64 / 60.0;
+        assert!((per_min * minutes - souls_from_sources).abs() < souls_from_sources * 0.02 + 10.0, "{} vs {souls_from_sources}", per_min * minutes);
+    }
+}

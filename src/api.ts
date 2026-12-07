@@ -938,6 +938,8 @@ export interface PhaseHabits {
   enemy_half: number;
   /** Not counted by the game in newer matches. */
   unspent: number | null;
+  /** Souls a minute by `INCOME_KINDS`. */
+  income: number[];
 }
 
 export interface Habits {
@@ -948,6 +950,7 @@ export interface Habits {
 
 export const HABIT_KINDS = ["Fighting heroes", "Troopers and objectives", "Neutral camps", "Moving", "In base", "Waiting", "Dead"];
 export const HABIT_GRID = 24;
+export const INCOME_KINDS = ["Heroes", "Lane troopers", "Neutral camps", "Objectives", "Boxes, statues and urns", "Other"];
 
 export interface LaneFlow {
   opponents: number[];

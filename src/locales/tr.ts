@@ -1561,4 +1561,8 @@ export const TR: Record<string, string> = {
   "Morning (6–12)": "Sabah (6–12)",
   "Afternoon (12–18)": "Öğleden sonra (12–18)",
   "Evening (18–24)": "Akşam (18–24)",
+  "Souls a minute from": "Dakikada ruh, kaynak",
+  "{n} fewer souls a minute from {kind} than top players.": "En iyi oyunculardan dakikada {n} daha az ruh: {kind}.",
+  "From the game's snapshots of where each player's souls came from (every three minutes at first), spread evenly between them. Time spent at the camps is in Where the time went.": "Oyunun her oyuncunun ruhunun nereden geldiğine dair kayıtlarından (başta üç dakikada bir), aralarına eşit dağıtılarak. Kamplarda geçen süre \"Zaman nereye gitti\" kartında.",
+  "Boxes, statues and urns": "Kutular, heykeller ve vazolar",
 };

@@ -1526,7 +1526,8 @@ async fn top_habits(app: AppHandle, state: State<'_, AppState>, match_id: u64, s
         let player = report.players.iter().find(|p| p.slot == slot).ok_or("No such player in the match")?;
         let hero_id = data.hero(&player.hero).ok_or("Unknown hero")?.id;
         let lane = engine::review::assigned_lane(&json, slot);
-        let path = dir.join(format!("{hero_id}-{lane}.json"));
+        // v2: with where the souls came from.
+        let path = dir.join(format!("{hero_id}-{lane}-v2.json"));
         let text = kept(&path, REFERENCE_KEEP_S, || {
             let day = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) / 86_400;
             let from = (day - REFERENCE_DAYS) * 86_400;

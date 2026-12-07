@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import { api, fmt, HABIT_GRID, HABIT_KINDS, Habits, MatchPlayer, MatchReport, MatchReview, PhaseHabits, VersusAverage } from "../api";
+import { api, fmt, HABIT_GRID, HABIT_KINDS, INCOME_KINDS, Habits, MatchPlayer, MatchReport, MatchReview, PhaseHabits, VersusAverage } from "../api";
 import { clock } from "./MatchCharts";
-import { percent, t } from "../i18n";
+import { LOCALE, percent, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
@@ -98,6 +98,55 @@ function TimeBars({ mine, top }: { mine: PhaseHabits; top: PhaseHabits | null })
       </table>
     </>
   );
+}
+
+/** Souls a minute by where they came from, the player's beside the top players'. */
+function IncomeTable({ mine, top }: { mine: PhaseHabits; top: PhaseHabits | null }) {
+  const total = (p: PhaseHabits) => p.income.reduce((a, b) => a + b, 0);
+  return (
+    <table className="match-table habit-table">
+      <thead>
+        <tr>
+          <th className="left">{t("Souls a minute from")}</th>
+          <th>{t("You")}</th>
+          {top && <th>{t("Top players")}</th>}
+          {top && <th>{t("Difference")}</th>}
+        </tr>
+      </thead>
+      <tbody>
+        {INCOME_KINDS.map((kind, i) => {
+          const diff = top ? (mine.income[i] ?? 0) - (top.income[i] ?? 0) : 0;
+          return (
+            <tr key={kind}>
+              <td className="left">{t(kind)}</td>
+              <td>{fmt(mine.income[i] ?? 0, 0)}</td>
+              {top && <td>{fmt(top.income[i] ?? 0, 0)}</td>}
+              {top && <td className={Math.abs(diff) >= 60 ? (diff > 0 ? "good" : "bad") : "muted"}>{(diff >= 0 ? "+" : "−") + fmt(Math.abs(diff), 0)}</td>}
+            </tr>
+          );
+        })}
+        <tr>
+          <td className="left">
+            <b>{t("All")}</b>
+          </td>
+          <td>
+            <b>{fmt(total(mine), 0)}</b>
+          </td>
+          {top && <td>{fmt(total(top), 0)}</td>}
+          {top && <td className={total(mine) >= total(top) ? "good" : "bad"}>{(total(mine) >= total(top) ? "+" : "−") + fmt(Math.abs(total(mine) - total(top)), 0)}</td>}
+        </tr>
+      </tbody>
+    </table>
+  );
+}
+
+/** Sentences for where the player's souls fell short of the top players'. */
+function incomeNotes(mine: PhaseHabits, top: PhaseHabits): string[] {
+  return INCOME_KINDS.map((kind, i) => ({ kind, diff: (mine.income[i] ?? 0) - (top.income[i] ?? 0) }))
+    .filter((d) => d.diff <= -60)
+    .sort((a, b) => a.diff - b.diff)
+    .slice(0, 2)
+    .map((d) => t("{n} fewer souls a minute from {kind} than top players.", { n: fmt(-d.diff, 0), kind: t(d.kind).toLocaleLowerCase(LOCALE) }));
 }
 
 /** Sentences for the biggest differences from the top players in one part of the match. */
@@ -325,6 +374,7 @@ export default function MatchHabits({ report, slot, onPick }: { report: MatchRep
   const average = useLoad(() => api.heroAverage(report.match_id, player.slot), key);
   const [phase, setPhase] = useState(3);
   const [heatPhase, setHeatPhase] = useState(0);
+  const [incomePhase, setIncomePhase] = useState(3);
   const mine = review && "value" in review ? review.value : null;
   const ref = top && "value" in top ? top.value : null;
   const refPhase = (i: number) => (ref && ref.phases[i]?.seconds > 0 ? ref.phases[i] : null);
@@ -372,6 +422,24 @@ export default function MatchHabits({ report, slot, onPick }: { report: MatchRep
               </ul>
             )}
             {topNote}
+          </section>
+
+          <section className="group habit-card">
+            <h3>{t("Where the souls came from")}</h3>
+            {phaseTabs(incomePhase, setIncomePhase, true)}
+            {mine.habits.phases[incomePhase]?.income?.length ? (
+              <>
+                <IncomeTable mine={mine.habits.phases[incomePhase]} top={refPhase(incomePhase)?.income?.length ? refPhase(incomePhase) : null} />
+                {refPhase(incomePhase)?.income?.length ? (
+                  <ul className="habit-notes">
+                    {incomeNotes(mine.habits.phases[incomePhase], refPhase(incomePhase) as PhaseHabits).map((n) => (
+                      <li key={n}>{n}</li>
+                    ))}
+                  </ul>
+                ) : null}
+              </>
+            ) : null}
+            <p className="muted">{t("From the game's snapshots of where each player's souls came from (every three minutes at first), spread evenly between them. Time spent at the camps is in Where the time went.")}</p>
           </section>
 
           <section className="group habit-card">
