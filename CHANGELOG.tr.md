@@ -2,6 +2,12 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.11.1] – 2026-12-07
+
+### Değişenler
+
+1. Takım ve hasar tahminlerinin kullandığı, her yeteneğin kaç rakibe vurduğu bilgisi 6897 yamasından sonraki 127 maçtan yeniden ölçüldü (99 yetenek kendi değeriyle).
+
 ## [0.11.0] – 2026-12-07
 
 Bir oturumda nasıl oynadığın ve ruhunun nereden geldiği.

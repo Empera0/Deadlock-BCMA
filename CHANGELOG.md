@@ -2,6 +2,12 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.11.1] – 2026-12-07
+
+### Changed
+
+1. How many enemies each ability hits, which the team and damage estimates use, measured again from 127 matches after the 6897 patch (99 abilities with their own number).
+
 ## [0.11.0] – 2026-12-07
 
 How you do over a sitting, and where your souls come from.
@@ -737,6 +743,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.11.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.9.0...v0.10.0
