@@ -729,6 +729,7 @@ export const api = {
   shareCachedSalts: () => call<number>("share_cached_salts"),
   itemPayoff: (matchId: number, slot: number) => call<ItemPayoff[]>("item_payoff", { matchId, slot }),
   matchOrder: (matchId: number, slot: number) => call<OrderCompare | null>("match_order", { matchId, slot }),
+  sessionReport: (accountId: string) => call<SessionReport>("session_report", { accountId, utcOffsetS: -new Date().getTimezoneOffset() * 60 }),
   metaShift: (patch: number | null, badge: number, maxBadge: number | null) => call<MetaReport>("meta_shift", { patch, badge, maxBadge }),
   shareHistory: (accountId: string) => call<HistoryShare>("share_history", { accountId }),
   findLocalMatches: () => call<LocalScan>("find_local_matches"),
@@ -1010,6 +1011,27 @@ export interface OrderCompare {
   first_max_top: number | null;
   names: string[];
   icons: string[];
+}
+
+export interface SessionGroup {
+  label: string;
+  matches: number;
+  wins: number;
+  win_pct: number;
+  deaths: number;
+  diff: number;
+  clear: boolean;
+}
+
+export interface SessionReport {
+  matches: number;
+  sessions: number;
+  win_pct: number;
+  per_session: number;
+  by_place: SessionGroup[];
+  by_streak: SessionGroup[];
+  by_hour: SessionGroup[];
+  notes: string[];
 }
 
 export interface HistoryShare {

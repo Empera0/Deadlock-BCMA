@@ -26,6 +26,7 @@ pub mod raw;
 pub mod replay;
 pub mod review;
 pub mod scout;
+pub mod sessions;
 pub mod suggest;
 pub mod tiers;
 pub mod timing;

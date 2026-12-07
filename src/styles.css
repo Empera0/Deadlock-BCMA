@@ -7605,3 +7605,50 @@ button.link {
   margin: 0;
   padding-left: 18px;
 }
+
+/* Sessions. */
+.session-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 12px;
+}
+.session-row {
+  display: grid;
+  grid-template-columns: 170px 1fr 48px;
+  gap: 8px;
+  align-items: center;
+  padding: 4px 0;
+}
+.session-row small {
+  grid-column: 1 / -1;
+  margin-top: -4px;
+}
+.session-row.good b {
+  color: #7cb342;
+}
+.session-row.bad b {
+  color: #ff6b5f;
+}
+.session-bar {
+  position: relative;
+  height: 10px;
+  border-radius: 5px;
+  background: var(--panel-2);
+}
+.session-bar i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: 5px;
+  background: var(--accent);
+  opacity: 0.6;
+}
+.session-bar em {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  background: var(--text);
+}
+.session-notes {
+  padding-left: 18px;
+}

@@ -1696,6 +1696,20 @@ async fn match_history(state: State<'_, AppState>, account_id: String) -> Result
     matches::parse_history(&state.data.read().unwrap(), &json, 40)
 }
 
+/// How the player does over a sitting: win rate by the match's place in the session, after wins and losses in a
+/// row, and by the time of day. One request for the match history.
+#[tauri::command]
+async fn session_report(account_id: String, utc_offset_s: i64) -> Result<engine::sessions::SessionReport, String> {
+    let id = steam_account(&account_id)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let json = get(&format!("{MATCH_API}/players/{id}/match-history"), "No match history found for this account.")?;
+        let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        engine::sessions::sessions(&json, utc_offset_s, now)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
 fn build_path(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
     let clean: String = name
         .trim()
@@ -1830,6 +1844,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            session_report,
             item_payoff,
             match_order,
             meta_shift,

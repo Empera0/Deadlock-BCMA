@@ -1,5 +1,5 @@
 import { MouseEvent, useEffect, useMemo, useState } from "react";
-import { api, Build, DeathTrend, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample, MatchSummary } from "../api";
+import { api, Build, DeathTrend, SessionReport, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample, MatchSummary } from "../api";
 import { MatchDuels, MatchLanes, MatchMap, MatchTrend } from "./MatchExtras";
 import { Bars, clock, FightStrip, LineChart, Marker, Series } from "./MatchCharts";
 import MatchCompare from "./MatchCompare";
@@ -12,6 +12,7 @@ import { ItemPayoffPanel, OrderComparePanel } from "./BuildReviewPanels";
 import { rankName } from "./MyHeroes";
 import { matchCard } from "../matchCard";
 import MatchNotes from "./MatchNotes";
+import SessionView from "./SessionView";
 import { allTags, useMatchNotes } from "../matchNotes";
 import { accountFrom, readSetting, SETTINGS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
@@ -1731,6 +1732,8 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
   const [local, setLocal] = useState<LocalScan | null>(null);
   const [trend, setTrend] = useState<{ rows: MatchSummary[]; skipped: number } | null>(null);
   const [showTrend, setShowTrend] = useState(false);
+  const [sessions, setSessions] = useState<SessionReport | null>(null);
+  const [showSessions, setShowSessions] = useState(false);
   const [status, setStatus] = useState("");
   // The last thing that failed, with what tries it again.
   const [failure, setFailure] = useState<{ error: unknown; retry: () => void } | null>(null);
@@ -1747,6 +1750,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
     setStatus(t("Loading match…"));
     try {
       setReport(await api.fetchMatch(value));
+      setShowSessions(false);
       setMatchId(String(value));
       setStatus("");
     } catch (e) {
@@ -1826,6 +1830,27 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
     }
   };
 
+  const mySessions = async () => {
+    const id = accountId.trim();
+    if (!/^\d+$/.test(id)) {
+      setStatus(t("Enter a Steam account ID (numbers only)."));
+      return;
+    }
+    setBusy(true);
+    setFailure(null);
+    setStatus(t("Reading the match history…"));
+    try {
+      setSessions(await api.sessionReport(id));
+      setShowSessions(true);
+      setStatus("");
+    } catch (e) {
+      setStatus("");
+      setFailure({ error: e, retry: mySessions });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const findLocal = async () => {
     setBusy(true);
     setFailure(null);
@@ -1873,6 +1898,14 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
         <button disabled={busy} onClick={whyDie} title={t("Studies every death of this account's last 10 matches: who kills you, with what, and what would have helped.")}>
           {t("Why do I die?")}
         </button>
+        <button disabled={busy} onClick={mySessions} title={t("How you do over a sitting: by the match's place in the session, after wins and losses, and by the time of day")}>
+          {t("My sessions")}
+        </button>
+        {sessions && showSessions && (
+          <button className="ghost" onClick={() => setShowSessions(false)}>
+            {t("Hide the sessions")}
+          </button>
+        )}
         {deaths && (report || trend) && (
           <button className="ghost" onClick={() => setShowDeaths(!showDeaths)}>
             {showDeaths ? t("Hide the deaths") : t("Show the deaths")}
@@ -1978,7 +2011,9 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
         )}
 
         <div className="match-main" onClick={toggleDetails}>
-          {deaths && showDeaths ? (
+          {sessions && showSessions ? (
+            <SessionView report={sessions} />
+          ) : deaths && showDeaths ? (
             <DeathTrendView
               trend={deaths}
               onOpen={(id) => {
