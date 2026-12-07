@@ -2,6 +2,19 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.11.0] – 2026-12-07
+
+Bir oturumda nasıl oynadığın ve ruhunun nereden geldiği.
+
+### Eklenenler
+
+1. **Oturumlarım.** Maç analizinde: son altı aydaki normal maçların oturumlara bölünmüş hâli; kazanma oranın maçın oturumdaki sırasına, üst üste galibiyet ve yenilgilerden sonrasına ve günün saatine göre, şanstan büyük farklar ayrıca yazılı. Maç geçmişinden tek istekle okunur.
+2. **Ruh nereden geldi.** Bir maçın Alışkanlıklar bölümünde: her evrede dakikada kahramanlardan, lane askerlerinden, orman kamplarından, yapılardan, kutu ve vazolardan gelen ruh, herodaki en iyi oyuncularla yan yana; en çok geride kalınan kaynaklar yazılı.
+
+### Değişenler
+
+1. Build hesaplarının kullandığı her heronun hasarındaki silah payı, 6897 yamasından sonraki 300 yüksek rank maçından yeniden ölçüldü.
+
 ## [0.10.1] – 2026-12-05
 
 ### Değişenler

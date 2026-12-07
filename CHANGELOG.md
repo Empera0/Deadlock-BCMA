@@ -2,6 +2,19 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.11.0] – 2026-12-07
+
+How you do over a sitting, and where your souls come from.
+
+### Added
+
+1. **My sessions.** In Match analysis: your normal matches of the last half year grouped into sessions, and your win rate by the match's place in the session, after wins and losses in a row, and by the time of day, with the differences larger than chance pointed out. Read from your match history in one request.
+2. **Where the souls came from.** In a match's Habits: souls a minute from heroes, lane troopers, neutral camps, objectives, boxes and urns in each part of the match, beside top players of the hero, with the sources that fell furthest short named.
+
+### Changed
+
+1. The gun share of each hero's damage, which the build numbers use, measured again from 300 high-rank matches after the 6897 patch.
+
 ## [0.10.1] – 2026-12-05
 
 ### Changed
@@ -724,6 +737,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.11.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.10.0...v0.10.1
 [0.10.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.9.0...v0.10.0
 [0.9.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.8.2...v0.9.0
