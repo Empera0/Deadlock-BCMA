@@ -2,6 +2,13 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.11.2] – 2026-12-29
+
+### Changed
+
+1. **Game data for version 6965.** Celestial Blessing's cooldown is up from 30 to 40 seconds and Haunting Shot's from 2.5 to 3; Seraphim Wings and Drifter's Stalker's Mark read differently. The game's Turkish texts were read again.
+2. The 69 Christmas event items, which the game gives no name of its own, are kept out of the shop, builds and suggestions; a match that has one still names it.
+
 ## [0.11.1] – 2026-12-07
 
 ### Changed
@@ -743,6 +750,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.11.2]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.10.1...v0.11.0
 [0.10.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.10.0...v0.10.1

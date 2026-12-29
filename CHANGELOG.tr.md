@@ -2,6 +2,13 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.11.2] – 2026-12-29
+
+### Değişenler
+
+1. **6965 sürümünün oyun verisi.** Celestial Blessing'in bekleme süresi 30 saniyeden 40'a, Haunting Shot'ınki 2,5'ten 3'e çıktı; Seraphim Wings ve Drifter'ın Stalker's Mark yeteneğinin metni değişti. Oyunun Türkçe metinleri yeniden okundu.
+2. Oyunun ad vermediği 69 Noel etkinliği eşyası mağazada, buildlerde ve önerilerde görünmüyor; bir maçta alındıysa maç analizinde adıyla görünüyor.
+
 ## [0.11.1] – 2026-12-07
 
 ### Değişenler
