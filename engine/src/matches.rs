@@ -2350,7 +2350,7 @@ pub(crate) fn events(data: &GameData, hero: &Hero, player: &Value) -> Events {
             let ability = &hero.abilities[index];
             out.abilities.push(AbilityStep { time, index, name: ability.name.clone(), icon: ability.icon.clone(), tier: seen[index].min(3) });
             seen[index] = seen[index].saturating_add(1);
-        } else if let Some(item) = data.items.iter().find(|i| i.id == id) {
+        } else if let Some(item) = data.items.iter().chain(&data.seasonal).find(|i| i.id == id) {
             let sold = int(e, "sold_time_s");
             out.purchases.push(Purchase {
                 time,

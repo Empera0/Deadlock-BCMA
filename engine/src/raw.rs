@@ -397,8 +397,12 @@ pub fn normalize(
 
     let mut out_heroes: Vec<Hero> = heroes.iter().filter_map(|h| hero(h, &by_class)).collect();
     out_heroes.sort_by(|a, b| a.name.cmp(&b.name));
-    let mut out_items: Vec<Item> = items.iter().filter_map(shop_item).collect();
+    let (mut seasonal, mut out_items): (Vec<Item>, Vec<Item>) = items.iter().filter_map(shop_item).partition(|i| i.name.is_empty() || i.name == i.class_name);
     out_items.sort_by(|a, b| (a.tier, &a.name).cmp(&(b.tier, &b.name)));
+    for item in &mut seasonal {
+        item.name = readable(&item.class_name);
+    }
+    seasonal.sort_by(|a, b| (a.tier, &a.name).cmp(&(b.tier, &b.name)));
 
     if out_heroes.is_empty() || out_items.is_empty() {
         return Err("data came back empty (the API format may have changed)".into());
@@ -408,5 +412,20 @@ pub fn normalize(
         fetched_at,
         heroes: out_heroes,
         items: out_items,
+        seasonal,
     })
+}
+
+/// A name from a class name the game left untranslated: `upgrade_ugly_sweater` reads `Ugly Sweater`.
+fn readable(class_name: &str) -> String {
+    class_name
+        .trim_start_matches("upgrade_")
+        .split('_')
+        .filter(|w| !w.is_empty())
+        .map(|w| {
+            let mut c = w.chars();
+            c.next().map(|f| f.to_uppercase().chain(c).collect::<String>()).unwrap_or_default()
+        })
+        .collect::<Vec<_>>()
+        .join(" ")
 }

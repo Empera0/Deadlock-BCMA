@@ -35,3 +35,10 @@ fn farming_is_faster_with_monster_rounds() {
         println!("{}: {:.1}s {:.0}/min -> {:.1}s {:.0}/min", x.name, x.clear_seconds, x.souls_per_minute, y.clear_seconds, y.souls_per_minute);
     }
 }
+
+#[test]
+fn event_items_without_a_name_are_kept_apart() {
+    let data: engine::data::GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
+    assert!(data.items.iter().all(|i| i.name != i.class_name && !i.name.starts_with("upgrade_")));
+    assert!(data.seasonal.iter().all(|i| !i.name.is_empty() && !i.name.starts_with("upgrade_")));
+}

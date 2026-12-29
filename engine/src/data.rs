@@ -10,6 +10,10 @@ pub struct GameData {
     pub fetched_at: u64,
     pub heroes: Vec<Hero>,
     pub items: Vec<Item>,
+    /// Items of a limited-time event that the game gives no name of its own: kept apart so builds, lists and
+    /// suggestions never offer them, and only read to name them in a match.
+    #[serde(default)]
+    pub seasonal: Vec<Item>,
 }
 
 impl GameData {
