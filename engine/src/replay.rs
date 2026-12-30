@@ -18,7 +18,7 @@ use crate::area;
 use crate::calc;
 use crate::data::GameData;
 use crate::deaths;
-use crate::matches::{int, list};
+use crate::matches::{int, list, n};
 
 /// The queries a study needs, run against the match's replay.
 pub const QUERY_HITS: &str = "SELECT tick, ability_id, entindex_attacker, entindex_victim, damage, victim_health_new FROM DamageEvent WHERE attacker_class = 1 AND victim_class = 1 AND damage > 0";
@@ -59,6 +59,14 @@ const STATUSES: [(u64, &str); 5] = [(1, "stunned"), (4, "put to sleep"), (8, "si
 
 fn status_words(flags: u64) -> Vec<&'static str> {
     STATUSES.iter().filter(|s| flags & s.0 != 0).map(|s| s.1).collect()
+}
+
+/// A status as something done to the player: "stunned you", "put you to sleep".
+fn done_to_you(status: &str) -> String {
+    match status.split_once(' ') {
+        Some((verb, rest)) => format!("{verb} you {rest}"),
+        None => format!("{status} you"),
+    }
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -289,12 +297,13 @@ pub fn study(data: &GameData, json: &str, slot: u32, hits: &str, notes: &str, ki
         let mut summary = if by_hero.is_empty() {
             "The replay shows no hero damage in the last seconds.".to_string()
         } else {
-            let who: Vec<String> = by_hero.iter().take(3).map(|(h, d, s)| format!("{h} {d:.0} ({})", s.first().map(|x| x.0.as_str()).unwrap_or(""))).collect();
+            let who: Vec<String> = by_hero.iter().take(3).map(|(h, d, s)| format!("{h} {} ({})", n(*d), s.first().map(|x| x.0.as_str()).unwrap_or(""))).collect();
             let span = moments.first().map(|m| -m.at).unwrap_or(0.0);
-            format!("{total:.0} damage in the last {span:.1}s, from {} hero{}: {}.", by_hero.len(), if by_hero.len() == 1 { "" } else { "es" }, who.join(", "))
+            format!("{} damage in the last {span:.1}s, from {} hero{}: {}.", n(total), by_hero.len(), if by_hero.len() == 1 { "" } else { "es" }, who.join(", "))
         };
-        if let Some(s) = statuses.iter().find(|s| s.statuses.iter().any(|w| w != "slowed")) {
-            summary += &format!(" {}'s {} had you {} {:.1}s before you died.", s.hero, s.source, s.statuses.join(" and "), -s.at);
+        // The first thing worse than a slow; what else came with it is in the list of statuses.
+        if let Some((s, worst)) = statuses.iter().find_map(|s| s.statuses.iter().find(|w| *w != "slowed").map(|w| (s, w))) {
+            summary += &format!(" {} {} with {} {:.1}s before you died.", s.hero, done_to_you(worst), s.source, -s.at);
         }
         deaths_out.push(DeathMoment { time: time as u32, killer, health_start, hits: moments, statuses, by_hero, summary });
     }

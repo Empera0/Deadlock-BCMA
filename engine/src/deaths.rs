@@ -13,7 +13,7 @@ use crate::build::BuildInput;
 use crate::calc;
 use crate::combo::{ComboResult, Kind};
 use crate::data::GameData;
-use crate::matches::{build_at, events, gun_or_melee, int, list, num, source_label, AGGREGATES};
+use crate::matches::{self, build_at, events, gun_or_melee, int, list, num, source_label, AGGREGATES};
 use crate::suggest;
 
 /// The killer's fight: every ability and active item once and this many seconds of shooting.
@@ -311,14 +311,14 @@ fn verdict(s: &DeathStudy) -> String {
         Some(f) if f.wins_duel => format!(
             " {} ({} souls{}) turns it: you kill {} in {} and live {}.",
             f.name,
-            f.cost,
+            matches::n(f.cost as f64),
             instead(f),
             s.killer_hero,
             secs(f.my_time_to_kill),
             secs(s.their_time_to_kill + f.seconds_gained)
         ),
-        Some(f) if f.kind == "offense" => format!(" {} ({} souls{}) kills {} faster, in {}.", f.name, f.cost, instead(f), s.killer_hero, secs(f.my_time_to_kill)),
-        Some(f) => format!(" {} ({} souls{}) keeps you alive {:.1}s longer.", f.name, f.cost, instead(f), f.seconds_gained),
+        Some(f) if f.kind == "offense" => format!(" {} ({} souls{}) kills {} faster, in {}.", f.name, matches::n(f.cost as f64), instead(f), s.killer_hero, secs(f.my_time_to_kill)),
+        Some(f) => format!(" {} ({} souls{}) keeps you alive {:.1}s longer.", f.name, matches::n(f.cost as f64), instead(f), f.seconds_gained),
         None => " No item within reach changes much: the fight was lost before it started.".into(),
     };
     format!("{fight}{duel}{fix}")
@@ -512,7 +512,7 @@ pub fn trend(analyses: &[(u64, DeathAnalysis)]) -> DeathTrend {
             " In {solo_kills} of {} deaths the killer could have done it alone. In the rest someone else helped, so positioning matters as much as items.",
             deaths.len()
         );
-        let fix = fixes.first().map(|(f, n, m)| format!(" {} ({} souls) would have helped in {n} deaths over {m} matches.", f.name, f.cost));
+        let fix = fixes.first().map(|(f, n, m)| format!(" {} ({} souls) would have helped in {n} deaths over {m} matches.", f.name, matches::n(f.cost as f64)));
         format!("{kind}{}{alone}{}", killer.unwrap_or_default(), fix.unwrap_or_default())
     };
     DeathTrend {

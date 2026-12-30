@@ -15,7 +15,7 @@
 use crate::build::BuildInput;
 use crate::calc;
 use crate::data::{GameData, Item};
-use crate::matches::TEAM_ITEMS;
+use crate::matches::{n, TEAM_ITEMS};
 use crate::popular::{self, CounterPlan, ItemStat, Matchup};
 use crate::suggest;
 use crate::team::TeamEffects;
@@ -385,7 +385,8 @@ fn verdict(c: &Considered, items: &[MasterItem], phase: usize, parts: &Parts, le
     let theirs = parts.of(bar.popular_pct, bar.engine_pct, bar.answer_pct);
     let mut reasons: Vec<(f64, String)> = vec![];
     if theirs[0] - mine[0] > VERDICT_GAP {
-        reasons.push((theirs[0] - mine[0], format!("{:.0}% of top players buy that one at this point, {:.0}% buy this one", bar.popular_pct, c.popular_pct)));
+        let this = if c.popular_pct < 0.5 { "and hardly anyone buys this one".to_string() } else { format!("{:.0}% buy this one", c.popular_pct) };
+        reasons.push((theirs[0] - mine[0], format!("{:.0}% of top players buy that one at this point, {this}", bar.popular_pct)));
     }
     if theirs[1] - mine[1] > VERDICT_GAP {
         reasons.push((theirs[1] - mine[1], format!("It adds +{:.0}% to your {} numbers, this one +{:.0}%", bar.engine_pct, parts.style, c.engine_pct)));
@@ -400,7 +401,7 @@ fn verdict(c: &Considered, items: &[MasterItem], phase: usize, parts: &Parts, le
         said.push(format!("{} already does this job: {}", by.name, job.to_lowercase()));
     }
     if c.score >= bar.score && parts.rank(c.score, c.paid) < parts.rank(bar.score, bar.paid) {
-        said.insert(0, format!("This one scores {:.2} to its {:.2}, but costs {} souls to its {}, so you get less for your souls", c.score, bar.score, c.paid, bar.paid));
+        said.insert(0, format!("This one scores {:.2} to its {:.2}, but costs {} souls to its {}, so you get less for your souls", c.score, bar.score, n(c.paid as f64), n(bar.paid as f64)));
     }
     if c.win_pp <= -1.0 {
         let points = (-c.win_pp).round();
@@ -420,7 +421,7 @@ fn verdict(c: &Considered, items: &[MasterItem], phase: usize, parts: &Parts, le
     // It started the phase above the weakest item bought: either the souls went on something better first, or what
     // was bought first left it less to add.
     if c.paid > left {
-        return format!("It scores {:.2}, above {}'s {:.2}, but by the end of the phase only {left} souls were left and it costs {}", c.score, bar.name, bar.score, c.paid);
+        return format!("It scores {:.2}, above {}'s {:.2}, but by the end of the phase only {} souls were left and it costs {}", c.score, bar.name, bar.score, n(left as f64), n(c.paid as f64));
     }
     format!("On its own it scores {:.2}, above {}'s {:.2}, but next to the other items bought here it adds less", c.score, bar.name, bar.score)
 }
@@ -583,7 +584,7 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
     // What the team already does: the player's own kit, and the teammates' kits and usual builds.
     let mut members: Vec<(u64, Vec<String>)> = vec![(input.hero_id, vec![])];
     members.extend(m.allies.iter().map(|a| (a.hero_id, a.build.core.iter().map(|c| c.item.clone()).collect())));
-    let team = TeamEffects::of(data, &members);
+    let team = TeamEffects::of(data, &members).told_to(data, input.hero_id);
     let stage_scores = |stage: &str| counter.stages.iter().find(|s| s.key == stage).map(|s| s.scored.clone()).unwrap_or_default();
     // The counter plan's picks are bought into the build and marked as counters there.
     let counter_items: Vec<String> = counter.stages.iter().flat_map(|s| s.picks.iter().map(|p| p.advice.item.clone())).collect();

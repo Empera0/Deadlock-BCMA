@@ -2,6 +2,7 @@
 
 use crate::build::{resolve, BuildInput, Step, SLOT_LIMIT};
 use crate::data::{Ability, GameData, Hero, InvestTier, Prop, Scale};
+use crate::matches::n;
 use serde::Serialize;
 use std::collections::BTreeMap;
 
@@ -688,7 +689,7 @@ fn compute_at(data: &GameData, b: &BuildInput, force_level: Option<u32>) -> Resu
             "MODIFIER_VALUE_CLOSE_RANGE_WEAPON_DAMAGE_INCREASE",
             "MODIFIER_VALUE_LONG_RANGE_BULLET_DAMAGE_INCREASE",
         ]),
-        &format!("Weapon investment ({spent_w} souls)"),
+        &format!("Weapon investment ({} souls)", n(spent_w as f64)),
         inv_w,
         "%",
     );
@@ -873,7 +874,7 @@ fn compute_at(data: &GameData, b: &BuildInput, force_level: Option<u32>) -> Resu
     let hp_growth = per_boon("MODIFIER_VALUE_BASE_HEALTH_FROM_LEVEL");
     let base_hp_pct_terms = with_invest(
         bag.take(&["MODIFIER_VALUE_BASE_HEALTH_PERCENT"]),
-        &format!("Vitality investment ({spent_v} souls)"),
+        &format!("Vitality investment ({} souls)", n(spent_v as f64)),
         inv_v,
         "%",
     );
@@ -1057,7 +1058,7 @@ fn compute_at(data: &GameData, b: &BuildInput, force_level: Option<u32>) -> Resu
     let sp_growth = per_boon("MODIFIER_VALUE_TECH_POWER");
     let sp_flat_terms = with_invest(
         bag.take(&["MODIFIER_VALUE_TECH_POWER"]),
-        &format!("Spirit investment ({spent_s} souls)"),
+        &format!("Spirit investment ({} souls)", n(spent_s as f64)),
         inv_s,
         "",
     );

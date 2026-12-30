@@ -12,7 +12,7 @@ fn main() {
     let mut shop: Vec<&engine::data::Item> = data.items.iter().filter(|i| i.cost > 0 && i.tier <= 4).collect();
     shop.sort_by_key(|i| (i.category.clone(), i.cost, i.name.clone()));
     for (n, item) in shop.iter().enumerate().filter(|(n, _)| *n >= from && *n <= to) {
-        let effects: Vec<&str> = team::item_effects(item).into_iter().map(|e| e.verb()).collect();
+        let effects: Vec<&str> = team::item_effects(item).into_iter().map(|e| e.verb(true)).collect();
         println!("\n#{n} {} [{} {} {}]{}", item.name, item.category, item.cost, item.class_name, if item.active { " ACTIVE" } else { "" });
         println!("   text: {}", item.description.replace('\n', " "));
         let props: Vec<String> = item.props.iter().filter(|p| p.value != 0.0).map(|p| format!("{}={}{}", p.key, p.value, if p.section.is_empty() { String::new() } else { format!("[{}]", p.section) })).collect();

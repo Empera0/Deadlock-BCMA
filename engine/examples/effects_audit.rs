@@ -12,7 +12,7 @@ fn main() {
     for (i, hero) in data.heroes.iter().enumerate().filter(|(i, _)| *i >= from && *i <= to) {
         println!("\n## {i} {} ({})", hero.name, hero.class_name);
         for a in &hero.abilities {
-            let effects: Vec<String> = team::ability_effects_timed(a).into_iter().map(|(e, up)| format!("{} {:.0}% of the time", e.verb(), up * 100.0)).collect();
+            let effects: Vec<String> = team::ability_effects_timed(a).into_iter().map(|(e, up)| format!("{} {:.0}% of the time", e.verb(true), up * 100.0)).collect();
             println!("  {} [{}] effects: {}", a.name, a.class_name, if effects.is_empty() { "-".into() } else { effects.join(", ") });
             let props: Vec<String> = a.props.iter().filter(|p| p.value != 0.0).map(|p| format!("{}={}", p.key, p.value)).collect();
             println!("      props: {}", props.join("; "));

@@ -819,7 +819,7 @@ fn story(
         let score = ranking.iter().find(|r| r.slot == best.slot).map(|r| r.score).unwrap_or(0.0);
         let titles: Vec<String> = best.titles.iter().filter(|t| t.tone == "good").map(|t| t.name.clone()).collect();
         let strengths: Vec<String> = best.strengths.iter().map(|x| x.name.clone()).collect();
-        let mut said = vec![format!("{} led {} ({}, {:.1} points).", best.hero_name, TEAM_NAMES[won], best.role.to_lowercase(), score)];
+        let mut said = vec![format!("{} led {} ({}, {} points).", best.hero_name, TEAM_NAMES[won], best.role.to_lowercase(), crate::kit::n(score))];
         if !strengths.is_empty() {
             said.push(format!("Most of the points came from {}.", listed(&strengths)));
         }
@@ -2213,7 +2213,11 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 let average = had.iter().map(|h| h.1).sum::<f64>() / had.len().max(1) as f64;
                 let Some(top) = had.iter().max_by(|a, b| a.1.total_cmp(&b.1)) else { continue };
                 let tone = if average >= ENEMY_RESIST || top.1 >= ENEMY_RESIST + 10.0 { "good" } else { "info" };
-                let text = format!("{} averaged {}% {kind} resist then. {} had the most, {}%.", capitalized(&who), n(average), hero(top.0), n(top.1));
+                let text = if top.1 < 0.5 {
+                    format!("{} had no {kind} resist yet.", capitalized(&who))
+                } else {
+                    format!("{} averaged {}% {kind} resist then. {} had the most, {}%.", capitalized(&who), n(average), hero(top.0), n(top.1))
+                };
                 add(tone, format!("-{}% {kind} resist on the target", n(value)), text);
             }
 

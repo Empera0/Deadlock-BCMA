@@ -11,7 +11,7 @@ use crate::calc;
 use crate::build::BuildInput;
 use crate::counters::{self, Threat};
 use crate::data::{GameData, Item};
-use crate::matches::{gives_resist, heal_cut_of, reduces_healing, resist_of, shred_of, shreds_bullet, shreds_spirit};
+use crate::matches::{gives_resist, heal_cut_of, listed, reduces_healing, resist_of, shred_of, shreds_bullet, shreds_spirit};
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
@@ -822,7 +822,7 @@ pub fn counter_plan(data: &GameData, m: &Matchup) -> CounterPlan {
     let shred = shred_weights(my_spirit, &allies);
     let my_gun = m.my_gun_pct.map(|g| g / 100.0).or(my_spirit.map(|s| if s { 0.2 } else { 0.8 }));
     // What teammates' usual builds already do to the enemies for the whole team.
-    let ally_covers: Vec<(Role, String)> = m
+    let ally_covers: Vec<(Role, String, String)> = m
         .allies
         .iter()
         .zip(&allies)
@@ -832,25 +832,33 @@ pub fn counter_plan(data: &GameData, m: &Matchup) -> CounterPlan {
                 roles_of(i, shred)
                     .into_iter()
                     .filter(move |r| SHARED_JOBS.contains(&r.0) && r.1 * easy >= RELIABLE)
-                    .map(move |r| (r.0, format!("{} usually buys {}", p.hero_name, i.name)))
+                    .map(move |r| (r.0, p.hero_name.clone(), i.name.clone()))
             })
         })
         .collect();
-    let covered_by = |role: Role| -> Vec<String> { ally_covers.iter().filter(|c| c.0 == role).map(|c| c.1.clone()).collect() };
+    // One line a teammate, with everything they usually bring for the job.
+    let covered_by = |role: Role| -> Vec<String> {
+        let mut by: Vec<(&str, Vec<String>)> = vec![];
+        for (_, hero, item) in ally_covers.iter().filter(|c| c.0 == role) {
+            match by.iter_mut().find(|b| b.0 == hero) {
+                Some(b) => b.1.push(item.clone()),
+                None => by.push((hero, vec![item.clone()])),
+            }
+        }
+        by.iter().map(|(hero, items)| format!("{hero} usually buys {}", listed(items))).collect()
+    };
     let mut team = vec![];
     if !allies.is_empty() {
-        let names: Vec<&str> = allies.iter().map(|a| a.hero_name.as_str()).collect();
+        let bullet = (my_gun.unwrap_or(0.5) + allies.iter().map(|a| a.weapon_pct / 100.0).sum::<f64>()) / (1.0 + allies.len() as f64) * 100.0;
         team.push(format!(
-            "With {}: resist reduction is weighed {:.0}% bullet / {:.0}% spirit by the damage your team deals",
-            names.join(", "),
-            shred.0 / (shred.0 + shred.1).max(0.01) * 100.0,
-            shred.1 / (shred.0 + shred.1).max(0.01) * 100.0
+            "About {bullet:.0}% of your team's damage is bullet and {:.0}% is spirit, so the items that cut their resists are picked to match",
+            100.0 - bullet.round()
         ));
     }
     for (role, _, title) in JOBS.iter().filter(|j| SHARED_JOBS.contains(&j.0)) {
         let by = covered_by(*role);
         if !by.is_empty() {
-            team.push(format!("{}: \"{}\" counts for less from the mid game", by.join("; "), title));
+            team.push(format!("{}. So from the mid game on, \"{title}\" is less on you", by.join(". ")));
         }
     }
     let in_lane: Vec<bool> = enemies.iter().map(|e| m.lane.contains(&e.hero_id)).collect();

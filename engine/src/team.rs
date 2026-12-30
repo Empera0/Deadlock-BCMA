@@ -26,21 +26,23 @@ pub enum Effect {
 
 impl Effect {
     /// What it is, as said of a team: "Wraith and Bebop already slow".
-    pub fn verb(self) -> &'static str {
-        match self {
-            Effect::Slow => "slow",
-            Effect::Lockdown => "stun or lock down",
-            Effect::Silence => "silence",
-            Effect::Disarm => "disarm",
-            Effect::HealingCut => "cut healing",
-            Effect::BulletShred => "reduce bullet resist",
-            Effect::SpiritShred => "reduce spirit resist",
-            Effect::FireRateCut => "cut fire rate",
-            Effect::SpiritPowerCut => "cut spirit power or spirit damage",
-            Effect::Grounding => "bring flyers down",
-            Effect::TeamHeal => "help the team (heals, barriers, team auras)",
-            Effect::DamageCut => "cut their damage",
-        }
+    /// What it does to the enemies, said of one ("slows them") or of several ("slow them").
+    pub fn verb(self, one: bool) -> &'static str {
+        let (single, plural) = match self {
+            Effect::Slow => ("slows them", "slow them"),
+            Effect::Lockdown => ("stuns them or locks them down", "stun them or lock them down"),
+            Effect::Silence => ("silences them", "silence them"),
+            Effect::Disarm => ("disarms them", "disarm them"),
+            Effect::HealingCut => ("cuts their healing", "cut their healing"),
+            Effect::BulletShred => ("cuts their bullet resist", "cut their bullet resist"),
+            Effect::SpiritShred => ("cuts their spirit resist", "cut their spirit resist"),
+            Effect::FireRateCut => ("cuts their fire rate", "cut their fire rate"),
+            Effect::SpiritPowerCut => ("cuts their spirit damage", "cut their spirit damage"),
+            Effect::Grounding => ("brings their flyers down", "bring their flyers down"),
+            Effect::TeamHeal => ("helps the team with heals, barriers or auras", "help the team with heals, barriers or auras"),
+            Effect::DamageCut => ("cuts their damage", "cut their damage"),
+        };
+        if one { single } else { plural }
     }
 
     /// One source is enough for these: healing reduction does not stack, nor does a second disarm or way to
@@ -477,6 +479,14 @@ impl TeamEffects {
         TeamEffects { providers }
     }
 
+    /// The same, told to the player of one of these heroes: that hero is "your own kit".
+    pub fn told_to(mut self, data: &GameData, hero_id: u64) -> TeamEffects {
+        if let Some(hero) = data.heroes.iter().find(|h| h.id == hero_id) {
+            self.providers.iter_mut().filter(|p| p.1 == hero.name).for_each(|p| p.1 = "your own kit".into());
+        }
+        self
+    }
+
     /// How much an item is still worth when the team already does what it does (1 = all of it), and why.
     pub fn redundancy(&self, item: &Item) -> (f64, Option<String>) {
         let mut factor: f64 = 1.0;
@@ -501,7 +511,7 @@ impl TeamEffects {
                 .iter()
                 .map(|p| if p.3 < 1.0 { format!("{} ({}, {:.0}% of the time)", p.1, p.2.join(", "), p.3 * 100.0) } else { format!("{} ({})", p.1, p.2.join(", ")) })
                 .collect();
-            why.push(format!("{} already {}", crate::matches::listed(&names), effect.verb()));
+            why.push(format!("{} already {}", crate::matches::listed(&names), effect.verb(names.len() == 1)));
         }
         (factor.max(0.3), (!why.is_empty()).then(|| format!("Your team has it: {}", why.join("; "))))
     }

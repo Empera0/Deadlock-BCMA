@@ -9,7 +9,7 @@
 use serde::Serialize;
 
 use crate::data::GameData;
-use crate::matches::Purchase;
+use crate::matches::{n, Purchase};
 use crate::popular::{shrunk, ItemStat};
 
 /// An item is judged when at least this many top players' purchases stand behind it.
@@ -253,7 +253,7 @@ pub fn compare(data: &GameData, stats: &[ItemStat], purchases: &[Purchase], dura
             .first()
             .map(|(name, n)| format!(" {name} came earlier than top players buy it and pushed back {n} item{} after it, so that delay is left out.", if *n == 1 { "" } else { "s" }))
             .unwrap_or_default();
-        format!("Leaving out what you bought ahead of time, your items of {BIG_ITEM} souls and up came {when} on average.{worst}{moved}")
+        format!("Leaving out what you bought ahead of time, your items of {} souls and up came {when} on average.{worst}{moved}", n(BIG_ITEM as f64))
     };
     if let Some(m) = missing.first() {
         summary += &format!(" Most top players have {} by {}, and you never bought it.", m.name, clock(m.median_s));
