@@ -22,21 +22,21 @@ export function LaneEnemies({ enemies }: { enemies: LaneEnemy[] }) {
             <span>
               {e.lane.rate !== null ? (
                 <span title={t("{n} matches · {p} pts beyond expected", { n: fmt(e.lane.matches), p: signed(e.lane.points) })}>
-                  {t("In lane you win {n}", { n: percent(fmt(e.lane.rate, 0)) })}
+                  {t("You win the lane {n}", { n: percent(fmt(e.lane.rate, 0)) })}
                 </span>
               ) : (
-                <span className="muted">{t("Few lane matches between the two")}</span>
+                <span className="muted">{t("They've rarely met in lane")}</span>
               )}
               {e.overall.rate !== null && <span className="muted"> · {t("over the match {n}", { n: percent(fmt(e.overall.rate, 0)) })}</span>}
             </span>
             {e.late !== null && Math.abs(e.late) >= LATE_PP && (
-              <small className={e.late > 0 ? "warn" : "muted"}>{e.late > 0 ? t("Grows strong late: press the lane early.") : t("Strongest early: play the lane safe.")}</small>
+              <small className={e.late > 0 ? "warn" : "muted"}>{e.late > 0 ? t("Gets strong late, so press the lane early.") : t("Strongest early, so play the lane safe.")}</small>
             )}
             {e.counters.length > 0 && (
               <div className="lane-note-items">
                 <small className="muted">{t("Bought against it:")}</small>
                 {e.counters.map((i) => (
-                  <span key={i.item} title={t("{name}: {p} pts more wins than usual against this hero", { name: i.name, p: signed(i.win_pp) })}>
+                  <span key={i.item} title={t("{name}: wins {p} points more than usual against this hero", { name: i.name, p: signed(i.win_pp) })}>
                     <img src={i.icon} alt="" />
                     {i.name}
                   </span>

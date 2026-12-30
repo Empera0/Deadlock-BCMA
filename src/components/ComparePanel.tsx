@@ -215,13 +215,13 @@ export default function ComparePanel({ heroes, items, build, sheet }: { heroes: 
 
           {curve && (
             <div className="group">
-              <h3>{t("Over the souls")}</h3>
+              <h3>{t("As souls grow")}</h3>
               <div className="power-charts">
                 <TwoLines title={t("Fight damage")} souls={curve.souls} a={curve.a.map((p) => p.fight_damage)} b={curve.b.map((p) => p.fight_damage)} />
                 <TwoLines title={t("Effective health")} souls={curve.souls} a={curve.a.map((p) => p.effective_health)} b={curve.b.map((p) => p.effective_health)} />
               </div>
               <p className="muted">
-                {t("Solid: this build; dashed: the other. Each build's items are bought in its own order as the souls allow, with its own ability upgrades throughout. Fight damage is a team fight: every ability and active item once and six seconds of shooting, area abilities on every enemy they catch and stuns for the time the enemies cannot fight back.")}
+                {t("The solid line is this build, the dashed one the other. Each build buys its items in its own order as the souls come in, with its own ability upgrades. Fight damage is what it does in a team fight: every ability and active item once, plus six seconds of shooting. Area abilities count on every enemy they catch, stuns for as long as the enemies can't fight back.")}
               </p>
             </div>
           )}

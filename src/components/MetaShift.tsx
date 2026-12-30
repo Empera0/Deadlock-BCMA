@@ -19,7 +19,7 @@ function Rows({ rows, kind }: { rows: MetaShiftRow[]; kind: "heroes" | "items" }
         <input type="checkbox" checked={clearOnly} onChange={(e) => setClearOnly(e.target.checked)} />
         {t("Only clear changes")}
       </label>
-      {list.length === 0 && <p className="muted">{t("No clear change: every difference is within what chance makes with this many matches.")}</p>}
+      {list.length === 0 && <p className="muted">{t("No clear change. With this many matches, every difference here could just be luck.")}</p>}
       {list.length > 0 && (
         <table className="match-table meta-table">
           <thead>
@@ -40,7 +40,7 @@ function Rows({ rows, kind }: { rows: MetaShiftRow[]; kind: "heroes" | "items" }
                   <img src={r.icon} alt="" loading="lazy" className="meta-icon" />
                   {r.name}
                   {kind === "items" && <small className="muted"> {fmt(r.cost)}</small>}
-                  {!r.clear && <small className="muted" title={t("Within what chance makes with this many matches.")}> ~</small>}
+                  {!r.clear && <small className="muted" title={t("With this many matches, this could just be luck.")}> ~</small>}
                 </td>
                 <td>{percent(fmt(r.win_before, 1))}</td>
                 <td>{percent(fmt(r.win_after, 1))}</td>
@@ -118,11 +118,11 @@ export default function MetaShift({ badge, maxBadge }: { badge: number; maxBadge
         <>
           <p className="muted">
             {t(
-              "The {before} days before the patch of {day} beside the {after} days after it, in the chosen ranks; the patch day itself is left out. A change is marked clear when it is larger than chance would make it with that many matches; the others are marked ~. Win rate moves with the patch, but also with who picks a hero: a hero picked much more often by new players can lose win rate without being weaker.",
+              "The {before} days before the patch of {day} next to the {after} days after it, in the ranks you chose. The patch day itself is left out. A change counts as clear when it's bigger than luck would make it with that many matches. The rest are marked ~. The patch isn't the only thing that moves a win rate: when a lot of new players pick up a hero, its win rate can drop without the hero getting weaker.",
               { before: report.days_before, after: report.days_after, day: day(report.patch.day) },
             )}
           </p>
-          {report.days_after < 3 && <p className="bad">{t("Only {n} days after the patch yet: the numbers will move as more matches come in.", { n: report.days_after })}</p>}
+          {report.days_after < 3 && <p className="bad">{t("Only {n} days of matches since the patch so far. The numbers will move as more come in.", { n: report.days_after })}</p>}
           <Rows key={view + report.patch.day} rows={view === "heroes" ? report.shift.heroes : report.shift.items} kind={view} />
         </>
       )}

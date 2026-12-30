@@ -40,7 +40,7 @@ function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "bu
       const blob = await buildCard(build, hero, heroes, items, sheet);
       try {
         await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-        setNote(t("Build picture copied: paste it in a chat"));
+        setNote(t("Build picture copied. Paste it into any chat"));
       } catch {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -70,7 +70,7 @@ function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "bu
       <button className="ghost" onClick={picture} disabled={build.purchases.length === 0} title={t("Copy the build as a picture: the hero, its items in order, its numbers and its code")}>
         {t("Picture")}
       </button>
-      <button className="ghost" onClick={() => setComparing(true)} title={t("Set this build beside a saved one: power by souls and the complete numbers")}>
+      <button className="ghost" onClick={() => setComparing(true)} title={t("Put this build next to a saved one: power as souls grow and the finished numbers")}>
         {t("Compare")}
       </button>
       {comparing && <BuildCompare current={build} heroes={heroes} items={items} onClose={() => setComparing(false)} />}

@@ -9,7 +9,7 @@ import { LaneEnemies } from "./LaneNote";
 import LobbyScout from "./LobbyScout";
 import { clock } from "./MatchCharts";
 
-const PARTIAL = "Not every player was in yet; asking again shortly.";
+const PARTIAL = "Not everyone was in yet. Trying again shortly.";
 
 /** Minutes and seconds since a time, ticking. */
 function useElapsed(since: number): string {
@@ -48,7 +48,7 @@ function OwnNote({ note, hero }: { note: HeroNote; hero: Hero }) {
             <small className="muted">{t("When your items usually come")}</small>
             <ul>
               {note.items.map((i) => (
-                <li key={i.item} title={t("Top players buy it at {time}", { time: clock(i.top_s) })}>
+                <li key={i.item} title={t("Top players buy it around {time}", { time: clock(i.top_s) })}>
                   <img src={i.icon} alt="" />
                   <span>{i.name}</span>
                   <b>{clock(i.mine_s)}</b>
@@ -96,7 +96,7 @@ export default function LiveView({ heroes, onPlan }: { heroes: Hero[]; onPlan: (
         <div className="live-status">
           {live.phase === "off" && (
             <>
-              <b>{t("Following your matches is off")}</b>
+              <b>{t("Following your matches is turned off")}</b>
               <button onClick={() => setTrack("1")}>{t("Turn it on")}</button>
             </>
           )}
@@ -115,19 +115,19 @@ export default function LiveView({ heroes, onPlan }: { heroes: Hero[]; onPlan: (
           {live.phase === "loading" && (
             <>
               <b>{t("Match {id} started · {time}", { id: live.matchId ?? "", time: elapsed })}</b>
-              <small className="muted">{t("Reading the teams from the match's broadcast… the first time takes about a minute.")}</small>
+              <small className="muted">{t("Getting the teams from the match's broadcast… This takes about a minute the first time.")}</small>
             </>
           )}
           {live.phase === "ready" && (
             <>
               <b>{t("Match {id} · {time}", { id: live.matchId ?? "", time: elapsed })}</b>
-              <small className="muted">{t("Read once at the start; it does not follow the match.")}</small>
+              <small className="muted">{t("Read once at the start. It doesn't follow the match.")}</small>
             </>
           )}
           {live.phase === "ended" && (
             <>
               <b>{t("Match {id} ended", { id: live.matchId ?? "" })}</b>
-              <small className="muted">{t("Its analysis opens in Match analysis once it is out.")}</small>
+              <small className="muted">{t("You'll find it in Match analysis once it's ready.")}</small>
             </>
           )}
         </div>

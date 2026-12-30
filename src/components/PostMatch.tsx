@@ -124,7 +124,7 @@ export default function PostMatch({ onOpen }: { onOpen: (matchId: number) => voi
         <span>
           {me.hero_name} · {me.kills} / {me.deaths} / {me.assists} · {t("{n} souls", { n: fmt(me.net_worth) })}
         </span>
-        {place > 0 && <small className="muted">{t("{n}. of the twelve players", { n: place })}</small>}
+        {place > 0 && <small className="muted">{t("#{n} of the twelve players", { n: place })}</small>}
         {lesson && (
           <div className="post-match-lesson">
             <small className="muted">{t("What cost you the most")}</small>
@@ -132,7 +132,7 @@ export default function PostMatch({ onOpen }: { onOpen: (matchId: number) => voi
             <span>{lesson.detail}</span>
             {before !== null && habits && (
               <small className={before * 2 >= habits.of ? "bad" : "muted"}>
-                {before > 0 ? t("It also came up in {n} of the {m} matches before this one.", { n: before, m: habits.of }) : t("It did not come up in the {m} matches before this one.", { m: habits.of })}
+                {before > 0 ? t("It also came up in {n} of the {m} matches before this one.", { n: before, m: habits.of }) : t("It didn't come up in the {m} matches before this one.", { m: habits.of })}
               </small>
             )}
           </div>

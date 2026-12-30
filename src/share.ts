@@ -37,15 +37,15 @@ export function shareCode(build: Build, heroes: Hero[], items: Map<string, Item>
 /** The build a share code stands for, or an error that says what is wrong with it. */
 export function readShareCode(code: string, heroes: Hero[], items: Item[]): Partial<Build> {
   const text = code.trim();
-  if (!text.startsWith(PREFIX)) throw new Error(t("Not a build code: it should start with {prefix}", { prefix: PREFIX }));
+  if (!text.startsWith(PREFIX)) throw new Error(t("That's not a build code. Build codes start with {prefix}", { prefix: PREFIX }));
   let packed: Packed;
   try {
     packed = JSON.parse(fromBase64Url(text.slice(PREFIX.length)));
   } catch {
-    throw new Error(t("The build code is damaged: copy it again in full"));
+    throw new Error(t("The build code is damaged. Copy all of it again"));
   }
   const hero = heroes.find((h) => h.id === packed.h);
-  if (!hero) throw new Error(t("The code's hero is not in the game data: use Update data"));
+  if (!hero) throw new Error(t("This code's hero isn't in your game data. Press Update data"));
   const byId = new Map(items.map((i) => [i.id, i.class_name]));
   const classes = (list: number[] = []) => list.map((x) => byId.get(x)).filter((x): x is string => x !== undefined);
   const purchases = classes(packed.i);

@@ -60,7 +60,7 @@ function MapBuffsGroup({ map, onMap }: { map: MapBuffs; onMap: (map: MapBuffs) =
           </label>
         ))}
       </div>
-      <p className="muted">{t("Statue buffs collected, counted at their level for the minute.")}</p>
+      <p className="muted">{t("Statue buffs you've collected, at the level they have by that minute.")}</p>
     </details>
   );
 }
@@ -137,7 +137,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
             {t("Heavy melee")}
           </button>
           <button onClick={() => add({ kind: "wait", seconds: 1 })}>{t("Wait")}</button>
-          <button title={t("You parry the target's melee: stunned for 2.75s and +25% damage taken")} onClick={() => add({ kind: "parry" })}>
+          <button title={t("You parry the target's melee. It's stunned for 2.75s and takes 25% more damage")} onClick={() => add({ kind: "parry" })}>
             {t("Parry")}
           </button>
           {result?.enemy_items.map((i) => (
@@ -170,7 +170,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
             onChange={(e) => onChange({ ...combo, headshot_rate: Math.min(100, Math.max(0, Number(e.target.value) || 0)) })}
           />
         </label>
-        <label className="field inline" title={t("Your own health when the combo starts. Heals based on missing health depend on it.")}>
+        <label className="field inline" title={t("Your own health when the combo starts. Heals that depend on missing health use it.")}>
           {t("Your health %")}
           <input
             type="number"
@@ -230,7 +230,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
               })()}
             {action.kind === "ability" && (
               <>
-                <label title={t("How long the ability stays on the target. Empty uses the ability's own duration.")}>
+                <label title={t("How long the ability stays on the target. Leave it empty for the ability's own duration.")}>
                   <input
                     type="number"
                     min={0}
@@ -243,7 +243,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
                   />
                   {t("s")}
                 </label>
-                <label title={t("How many times a multi-hit ability connects (bites, detonations, rockets). Empty uses the ability's own count.")}>
+                <label title={t("How many times a multi-hit ability connects (bites, detonations, rockets). Leave it empty for the ability's own count.")}>
                   <input
                     type="number"
                     min={0}
@@ -344,7 +344,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
                 </div>
               </div>
               <div className="muted">
-                {t("Of {n} max health. Incoming damage is not simulated; healing past max health is counted in the total but not in your health.", {
+                {t("Of {n} max health. The damage you take isn't part of this. Healing past max health counts in the total but not in your health.", {
                   n: fmt(result.own_max_health, 0),
                 })}
               </div>
@@ -409,7 +409,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
             </div>
           ))}
           {result.unsupported.length > 0 && (
-            <div className="muted">{t("Not simulated yet: {items}", { items: result.unsupported.join(", ") })}</div>
+            <div className="muted">{t("Not in the simulation yet: {items}", { items: result.unsupported.join(", ") })}</div>
           )}
         </div>
       )}

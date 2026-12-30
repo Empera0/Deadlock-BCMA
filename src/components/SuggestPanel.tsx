@@ -54,7 +54,7 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
         <div className="calc-warning">
           <b>{t("These are not builds to play in a match.")}</b>{" "}
           {t(
-            "They are the items that push the hero's main stats as high as they can go, picked by the numbers alone. Please do not play these builds as they are. They can point you to items worth having in the builds you make, and for a newly released hero they give a general idea of what to buy for the late game.",
+            "They're the items that push the hero's main stats as high as they'll go, picked by the numbers alone. Please don't play these builds as they are. They can point you to items worth having in your own builds, and for a newly released hero they give a general idea of what to buy late.",
           )}
         </div>
         <div className="style-picker">
@@ -68,7 +68,7 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
           {busy ? t("Working…") : t("Put builds together at {n} souls", { n: fmt(souls) })}
         </button>
         <ErrorNote error={error} onRetry={make} />
-        {result && made !== key && <p className="muted">{t("The builds below were made for different souls, upgrades, target or playstyles.")}</p>}
+        {result && made !== key && <p className="muted">{t("The builds below were made with other settings (souls, upgrades, target or playstyle).")}</p>}
       </div>
 
       {result && (
@@ -80,8 +80,8 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
               c: fmt(result.stage_souls.late),
             })}{" "}
             {result.stage_souls.matches > 0
-              ? t("the median of {n} players in the {m} matches looked at in this app.", { n: result.stage_souls.players, m: result.stage_souls.matches })
-              : t("built-in values; open some matches in Match analysis and the stages will follow them.")}
+              ? t("the middle one of {n} players in the {m} matches you've opened in this app.", { n: result.stage_souls.players, m: result.stage_souls.matches })
+              : t("built-in values. Open a few matches in Match analysis and the stages will follow them.")}
           </p>
           <div className="suggested-numbers">
             <span>{t("Without items:")}</span>
@@ -106,7 +106,7 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
                     {w} <b>{change(b.damage_before[i], b.damage_after[i])}</b>
                   </span>
                 ))}
-                <span className={b.key === "frontline" ? "own" : ""} title={t("Health divided by what gets through the resists, without anything an active adds")}>
+                <span className={b.key === "frontline" ? "own" : ""} title={t("The damage it takes to kill you once resists are counted, without what active items add")}>
                   {t("Effective health")} <b>{change(b.effective_health_before, b.effective_health_after)}</b>
                 </span>
               </div>
@@ -131,8 +131,8 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
                           className={"suggested-item " + i.category + (i.sold ? " sold" : "") + (i.upgraded ? " upgraded" : "")}
                           title={[
                             `${i.name} · ${t("{n} souls", { n: fmt(i.cost) })} · ${t("{n}% of what the build gains", { n: fmt(i.share, 0) })}`,
-                            i.active ? t("Active: has to be used; counted as used once.") : "",
-                            i.conditional ? t("Part of it needs a condition; that part is counted for half.") : "",
+                            i.active ? t("Active: you have to use it. Counted as used once.") : "",
+                            i.conditional ? t("Part of it needs a condition, and that part counts for half.") : "",
                             i.sold ? t("Sold later to make room.") : i.upgraded ? t("Goes into an upgrade bought later.") : "",
                             i.description,
                           ]

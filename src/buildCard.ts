@@ -138,5 +138,5 @@ export async function buildCard(build: Build, hero: Hero, heroes: Hero[], items:
   ctx.font = `700 15px ${font}`;
   ctx.fillText("DEADLOCK BCMA", W - 48, H - 30);
 
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(t("The picture could not be made")))), "image/png"));
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(t("The picture couldn't be made")))), "image/png"));
 }

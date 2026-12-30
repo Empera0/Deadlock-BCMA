@@ -46,7 +46,7 @@ export default function BackupPanel() {
       } catch {
         /* The settings could not be kept: the builds and matches are back all the same. */
       }
-      setNote(t("Restored {b} builds and {m} matches; the app starts again.", { b: done.builds, m: done.matches }));
+      setNote(t("Restored {b} builds and {m} matches. The app is restarting.", { b: done.builds, m: done.matches }));
       setTimeout(() => window.location.reload(), 1500);
     } catch (e) {
       setNote("");
@@ -57,10 +57,10 @@ export default function BackupPanel() {
   return (
     <section className="group">
       <h3>{t("Backup")}</h3>
-      <p className="muted">{t("Your settings, saved builds and, if you like, the matches kept on this computer, in one file: to move to another computer or keep safe.")}</p>
+      <p className="muted">{t("Puts your settings, saved builds and, if you like, the matches on this computer into one file, to keep safe or take to another computer.")}</p>
       <label className="check">
         <input type="checkbox" checked={withMatches} onChange={(e) => setWithMatches(e.target.checked)} />
-        {t("Include the kept matches (a larger file)")}
+        {t("Include the matches too (bigger file)")}
       </label>
       <div className="fields">
         <button onClick={save}>{t("Save a backup")}</button>

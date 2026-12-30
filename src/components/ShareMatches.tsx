@@ -77,7 +77,7 @@ export default function ShareMatches({ quiet = false }: { quiet?: boolean }) {
           if (account) {
             api
               .shareHistory(account)
-              .then((r) => r.shared.length > 0 && setLast(t("{n} of your matches the service did not have were shared", { n: r.shared.length })))
+              .then((r) => r.shared.length > 0 && setLast(t("Shared {n} of your matches the service didn't have", { n: r.shared.length })))
               .catch(() => {});
           }
         }
@@ -90,7 +90,7 @@ export default function ShareMatches({ quiet = false }: { quiet?: boolean }) {
           try {
             const s = await api.shareMatch(id);
             state[key] = { tries: (state[key]?.tries ?? 0) + 1, last: now, metadata: s.metadata, replay: s.replay };
-            setLast(t(s.replay ? "Match {id} shared with its replay" : s.metadata ? "Match {id} shared; replay not out yet" : "Match {id} shared", { id }));
+            setLast(t(s.replay ? "Match {id} shared with its replay" : s.metadata ? "Match {id} shared. Its replay isn't out yet" : "Match {id} shared", { id }));
           } catch {
             // Not known to the service yet: asked again on the next round, as if never tried.
           }
@@ -111,7 +111,7 @@ export default function ShareMatches({ quiet = false }: { quiet?: boolean }) {
     <label
       className="share-matches"
       title={t(
-        "When a match ends, the app reads its number from the game's console log (-condebug) and asks deadlock-api for it, which then keeps the match and its replay for anyone to study. Only the match number is sent.",
+        "When your match ends, the app picks up its number from the game's console log (-condebug) and tells deadlock-api about it. They keep the match and its replay so anyone can study it. Only the match number is sent.",
       )}
     >
       <input type="checkbox" checked={on} onChange={(e) => setOn(e.target.checked)} />

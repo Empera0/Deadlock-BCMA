@@ -89,7 +89,7 @@ function TimeBars({ mine, top }: { mine: PhaseHabits; top: PhaseHabits | null })
           })}
           {mine.unspent !== null && (
             <tr>
-              <td className="left">{t("Souls carried unspent, on average")}</td>
+              <td className="left">{t("Unspent souls, on average")}</td>
               <td>{fmt(mine.unspent, 0)}</td>
               {top && <td>{top.unspent !== null ? fmt(top.unspent, 0) : "–"}</td>}
               {top && <td className={top.unspent !== null && mine.unspent - top.unspent > 500 ? "habit-notable" : "muted"}>{top.unspent !== null ? (mine.unspent >= top.unspent ? "+" : "−") + fmt(Math.abs(mine.unspent - top.unspent), 0) : ""}</td>}
@@ -108,7 +108,7 @@ function IncomeTable({ mine, top }: { mine: PhaseHabits; top: PhaseHabits | null
     <table className="match-table habit-table">
       <thead>
         <tr>
-          <th className="left">{t("Souls a minute from")}</th>
+          <th className="left">{t("Souls a minute, by source")}</th>
           <th>{t("You")}</th>
           {top && <th>{t("Top players")}</th>}
           {top && <th>{t("Difference")}</th>}
@@ -147,7 +147,7 @@ function incomeNotes(mine: PhaseHabits, top: PhaseHabits): string[] {
     .filter((d) => d.diff <= -60)
     .sort((a, b) => a.diff - b.diff)
     .slice(0, 2)
-    .map((d) => t("{n} fewer souls a minute from {kind} than top players.", { n: fmt(-d.diff, 0), kind: t(d.kind).toLocaleLowerCase(LOCALE) }));
+    .map((d) => t("You made {n} fewer souls a minute from {kind} than top players.", { n: fmt(-d.diff, 0), kind: t(d.kind).toLocaleLowerCase(LOCALE) }));
 }
 
 /** Sentences for the biggest differences from the top players in one part of the match. */
@@ -157,12 +157,12 @@ function timeNotes(mine: PhaseHabits, top: PhaseHabits): string[] {
     .sort((a, b) => Math.abs(b.diff) - Math.abs(a.diff))
     .slice(0, 3)
     .map((d) =>
-      t(d.diff > 0 ? "{n} minutes more on “{kind}” than top players." : "{n} minutes less on “{kind}” than top players.", {
+      t(d.diff > 0 ? "You spent {n} minutes more on “{kind}” than top players." : "You spent {n} minutes less on “{kind}” than top players.", {
         n: fmt((Math.abs(d.diff) * mine.seconds) / 60, 1),
         kind: t(d.kind),
       }),
     );
-  if (mine.unspent !== null && top.unspent !== null && mine.unspent - top.unspent > 500) out.push(t("You carried {n} more unspent souls on average: buy sooner.", { n: fmt(mine.unspent - top.unspent, 0) }));
+  if (mine.unspent !== null && top.unspent !== null && mine.unspent - top.unspent > 500) out.push(t("You sat on {n} more souls than they did, on average. Buy sooner.", { n: fmt(mine.unspent - top.unspent, 0) }));
   return out;
 }
 
@@ -203,10 +203,10 @@ function Heat({ phase, image, flip, label }: { phase: PhaseHabits; image: string
 function heatNotes(mine: PhaseHabits, top: PhaseHabits): string[] {
   const out: string[] = [];
   const diff = (mine.enemy_half - top.enemy_half) * 100;
-  if (diff <= -8) out.push(t("You spent {n} points less of your time on the enemy's half than top players: push out and take space.", { n: fmt(-diff, 0) }));
-  if (diff >= 8) out.push(t("You spent {n} points more of your time on the enemy's half than top players: watch for getting caught.", { n: fmt(diff, 0) }));
+  if (diff <= -8) out.push(t("You were on the enemy's half {n} points less of the time than top players. Push out and take space.", { n: fmt(-diff, 0) }));
+  if (diff >= 8) out.push(t("You were on the enemy's half {n} points more of the time than top players. Careful not to get caught.", { n: fmt(diff, 0) }));
   const base = (mine.base - top.base) * 100;
-  if (base >= 4) out.push(t("You spent {n} points more of your time in your base than top players.", { n: fmt(base, 0) }));
+  if (base >= 4) out.push(t("You were in your base {n} points more of the time than top players.", { n: fmt(base, 0) }));
   return out;
 }
 
@@ -253,28 +253,28 @@ function LaneHealth({ review, report }: { review: MatchReview; report: MatchRepo
 function LaneCard({ review, report, player }: { review: MatchReview; report: MatchReport; player: MatchPlayer }) {
   const lane = review.lane;
   const names = lane.opponents.map((o) => report.players.find((p) => p.slot === o)?.hero_name ?? "?").join(", ");
-  if (lane.opponents.length === 0) return <p className="muted">{t("No lane opponent was found for this player.")}</p>;
+  if (lane.opponents.length === 0) return <p className="muted">{t("This player had no lane opponent we could find.")}</p>;
   const turn = lane.turn;
   return (
     <>
       <p className="muted">
-        {t("Against {names}. The white line is your health, the orange ones theirs; red dots are your deaths, green ones your kills.", { names })}
+        {t("Against {names}. The white line is your health, the orange ones are theirs. Red dots are your deaths, green dots your kills.", { names })}
       </p>
       <LaneHealth review={review} report={report} />
       {turn && Math.abs(turn[2]) >= 300 && (
         <p className={turn[2] > 0 ? "good" : "bad"}>
           {turn[2] > 0
-            ? t("The lane turned your way between {a} and {b}: you gained {n} souls on them.", { a: clock(turn[0]), b: clock(turn[1]), n: fmt(turn[2], 0) })
-            : t("The lane turned against you between {a} and {b}: you fell {n} souls behind them.", { a: clock(turn[0]), b: clock(turn[1]), n: fmt(-turn[2], 0) })}
+            ? t("The lane turned your way between {a} and {b}, when you gained {n} souls on them.", { a: clock(turn[0]), b: clock(turn[1]), n: fmt(turn[2], 0) })
+            : t("The lane turned against you between {a} and {b}, when they gained {n} souls on you.", { a: clock(turn[0]), b: clock(turn[1]), n: fmt(-turn[2], 0) })}
         </p>
       )}
       <table className="match-table habit-table">
         <thead>
           <tr>
             <th className="left">{t("Minute")}</th>
-            <th title={t("Health lost in the minute, in percent of the bar added up: 100 is a full bar.")}>{t("Health you lost")}</th>
+            <th title={t("Health lost in that minute, in percent of the bar. 100 is a full bar.")}>{t("Health you lost")}</th>
             <th>{t("Health they lost")}</th>
-            <th title={t("Seconds spent fighting heroes in the minute.")}>{t("Trading")}</th>
+            <th title={t("Seconds spent fighting heroes in that minute.")}>{t("Trading")}</th>
             <th>{t("Kills / deaths")}</th>
           </tr>
         </thead>
@@ -320,8 +320,8 @@ function LaneCard({ review, report, player }: { review: MatchReview; report: Mat
           ))}
         </tbody>
       </table>
-      <p className="muted">{t("The game records souls and damage only every three minutes; health is recorded every second, so trades show minute by minute. Their numbers are the average of the lane opponents.")}</p>
-      {player.lane_opponents.length > 1 && <p className="muted">{t("Two opponents: their health lost is the average of both.")}</p>}
+      <p className="muted">{t("The game only saves souls and damage every three minutes, but health every second, so trades show minute by minute. Their numbers are the average of the lane opponents.")}</p>
+      {player.lane_opponents.length > 1 && <p className="muted">{t("There were two opponents, so the health they lost is the average of both.")}</p>}
     </>
   );
 }
@@ -330,7 +330,7 @@ function AverageCard({ v }: { v: VersusAverage }) {
   return (
     <>
       <p className="muted">
-        {t("Your average from {n} matches on this hero ({w} won). Green is better than your average, red worse.", { n: v.matches, w: v.wins })}
+        {t("Your average from {n} matches on this hero ({w} won). Green is better than your average, red is worse.", { n: v.matches, w: v.wins })}
       </p>
       <table className="match-table habit-table">
         <thead>
@@ -391,11 +391,11 @@ export default function MatchHabits({ report, slot, onPick }: { report: MatchRep
   );
   const topNote =
     top === null ? (
-      <p className="muted">{t("Reading top players' matches on this hero…")}</p>
+      <p className="muted">{t("Getting top players' matches on this hero…")}</p>
     ) : "error" in top ? (
       <ErrorNote error={top.error} />
     ) : (
-      <p className="muted">{t("Top players: {n} recent high-rank matches on this hero, in the same lane when there were some. Read once a week.", { n: top.value.matches })}</p>
+      <p className="muted">{t("Top players here means {n} recent high-rank matches on this hero, in the same lane when there were any. Refreshed once a week.", { n: top.value.matches })}</p>
     );
 
   return (
@@ -407,7 +407,7 @@ export default function MatchHabits({ report, slot, onPick }: { report: MatchRep
           </button>
         ))}
       </div>
-      {review === null && <p className="muted">{t("Reading the match…")}</p>}
+      {review === null && <p className="muted">{t("Going through the match…")}</p>}
       {review && "error" in review && <ErrorNote error={review.error} />}
       {mine && (
         <div className="habit-cards">
@@ -440,7 +440,7 @@ export default function MatchHabits({ report, slot, onPick }: { report: MatchRep
                 ) : null}
               </>
             ) : null}
-            <p className="muted">{t("From the game's snapshots of where each player's souls came from (every three minutes at first), spread evenly between them. Time spent at the camps is in Where the time went.")}</p>
+            <p className="muted">{t("The game saves where everyone's souls came from (every three minutes at first), and they're spread evenly in between. For the time spent at the camps, see Where the time went.")}</p>
           </section>
 
           <section className="group habit-card">
@@ -457,7 +457,7 @@ export default function MatchHabits({ report, slot, onPick }: { report: MatchRep
                 ))}
               </ul>
             )}
-            <p className="muted">{t("Your base is at the bottom on both maps. Brighter cells are where more time was spent alive.")}</p>
+            <p className="muted">{t("Your base is at the bottom on both maps. The brighter a cell, the more time was spent there alive.")}</p>
           </section>
 
           <section className="group habit-card">
@@ -467,9 +467,9 @@ export default function MatchHabits({ report, slot, onPick }: { report: MatchRep
 
           <section className="group habit-card">
             <h3>{t("This match and your average")}</h3>
-            {average === null && <p className="muted">{t("Reading the player's record…")}</p>}
+            {average === null && <p className="muted">{t("Getting the player's history…")}</p>}
             {average && "error" in average && <ErrorNote error={average.error} />}
-            {average && "value" in average && (average.value ? <AverageCard v={average.value} /> : <p className="muted">{t("No earlier matches of this player on this hero were found.")}</p>)}
+            {average && "value" in average && (average.value ? <AverageCard v={average.value} /> : <p className="muted">{t("No earlier matches on this hero were found for this player.")}</p>)}
           </section>
         </div>
       )}

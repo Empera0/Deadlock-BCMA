@@ -30,7 +30,7 @@ export function ItemPayoffPanel({ matchId, slot }: { matchId: number; slot: numb
   return (
     <div className="group">
       <h3>{t("What your items gave back")}</h3>
-      {state === null && <p className="muted">{t("Reading the match…")}</p>}
+      {state === null && <p className="muted">{t("Going through the match…")}</p>}
       {state?.error !== undefined && <ErrorNote error={state.error} />}
       {rows.length > 0 && (
         <>
@@ -41,7 +41,7 @@ export function ItemPayoffPanel({ matchId, slot }: { matchId: number; slot: numb
                 <th>{t("Held")}</th>
                 <th>{t("Damage")}</th>
                 <th>{t("Healing")}</th>
-                <th title={t("Enemy healing it prevented, and teammates' damage its resist reduction added (an estimate)")}>{t("Other")}</th>
+                <th title={t("The enemy healing it prevented, and the damage its resist reduction added for teammates (an estimate)")}>{t("Other")}</th>
                 <th>{t("Per 1,000 souls")}</th>
               </tr>
             </thead>
@@ -75,7 +75,7 @@ export function ItemPayoffPanel({ matchId, slot }: { matchId: number; slot: numb
           </table>
           <p className="muted">
             {t(
-              "From the game's own records of where damage and healing came from. Items that only raise stats (health, fire rate, spirit power…) leave no record of their own: their worth is in your other numbers, so they show as stats only. Some effects the game credits to another source. An item marked as giving little gave back less than a third of what your other measured items did per soul and minute held.",
+              "This comes from the game's own records of where damage and healing came from. Items that only raise stats (health, fire rate, spirit power…) leave no record of their own. What they gave is in your other numbers, so they show as stats only. The game credits some effects to another source. An item that gave little returned less than a third of what your other measured items did for each soul and minute held.",
             )}
           </p>
         </>
@@ -97,7 +97,7 @@ export function OrderComparePanel({ matchId, slot }: { matchId: number; slot: nu
   return (
     <div className="group">
       <h3>{t("Ability order")}</h3>
-      {state === null && <p className="muted">{t("Reading the match…")}</p>}
+      {state === null && <p className="muted">{t("Going through the match…")}</p>}
       {state?.error !== undefined && <ErrorNote error={state.error} />}
       {c && (
         <>
@@ -124,23 +124,22 @@ export function OrderComparePanel({ matchId, slot }: { matchId: number; slot: nu
               </div>
               <p>
                 {c.shared >= c.mine.length
-                  ? t("Your order is the one top players go with most.")
-                  : t("Your first {n} upgrades follow the order top players go with most ({m} matches, {w}% won); then yours goes its own way.", {
+                  ? t("You took the order top players go with most.")
+                  : t("Your first {n} upgrades follow the order top players go with most ({m} matches, {w}% won). After that yours goes its own way.", {
                       n: c.shared,
                       m: fmt(c.top_matches),
                       w: fmt(c.top_win_pct, 1),
                     })}{" "}
                 {c.first_max_top !== null &&
                   c.first_max_mine !== c.first_max_top &&
-                  t("They take {a} to its last tier first; you took {b}.", {
-                    a: c.names[c.first_max_top],
-                    b: c.first_max_mine !== null ? c.names[c.first_max_mine] : t("none"),
-                  })}
+                  (c.first_max_mine !== null
+                    ? t("They max {a} first, you maxed {b}.", { a: c.names[c.first_max_top], b: c.names[c.first_max_mine] })
+                    : t("They max {a} first, you didn't max any.", { a: c.names[c.first_max_top] }))}
               </p>
-              <p className="muted">{t("Upgrades in a different place from the top order are dimmed. Hover one for the ability and when you took it.")}</p>
+              <p className="muted">{t("Upgrades in a different spot than in the top order are dimmed. Hover one to see the ability and when you took it.")}</p>
             </>
           ) : (
-            <p className="muted">{t("No order of top players of this hero is known yet.")}</p>
+            <p className="muted">{t("There's no order from top players on this hero yet.")}</p>
           )}
         </>
       )}

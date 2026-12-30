@@ -165,7 +165,7 @@ export default function PowerCurve({ master }: { master: MasterBuild }) {
     <div className="group power-curve">
       <h3>
         {t("Power curve")}{" "}
-        <small className="muted">{t("every {n} souls · dots mark spikes: +{p}% fight damage or more in one step", { n: fmt(STEP), p: SPIKE * 100 })}</small>
+        <small className="muted">{t("every {n} souls · dots are spikes: at least +{p}% fight damage in one step", { n: fmt(STEP), p: SPIKE * 100 })}</small>
       </h3>
       <div className="power-charts">
         <Chart title={t("Fight damage")} points={points} value={(p) => p.fight_damage} color="var(--accent)" hover={hover} onHover={setHover} spikes />
@@ -182,12 +182,12 @@ export default function PowerCurve({ master }: { master: MasterBuild }) {
           <span className="muted">
             {spikes.length
               ? t("Spikes at {list}", { list: spikes.map((s) => `${fmt(s.souls)} (${s.bought.join(", ") || t("level")})`).join(" · ") })
-              : t("No step stands out: the build grows evenly.")}
+              : t("No step stands out, the build grows evenly.")}
           </span>
         )}
       </div>
       <p className="muted">
-        {t("Fight damage is a team fight: every ability and active item once and six seconds of shooting against a target without resists, each ability's damage on every enemy its area catches, and its stuns counted for the time the enemies cannot fight back. Effective health is max health over what the resists let through.")}
+        {t("Fight damage is what the build does in a team fight: every ability and active item once, plus six seconds of shooting, against a target without resists. Area abilities count on every enemy they catch, and stuns count for as long as the enemies can't fight back. Effective health is the damage it takes to kill you once resists are counted.")}
       </p>
     </div>
   );

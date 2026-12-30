@@ -58,7 +58,7 @@ function ThemeEditor({ colors, onChange }: { colors: CustomColors; onChange: (c:
           {t("Reset")}
         </button>
         <small className="muted" style={{ color: sample["--muted"] }}>
-          {t("Lines, hover and muted text are worked out from these colors. Leave Weapon, Vitality or Spirit empty for the usual ones.")}
+          {t("Lines, hover and muted text follow from these colors. Leave Weapon, Vitality or Spirit empty to keep the usual ones.")}
         </small>
       </div>
     </div>
@@ -83,7 +83,13 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
       setShareNote(
         r.missing === 0
           ? t("All of your last {n} matches are on deadlock-api.", { n: r.checked })
-          : t("{m} of your last {n} matches were missing: {s} shared, {f} not available from Steam yet.", { m: r.missing, n: r.checked, s: r.shared.length, f: r.failed.length }),
+          : [
+              tn(r.missing, "{m} of your last {n} matches wasn't there yet.", "{m} of your last {n} matches weren't there yet.", { m: r.missing, n: r.checked }),
+              r.shared.length > 0 ? t("Shared {n}.", { n: r.shared.length }) : "",
+              r.failed.length > 0 ? t("Steam doesn't have {n} yet, so try again later.", { n: r.failed.length }) : "",
+            ]
+              .filter(Boolean)
+              .join(" "),
       );
     } catch (e) {
       setShareNote(String(e));
@@ -209,7 +215,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
         </div>
         <p className="muted">
           {t(
-            "The two are set apart: the app can speak Turkish while the names stay as the English game has them, or the other way round. Build codes work either way. The app starts again after a change.",
+            "The two are separate: the app can be in Turkish while the names stay as they are in the English game, or the other way round. Build codes work either way. The app restarts after a change.",
           )}
         </p>
       </section>
@@ -218,7 +224,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
         <h3>{t("Your account")}</h3>
         <p className="muted">
           {t(
-            "Your Steam account ID: the short number, or the long 7656… one. The Draft screen adds your own record on each hero with it, the live match and lobby scouting find you by it, and Match analysis opens on it. To look at someone else's matches, type their ID there instead.",
+            "Your Steam account ID. The short number works, and so does the long one starting with 7656. Draft uses it to count your own record on each hero, Live uses it to find you, and Match analysis opens on it. Want to look at someone else? Type their ID in Match analysis.",
           )}
         </p>
         <div className="fields">
@@ -227,12 +233,12 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
             <input value={typed} placeholder={t("e.g. 123456789")} onChange={(e) => setTyped(e.target.value)} onBlur={save} onKeyDown={(e) => e.key === "Enter" && save()} />
           </label>
           {detected && detected !== account && (
-            <button onClick={() => setAccount(detected)} title={t("The account the game is signed in to, from its console log")}>
+            <button onClick={() => setAccount(detected)} title={t("The account you're signed in to in the game, from its console log")}>
               {t("Use {id} from the game", { id: detected })}
             </button>
           )}
         </div>
-        {parsed === null && <div className="error">{t("Only digits: the short account ID or the long SteamID.")}</div>}
+        {parsed === null && <div className="error">{t("Digits only. The short account ID and the long SteamID both work.")}</div>}
         {account && parsed !== null && <div className="muted">{t("Saved: {id}", { id: account })}</div>}
       </section>
 
@@ -297,21 +303,21 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
           <input type="checkbox" checked={watch === "1"} onChange={(e) => setWatch(e.target.checked ? "1" : "0")} />
           <span>
             <b>{t("Watch for my match")}</b>
-            <small className="muted">{t("While the Build generator is open, build for your match as soon as it starts. Needs -condebug.")}</small>
+            <small className="muted">{t("With the Build generator open, your build is made as soon as your match starts. Needs -condebug.")}</small>
           </span>
         </label>
         <label className="toggle-row">
           <input type="checkbox" checked={liveTrack !== "0"} onChange={(e) => setLiveTrack(e.target.checked ? "1" : "0")} />
           <span>
             <b>{t("Follow my matches")}</b>
-            <small className="muted">{t("When a match starts, read its teams and players once for the Live screen and the lane note. Needs -condebug.")}</small>
+            <small className="muted">{t("When a match starts, look up its teams and players once for the Live screen and the lane note. Needs -condebug.")}</small>
           </span>
         </label>
         <label className="toggle-row">
           <input type="checkbox" checked={liveSwitch !== "0"} onChange={(e) => setLiveSwitch(e.target.checked ? "1" : "0")} />
           <span>
             <b>{t("Open the Live screen when a match starts")}</b>
-            <small className="muted">{t("Otherwise the Live tab is only marked.")}</small>
+            <small className="muted">{t("If this is off, the Live tab just gets a mark.")}</small>
           </span>
         </label>
         <label className="toggle-row">
@@ -319,15 +325,15 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
           <span>
             <b>{t("Lane note at the start of a match")}</b>
             <small className="muted">
-              {t("When a match starts, show how your hero does against your lane enemies, when they are strongest and what is bought against them. Read once, from the draft's ranks. Needs -condebug.")}
+              {t("When a match starts, show how your hero does against the enemies in your lane, when they're strongest and what people buy against them. It's looked up once, in the ranks you chose for the draft. Needs -condebug.")}
             </small>
           </span>
         </label>
         <label className="toggle-row">
           <input type="checkbox" checked={postMatch !== "0"} onChange={(e) => setPostMatch(e.target.checked ? "1" : "0")} />
           <span>
-            <b>{t("Show how my match went")}</b>
-            <small className="muted">{t("When a match ends, show a short card with the result, K/D/A and place, and a button to its full analysis. Needs -condebug.")}</small>
+            <b>{t("Show me how my match went")}</b>
+            <small className="muted">{t("When a match ends, show a short card with the result, your K/D/A and place, what cost you the most, and a button to the full analysis. Needs -condebug.")}</small>
           </span>
         </label>
         <label className="toggle-row">
@@ -335,12 +341,12 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
           <span>
             <b>{t("Share my finished matches")}</b>
             <small className="muted">
-              {t("When a match ends, ask deadlock-api for it, which keeps the match and its replay for anyone to study. Matches you opened in the game are offered too, with where Valve serves them (its server and file keys). Only these numbers are sent. Needs -condebug for matches as they end.")}
+              {t("When a match ends, the app tells deadlock-api about it, and they keep the match and its replay so anyone can study it. Matches you've opened in the game are passed on too, along with where Valve keeps their files. Only these numbers are sent. Matches you've just finished need -condebug.")}
             </small>
           </span>
         </label>
         <div className="fields">
-          <button disabled={sharing || !account.trim()} onClick={shareNow} title={t("Looks at your last 30 matches and shares the ones deadlock-api does not have yet. Also done on its own when the app starts and after each match.")}>
+          <button disabled={sharing || !account.trim()} onClick={shareNow} title={t("Checks your last 30 matches and shares the ones deadlock-api doesn't have yet. This also happens on its own when the app starts and after each match.")}>
             {sharing ? t("Working…") : t("Share my missing matches now")}
           </button>
           {shareNote && <small className="muted">{shareNote}</small>}
@@ -352,7 +358,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
       <section className="group">
         <h3>{t("Game data")}</h3>
         <p className="muted">
-          {t("Game version {v}, read on {date}. After a patch, update it to get the new heroes and items.", { v: version ?? "?", date: date(fetchedAt) })}
+          {t("Game version {v}, from {date}. Update it after a patch to get the new heroes and items.", { v: version ?? "?", date: date(fetchedAt) })}
         </p>
         <div className="fields">
           <button onClick={onRefresh}>{t("Update data")}</button>

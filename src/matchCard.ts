@@ -163,5 +163,5 @@ export async function matchCard(report: MatchReport, slot: number): Promise<Blob
   ctx.fillStyle = "#e6cf9c";
   ctx.font = `700 15px ${font}`;
   ctx.fillText("DEADLOCK BCMA", W - 48, H - 26);
-  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(t("The picture could not be made")))), "image/png"));
+  return new Promise((resolve, reject) => canvas.toBlob((b) => (b ? resolve(b) : reject(new Error(t("The picture couldn't be made")))), "image/png"));
 }

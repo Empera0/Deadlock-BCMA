@@ -8,7 +8,7 @@ export function savedAccount(): string {
 }
 
 export const CONDEBUG_HELP = t(
-  "In Steam, open Deadlock's Properties and add -condebug to its launch options, then start the game again: the app reads the match from the game's console log.",
+  "In Steam, right-click Deadlock, open Properties and add -condebug to the launch options. Then restart the game. That's how the app sees your match.",
 );
 
 /**
@@ -19,8 +19,8 @@ export async function findLiveMatch(): Promise<LiveMatch> {
   const c = await api.consoleMatch();
   const account = c.account_id ? String(c.account_id) : savedAccount();
   if (c.found && c.match_id) {
-    if (!account) throw new Error(t("The console log names no account: set your Steam account ID in Settings."));
+    if (!account) throw new Error(t("The console log doesn't say which account you're on. Add your Steam account ID in Settings."));
     return api.matchTeams(c.match_id, account);
   }
-  throw new Error(c.found ? t("No match in progress in the game's console log yet.") : `${t("The game's console log was not found ({path}).", { path: c.path })} ${CONDEBUG_HELP}`);
+  throw new Error(c.found ? t("You're not in a match yet, going by the game's console log.") : `${t("The game's console log was not found ({path}).", { path: c.path })} ${CONDEBUG_HELP}`);
 }

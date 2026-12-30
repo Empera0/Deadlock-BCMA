@@ -51,7 +51,7 @@ function Tile({ item, picked, onClick }: { item: PopularItem; picked?: boolean; 
     <button
       className={"gen-tile " + item.category + (picked ? " picked" : "")}
       onClick={onClick}
-      title={`${item.name} · ${t("{n} souls", { n: fmt(item.cost) })}\n${t("Bought in {a}% of matches, kept to the end in {b}%, won {c}%, bought at {m} on average", { a: fmt(item.bought_pct, 0), b: fmt(item.kept_pct, 0), c: fmt(item.win_pct, 1), m: minute(item.buy_minute) })}${item.description ? "\n\n" + item.description : ""}`}
+      title={`${item.name} · ${t("{n} souls", { n: fmt(item.cost) })}\n${t("Bought in {a}% of matches and kept to the end in {b}%. Wins {c}%, usually bought around {m}", { a: fmt(item.bought_pct, 0), b: fmt(item.kept_pct, 0), c: fmt(item.win_pct, 1), m: minute(item.buy_minute) })}${item.description ? "\n\n" + item.description : ""}`}
     >
       <img src={item.icon} alt="" loading="lazy" />
       {item.active && <em>{t("Active")}</em>}
@@ -86,7 +86,7 @@ function PopularPanel({ hero, onUse }: { hero: Hero; onUse: Props["onUse"] }) {
       .finally(() => setBusy(false));
   }, [hero.id, attempt, minBadge, maxBadge]);
 
-  if (busy) return <p className="muted">{t("Reading what players build with {hero}…", { hero: hero.name })}</p>;
+  if (busy) return <p className="muted">{t("Looking at what players build on {hero}…", { hero: hero.name })}</p>;
   if (error) return <ErrorNote error={error} onRetry={() => setAttempt((a) => a + 1)} />;
   if (!report) return null;
   const b = report.build;
@@ -95,7 +95,7 @@ function PopularPanel({ hero, onUse }: { hero: Hero; onUse: Props["onUse"] }) {
     <>
       <p className="muted">
         {t(
-          "From {n} {hero} matches of the last {days} days ({rank} lobbies), read from the community Deadlock API. The core is the 8 items most players buy and keep to the end, in the order they are bought; under each: kept in % of matches · bought at.",
+          "From {n} {hero} matches in {rank} lobbies over the last {days} days (community Deadlock API). The core is the 8 items most players buy and keep, in the order they buy them. Under each you see how often it's kept to the end and when it's bought.",
           { n: fmt(b.matches), hero: hero.name, days: report.days, rank: report.rank },
         )}
       </p>
@@ -111,7 +111,7 @@ function PopularPanel({ hero, onUse }: { hero: Hero; onUse: Props["onUse"] }) {
         <h3>{t("Counter slot")}</h3>
         <p className="muted">
           {t(
-            "Bought in a fair share of matches but not most: the item players change depending on the enemy. Pick one to add it to the build; the Master builder tab works out which ones a given match calls for.",
+            "Players change this slot to fit the enemy, so these show up often but not in most matches. Pick one to add it. The Master builder tab tells you which ones your match needs.",
           )}
         </p>
         <div className="gen-tiles">
@@ -137,11 +137,11 @@ function PopularPanel({ hero, onUse }: { hero: Hero; onUse: Props["onUse"] }) {
 
 /** The roles and damage the master builder can build for; translated where shown. */
 export const FOCUSES: [string, string, string][] = [
-  ["auto", "Auto", "Picked from the teams: tempo when a teammate carries late, carry otherwise"],
+  ["auto", "Auto", "Picked from the teams: tempo if a teammate already carries late, carry if not"],
   ["carry", "Carry", "Your own damage first: bigger items that scale into the late game"],
-  ["tempo", "Tempo", "Power early in the mid game, to fight before their carries come online"],
+  ["tempo", "Tempo", "Power early in the mid game, so you can fight before their carries get strong"],
   ["support", "Support", "Items that answer their team and help yours"],
-  ["frontline", "Frontline", "Staying alive at the front while your carries deal the damage"],
+  ["frontline", "Frontline", "You stay alive up front while your carries deal the damage"],
 ];
 /** The damage kinds; translated where shown. */
 export const DAMAGES: [string, string][] = [
@@ -178,7 +178,7 @@ function whyOut(j: JudgedItem): string[] {
     j.popular_pct >= 0.5 ? t("{n}% of top players buy it at this point", { n: fmt(j.popular_pct, 0) }) : t("Top players rarely buy it at this point"),
     ...(Math.abs(j.win_pp) >= 1
       ? [
-          t(j.win_pp > 0 ? "top players who buy it here win {n} points more often than with other items bought here" : "top players who buy it here win {n} points less often than with other items bought here", {
+          t(j.win_pp > 0 ? "top players who buy it here win {n} points more often than with other items" : "top players who buy it here win {n} points less often than with other items", {
             n: fmt(Math.abs(j.win_pp), 0),
           }),
         ]
@@ -192,7 +192,7 @@ function whyIn(x: MasterItem, style: string): string[] {
     ...(x.popular_pct >= 0.5 ? [t("{n}% of top players buy it here", { n: fmt(x.popular_pct, 0) })] : []),
     ...(Math.abs(x.win_pp) >= 1
       ? [
-          t(x.win_pp > 0 ? "they win {n} points more often with it than with other items bought here" : "they win {n} points less often with it than with other items bought here", {
+          t(x.win_pp > 0 ? "they win {n} points more often with it than with other items" : "they win {n} points less often with it than with other items", {
             n: fmt(Math.abs(x.win_pp), 0),
           }),
         ]
@@ -208,7 +208,7 @@ function MatchComparison({ master, preset }: { master: MasterBuild; preset: Matc
   return (
     <div className="group compare-match">
       <h3>
-        {t("Match {id}: {player}'s build against the suggested one", { id: preset.match_id, player: preset.player_name })}{" "}
+        {t("Match {id}: {player}'s build next to the suggested one", { id: preset.match_id, player: preset.player_name })}{" "}
         <small className="muted">
           · {t("ended at {n} souls", { n: fmt(preset.net_worth) })} · {preset.won ? t("won") : t("lost")}
         </small>
@@ -239,7 +239,7 @@ function MatchComparison({ master, preset }: { master: MasterBuild; preset: Matc
             <div className="master-phase-head">
               <b>{phase.title}</b>
               <small>{t("{from}–{to} souls", { from: fmt(phase.souls_from), to: fmt(phase.souls_to) })}</small>
-              {!reached && <small className="muted">{t("not reached in this match")}</small>}
+              {!reached && <small className="muted">{t("the match didn't get this far")}</small>}
             </div>
             {swaps.map((sw) => (
               <div key={sw.out.item + sw.in.item} className="swap">
@@ -266,7 +266,7 @@ function MatchComparison({ master, preset }: { master: MasterBuild; preset: Matc
             )}
             {left.length > 0 && (
               <div className="compare-line">
-                <small>{t("Could skip:")}</small>
+                <small>{t("Didn't need:")}</small>
                 {left.map((j) => (
                   <span key={j.item} title={whyOut(j).join("\n")}>
                     <MiniItem item={j} cost={j.cost} />
@@ -397,20 +397,20 @@ function MasterPanel({
   const [lastLive, setLastLive] = useState<LiveMatch | null>(null);
   const applyLive = (live: LiveMatch) => {
     const cls = heroes.find((h) => h.id === live.hero)?.class_name;
-    if (!cls) throw new Error(t("Your hero is not in the game data: use Update data"));
+    if (!cls) throw new Error(t("Your hero isn't in your game data. Press Update data"));
     setLiveId(live.match_id);
     setLastLive(live);
     setMine(cls);
     setAllies(live.allies);
     setEnemies(live.enemies);
     setLane(live.lane);
-    setLiveNote(t(live.lane.length ? "Match {id}: both teams loaded, with your lane." : "Match {id}: both teams loaded.", { id: live.match_id }));
+    setLiveNote(t(live.lane.length ? "Match {id} loaded: both teams and your lane." : "Match {id} loaded: both teams.", { id: live.match_id }));
     run(cls, live.allies, live.enemies, live.lane);
   };
   const [liveBusy, setLiveBusy] = useState(false);
   const loadLive = () => {
     setLiveBusy(true);
-    setLiveNote(t("Looking for your match… the teams take about a minute the first time."));
+    setLiveNote(t("Looking for your match… The teams take about a minute the first time."));
     findLiveMatch()
       .then(applyLive)
       .catch((e) => setLiveNote(String(e instanceof Error ? e.message : e)))
@@ -421,10 +421,10 @@ function MasterPanel({
   const loadTyped = () => {
     const id = Number(typedMatch.trim());
     const account = savedAccount();
-    if (!Number.isInteger(id) || id <= 0) return setLiveNote(t("Enter the match number (numbers only)."));
-    if (!account) return setLiveNote(t("Set your Steam account ID in Settings first."));
+    if (!Number.isInteger(id) || id <= 0) return setLiveNote(t("Type the match number (digits only)."));
+    if (!account) return setLiveNote(t("Add your Steam account ID in Settings first."));
     setLiveBusy(true);
-    setLiveNote(t("Getting the teams of match {id}… about a minute.", { id }));
+    setLiveNote(t("Getting the teams of match {id}, about a minute…", { id }));
     api
       .matchTeams(id, account)
       .then(applyLive)
@@ -448,17 +448,17 @@ function MasterPanel({
       try {
         const c = await api.consoleMatch();
         if (stopped) return;
-        if (!c.found) return setLiveNote(`${t("Watching: the game's console log was not found.")} ${CONDEBUG_HELP}`);
-        if (!c.match_id) return setLiveNote(t("Watching the game's console log: no match in progress (checked {time}).", { time }));
+        if (!c.found) return setLiveNote(`${t("Watching, but the game's console log wasn't found.")} ${CONDEBUG_HELP}`);
+        if (!c.match_id) return setLiveNote(t("Watching. You're not in a match yet (checked at {time}).", { time }));
         if (c.match_id === liveId) return;
         const tried = tries.current;
         if (tried.match !== c.match_id) tries.current = { match: c.match_id, count: 0, next: 0 };
         if (tries.current.count >= LIVE_TRIES || Date.now() < tries.current.next) return;
         const account = c.account_id ? String(c.account_id) : savedAccount();
-        if (!account) return setLiveNote(t("Watching: the console log names no account. Set your Steam account ID in Settings."));
+        if (!account) return setLiveNote(t("Watching, but the console log doesn't say which account you're on. Add your Steam account ID in Settings."));
         pending.current = true;
         tries.current.count += 1;
-        setLiveNote(t("Match {id} started: getting the teams… about a minute.", { id: c.match_id }));
+        setLiveNote(t("Match {id} started. Getting the teams, about a minute…", { id: c.match_id }));
         try {
           const live = await api.matchTeams(c.match_id, account);
           if (!stopped) applyLive(live);
@@ -466,7 +466,7 @@ function MasterPanel({
           tries.current.next = Date.now() + LIVE_RETRY_MS;
           if (!stopped) {
             const left = LIVE_TRIES - tries.current.count;
-            setLiveNote(`${t("Match {id}:", { id: c.match_id })} ${String(e instanceof Error ? e.message : e)} ${left > 0 ? t("Trying again in two minutes.") : t("Use the button to try once more.")}`);
+            setLiveNote(`${t("Match {id}:", { id: c.match_id })} ${String(e instanceof Error ? e.message : e)} ${left > 0 ? t("Trying again in two minutes.") : t("Press the button to try once more.")}`);
           }
         } finally {
           pending.current = false;
@@ -502,7 +502,7 @@ function MasterPanel({
     <>
       <p className="muted">
         {t(
-          "Click a hero for the enemy team, right-click one for your team, mark the enemies in your lane and pick your role. Everyone else is taken to build what top players build. Your build is put together phase by phase by souls (lane to 6k, first rift to 15k, second rift to 25k, all boons to 40k), weighing for every item how many top players of your hero buy it then, what it adds to your own numbers, and what it answers on their team, less what your teammates already bring.",
+          "Click a hero to put them on the enemy team, right-click to put them on yours. Mark the enemies in your lane and pick your role. Everyone else is assumed to build like top players do. Your build comes together in phases by souls: lane up to 6k, first rift to 15k, second rift to 25k, all boons to 40k. For every item it looks at three things: how many top players of your hero buy it then, what it adds to you, and what it answers on their team. What your teammates already bring counts for less.",
         )}
       </p>
       <div className="enemy-grid">
@@ -590,10 +590,10 @@ function MasterPanel({
           <button disabled={busy} onClick={find}>
             {busy ? t("Working…") : t("Build for {hero}", { hero: me.name })}
           </button>
-          <button className="ghost" disabled={busy || liveBusy} onClick={loadLive} title={t("Fills both teams and your lane from the match you are playing now, read from the game's console log (-condebug)")}>
+          <button className="ghost" disabled={busy || liveBusy} onClick={loadLive} title={t("Fills in both teams and your lane from the match you're in right now, using the game's console log (-condebug)")}>
             {t("Load my live match")}
           </button>
-          <label className="check" title={t("While this screen is open, reads the game's console log every 20 seconds and builds for a new match as soon as its teams are in")}>
+          <label className="check" title={t("While this screen is open, looks for a new match every 20 seconds and makes your build as soon as the teams are known")}>
             <input type="checkbox" checked={watching} onChange={(e) => toggleWatch(e.target.checked)} />
             {t("Watch for my match")}
           </label>
@@ -603,7 +603,7 @@ function MasterPanel({
             value={typedMatch}
             onChange={(e) => setTypedMatch(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && loadTyped()}
-            title={t("The match number, when the console log is not there")}
+            title={t("The match number, if there's no console log")}
           />
           {liveNote && <span className="muted">{liveNote}</span>}
         </div>
@@ -633,7 +633,7 @@ function MasterPanel({
                   <small>{t("{from}–{to} souls", { from: fmt(phase.souls_from), to: fmt(phase.souls_to) })}</small>
                   {phase.sold.length > 0 && <small className="muted">{t("sells {items}", { items: phase.sold.join(", ") })}</small>}
                   {enemies.length > 0 && (
-                    <span className="fight-row" title={t("Open the combo with this build against the enemy's usual build at the same souls")}>
+                    <span className="fight-row" title={t("Try this build in the combo against the enemy's usual build at the same souls")}>
                       <small className="muted">{t("fight")}</small>
                       {[...lane, ...enemies.filter((id) => !lane.includes(id))].map((id) => {
                         const h = byId(id);
@@ -661,7 +661,7 @@ function MasterPanel({
                       <div
                         key={x.item}
                         className={"master-item " + x.category + (x.sold || x.upgraded ? " sold" : "") + (x.counter ? " counter" : "")}
-                        title={`${x.name} · ${t("{n} souls", { n: fmt(x.cost) })}${x.paid < x.cost ? ` ${t("({n} as an upgrade)", { n: fmt(x.paid) })}` : ""}\n\n${x.description}${x.notes.length ? "\n\n" + x.notes.join("\n") : ""}`}
+                        title={`${x.name} · ${t("{n} souls", { n: fmt(x.cost) })}${x.paid < x.cost ? ` ${t("({n} if you upgrade)", { n: fmt(x.paid) })}` : ""}\n\n${x.description}${x.notes.length ? "\n\n" + x.notes.join("\n") : ""}`}
                       >
                         <img src={x.icon} alt="" loading="lazy" />
                         <div>
@@ -684,7 +684,7 @@ function MasterPanel({
                           <span className="master-why">
                             {x.popular_pct >= 0.5 && <i className="why-pop">{t("{n}% of top players", { n: fmt(x.popular_pct, 0) })}</i>}
                             {Math.abs(x.win_pp) >= 1 && (
-                              <i className={x.win_pp > 0 ? "why-win" : "why-lose"} title={t("Top players win {n}% of the matches in which they buy it at this point", { n: fmt(x.win_pct, 0) })}>
+                              <i className={x.win_pp > 0 ? "why-win" : "why-lose"} title={t("When top players buy it at this point, they win {n}% of those matches", { n: fmt(x.win_pct, 0) })}>
                                 {t("{sign}{n} pts wins", { sign: x.win_pp > 0 ? "+" : "−", n: fmt(Math.abs(x.win_pp), 0) })}
                               </i>
                             )}
@@ -702,16 +702,16 @@ function MasterPanel({
                 </div>
                 {phase.considered.length > 0 && (
                   <details className="considered" open>
-                    <summary>{t("Why not something else? The best items not bought here")}</summary>
+                    <summary>{t("Why not something else? The best items you don't buy here")}</summary>
                     <table className="match-table compare">
                       <thead>
                         <tr>
                           <th className="left">{t("Item")}</th>
-                          <th title={t("The item's score: popularity, own numbers and the answer to their team, weighed by the role")}>{t("Score")}</th>
-                          <th title={t("Share of your hero's top players who buy it at this point")}>{t("Top players")}</th>
-                          <th title={t("Win rate when bought at this point, against everything bought at this point (points, shrunk for small samples)")}>{t("Wins")}</th>
-                          <th title={t("What it adds to your own damage in a team fight: an ability that hits an area counts for every enemy it hits, so range and radius items count")}>{t("Own numbers")}</th>
-                          <th title={t("Its answer to the enemy team, against the best answer at this point")}>{t("Answer")}</th>
+                          <th title={t("How good the item is here: how popular it is, what it adds to you and what it answers on their team, weighed by your role")}>{t("Score")}</th>
+                          <th title={t("How many of your hero's top players buy it at this point")}>{t("Top players")}</th>
+                          <th title={t("How much more often they win with it than with everything else bought at this point, in points. With few matches it counts for less")}>{t("Wins")}</th>
+                          <th title={t("What it adds to your own damage in a team fight. An area ability counts once for every enemy it hits, so range and radius items help too")}>{t("Your numbers")}</th>
+                          <th title={t("How well it answers the enemy team, next to the best answer at this point")}>{t("Answer")}</th>
                           <th className="left">{t("Why")}</th>
                         </tr>
                       </thead>
@@ -734,7 +734,7 @@ function MasterPanel({
                             <td>{fmt(c.counter_pct, 0)}%</td>
                             <td className="left other-what">
                               <span className={"verdict" + (c.left_out ? " hard" : "")}>{c.verdict}.</span>
-                              {c.jobs.length > 0 && <small>{t("Answers: {jobs}", { jobs: c.jobs.map((j) => j.toLocaleLowerCase(LOCALE)).join(", ") })}</small>}
+                              {c.jobs.length > 0 && <small>{t("Good against: {jobs}", { jobs: c.jobs.map((j) => j.toLocaleLowerCase(LOCALE)).join(", ") })}</small>}
                             </td>
                           </tr>
                         ))}
@@ -762,7 +762,7 @@ function MasterPanel({
 
 
           <div className="group">
-            <h3>{t("Hero by hero")}</h3>
+            <h3>{t("One hero at a time")}</h3>
             {report.plan.team.map((line) => (
               <p key={line} className="muted team-note">
                 {line}.
@@ -805,7 +805,7 @@ function MasterPanel({
                             ))}
                           </ul>
                         ) : (
-                          <span className="muted">{t("Nothing above; see the other counter items")}</span>
+                          <span className="muted">{t("Nothing above. Look at the other counter items")}</span>
                         )}
                       </td>
                     </tr>
@@ -817,20 +817,20 @@ function MasterPanel({
 
 
           <details className="counter-details">
-            <summary>{t("The enemy team and every option, job by job")}</summary>
+            <summary>{t("The enemy team and all your options, job by job")}</summary>
           <div className="group">
             <h3>{t("The enemy team")}</h3>
             <p className="muted">
-              {t("Read from their kits and from what they build in {rank} lobbies over the last {days} days.", { rank: report.rank, days: report.days })}
+              {t("From their abilities and what they've built in {rank} lobbies over the last {days} days.", { rank: report.rank, days: report.days })}
               {report.plan.own_escape.length > 0 &&
-                ` ${t("{hero} can get out of trouble with {abilities}, so answers to crowd control count for less.", { hero: me.name, abilities: report.plan.own_escape.join(", ") })}`}
+                ` ${t("You can already get out of trouble with {abilities} on {hero}, so answers to crowd control count for less.", { hero: me.name, abilities: report.plan.own_escape.join(", ") })}`}
             </p>
             <table className="match-table compare enemy-table">
               <thead>
                 <tr>
                   <th className="left">{t("Hero")}</th>
                   <th className="left">{t("Usual build")}</th>
-                  <th title={t("Share of its damage in a fight that is gun and spirit damage, worked out by the calculator with its usual build late in the match")}>{t("Gun / spirit")}</th>
+                  <th title={t("How its damage splits between gun and spirit in a fight, with its usual build late in the match")}>{t("Gun / spirit")}</th>
                   <th className="left">{t("Heals with")}</th>
                   <th className="left">{t("Moves with")}</th>
                   <th className="left">{t("Locks down with")}</th>

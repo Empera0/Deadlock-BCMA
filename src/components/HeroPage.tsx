@@ -128,9 +128,9 @@ export default function HeroPage({
       {!page && !error && <p className="muted">{t("Working…")}</p>}
       {page && (
         <div className="hero-page-grid">
-          <Matchups title={t("Strong against")} help={t("Its win rate against each hero, best first beyond what the two heroes' own win rates make expected")} rows={page.against.slice(0, SHOWN)} byId={byId} />
-          <Matchups title={t("Weak against")} help={t("Its win rate against each hero, worst first beyond what the two heroes' own win rates make expected")} rows={worst} byId={byId} />
-          <Matchups title={t("Best teammates")} help={t("The win rate of the two together, best first beyond what their own win rates make expected")} rows={page.with.slice(0, SHOWN)} byId={byId} />
+          <Matchups title={t("Strong against")} help={t("Its win rate against each hero. First come the ones it beats more than the two heroes' own win rates would suggest")} rows={page.against.slice(0, SHOWN)} byId={byId} />
+          <Matchups title={t("Weak against")} help={t("Its win rate against each hero. First come the ones it loses to more than the two heroes' own win rates would suggest")} rows={worst} byId={byId} />
+          <Matchups title={t("Best teammates")} help={t("The win rate of the two together. First come the pairs that do better than their own win rates would suggest")} rows={page.with.slice(0, SHOWN)} byId={byId} />
         </div>
       )}
       <HeroGuide hero={hero} situational={build?.build.situational ?? []} />

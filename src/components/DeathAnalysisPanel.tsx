@@ -16,7 +16,7 @@ function FixChip({ fix, count, killer }: { fix: DeathFix; count?: number; killer
   return (
     <span
       className={"death-fix" + (fix.owned ? " owned" : "") + (fix.wins_duel ? " wins" : "")}
-      title={t(fix.wins_duel ? "With it: alive {n}s longer, and your fight kills {hero} in {time} — first" : "With it: alive {n}s longer, and your fight kills {hero} in {time}", {
+      title={t(fix.wins_duel ? "With it you live {n}s longer, and going all in you kill {hero} in {time}, first" : "With it you live {n}s longer, and going all in you kill {hero} in {time}", {
         n: fmt(fix.seconds_gained, 1),
         hero: killer ?? t("the killer"),
         time: secs(fix.my_time_to_kill),
@@ -29,7 +29,7 @@ function FixChip({ fix, count, killer }: { fix: DeathFix; count?: number; killer
           {fix.owned ? t("owned") : t("{n} souls", { n: fmt(fix.cost) })}
           {fix.replaces ? ` · ${t("in place of {item}", { item: fix.replaces })}` : ""}
           {count !== undefined ? ` · ${tn(count, "{n} death", "{n} deaths")}` : ` · ${effect}`}
-          {count === undefined && fix.wins_duel ? ` · ${t("wins the duel")}` : ""}
+          {count === undefined && fix.wins_duel ? ` · ${t("turns the duel")}` : ""}
         </small>
       </span>
     </span>
@@ -55,7 +55,7 @@ export default function DeathAnalysisPanel({ matchId, slot, hero }: { matchId: n
     return (
       <div className="death-analysis">
         <button disabled={busy} onClick={run}>
-          {busy ? t("Studying the deaths…") : t("Why did {hero} die?", { hero })}
+          {busy ? t("Looking at the deaths…") : t("Why did {hero} die?", { hero })}
         </button>
         <ErrorNote error={error} onRetry={run} />
       </div>
@@ -102,14 +102,14 @@ export default function DeathAnalysisPanel({ matchId, slot, hero }: { matchId: n
               </table>
             </div>
             <div>
-              <h4>{t("The killer's full fight")}</h4>
+              <h4>{t("If the killer goes all in")}</h4>
               <div className="muted">
                 <b>{t("The duel:")}</b>{" "}
-                {t("{hero} kills you in {a}; you kill {hero} in {b}.", { hero: d.killer_hero, a: secs(d.their_time_to_kill), b: secs(d.my_time_to_kill) })}
+                {t("{hero} kills you in {a}. You kill {hero} in {b}.", { hero: d.killer_hero, a: secs(d.their_time_to_kill), b: secs(d.my_time_to_kill) })}
               </div>
               <div className="muted">
                 {t(
-                  "Every ability and active item once and eight seconds of shooting: {a} damage against your {b} health, {c} of it gun damage. The game recorded {n}s from the first hit to the death.",
+                  "Every ability and active item once, plus eight seconds of shooting: {a} damage against your {b} health, {c} of it from the gun. In the match it took {n}s from the first hit to the death.",
                   { a: fmt(d.fight_damage, 0), b: fmt(d.my_health, 0), c: pct(d.fight_bullet_share), n: fmt(d.time_to_kill, 1) },
                 )}
               </div>
@@ -131,7 +131,7 @@ export default function DeathAnalysisPanel({ matchId, slot, hero }: { matchId: n
         </details>
       ))}
       <p className="muted">
-        {t("The fight is the killer alone, with the builds both of you had at the time; the damage taken is everything that hit you in the match data's three-minute interval around the death. The duel is both full fights, theirs on you and yours on them, with the builds of the time; past the fights' end their pace is carried on. Items up to 1,600 souls in the lane, 3,200 until 20 minutes and 6,400 after are tried on both sides: the ones that turn the duel come first, then the ones that change it most. An item that only keeps you alive under two seconds longer is not listed. With every slot taken, an item comes in place of the cheapest one you held, which is sold for it.")}
+        {t("The fight is the killer alone, with the builds you both had at the time. Damage taken is everything that hit you in the match data's three-minute window around the death. In the duel you both go all in, and once that's spent the same pace goes on. Items are tried on both sides: up to 1,600 souls in the lane, 3,200 until 20 minutes and 6,400 after. The ones that turn the duel come first, then the ones that change it the most. An item that keeps you alive for less than two seconds longer isn't listed. If your slots were full, the item takes the place of the cheapest one you had, which is sold for it.")}
       </p>
     </div>
   );
@@ -174,7 +174,7 @@ export function DeathTrendView({ trend, onOpen }: { trend: DeathTrend; onOpen: (
           <h4>{t("What would have helped most often")}</h4>
           <div className="death-fixes">
             {trend.fixes.map(([f, deaths, matches]) => (
-              <span key={f.item} className="death-fix" title={t("Helped in {d} deaths over {m} matches", { d: deaths, m: matches })}>
+              <span key={f.item} className="death-fix" title={t("Would have helped in {d} deaths over {m} matches", { d: deaths, m: matches })}>
                 <img src={f.icon} alt="" loading="lazy" />
                 <span>
                   {f.name}
@@ -196,7 +196,7 @@ export function DeathTrendView({ trend, onOpen }: { trend: DeathTrend; onOpen: (
         ))}
       </div>
       <p className="muted">
-        {t("Each death is studied as in a match's Deaths section: the killer's full fight against the builds of the time, and the vitality items that would have kept you alive or slowed the kill. Open a match to see its deaths one by one.")}
+        {t("Each death is studied the way a match's Deaths section does it: what the killer can do going all in with the builds of the time, and which vitality items would have kept you alive or slowed them down. Open a match to see its deaths one by one.")}
       </p>
     </div>
   );

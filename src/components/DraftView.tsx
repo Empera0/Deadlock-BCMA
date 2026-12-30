@@ -50,7 +50,7 @@ function FitTable({ fits, byId, placed, onAdd }: { fits: DraftFocus[]; byId: Map
                 <small>{f.ally ? t("with") : t("against")}</small>
               </th>
             ))}
-            <th title={t("Win rate points beyond what the heroes' own win rates make expected, added up")}>{t("Fit")}</th>
+            <th title={t("Win rate points above what the heroes' own win rates would suggest, added up")}>{t("Fit")}</th>
           </tr>
         </thead>
         <tbody>
@@ -60,7 +60,7 @@ function FitTable({ fits, byId, placed, onAdd }: { fits: DraftFocus[]; byId: Map
             return (
               <tr key={r.id} className={r.ally ? "ally" : ""}>
                 <td>
-                  <button className="ghost small" disabled={used} onClick={() => onAdd(r.id)} title={used ? h.name : t("Add {name} to the side you are adding to", { name: h.name })}>
+                  <button className="ghost small" disabled={used} onClick={() => onAdd(r.id)} title={used ? h.name : t("Add {name} to the side you're adding to", { name: h.name })}>
                     <img src={h.icon} alt="" />
                     {h.name}
                   </button>
@@ -109,7 +109,7 @@ function PickRow({ pick, rank, onPlan }: { pick: DraftPick; rank: number; onPlan
         <div className="draft-pick-head">
           <strong>{pick.name}</strong>
           <span className="muted">{t(pick.hero_type)}</span>
-          <b className={pick.edge >= 0 ? "good" : "bad"} title={t("Win rate points the pick adds to your team's chance")}>
+          <b className={pick.edge >= 0 ? "good" : "bad"} title={t("How many win rate points the pick adds to your team's chances")}>
             {t("{n} pts", { n: signed(pick.edge, 2) })}
           </b>
           {pick.team_rate !== null && <span className="muted">{t("team {n}%", { n: fmt(pick.team_rate, 1) })}</span>}
@@ -239,23 +239,23 @@ export default function DraftView({ heroes, onPlan }: { heroes: Hero[]; onPlan: 
     <div className="draft-view lobby">
       <div className="lobby-bar">
         <RankRange inline />
-        <span className="pill muted" title={t("Your own record on each hero comes from this account. Set it in Settings.")}>
-          {account.trim() ? t("Your account: {id}", { id: account.trim() }) : t("No account set: add it in Settings for your own record")}
+        <span className="pill muted" title={t("Your own record on each hero comes from this account. You can change it in Settings.")}>
+          {account.trim() ? t("Your account: {id}", { id: account.trim() }) : t("No account yet. Add it in Settings to count your own record")}
         </span>
         {liveNote && <span className="muted">{liveNote}</span>}
         {busy && <span className="muted">{t("Working…")}</span>}
         <span className="spacer" />
         <button onClick={() => (setTeams({ allies: [], enemies: [], banned: [] }), setLane([]))}>{t("Clear")}</button>
         <button
-          title={t("Fills both teams and your lane from the match you are playing now, read from the game's console log (-condebug)")}
+          title={t("Fills in both teams and your lane from the match you're in right now, using the game's console log (-condebug)")}
           onClick={() => {
-            setLiveNote(t("Looking for your match… the teams take about a minute the first time."));
+            setLiveNote(t("Looking for your match… The teams take about a minute the first time."));
             findLiveMatch()
               .then((live) => {
                 setLive(live);
                 setTeams({ allies: live.allies, enemies: live.enemies, banned: [] });
                 setLane(live.lane);
-                setLiveNote(t("Match {id}: both teams loaded.", { id: live.match_id }));
+                setLiveNote(t("Match {id} loaded: both teams.", { id: live.match_id }));
               })
               .catch((e) => setLiveNote(String(e)));
           }}
@@ -331,13 +331,13 @@ export default function DraftView({ heroes, onPlan }: { heroes: Hero[]; onPlan: 
               ))}
             </div>
             <div className="group">
-              <h3>{t("Fit with the placed heroes")}</h3>
+              <h3>{t("Fit with the heroes you've added")}</h3>
               {report.fits.length === 0 ? (
-                <p className="muted">{t("Add heroes to either team: this table then shows how every other hero has done beside your allies and against the enemies.")}</p>
+                <p className="muted">{t("Add heroes to either team, and this table shows how every other hero does next to your allies and against the enemies.")}</p>
               ) : (
                 <>
                   <p className="muted">
-                    {t("Each column is a placed hero: beside an ally, the win rate of the two together; against an enemy, the row hero's win rate into it. Green and red mark what the heroes' own win rates do not explain. Click a hero to add it.")}
+                    {t("Each column is a hero you've added. For an ally it's the win rate of the two together, for an enemy it's the row hero's win rate against it. Green and red are what the heroes' own win rates don't explain. Click a hero to add it.")}
                   </p>
                   <FitTable fits={report.fits} byId={byId} placed={placed} onAdd={add} />
                 </>
@@ -376,7 +376,7 @@ export default function DraftView({ heroes, onPlan }: { heroes: Hero[]; onPlan: 
           </div>
 
           <p className="muted lobby-note">
-            {t("Win rates from the last 30 days of matches in the chosen ranks, from everyone who played them; your own record, only when an account is set, from your last 90 days. A pick counts its own win rate and its matchups against every enemy (and, in your lane, its lane results), weighted as fitted on 8,700 Ascendant+ matches: with these weights, drafts given 45% won 45% and drafts given 55% won 56%. Pairs of allies did not predict wins and are not counted in the picks; the fit table shows them apart. A draft moves a match by a few points at most.")}
+            {t("Win rates come from the last 30 days of matches in the ranks you chose. If your account is set, your own record comes from your last 90 days. A pick counts its own win rate and its matchup against every enemy, plus its lane results against the ones in your lane. The weights were fitted on 8,700 Ascendant+ matches: drafts given 45% won 45%, and drafts given 55% won 56%. Pairs of allies didn't predict wins, so picks leave them out and the fit table shows them on their own. A draft moves a match by a few points at most.")}
           </p>
         </>
       )}

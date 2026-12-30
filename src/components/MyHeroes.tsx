@@ -78,9 +78,9 @@ export default function MyHeroes({ badge, maxBadge, onOpen }: { badge: number; m
         <>
           <p className="muted">
             {report.badge >= 10
-              ? t("Your rank: {rank}. Each hero beside the average {tier} player on it, over the last 30 days; your numbers are from all your matches on it.", { rank: rankName(report.badge), tier: range(report) })
-              : t("No rank yet: each hero beside the average player of the ranks chosen above ({tier}), over the last 30 days; your numbers are from all your matches on it.", { tier: range(report) })}{" "}
-            {t("Green is better than the average, red worse; the small number is the difference per match.")}
+              ? t("Your rank is {rank}. Each hero is next to the average {tier} player on it over the last 30 days. Your numbers come from all your matches on the hero.", { rank: rankName(report.badge), tier: range(report) })
+              : t("You have no rank yet, so each hero is next to the average player of the ranks chosen above ({tier}) over the last 30 days. Your numbers come from all your matches on the hero.", { tier: range(report) })}{" "}
+            {t("Green is better than the average, red is worse. The small number is the difference per match.")}
           </p>
           {report.heroes.length === 0 && <p className="muted">{t("No matches found for this account.")}</p>}
           {report.heroes.length > 0 && <MasteryTable heroes={report.heroes} onOpen={onOpen} />}

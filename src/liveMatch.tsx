@@ -72,7 +72,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         cur.tried = Date.now();
         const account = c.account_id ? String(c.account_id) : savedAccount();
         if (!account) {
-          setState((s) => ({ ...s, error: "The console log names no account: set your Steam account ID in Settings." }));
+          setState((s) => ({ ...s, error: "The console log doesn't say which account you're on. Add your Steam account ID in Settings." }));
           return;
         }
         try {
@@ -81,7 +81,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           const full = live.players.length >= FULL_MATCH;
           cur.done = full;
           const lanePending = cur.laneRead !== true;
-          setState((s) => ({ ...s, phase: "ready", live, error: full ? "" : "Not every player was in yet; asking again shortly." }));
+          setState((s) => ({ ...s, phase: "ready", live, error: full ? "" : "Not everyone was in yet. Trying again shortly." }));
           // On its own: the first note on a hero downloads a few matches, and nothing else waits for it.
           if (!cur.noteRead) {
             cur.noteRead = true;

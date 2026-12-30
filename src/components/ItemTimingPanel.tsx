@@ -26,9 +26,9 @@ export default function ItemTimingPanel({ matchId, slot, hero }: { matchId: numb
 
   return (
     <div className="group">
-      <h3>{t("Against top players")}</h3>
+      <h3>{t("Next to top players")}</h3>
       <ErrorNote error={error} onRetry={() => setAttempt((a) => a + 1)} />
-      {!report && !error && <div className="muted">{t("Reading when top {hero} players buy each item…", { hero })}</div>}
+      {!report && !error && <div className="muted">{t("Looking at when top {hero} players buy each item…", { hero })}</div>}
       {report && (
         <>
           <div className="insight">
@@ -42,7 +42,7 @@ export default function ItemTimingPanel({ matchId, slot, hero }: { matchId: numb
                 <th>{t("Top players")}</th>
                 <th>{t("Most of them")}</th>
                 <th>{t("Off by")}</th>
-                <th title={t("How much more often top players who bought it around your minute won than all who bought it")}>{t("Wins then")}</th>
+                <th title={t("How much more often top players won when they bought it around your minute, next to everyone who bought it")}>{t("Wins then")}</th>
               </tr>
             </thead>
             <tbody>
@@ -61,8 +61,8 @@ export default function ItemTimingPanel({ matchId, slot, hero }: { matchId: numb
                   <td className={"timing-" + (TONE[i.tone] ?? "info")}>
                     {Math.abs(i.minutes_off) < 0.5 ? "–" : t("{sign}{n} min", { sign: i.minutes_off > 0 ? "+" : "−", n: fmt(Math.abs(i.minutes_off), 0) })} · {t(i.tone)}
                     {i.shift_min >= 0.5 && (
-                      <small className="muted shifted" title={t("Souls that went to items bought ahead of when top players buy them, at your income then")}>
-                        {t("{n} min of it: {items} bought first", { n: fmt(i.shift_min, 1), items: i.shifted_by.join(", ") })}
+                      <small className="muted shifted" title={t("Souls that went to items you bought earlier than top players do, at what you were earning then")}>
+                        {t("{n} min of it because {items} came first", { n: fmt(i.shift_min, 1), items: i.shifted_by.join(", ") })}
                       </small>
                     )}
                   </td>
@@ -75,7 +75,7 @@ export default function ItemTimingPanel({ matchId, slot, hero }: { matchId: numb
           </table>
           {report.missing.length > 0 && (
             <div className="death-fixes">
-              <span className="muted">{t("Most top players buy, you did not:")}</span>
+              <span className="muted">{t("Most top players buy these, you didn't:")}</span>
               {report.missing.map((m) => (
                 <span key={m.item} className="death-fix">
                   <img src={m.icon} alt="" loading="lazy" />
@@ -90,7 +90,7 @@ export default function ItemTimingPanel({ matchId, slot, hero }: { matchId: numb
             </div>
           )}
           <p className="muted">
-            {t("Top players are those of the last 14 days at Ascendant and above. The minute they buy each item is the median of their purchases; most of them buy it between the two times shown. Early is before the first quarter of them, late after the last quarter. An item bought ahead of when top players buy it (a counter rushed early) takes the souls of the items that usually come before it: that delay is worked out from your own soul income at the time, shown under the item, and taken out before it is called late. Wins then compares those who bought it within two minutes of your purchase with everyone who bought it; it follows how the match was going as much as the item.")}
+            {t("Top players here are Ascendant and above over the last 14 days. The minute shown is the middle one of their purchases, and most of them buy the item between the two times shown. Early means before the first quarter of them, late means after the last quarter. If you buy something ahead of its time (a counter you rushed, say), it takes the souls of the items that usually come first. That delay is worked out from your own income at the time, shown under the item, and taken out before anything is called late. Wins then compares people who bought it within two minutes of you with everyone who bought it. It says as much about how the match was going as about the item.")}
           </p>
         </>
       )}

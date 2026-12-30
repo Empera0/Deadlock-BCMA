@@ -75,7 +75,7 @@ function FightTeam({ side, players }: { side: FightSide; players: Map<number, Ma
   return (
     <span className="fight-team">
       {side.present.map((slot) => icon(slot, side.deaths.includes(slot) ? "died" : "", side.deaths.includes(slot) ? t("in the fight, died") : t("in the fight")))}
-      {side.absent.map((a) => icon(a.slot, a.missed ? "away missed" : "away", `${t("{doing}, {n} m away", { doing: a.doing, n: fmt(a.distance, 0) })}${a.missed ? ` — ${t("the team needed the numbers")}` : ""}`))}
+      {side.absent.map((a) => icon(a.slot, a.missed ? "away missed" : "away", `${t("{doing}, {n} m away", { doing: a.doing, n: fmt(a.distance, 0) })}${a.missed ? ` — ${t("the team needed everyone")}` : ""}`))}
       {side.dead.map((slot) => icon(slot, "dead", t("dead when the fight started")))}
     </span>
   );
@@ -158,7 +158,7 @@ function Lessons({ report, slot, onOpen }: { report: MatchReport; slot: number; 
               <b>{l.title}</b>
               <p>{l.detail}</p>
               <small className="muted">
-                {t("Cost {n} points of the score", { n: fmt(l.points, 1) })} ·{" "}
+                {t("Cost {n} points", { n: fmt(l.points, 1) })} ·{" "}
                 <button className="link" onClick={() => onOpen(slot, l.section)}>
                   {t("Show")}
                 </button>
@@ -181,7 +181,7 @@ function MatchPicture({ report, slot }: { report: MatchReport; slot: number }) {
       const blob = await matchCard(report, slot);
       try {
         await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-        setNote(t("Match picture copied: paste it in a chat"));
+        setNote(t("Match picture copied. Paste it into any chat"));
       } catch {
         const a = document.createElement("a");
         a.href = URL.createObjectURL(blob);
@@ -195,7 +195,7 @@ function MatchPicture({ report, slot }: { report: MatchReport; slot: number }) {
   };
   return (
     <span className="match-picture">
-      <button className="ghost small" onClick={copy} title={t("Copy {hero}'s match as a picture: result, numbers, items and the three lessons", { hero })}>
+      <button className="ghost small" onClick={copy} title={t("Copy {hero}'s match as a picture: the result, numbers, items and the three lessons", { hero })}>
         {t("Picture")}
       </button>
       {note && <small className="muted">{note}</small>}
@@ -207,11 +207,18 @@ function MatchPicture({ report, slot }: { report: MatchReport; slot: number }) {
 const rankImage = (badge: number) => `https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank${String(Math.floor(badge / 10)).padStart(2, "0")}_lg.webp`;
 
 /** A player's rank: the one the match records, or else their current one, marked as such. */
+/** What a trip to another lane led to: "2 enemies died there, 1 to Haze. Haze died." */
+function roamResult(r: MatchPlayer["roams"][number], hero: string): string {
+  const deaths = r.enemy_deaths > 0 ? tn(r.enemy_deaths, "{n} enemy died there", "{n} enemies died there") : t("No enemy died there");
+  const own = r.kills > 0 ? `, ${t("{k} to {hero}", { k: r.kills, hero })}` : "";
+  return `${deaths}${own}.${r.died ? ` ${t("{hero} died", { hero })}.` : ""}`;
+}
+
 function RankChip({ player }: { player: MatchPlayer }) {
   if (player.badge <= 0 || !rankName(player.badge)) return null;
   const now = player.badge_from === "now";
   return (
-    <span className={"rank-chip" + (now ? " now" : "")} title={now ? t("The player's current rank: the match does not record ranks, so it may differ from their rank at the time.") : t("The player's rank in this match.")}>
+    <span className={"rank-chip" + (now ? " now" : "")} title={now ? t("The player's rank now. This match doesn't record ranks, so they may have been a different rank at the time.") : t("The player's rank in this match.")}>
       <img src={rankImage(player.badge)} alt="" loading="lazy" />
       {rankName(player.badge)}
       {now && <small>{t("now")}</small>}
@@ -309,12 +316,12 @@ function PlayerDetail({
         <div className="open-against">
           <button onClick={() => onOpenBuild(player.build)}>{t("Open final build in the builder")}</button>
           <button
-            title={t("Opens the master builder with this match's teams and lane, and sets this player's purchases next to the build it suggests")}
+            title={t("Opens the master builder with this match's teams and lane, and puts what this player bought next to what it suggests")}
             onClick={() => onOpenMaster(masterPreset(report, player))}
           >
             {t("Compare with the master builder")}
           </button>
-          <span title={t("Opens the final build with that enemy's final health and resists as the target, so the builder shows what the build does to them")}>
+          <span title={t("Opens the final build with that enemy as the target, at their final health and resists, so you can see what the build does to them")}>
             <small>{t("against")}</small>
             {report.players
               .filter((o) => o.team !== player.team)
@@ -358,7 +365,7 @@ function PlayerDetail({
           <span>{t("Damage taken")}</span>
           <b>{fmt(player.damage_taken, 0)}</b>
         </div>
-        <div title={t("Healing kept for oneself / healing and barriers given to teammates")}>
+        <div title={t("Healing on themselves / healing and barriers given to teammates")}>
           <span>{t("Healing: self / teammates")}</span>
           <b>
             {fmt(player.self_healing, 0)} / {fmt(player.teammate_support, 0)}
@@ -378,31 +385,31 @@ function PlayerDetail({
             {player.last_hits} / {player.denies}
           </b>
         </div>
-        <div title={t("Team fights joined out of those the player was alive for")}>
+        <div title={t("How many of the team fights they were alive for they joined")}>
           <span>{t("Team fights joined")}</span>
           <b>
             {player.fights_joined} / {player.fights_possible}
           </b>
         </div>
-        <div title={t("Team fights the player stayed away from while most of the enemy team was there and the own team did not have the numbers")}>
-          <span>{t("Fights left to the team")}</span>
+        <div title={t("Team fights they stayed away from while most of the enemy team was there and their own team was short")}>
+          <span>{t("Fights the team had to take without them")}</span>
           <b className={player.fights_missed > 0 ? "warn" : ""}>{player.fights_missed}</b>
         </div>
         <div title={player.objectives_taken.map((o) => `${clock(o.time)} ${o.name}`).join("\n") || t("None")}>
           <span>{t("Objectives taken")}</span>
           <b>{player.objectives_taken.length}</b>
         </div>
-        <div title={t("Team fights the player was in that their team won (lost fewer players) and lost; even fights are left out")}>
+        <div title={t("Team fights they were in that their team won (lost fewer players) or lost. Even fights don't count")}>
           <span>{t("Fights won / lost when there")}</span>
           <b>
             {player.fights_won} / {player.fights_lost}
           </b>
         </div>
-        <div title={t("Team fights in which the player was the first of anyone to die")}>
+        <div title={t("Team fights where they were the first of anyone to die")}>
           <span>{t("Died first in a team fight")}</span>
           <b className={player.first_deaths >= 3 ? "warn" : ""}>{player.first_deaths}</b>
         </div>
-        <div title={t("Late-game team fights the player was alive for but not in, whatever they were doing instead")}>
+        <div title={t("Late-game team fights they were alive for but didn't join, whatever they were doing")}>
           <span>{t("Late-game fights skipped")}</span>
           <b className={player.late_fights_skipped > 0 ? "warn" : ""}>{player.late_fights_skipped}</b>
         </div>
@@ -430,11 +437,11 @@ function PlayerDetail({
             <span>{t("Trooper last hits taken")}</span>
             <b>{fmt(player.last_hit_pct, 0)}%</b>
           </div>
-          <div title={t("Souls held without spending them, averaged over the whole match")}>
+          <div title={t("Souls they sat on instead of spending, on average over the match")}>
             <span>{t("Average unspent souls")}</span>
             <b>{fmt(player.avg_unspent_souls, 0)}</b>
           </div>
-          <div title={t("Ability points held without spending them, averaged over the whole match")}>
+          <div title={t("Ability points they sat on instead of spending, on average over the match")}>
             <span>{t("Average unspent ability points")}</span>
             <b>{fmt(player.avg_unspent_ap, 1)}</b>
           </div>
@@ -450,7 +457,7 @@ function PlayerDetail({
           </div>
         </div>
         <div className="tiles">
-          <div title={t("Hero damage dealt to the lane opponents and taken from them up to 9:00")}>
+          <div title={t("Damage they dealt to their lane opponents and took from them up to 9:00")}>
             <span>{t("Lane damage dealt / taken")}</span>
             <b>
               {fmt(player.lane_damage_dealt, 0)} / {fmt(player.lane_damage_taken, 0)}{" "}
@@ -459,7 +466,7 @@ function PlayerDetail({
               </small>
             </b>
           </div>
-          <div title={t("Kills on the lane opponents and deaths to them up to 9:00")}>
+          <div title={t("Kills on their lane opponents and deaths to them up to 9:00")}>
             <span>{t("Against the lane opponents: K / D")}</span>
             <b>
               {player.lane_kills_on} / {player.lane_deaths_to}
@@ -470,7 +477,7 @@ function PlayerDetail({
               player.roams
                 .map(
                   (r) =>
-                    `${clock(r.start)} ${t("to {where} for {n}s: {d} enemy death(s), {k} kill(s)", { where: r.name, n: r.seconds, d: r.enemy_deaths, k: r.kills })}${r.died ? `, ${t("died")}` : ""}`,
+                    `${clock(r.start)} · ${t("roamed to {where} for {n}s", { where: r.name, n: r.seconds })}. ${roamResult(r, player.hero_name)}`,
                 )
                 .join("\n") || t("Stayed in the lane")
             }
@@ -478,10 +485,10 @@ function PlayerDetail({
             <span>{t("Roams in the laning phase")}</span>
             <b>
               {player.roams.length}{" "}
-              {player.roams.length > 0 && <small>{t("{n} with an enemy death", { n: player.roams.filter((r) => r.enemy_deaths > 0).length })}</small>}
+              {player.roams.length > 0 && <small>{t("an enemy died in {n}", { n: player.roams.filter((r) => r.enemy_deaths > 0).length })}</small>}
             </b>
           </div>
-          <div title={t("Team fights won by two or more players that the team took nothing from, after which this player went to neutral camps")}>
+          <div title={t("Team fights won by two or more players that led to nothing, after which this player went to neutral camps")}>
             <span>{t("Won a fight, then farmed")}</span>
             <b className={player.wins_farmed > 0 ? "warn" : ""}>{player.wins_farmed}</b>
           </div>
@@ -492,8 +499,7 @@ function PlayerDetail({
               {clock(r.start)} · {t("roamed to {where} for {n}s", { where: r.name, n: r.seconds })}
             </strong>
             <span>
-              {r.enemy_deaths > 0 ? t("{n} enemy death(s) there, {k} by {hero}", { n: r.enemy_deaths, k: r.kills, hero: player.hero_name }) : t("No enemy died there")}
-              {r.died ? `; ${t("{hero} died", { hero: player.hero_name })}` : ""}.
+              {roamResult(r, player.hero_name)}
             </span>
           </div>
         ))}
@@ -522,10 +528,10 @@ function PlayerDetail({
 
       {player.item_reasons.length > 0 && (
         <div className="group">
-          <h3>{t("Whom the items were bought against")}</h3>
+          <h3>{t("Who the items were bought against")}</h3>
           <div className="muted">
             {t(
-              "Every item that answers enemies (a resist, a fire rate slow, healing reduction, resist reduction, an answer to an ability), held against the enemies at the moment it was bought. Up to 12:00 that is the lane{who}, with all the damage they had dealt so far; after that the whole enemy team, with the damage of the minutes before. Green: the item fit what the enemies were doing. Red: it did not.",
+              "Every item that answers enemies (a resist, a fire rate slow, healing reduction, resist reduction, an answer to an ability), judged by what the enemies were doing when it was bought. Up to 12:00 that means the lane{who} and all the damage they had dealt so far. After that it's the whole enemy team and the damage of the minutes before. Green means it fit, red means it didn't.",
               {
                 who:
                   player.lane_opponents.length > 0
@@ -569,7 +575,7 @@ function PlayerDetail({
           <h3>{t("Build timing")}</h3>
           <div className="muted">
             {t(
-              'When the match started calling for an item and when it came. The lane is held against the lane opponents only (rows marked Lane, up to 12:00); everything after it against the whole enemy team, with the damage dealt from the end of the lane on. Within 4 minutes is on time (green), 10 minutes or more, or never, is late (red). The first big items are held against the median of all twelve players. The Score column is what the entry adds to "Items bought against the enemy team" in the ranking: 1 on time, 0.6 a little late, 0.3 very late, 0 never; a dash means it does not count (a teammate covered it, or it is not an answer to the enemy).',
+              "When the match started calling for an item and when it came. The lane (rows marked Lane, up to 12:00) is judged against the lane opponents only. Everything after it is judged against the whole enemy team and the damage dealt since the lane ended. Within 4 minutes is on time (green). 10 minutes or more, or never, is late (red). The first big items are compared with the median of all twelve players. The Score column is what the row adds to \"Items bought against the enemy team\" in the ranking: 1 on time, 0.6 a little late, 0.3 very late, 0 never. A dash means it doesn't count, because a teammate covered it or it isn't an answer to the enemy.",
             )}
             {player.counter_score !== null ? ` ${t("{hero}'s average: {n}%.", { hero: player.hero_name, n: fmt(player.counter_score, 0) })}` : ""}
           </div>
@@ -613,14 +619,14 @@ function PlayerDetail({
         <div className="group">
           <h3>{t("Build suggestions")}</h3>
           <div className="muted">
-            {t("For every answer that came late or never: the item that would have covered it and a rough number for what it would have changed, taken from the damage actually dealt in the match over the time the need stood open. Resist numbers assume the same damage would have come in; resist reduction numbers assume it was on every target hit, so they are an upper bound.")}
+            {t("For every answer that came late or never came: the item that would have covered it, and a rough idea of what it would have changed. The number comes from the damage actually dealt while the item was missing. For resists, the same damage is assumed to still come in. For resist reduction, it's assumed to be on every target hit, so take that number as the most it could have been.")}
           </div>
           {player.build_timing
             .filter((row) => row.advice.length > 0)
             .map((row, i) => (
               <div key={i} className="insight bad">
                 <strong>
-                  {row.need} · {t("called for from {time}", { time: clock(row.needed_at ?? 0) })} ·{" "}
+                  {row.need} · {t("needed since {time}", { time: clock(row.needed_at ?? 0) })} ·{" "}
                   {row.bought_at !== null ? t("{item} only came at {time}", { item: row.item ?? "", time: clock(row.bought_at) }) : t("never bought")}
                 </strong>
                 {row.advice.map((a) => (
@@ -632,7 +638,7 @@ function PlayerDetail({
                     <span>{a.item === row.item ? t("Bought on time: {note}.", { note: a.note }) : `${a.note.charAt(0).toLocaleUpperCase(LOCALE)}${a.note.slice(1)}.`}</span>
                   </span>
                 ))}
-                {row.spent_on.length > 0 && <span>{t("Meanwhile the souls went to: {items}.", { items: row.spent_on.join(", ") })}</span>}
+                {row.spent_on.length > 0 && <span>{t("Meanwhile the souls went to {items}.", { items: row.spent_on.join(", ") })}</span>}
               </div>
             ))}
         </div>
@@ -658,7 +664,7 @@ function PlayerDetail({
                 <span>
                   {fight && side
                     ? away
-                      ? `${t("Taken while a team fight was going on elsewhere ({own} against {other}, started {time}); the team lost {lost} and killed {killed}.", {
+                      ? `${t("Taken while a team fight was going on elsewhere ({own} against {other}, started {time}). The team lost {lost} and killed {killed}.", {
                           own: side.present.length,
                           other: fight.sides[1 - player.team].present.length,
                           time: clock(fight.start),
@@ -666,18 +672,18 @@ function PlayerDetail({
                           killed: fight.sides[1 - player.team].deaths.length,
                         })}${
                           risky
-                            ? ` ${t("The match was even then (walkers {w1} v {w2}, souls {s1}k v {s2}k), so a lost fight would have cost more than this objective gained.", {
+                            ? ` ${t("The match was still even then (walkers {w1} v {w2}, souls {s1}k v {s2}k), so losing the fight would have cost more than this objective gave.", {
                                 w1: fight.walkers[0],
                                 w2: fight.walkers[1],
                                 s1: fmt((fight.team_souls[0] ?? 0) / 1000, 0),
                                 s2: fmt((fight.team_souls[1] ?? 0) / 1000, 0),
                               })}`
                             : fight.late
-                              ? ` ${t("The team was clearly ahead or behind at that point, so this counts as a trade.")}`
+                              ? ` ${t("The team was clearly ahead or behind by then, so this counts as a trade.")}`
                               : ""
                         }`
-                      : t("Taken out of a team fight {hero} was part of (started {time}).", { hero: player.hero_name, time: clock(fight.start) })
-                    : t("No team fight was going on at the time.")}
+                      : t("Taken right after a team fight {hero} was in (started {time}).", { hero: player.hero_name, time: clock(fight.start) })
+                    : t("There was no team fight at the time.")}
                 </span>
               </div>
             );
@@ -690,7 +696,7 @@ function PlayerDetail({
           <h3>{t("Damage enabled for teammates")}</h3>
           <div className="muted">
             {t(
-              "An estimate of the extra damage teammates dealt because {hero} lowered the enemies' resists or made them take more damage: about {n} in total. The game does not record when a debuff was on someone, so it is counted as on a target while {hero} was fighting that target and for its duration afterwards.",
+              "Roughly how much more damage teammates dealt because {hero} lowered the enemies' resists or made them take more damage: about {n} in all. The game doesn't record when a debuff was on someone. It's counted as on a target while {hero} was fighting that target, and for as long as it lasts afterwards.",
               { hero: player.hero_name, n: fmt(player.enabled_total, 0) },
             )}
           </div>
@@ -700,10 +706,10 @@ function PlayerDetail({
                 {e.source} · {e.effect} · {t("+{n} damage for teammates", { n: fmt(e.bonus, 0) })}
               </strong>
               <span>
-                {t("Teammates dealt {a} damage of that kind while it was on the target; {b} of it exists only because of the debuff.", { a: fmt(e.amplified, 0), b: fmt(e.bonus, 0) })}{" "}
+                {t("Teammates dealt {a} damage of that kind while it was on the target, and {b} of it only exists because of the debuff.", { a: fmt(e.amplified, 0), b: fmt(e.bonus, 0) })}{" "}
                 {e.by_teammate.map((m) => `${m.name} +${fmt(m.amount, 0)}`).join(", ")}.
                 {e.needs
-                  ? ` ${t("Needs {what} to apply; the estimate assumes it was applied whenever {hero} was fighting, so read it as an upper figure.", { what: e.needs, hero: player.hero_name })}`
+                  ? ` ${t("Needs {what} to apply. This assumes it was on whenever {hero} was fighting, so take it as the most it could be.", { what: e.needs, hero: player.hero_name })}`
                   : ""}
               </span>
             </div>
@@ -716,7 +722,7 @@ function PlayerDetail({
           <h3>{t("Deaths")}</h3>
           <div className="muted">
             {t(
-              "Who was around a second before each death and where it happened. Caught: outside a team fight, no teammate within 40 m, against two or more enemies or more than 50 m into the enemy's side. A death in your own lane before the later of its two guardians falls is the lane's (a gank, a partner gone back) and never counts as caught. The last column is what the team then went into while {hero} was still dead.",
+              "Who was around a second before each death, and where it happened. Caught means outside a team fight, no teammate within 40 m, and against two or more enemies or more than 50 m into the enemy's side. Dying in your own lane before both of its guardians have fallen is part of the lane (a gank, or a partner who went back) and never counts as caught. The last column is what the team went into while {hero} was still dead.",
               { hero: player.hero_name },
             )}
           </div>
@@ -730,7 +736,7 @@ function PlayerDetail({
                 <th>{t("Nearest teammate")}</th>
                 <th>{t("Where")}</th>
                 <th className="left">{t("Kind")}</th>
-                <th className="left wide">{t("The team went on without {hero} into", { hero: player.hero_name })}</th>
+                <th className="left wide">{t("What the team went into without {hero}", { hero: player.hero_name })}</th>
               </tr>
             </thead>
             <tbody>
@@ -799,13 +805,13 @@ function PlayerDetail({
                         other: b.sides[1 - player.team].present.length,
                       })
                     : away
-                      ? `${t("{hero} was {doing}, {n} m away, with {own} teammates against {other} at the pit.", {
+                      ? `${t("At the pit it was {own} teammates against {other}. {hero} was {doing}, {n} m away.", {
                           hero: player.hero_name,
                           doing: away.doing,
                           n: fmt(away.distance, 0),
                           own: side.present.length,
                           other: b.sides[1 - player.team].present.length,
-                        })}${away.missed ? ` ${t("Both teams were there: the team needed the numbers.")}` : ""}`
+                        })}${away.missed ? ` ${t("Both teams were there, so everyone was needed.")}` : ""}`
                       : t("{hero} was dead.", { hero: player.hero_name })}
                 </span>
               </div>
@@ -819,7 +825,7 @@ function PlayerDetail({
           <h3>{t("Team fights without {hero}", { hero: player.hero_name })}</h3>
           <div className="muted">
             {t(
-              "Fights with most of the enemy team in them, where the own team did not have the numbers and {hero} was alive but not there. Being at an objective when it falls is a trade and does not count, except in a late-game fight with the match still even; merely hitting troopers or an objective that does not fall always counts in the late game.",
+              "Fights most of the enemy team was in, where the team was short of players and {hero} was alive but not there. Being at an objective as it falls is a trade and doesn't count, except in a late-game fight while the match is still even. Late in the game, just hitting troopers or an objective that doesn't fall always counts.",
               { hero: player.hero_name },
             )}
           </div>
@@ -855,7 +861,7 @@ function PlayerDetail({
         />
         {player.revives_at.length > 0 && (
           <div className="muted">
-            {t("Orange marks: {hero} went down and a revive brought them back ({times}). The game records no death for these; the ranking counts them.", {
+            {t("Orange marks: {hero} went down but a revive brought them back ({times}). The game doesn't record these as deaths, the ranking does.", {
               hero: player.hero_name,
               times: player.revives_at.map(clock).join(", "),
             })}
@@ -901,7 +907,7 @@ function PlayerDetail({
       <div className="group">
         <h3>{t("Purchases")}</h3>
         {player.unknown_items > 0 && (
-          <div className="muted">{t("{n} purchase(s) are not in the calculator's data. Use Update data.", { n: player.unknown_items })}</div>
+          <div className="muted">{tn(player.unknown_items, "{n} item they bought isn't in the calculator's data. Press Update data.", "{n} items they bought aren't in the calculator's data. Press Update data.")}</div>
         )}
         <div className="match-items">
           {player.purchases.map((p, i) => (
@@ -947,7 +953,7 @@ function PlayerDetail({
       <div className="group">
         <h3>{t("Calculator vs game")}</h3>
         <div className="muted">
-          {t("What the game recorded at each snapshot next to what the calculator gets for the build owned at that moment (permanent pickups included). Differences usually mean a temporary effect was active in the game: a buff, a conditional item, stolen stats.")}
+          {t("What the game recorded at each point next to what the calculator gets for the build owned at that moment, permanent pickups included. When they differ, something temporary was usually going on: a buff, a conditional item, stolen stats.")}
         </div>
         <table className="match-table compare">
           <thead>
@@ -1090,7 +1096,7 @@ function Report({
         <button className={section === "player" ? "on" : ""} onClick={() => setSection("player")}>
           {player ? t("Player: {hero}", { hero: player.hero_name }) : t("Player")}
         </button>
-        <button className={section === "habits" ? "on" : ""} onClick={() => setSection("habits")} title={t("Where the time went, where on the map, the lane minute by minute and the match beside the player's average")}>
+        <button className={section === "habits" ? "on" : ""} onClick={() => setSection("habits")} title={t("Where the time went, where on the map, the lane minute by minute and the match next to the player's average")}>
           {t("Habits")}
         </button>
         <button className={section === "compare" ? "on" : ""} onClick={() => setSection("compare")}>
@@ -1102,7 +1108,7 @@ function Report({
         <button className={section === "map" ? "on" : ""} onClick={() => setSection("map")}>
           {t("Map")}
         </button>
-        <button className={section === "replay" ? "on" : ""} onClick={() => setSection("replay")} title={t("The match played back on the minimap")}>
+        <button className={section === "replay" ? "on" : ""} onClick={() => setSection("replay")} title={t("Watch the match again on the minimap")}>
           {t("Replay")}
         </button>
       </div>
@@ -1116,7 +1122,7 @@ function Report({
             <div className="group">
               <h3>{t("The match in short")}</h3>
               <div className="muted">
-                {t("Written from the numbers below: the lanes at 9:00, the soul lead between the game's snapshots, the fight or mid boss after which the lead moved the most toward the winner within three minutes, the winner's best-ranked player, and what the losing team's numbers point at.")}
+                {t("Put together from the numbers below: the lanes at 9:00, how the soul lead moved, the fight or mid boss that swung it the most toward the winner within three minutes, the winners' best player, and where the losing team's numbers fell short.")}
               </div>
               <div className="story">
                 {report.story.map((line) => (
@@ -1132,7 +1138,7 @@ function Report({
           <div className="group">
             <h3>{t("Player ranking")}</h3>
             <div className="muted">
-              {t("Every player scored out of 100 from their share of the best value in the match. What each part is worth depends on the player's role: absorbing damage counts most for a frontliner, healing teammates and setting up their damage for a support, kills without deaths for an assassin, damage, objectives and souls for a marksman, damage and softened targets for a caster. Hover a role to see what decided it, and a colored part to see what it measures and its maximum for that player. Click a player for their details.")}
+              {t("Everyone gets a score out of 100 from how close they came to the best value in the match. What counts most depends on the role: soaking up damage for a frontliner, healing teammates and setting up their damage for a support, kills without dying for an assassin, damage, objectives and souls for a marksman, damage and softened targets for a caster. Hover a role to see why they got it, or a colored part to see what it measures and the most it can give. Click a player for their details.")}
             </div>
             <div className="rank-legend">
               {partLabels.map((label, i) => (
@@ -1152,7 +1158,7 @@ function Report({
                   <span className="rank-name">
                     <strong style={{ color: TEAM_COLOR[p.team] }}>
                       {p.hero_name}{" "}
-                      <small className="role-tag" title={t("Scored as: {role} ({why})", { role: p.role.toLocaleLowerCase(LOCALE), why: p.role_why })}>
+                      <small className="role-tag" title={t("Scored as {role} ({why})", { role: p.role.toLocaleLowerCase(LOCALE), why: p.role_why })}>
                         {p.role}
                       </small>
                     </strong>
@@ -1228,7 +1234,7 @@ function Report({
             <div className="group">
               <h3>{t("Titles")}</h3>
               <div className="muted">
-                {t("One title for whoever alone leads the match in each thing; a tie gives none. Red ones are for leading in something you would rather not. Under each of the top three: the three parts of the score that player earned the most points from, which is what the ranking rests on.")}
+                {t("Whoever is alone at the top of something in the match gets a title for it. A tie gives none. The red ones are for things you'd rather not lead in. Under each of the top three are the three parts that earned them the most points.")}
               </div>
               <div className="title-grid">
                 {report.ranking.flatMap((r) => {
@@ -1256,7 +1262,7 @@ function Report({
                       #{i + 1} {p.hero_name} ({p.role.toLocaleLowerCase(LOCALE)}, {t("{n} points", { n: fmt(r.score, 1) })})
                     </strong>
                     <span>
-                      {t("Scored most from {best}; lost most in {worst}.", {
+                      {t("Scored most from {best}. Lost most in {worst}.", {
                         best: p.strengths.map((x) => `${x.name} (${fmt(x.amount, 1)})`).join(", "),
                         worst: p.gaps.map((x) => `${x.name} (−${fmt(x.amount, 1)})`).join(", "),
                       })}
@@ -1271,7 +1277,7 @@ function Report({
             <div className="group">
               <h3>{t("Lanes")}</h3>
               <div className="muted">
-                {t("The laning phase up to 9:00, lane by lane. Players are placed by where they stood in the first minutes, not by the lane the game assigned, so lane swaps show up correctly. Kills and damage are between the lane opponents only. A lane is won with a soul lead of 5% or more.")}
+                {t("The laning phase up to 9:00, lane by lane. Players are placed by where they actually stood in the first minutes, not by the lane the game gave them, so lane swaps show up right. Kills and damage only count between lane opponents. A lane is won with a soul lead of 5% or more.")}
               </div>
               <div className="lanes">
                 {report.lanes.map((lane) => (
@@ -1313,23 +1319,23 @@ function Report({
           <div className="group">
             <h3>{t("Macro habits")}</h3>
             <div className="muted">
-              {t("In ranking order; lane lead and unspent souls also count toward the score. Lane lead is souls ahead of the average lane opponent at the end of the laning phase. The bar shows how the match time was spent: fighting heroes, troopers and objectives, neutral camps, out of combat, dead (hover for the times).")}
+              {t("In ranking order. Lane lead and unspent souls count toward the score too. Lane lead is how many souls they were ahead of the average lane opponent when the laning phase ended. The bar shows where their time went: fighting heroes, troopers and objectives, neutral camps, out of combat, dead (hover for the times).")}
             </div>
             <table className="match-table compare macro">
               <thead>
                 <tr>
                   <th className="left">{t("Player")}</th>
-                  <th title={t("Souls ahead of the average lane opponent at the end of the laning phase")}>{t("Lane lead")}</th>
-                  <th title={t("Trooper last hits out of the troopers that could have been last hit")}>{t("Last hits")}</th>
-                  <th title={t("Souls left unspent, averaged over the match")}>{t("Unspent")}</th>
+                  <th title={t("How many souls they were ahead of the average lane opponent when the laning phase ended")}>{t("Lane lead")}</th>
+                  <th title={t("Of the troopers they could have last hit, how many they did")}>{t("Last hits")}</th>
+                  <th title={t("Souls they sat on, averaged over the match")}>{t("Unspent")}</th>
                   <th title={t("Time spent waiting to respawn")}>{t("Dead")}</th>
                   <th title={t("Souls lost on death")}>{t("Lost on death")}</th>
-                  <th title={t("Team fights joined out of those the player was alive for")}>{t("Fights")}</th>
-                  <th title={t("Enemy objectives the player was at when they fell")}>{t("Objectives")}</th>
-                  <th title={t("Items the match called for that came 10 minutes or more late, or never; hover for which")}>{t("Late items")}</th>
+                  <th title={t("How many of the team fights they were alive for they joined")}>{t("Fights")}</th>
+                  <th title={t("Enemy objectives they were at when they fell")}>{t("Objectives")}</th>
+                  <th title={t("Items the match called for that came 10 minutes or more late, or never. Hover to see which")}>{t("Late items")}</th>
                   <th title={t("Deaths outside a team fight with no teammate within 40 m, against two or more enemies or deep on the enemy's side")}>{t("Caught")}</th>
-                  <th title={t("Deaths outside a team fight after which a team fight or a mid boss began while the player was still dead")}>{t("Left short")}</th>
-                  <th title={t("Estimated extra damage teammates dealt thanks to this player's resist reductions")}>{t("Enabled")}</th>
+                  <th title={t("Deaths outside a team fight that were followed by a team fight or a mid boss while they were still dead")}>{t("Left short")}</th>
+                  <th title={t("Roughly how much extra damage teammates dealt thanks to this player's resist reductions")}>{t("Enabled")}</th>
                   <th className="left wide">{t("Time spent")}</th>
                 </tr>
               </thead>
@@ -1371,7 +1377,7 @@ function Report({
           <div className="group">
             <h3>{t("Team fights")}</h3>
             <div className="muted">
-              {t("Found from the players' positions: at least five players, two or more per side, fighting in the same place. Dimmed heroes were alive but elsewhere (hover for what they were doing), a red outline marks one the team needed, greyed-out ones were dead. The kill count is colored for the team that lost fewer players. In fights marked late (from 25:00, or once a base objective has fallen) every living player who stayed away is marked, unless they were at an enemy objective when it fell. In fights also marked even (the teams within one walker of each other, or within 5% in souls before builds are full) not even that excuses it: losing the fight would cost more than the objective.")}
+              {t("Found from where the players were: at least five of them, two or more per side, fighting in the same place. Dimmed heroes were alive but somewhere else (hover to see what they were doing). A red outline marks someone the team needed, and greyed-out ones were dead. The kill count takes the color of the team that lost fewer players. In fights marked late (from 25:00, or once a base objective has fallen), everyone alive who stayed away is marked, unless they were at an enemy objective as it fell. If the fight is also marked even (the teams within one walker of each other, or within 5% in souls before builds are full), not even that is an excuse, because losing it would cost more than the objective.")}
             </div>
             <table className="match-table compare fights">
               <thead>
@@ -1383,13 +1389,13 @@ function Report({
                   </th>
                   <th className="narrow">{t("Players")}</th>
                   <th className="narrow">{t("Kills")}</th>
-                  <th title={t("Souls of the players present on each side when the fight started, in thousands")}>{t("Souls there")}</th>
+                  <th title={t("Souls of the players on each side as the fight started, in thousands")}>{t("Souls there")}</th>
                   <th className="left">{t("First to die")}</th>
                   <th className="left" style={{ color: TEAM_COLOR[1] }}>
                     {TEAM_NAME[1]}
                   </th>
                   <th className="left">{t("Objectives")}</th>
-                  <th className="left" title={t("For a fight one team won by two or more players: what it took in the fight and the 90 seconds after, and which of the survivors went to neutral camps instead")}>
+                  <th className="left" title={t("For a fight one team won by two or more players: what it took during the fight and the 90 seconds after, and which survivors went to neutral camps instead")}>
                     {t("After the win")}
                   </th>
                 </tr>
@@ -1470,14 +1476,14 @@ function Report({
                 ))}
               </tbody>
             </table>
-            {report.fights.length === 0 && <div className="muted">{t("No team fights found (or the match has no position data).")}</div>}
+            {report.fights.length === 0 && <div className="muted">{t("No team fights found, or the match has no position data.")}</div>}
           </div>
 
           {report.mid_boss.length > 0 && (
             <div className="group">
               <h3>{t("Mid boss and rejuvenator")}</h3>
               <div className="muted">
-                {t("Who was at the pit in the boss's last 30 seconds, read from the players' positions. Dimmed heroes were alive but elsewhere (hover for what they were doing); a red outline marks one who was needed because both teams showed up, a dashed outline one who died in the fight over it; greyed-out heroes were dead. Below each kill: what the team with the rejuvenator made of it while it lasted.")}
+                {t("Who was at the pit in the boss's last 30 seconds, going by where the players were. Dimmed heroes were alive but somewhere else (hover to see what they were doing). A red outline marks someone who was needed because both teams showed up, a dashed one someone who died fighting over it. Greyed-out heroes were dead. Below each kill is what the team with the rejuvenator made of it while it lasted.")}
               </div>
               {report.mid_boss.map((b) => {
                 const own = b.team_claimed;
@@ -1522,7 +1528,7 @@ function Report({
                       </span>
                     ))}
                     <span>
-                      {t("In the next {time} {team} {what}; kills {a} against {b}; soul lead {lead}.", {
+                      {t("In the next {time}, {team} {what}. Kills {a} to {b}, soul lead {lead}.", {
                         time: clock(b.window_s),
                         team: TEAM_NAME[own],
                         what: `${
@@ -1543,7 +1549,7 @@ function Report({
             <div className="group">
               <h3>{t("Deaths that left the team short")}</h3>
               <div className="muted">
-                {t("Deaths outside a team fight after which a team fight or a mid boss began while the player was still waiting to respawn. Caught means no teammate within 40 m, against two or more enemies or more than 50 m past the middle of the map on the enemy's side.")}
+                {t("Deaths outside a team fight that were followed by a team fight or a mid boss while the player was still waiting to respawn. Caught means no teammate within 40 m, against two or more enemies or more than 50 m past the middle of the map on the enemy's side.")}
               </div>
               {report.deaths
                 .filter((d) => d.cost.length > 0)
@@ -1572,7 +1578,7 @@ function Report({
           <div className="group">
             <h3>{t("Objectives")}</h3>
             <div className="muted">
-              {t("The heroes shown were at the objective in its last 20 seconds: they are the ones who took it. A player credited this way is not blamed for a team fight that was going on at the same time.")}
+              {t("The heroes shown were at the objective in its last 20 seconds, so they're the ones who took it. A player who gets credit for this isn't blamed for a team fight going on at the same time.")}
             </div>
             <table className="match-table compare">
               <tbody>
@@ -1610,9 +1616,9 @@ function Report({
                             return p ? <img key={slot} src={p.hero_icon} alt={p.hero_name} title={t("{hero} was there when it fell", { hero: p.hero_name })} loading="lazy" /> : null;
                           })}
                         </span>
-                        {e.takers.length === 0 && e.players !== null && <span className="muted">{t("no player near: troopers finished it")}</span>}
+                        {e.takers.length === 0 && e.players !== null && <span className="muted">{t("no player nearby, troopers finished it")}</span>}
                       </td>
-                      <td title={t("Share of all the damage it took over the match that came from players; the rest was troopers")}>
+                      <td title={t("How much of all the damage it took over the match came from players. The rest was troopers")}>
                         {e.players !== null ? t("{n}% by players", { n: fmt(e.players, 0) }) : ""}
                       </td>
                     </tr>
@@ -1637,7 +1643,7 @@ function Report({
           </label>
           <div className="group">
             <h3>{t("{metric}: every player over time", { metric: metric.label })}</h3>
-            <div className="muted">{t("Dashed lines mark destroyed objectives and the mid boss. Click a name to highlight that player.")}</div>
+            <div className="muted">{t("Dashed lines are fallen objectives and the mid boss. Click a name to highlight that player.")}</div>
             <LineChart times={times} series={playerSeries} markers={markers} height={320} onPick={pick} />
           </div>
           <div className="group">
@@ -1733,7 +1739,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
   const loadMatch = async (id: string) => {
     const value = Number(id.trim());
     if (!Number.isInteger(value) || value <= 0) {
-      setStatus(t("Enter a match ID (numbers only)."));
+      setStatus(t("Type a match ID (digits only)."));
       return;
     }
     setBusy(true);
@@ -1759,7 +1765,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
   const loadHistory = async () => {
     const id = accountId.trim();
     if (!/^\d+$/.test(id)) {
-      setStatus(t("Enter a Steam account ID (numbers only)."));
+      setStatus(t("Type a Steam account ID (digits only)."));
       return;
     }
     setBusy(true);
@@ -1779,7 +1785,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
   const findLocal = async () => {
     setBusy(true);
     setFailure(null);
-    setStatus(t("Reading Steam's cache…"));
+    setStatus(t("Looking through Steam's cache…"));
     try {
       setLocal(await api.findLocalMatches());
       setStatus("");
@@ -1801,7 +1807,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
         <button disabled={busy} onClick={() => loadMatch(matchId)}>
           {t("Load match")}
         </button>
-        <label title={t("Your SteamID (the long 7656… number or the short account ID). Lists your recent matches.")}>
+        <label title={t("Your SteamID. The long 7656… number and the short account ID both work. Lists your recent matches.")}>
           {t("Steam account ID")}
           <input value={accountId} onChange={(e) => setAccountId(e.target.value)} onKeyDown={(e) => e.key === "Enter" && loadHistory()} />
         </label>
@@ -1816,7 +1822,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
         <button
           disabled={busy}
           onClick={findLocal}
-          title={t("Reads Steam's cache on this computer for the matches the game has opened. Nothing is sent anywhere.")}
+          title={t("Looks in Steam's cache on this computer for matches you've opened in the game. Nothing is sent anywhere.")}
         >
           {t("Find matches on this PC")}
         </button>
@@ -1828,7 +1834,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
         {local && (
           <div className="match-history">
             <h3>{t("Matches on this PC")}</h3>
-            <p className="muted">{t("To see a match here, open its scoreboard once in the game. Matches with their details here open without the statistics service.")}</p>
+            <p className="muted">{t("To see a match here, open its scoreboard once in the game. If its details are on this computer, it opens without asking the statistics service.")}</p>
             {local.matches.map((m) => (
               <button
                 key={m.match_id}
@@ -1846,10 +1852,10 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
               <p className="muted">
                 {local.found
                   ? t(
-                      "No Deadlock matches among the {n} files in {folder}. The game puts a match there when you open its details or download its replay in the game; do that once and search again.",
+                      "None of the {n} files in {folder} is a Deadlock match. The game puts one there when you open a match's details or download its replay. Do that once and search again.",
                       { n: fmt(local.files), folder: local.folder },
                     )
-                  : t("Steam's cache folder was not found (looked in {folder}).", { folder: local.folder })}
+                  : t("Steam's cache folder wasn't found (looked in {folder}).", { folder: local.folder })}
               </p>
             )}
             {local.matches.length > 0 && <p className="muted">{t("From {folder}", { folder: local.folder })}</p>}
@@ -1919,7 +1925,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
                 <small>{t("See what decided it.")}</small>
               </h2>
               <p className="muted">
-                {t("Enter a match ID to see the player ranking, graphs of how the match went, every player's purchases, soul sources, damage sources and how the calculator compares with the game. The match ID is shown in the game's match history and in the watch tab.")}
+                {t("Type a match ID to see the player ranking, how the match went, what everyone bought, where souls and damage came from, and how the calculator compares with the game. You'll find the match ID in the game's match history and in the watch tab.")}
               </p>
             </div>
           )}

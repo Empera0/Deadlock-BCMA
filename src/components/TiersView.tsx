@@ -12,8 +12,8 @@ import RankRange from "./RankRange";
 type Key = "ranked_rate" | "pick_rate" | "ban_share" | "kda" | "net_worth" | "matches";
 /** The columns a list can be sorted by; translated where shown. */
 const COLUMNS: [Key, string, string][] = [
-  ["ranked_rate", "Win rate", "Its win rate; ranked by the same pulled toward 50% by its matches, so a hero played rarely is not put on top by a lucky run"],
-  ["pick_rate", "Picked", "Share of matches it is in"],
+  ["ranked_rate", "Win rate", "Its win rate. For the ranking, a hero with few matches is moved toward 50%, so a lucky run can't put it on top"],
+  ["pick_rate", "Picked", "How many of the matches it's in"],
   ["ban_share", "Banned", "Its share of all bans"],
   ["kda", "K / D / A", "Its players' kills, deaths and assists per match"],
   ["net_worth", "Souls", "Its players' souls per match"],
@@ -139,7 +139,7 @@ export default function TiersView({ heroes, onBuild }: { heroes: Hero[]; onBuild
         <>
           <p className="muted">
             {t(
-              "From about {n} matches of the last 30 days in the chosen ranks. Tiers compare each hero with the average one: S and A win clearly more, C and D clearly less. Click a column to sort by it, and a hero to open its page.",
+              "From about {n} matches in the ranks you chose over the last 30 days. Tiers compare each hero with the average one: S and A win clearly more, C and D clearly less. Click a column to sort by it, or a hero to open its page.",
               { n: fmt(total) },
             )}
           </p>

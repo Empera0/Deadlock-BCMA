@@ -172,7 +172,7 @@ export default function MatchReplay({ report, focus }: { report: MatchReport; fo
         </button>
         <span className="replay-speeds">
           {SPEEDS.map((s) => (
-            <button key={s} className={"ghost small" + (s === speed ? " on" : "")} onClick={() => setSpeed(s)} title={t("{n} match seconds a second", { n: s })}>
+            <button key={s} className={"ghost small" + (s === speed ? " on" : "")} onClick={() => setSpeed(s)} title={t("{n} seconds of the match per second", { n: s })}>
               {s}×
             </button>
           ))}
@@ -213,7 +213,7 @@ export default function MatchReplay({ report, focus }: { report: MatchReport; fo
         </div>
         <input type="range" min={0} max={duration} step={1} value={Math.round(time)} onChange={(e) => jump(Number(e.target.value))} />
         <div className="muted">
-          {t("Marks under the bar: deaths (in the colour of the team that lost the player), fallen objectives (in the colour of the team that took them) and team fights. Click one to watch it from {n} seconds before.", { n: LEAD_IN_S })}
+          {t("The marks under the bar are deaths (in the color of the team that lost the player), fallen objectives (in the color of the team that took them) and team fights. Click one to watch it from {n} seconds before.", { n: LEAD_IN_S })}
         </div>
       </div>
     </div>

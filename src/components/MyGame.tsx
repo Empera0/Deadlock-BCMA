@@ -130,8 +130,8 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
 
   if (!id) return <Welcome />;
   const reading = only
-    ? t("Reading your last {hero} matches. The first time takes a little, each match is downloaded once.", { hero: only.name })
-    : t("Reading your last {n} matches. The first time takes a little, each match is downloaded once.", { n: count });
+    ? t("Going through your last {hero} matches. The first time takes a little longer, since each match is downloaded once.", { hero: only.name })
+    : t("Going through your last {n} matches. The first time takes a little longer, since each match is downloaded once.", { n: count });
   const r = recent.data;
   // The rank picked to compare with is not known, so the top players stand in for it.
   const unranked = r !== null && r.against === null && (against === "own" || against === "above") && r.badge === 0;
@@ -146,8 +146,8 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
           <b>{id}</b>
           {r && (
             <small>
-              {t("{n} matches read · {w} won", { n: r.matches, w: wins })}
-              {r.skipped > 0 && ` · ${t("{n} not available", { n: r.skipped })}`}
+              {t("{n} matches · {w} won", { n: r.matches, w: wins })}
+              {r.skipped > 0 && ` · ${t("couldn't get {n}", { n: r.skipped })}`}
             </small>
           )}
         </div>
@@ -174,7 +174,7 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
               </select>
             </label>
             <label className="mg-count">
-              {t("Matches read")}
+              {t("How many matches")}
               <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
                 {[10, 20].map((n) => (
                   <option key={n} value={n}>
@@ -205,17 +205,17 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
             </button>
           </p>
         )}
-        {COMPARED.includes(section) && unranked && <p className="muted">{t("Your rank could not be read, so these are the top players.")}</p>}
+        {COMPARED.includes(section) && unranked && <p className="muted">{t("Your rank couldn't be found, so you're compared with the top players.")}</p>}
         {section === "heroes" ? (
           <Loaded state={fits} working={t("Comparing your heroes with your rank…")}>
             {(f) => <HeroesView report={f} />}
           </Loaded>
         ) : section === "growth" ? (
-          <Loaded state={growth} working={t("Reading the match history…")}>
+          <Loaded state={growth} working={t("Getting the match history…")}>
             {(g) => <GrowthView growth={g} />}
           </Loaded>
         ) : section === "sessions" ? (
-          <Loaded state={sessions} working={t("Reading the match history…")}>
+          <Loaded state={sessions} working={t("Getting the match history…")}>
             {(s) => <SessionView report={s} />}
           </Loaded>
         ) : (
@@ -231,10 +231,10 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
                   <div className="mg-duels">
                     {!duelsWanted && (
                       <button className="primary" onClick={() => setDuelsWanted(true)}>
-                        {t("Why do I die? Study each death as a duel")} →
+                        {t("Why do I die? Look at each death as a duel")} →
                       </button>
                     )}
-                    <Loaded state={duels} working={t("Studying the deaths of the last {n} matches…", { n: count })}>
+                    <Loaded state={duels} working={t("Going through the deaths of your last {n} matches…", { n: count })}>
                       {(d) => <DeathTrendView trend={d} onOpen={onOpenMatch} />}
                     </Loaded>
                   </div>
@@ -266,7 +266,7 @@ function Welcome() {
         </h2>
         <p>
           {t(
-            "Everything here comes from your own matches: the lessons that keep coming back, where your minutes go, where you die, when your items come, the heroes that suit you and how you grow on them.",
+            "Everything here comes from your own matches: the mistakes that keep coming back, where your minutes go, where you die, when your items come, which heroes suit you and how you're growing on them.",
           )}
         </p>
         <label>
@@ -276,7 +276,7 @@ function Welcome() {
         <button className="primary" onClick={save} disabled={!value.trim()}>
           {t("Start")} →
         </button>
-        <p className="muted">{t("Your SteamID (the long 7656… number or the short account ID). It is kept in Settings.")}</p>
+        <p className="muted">{t("Your SteamID. The long 7656… number and the short account ID both work. It's kept in Settings.")}</p>
       </div>
     </div>
   );
@@ -292,9 +292,9 @@ function LessonsView({ report, onOpen }: { report: RecentReport; onOpen: (matchI
   return (
     <>
       <p className="muted">
-        {t("The things that cost you score in more than one of these matches. Each square is a match, oldest on the left; a filled one is a match the lesson came up in.")}
+        {t("What cost you points in more than one of these matches. Each square is a match, the oldest on the left. A filled one means it happened in that match.")}
       </p>
-      {lessons.length === 0 && <p className="mg-empty">{t("No lesson came up in more than one match.")}</p>}
+      {lessons.length === 0 && <p className="mg-empty">{t("Nothing cost you points in more than one match.")}</p>}
       <ol className="mg-lessons">
         {lessons.map((l, i) => {
           const seen = new Set(l.seen.map((s) => s.match_id));
@@ -309,14 +309,14 @@ function LessonsView({ report, onOpen }: { report: RecentReport; onOpen: (matchI
                   <b>{l.title}</b>
                   <span className={"mg-tag " + trend}>{trend === "good" ? t("Less often lately") : trend === "bad" ? t("More often lately") : t("Steady")}</span>
                 </div>
-                <small className="muted">{t("In {n} of {m} matches · {p} points of score lost each time", { n: l.count, m: l.of, p: fmt(l.points, 1) })}</small>
+                <small className="muted">{t("In {n} of {m} matches · {p} points lost each time", { n: l.count, m: l.of, p: fmt(l.points, 1) })}</small>
                 <div className="mg-strip">
                   {order.map((m) => (
                     <i key={m.match_id} className={seen.has(m.match_id) ? "on" : ""} title={`${m.hero_name} · ${date(m.start_time)}`} />
                   ))}
                 </div>
                 <details>
-                  <summary>{t("Where it came up")}</summary>
+                  <summary>{t("Where it happened")}</summary>
                   {l.seen.map((s) => (
                     <button key={s.match_id} className="mg-seen" onClick={() => onOpen(s.match_id)} title={t("Open the match")}>
                       <img src={s.hero_icon} alt="" loading="lazy" />
@@ -390,12 +390,12 @@ function TimeView({ timeline, who, inText }: { timeline: Timeline; who: string; 
     <>
       <p className="muted">
         {hasTop
-          ? t("Each column is one minute of your matches, averaged. The row below is {who}, from {m} recent matches and {p} players. Hover a column to see its numbers.", {
+          ? t("Each column is one minute, averaged over your matches. The row below it is {who}: {p} players in {m} recent matches. Hover a column for the numbers.", {
               who: inText,
               p: timeline.top_players,
               m: timeline.top_matches,
             })
-          : t("Each column is one minute of your matches, averaged. The other players' minutes could not be read this time.")}
+          : t("Each column is one minute, averaged over your matches. The other players' minutes couldn't be loaded this time.")}
       </p>
       {timeline.notes.length > 0 && (
         <ul className="mg-notes">
@@ -504,7 +504,7 @@ function DeathsView({ map, onOpen }: { map: DeathMap; onOpen: (matchId: number) 
   ];
   const notes = [
     share(map.by_half[2]) >= 0.5 && t("{p} of your deaths come in the enemy's half.", { p: percent(fmt(share(map.by_half[2]) * 100, 0)) }),
-    share(map.caught) >= 0.3 && t("{p} of your deaths come caught alone, outside a team fight.", { p: percent(fmt(share(map.caught) * 100, 0)) }),
+    share(map.caught) >= 0.3 && t("{p} of your deaths are you getting caught alone, outside a team fight.", { p: percent(fmt(share(map.caught) * 100, 0)) }),
     share(map.by_phase[2]) >= 0.5 && t("{p} of your deaths come after 20 minutes, when a death costs the most.", { p: percent(fmt(share(map.by_phase[2]) * 100, 0)) }),
   ].filter(Boolean) as string[];
   const color = (d: DeathMap["deaths"][number]) => (d.caught ? "var(--danger)" : d.in_fight ? "var(--warn)" : "var(--muted)");
@@ -584,11 +584,11 @@ const minutesOff = (m: number) => (Math.abs(m) < 0.5 ? "±0" : `${m > 0 ? "+" : 
 /** When the items of each hero played often enough came, against the players compared with, over the matches. */
 function ItemsView({ timing, matches, who, inText }: { timing: HeroTiming[]; matches: number; who: string; inText: string }) {
   if (timing.length === 0)
-    return <p className="mg-empty">{t("None of these {n} matches share a hero. Play a hero twice, or pick one on the left, to see when your items come.", { n: matches })}</p>;
+    return <p className="mg-empty">{t("You played a different hero in each of these {n} matches. Play one twice, or pick one on the left, to see when your items come.", { n: matches })}</p>;
   return (
     <>
       <p className="muted">
-        {t("When you usually buy each item, and when {who} buy it on the same hero. Only heroes you played at least twice are here. If an item came late because you bought something else first, that is said too.", { who: inText })}
+        {t("When you usually buy each item, and when {who} buy it on the same hero. Only heroes you played at least twice are here. If an item came late because you bought something else first, it says so.", { who: inText })}
       </p>
       {timing.map((h) => (
         <section key={h.hero} className="mg-card">
@@ -630,7 +630,7 @@ function ItemsView({ timing, matches, who, inText }: { timing: HeroTiming[]; mat
                   <td>{clock(i.top_s)}</td>
                   <td className={"timing-" + (TONE[tone] ?? "info")}>
                     {t("{n} min", { n: minutesOff(i.raw_min) })} · {t(tone)}
-                    {byOrder && <small>{t("{n} min of it from items bought before it", { n: fmt(i.raw_min - i.late_min, 1) })}</small>}
+                    {byOrder && <small>{t("{n} min of it because other items came first", { n: fmt(i.raw_min - i.late_min, 1) })}</small>}
                   </td>
                 </tr>
                 );
@@ -701,12 +701,12 @@ function HeroesView({ report }: { report: FitsReport }) {
     <>
       <p className="muted">
         {report.badge >= 10
-          ? t("Your rank: {rank}. Each hero against the average {tier} player on it, over the last 30 days; heroes with at least {n} of your matches.", {
+          ? t("Your rank is {rank}. Each hero is compared with the average {tier} player on it over the last 30 days. Only heroes with at least {n} of your matches are here.", {
               rank: rankName(report.badge),
               tier: span,
               n: fits.min_matches,
             })
-          : t("No rank yet: each hero against the average player of these ranks ({tier}), over the last 30 days; heroes with at least {n} of your matches.", {
+          : t("You have no rank yet, so each hero is compared with the average player of these ranks ({tier}) over the last 30 days. Only heroes with at least {n} of your matches are here.", {
               tier: span,
               n: fits.min_matches,
             })}
@@ -715,14 +715,14 @@ function HeroesView({ report }: { report: FitsReport }) {
       <div className="mg-fits">
         <section>
           <h3>{t("Suits you")}</h3>
-          {fits.best.length === 0 && <p className="mg-empty">{t("No hero is clearly better for you than for your rank yet.")}</p>}
+          {fits.best.length === 0 && <p className="mg-empty">{t("No hero clearly goes better for you than for your rank yet.")}</p>}
           {fits.best.map((f) => (
             <FitCard key={f.hero_id} fit={f} />
           ))}
         </section>
         <section>
           <h3>{t("Harder for you")}</h3>
-          {fits.weak.length === 0 && <p className="mg-empty">{t("No hero is clearly worse for you than for your rank.")}</p>}
+          {fits.weak.length === 0 && <p className="mg-empty">{t("No hero clearly goes worse for you than for your rank.")}</p>}
           {fits.weak.map((f) => (
             <FitCard key={f.hero_id} fit={f} />
           ))}
@@ -802,13 +802,13 @@ function Spark({ points, stat, digits, label, trend }: { points: GrowthPoint[]; 
 function GrowthView({ growth }: { growth: Growth }) {
   const [heroId, setHeroId] = useState<number | null>(null);
   const hero = growth.heroes.find((h) => h.hero_id === heroId) ?? growth.heroes[0];
-  if (!hero) return <p className="mg-empty">{t("Growth needs at least {n} matches on a hero in the last {d} days.", { n: growth.min_matches, d: growth.days })}</p>;
+  if (!hero) return <p className="mg-empty">{t("You need at least {n} matches on a hero in the last {d} days to see how you're growing.", { n: growth.min_matches, d: growth.days })}</p>;
   const trend = (stat: GrowthStat) => hero.trend.find((x) => x.stat === stat);
   const win = trend("win_rate");
   return (
     <>
       <p className="muted">
-        {t("Your matches on each hero over the last {d} days, oldest on the left. Each square is a match (green won, red lost); the line is the average of the last five. Above each chart, your older half of the matches against your newer half.", {
+        {t("Your matches on each hero over the last {d} days, the oldest on the left. Each square is a match (green for a win, red for a loss), and the line is the average of the last five. Above each chart, the older half of your matches is next to the newer half.", {
           d: growth.days,
         })}
       </p>

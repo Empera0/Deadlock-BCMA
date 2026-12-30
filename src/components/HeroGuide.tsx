@@ -74,7 +74,7 @@ export default function HeroGuide({ hero, situational }: { hero: Hero; situation
     <div className="group hero-guide">
       <h3>
         {t("Guide")}{" "}
-        {report && <small className="muted">{t("{rank} lobbies · {focus}, built without teams the way the Master builder does", { rank: report.rank, focus: master?.focus_name ?? "" })}</small>}
+        {report && <small className="muted">{t("{rank} lobbies · {focus}. Built without teams, the way the Master builder does it", { rank: report.rank, focus: master?.focus_name ?? "" })}</small>}
       </h3>
       <ErrorNote error={error} />
       {!report && !error && <p className="muted">{t("Working…")}</p>}

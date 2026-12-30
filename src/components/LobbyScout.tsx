@@ -20,7 +20,7 @@ function PlayerCard({ s, icon, myLane, me }: { s: Scout; icon?: string; myLane: 
         </div>
       </div>
       <div className="scout-stats">
-        <span title={t("Matches on this hero, and the win rate on it (pulled toward 50% while there are few)")}>
+        <span title={t("Matches on this hero and the win rate on it (kept close to 50% while there are few)")}>
           {t("{n} on hero", { n: fmt(s.hero_matches) })} · <b>{percent(fmt(s.hero_win_pct, 0))}</b>
         </span>
         {s.hero_matches > 0 && (
@@ -88,7 +88,7 @@ export default function LobbyScout({ live, heroes }: { live: LiveMatch; heroes: 
         </div>
       )}
       <p className="muted">
-        {t("Records are from the statistics service's matches of each player. \"Likely queued with\" means the two are Steam friends on the same team.")}
+        {t("Records come from each player's matches on the statistics service. \"Likely queued with\" means the two are Steam friends on the same team.")}
       </p>
     </div>
   );

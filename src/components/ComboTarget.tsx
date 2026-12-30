@@ -78,7 +78,7 @@ export default function ComboTarget({ heroes, items, combo, result, onChange }: 
           <span>{hero ? hero.name : t("Pick an enemy hero")}</span>
         </button>
         {enemy && (
-          <label className="field inline" title={t("The enemy's total souls: its level and boons follow from them")}>
+          <label className="field inline" title={t("The enemy's total souls, which set its level and boons")}>
             {t("Souls")}
             {number(Math.max(enemy.souls ?? 0, spent), (v) => setEnemy({ ...enemy, souls: Math.round(v) }), 500)}
           </label>

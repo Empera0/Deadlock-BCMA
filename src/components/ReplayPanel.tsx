@@ -26,7 +26,7 @@ export default function ReplayPanel({ matchId, slot, hero }: { matchId: number; 
         <>
           <p className="muted">
             {t(
-              "The replay shows every hit and every stun: {hero}'s last seconds before each death, and what each ability's casts caught. Reading it takes about a minute the first time; Valve keeps the replays of only some matches.",
+              "The replay has every hit and every stun: {hero}'s last seconds before each death, and what each ability's casts caught. Reading it takes about a minute the first time. Valve only keeps the replays of some matches.",
               { hero },
             )}
           </p>
@@ -46,10 +46,10 @@ export default function ReplayPanel({ matchId, slot, hero }: { matchId: number; 
                   <tr>
                     <th className="left">{t("Ability")}</th>
                     <th>{t("Casts")}</th>
-                    <th title={t("Enemy heroes a cast reached")}>{t("Caught a cast")}</th>
-                    <th title={t("What a cast of it catches on average in team fights of top players' matches, at your build")}>{t("Usual")}</th>
-                    <th title={t("Enemy heroes a cast stunned, slept, silenced or held")}>{t("Held a cast")}</th>
-                    <th>{t("Damage a cast")}</th>
+                    <th title={t("Enemy heroes a cast reached")}>{t("Caught per cast")}</th>
+                    <th title={t("What one cast usually catches in top players' team fights, with your build")}>{t("Usual")}</th>
+                    <th title={t("Enemy heroes a cast stunned, slept, silenced or held")}>{t("Held per cast")}</th>
+                    <th>{t("Damage per cast")}</th>
                     <th className="left wide">{t("In short")}</th>
                   </tr>
                 </thead>
@@ -72,7 +72,7 @@ export default function ReplayPanel({ matchId, slot, hero }: { matchId: number; 
                 </tbody>
               </table>
               <p className="muted">
-                {t("Only the casts that reached an enemy hero count. When an ability is used matters more than how often: it is judged by what its casts did, never by how long it waited.")}
+                {t("Only casts that reached an enemy hero count. When you use an ability matters more than how often, so it's judged by what its casts did, never by how long you held it.")}
               </p>
             </>
           )}

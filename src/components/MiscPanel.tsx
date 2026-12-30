@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, Build, FarmReport, fmt, RiftComeback, Sheet } from "../api";
-import { t } from "../i18n";
+import { percent, t } from "../i18n";
 
 /** How fast the build clears each jungle camp at a minute of the match. */
 function Farming({ build }: { build: Build }) {
@@ -20,7 +20,7 @@ function Farming({ build }: { build: Build }) {
     <div className="group">
       <h3>{t("Farming the jungle")}</h3>
       <p className="muted">
-        {t("How long the build takes to clear each camp and the souls per minute of clearing such camps one after another: its three basic abilities once on the camp (area abilities hit every haunt), then the gun, with weapon damage against units (Monster Rounds, Cultist Sacrifice). Haunts grow 2.1% in health per minute.")}
+        {t("How long the build takes to clear each camp, and how many souls a minute you'd make clearing camps like it one after another. It uses the three basic abilities once (area abilities hit every haunt), then the gun, with any weapon damage against units (Monster Rounds, Cultist Sacrifice). Haunts gain 2.1% health every minute.")}
       </p>
       <label className="field inline">
         {t("Minute")}
@@ -53,7 +53,7 @@ function Farming({ build }: { build: Build }) {
             </tbody>
           </table>
           {report.cultist_per_minute > 0 && (
-            <p>{t("Cultist Sacrifice adds about {n} souls per minute, consuming a large haunt each time it is ready.", { n: fmt(report.cultist_per_minute, 0) })}</p>
+            <p>{t("Cultist Sacrifice adds about {n} souls a minute if you feed it a large haunt every time it's ready.", { n: fmt(report.cultist_per_minute, 0) })}</p>
           )}
           {report.notes.map((n) => (
             <p key={n} className="muted">
@@ -88,7 +88,7 @@ export default function MiscPanel({ sheet, build }: { sheet: Sheet; build: Build
       <div className="group">
         <h3>{t("Unstable Rift comeback")}</h3>
         <p className="muted">
-          {t("Inside the rift (35 m) the team behind in net worth gets bullet, spirit and debuff resist. The most it can be is 10% plus 1% per minute of the match, at most 40% from 30:00. How much of that the team gets depends on how far behind it is: nothing when even, rising in a straight line to all of it at 15% behind. The same scale shortens its capture time and adds rift troopers if it wins. Values from the 16 September 2026 patch.")}
+          {t("Inside the rift (35 m), the team with fewer souls gets bullet, spirit and debuff resist. The most it can be is 10% plus 1% for every minute of the match, up to 40% from 30:00 on. How much of that the team gets depends on how far behind it is: nothing when the teams are even, all of it at 15% behind, and a straight line in between. The same scale makes its capture faster and adds rift troopers if it wins. Values from the 16 September 2026 patch.")}
         </p>
         <div className="fields misc-fields">
           <label>
@@ -112,19 +112,19 @@ export default function MiscPanel({ sheet, build }: { sheet: Sheet; build: Build
           <div className="tiles small">
             <div>
               <span>{t("Behind by")}</span>
-              <b>{fmt(rift.behind_pct, 2)}%</b>
+              <b>{percent(fmt(rift.behind_pct, 2))}</b>
             </div>
             <div>
-              <span>{t("Share of the full bonus")}</span>
-              <b>{fmt(rift.scale * 100, 1)}%</b>
+              <span>{t("How much of the full bonus")}</span>
+              <b>{percent(fmt(rift.scale * 100, 1))}</b>
             </div>
             <div>
               <span>{t("Most resist at minute {n}", { n: minute })}</span>
-              <b>{fmt(rift.max_resist, 0)}%</b>
+              <b>{percent(fmt(rift.max_resist, 0))}</b>
             </div>
             <div>
               <span>{t("Resist the trailing team gets")}</span>
-              <b>{fmt(rift.resist, 2)}%</b>
+              <b>{percent(fmt(rift.resist, 2))}</b>
             </div>
             <div>
               <span>{t("Capture time: trailing / leading")}</span>
@@ -140,7 +140,7 @@ export default function MiscPanel({ sheet, build }: { sheet: Sheet; build: Build
           {rift.own_team_trails && rift.resist > 0 && (
             <p className="muted">
               {t(
-                "Your build inside the rift: bullet resist {b1}% → {b2}%, spirit resist {s1}% → {s2}%, debuff resist {d1}% → {d2}% (stacked with the build's own, each letting through a share of what is left).",
+                "Your build inside the rift: bullet resist {b1}% → {b2}%, spirit resist {s1}% → {s2}%, debuff resist {d1}% → {d2}%. The bonus comes on top of the build's own resists, each cutting what the other lets through.",
                 {
                   b1: fmt(stat("bullet_resist"), 1),
                   b2: fmt(stacked(stat("bullet_resist"), rift.resist), 1),
@@ -153,7 +153,7 @@ export default function MiscPanel({ sheet, build }: { sheet: Sheet; build: Build
             </p>
           )}
           <p className="muted">
-            {t("The comeback bonus also raises the souls a trailing team gets for winning the rift, but how much is not published; the base bounty is split among the team.")}
+            {t("The comeback bonus also raises the souls a trailing team gets for winning the rift, but Valve hasn't said by how much. The base bounty is split among the team.")}
           </p>
         </div>
       )}

@@ -116,7 +116,7 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
       <div>
         <strong style={{ color }}>
           {p.hero_name}{" "}
-          <small className="role-tag" title={t("Scored as: {role} ({why})", { role: p.role.toLocaleLowerCase(LOCALE), why: p.role_why })}>
+          <small className="role-tag" title={t("Scored as {role} ({why})", { role: p.role.toLocaleLowerCase(LOCALE), why: p.role_why })}>
             {p.role}
           </small>
         </strong>
@@ -169,10 +169,10 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
             })}
           </strong>
           <span>
-            {t("{hero} gains most from: {what}.", { hero: ahead.hero_name, what: reasons(1) || t("nothing in particular") })}
+            {t("{hero} pulls ahead most in {what}.", { hero: ahead.hero_name, what: reasons(1) || t("nothing in particular") })}
           </span>
           <span>
-            {t("{hero} is ahead in: {what}.", { hero: behind.hero_name, what: reasons(-1) || t("nothing") })}
+            {t("{hero} is ahead in {what}.", { hero: behind.hero_name, what: reasons(-1) || t("nothing") })}
           </span>
         </div>
       )}
@@ -201,16 +201,16 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
           { label: t("Assists"), a: a.assists, b: b.assists },
           { label: t("Deaths"), a: a.deaths, b: b.deaths, more: false },
           { label: t("Went down but revived"), a: a.revives_at.length, b: b.revives_at.length, more: false },
-          { label: t("Close calls (10% health or less, survived)"), a: a.close_calls, b: b.close_calls, more: false },
+          { label: t("Close calls (survived on 10% health or less)"), a: a.close_calls, b: b.close_calls, more: false },
           { label: t("Team fights joined"), a: a.fights_joined, b: b.fights_joined },
           { label: t("Team fights joined %"), a: pct(a.fights_joined, a.fights_possible), b: pct(b.fights_joined, b.fights_possible), format: percent },
-          { label: t("Fights left to the team"), a: a.fights_missed, b: b.fights_missed, more: false },
+          { label: t("Fights the team had to take without them"), a: a.fights_missed, b: b.fights_missed, more: false },
           { label: t("Late-game fights skipped"), a: a.late_fights_skipped, b: b.late_fights_skipped, more: false },
           { label: t("Team fights won when there"), a: a.fights_won, b: b.fights_won },
           { label: t("Team fights lost when there"), a: a.fights_lost, b: b.fights_lost, more: false },
           { label: t("Died first in a team fight"), a: a.first_deaths, b: b.first_deaths, more: false },
-          { label: t("Lane: damage dealt to the lane opponents"), a: a.lane_damage_dealt, b: b.lane_damage_dealt },
-          { label: t("Lane: damage taken from the lane opponents"), a: a.lane_damage_taken, b: b.lane_damage_taken, more: false },
+          { label: t("Lane: damage dealt to their lane opponents"), a: a.lane_damage_dealt, b: b.lane_damage_dealt },
+          { label: t("Lane: damage taken from their lane opponents"), a: a.lane_damage_taken, b: b.lane_damage_taken, more: false },
           { label: t("Won a fight, then farmed"), a: a.wins_farmed, b: b.wins_farmed, more: false },
           { label: t("Caught alone outside a fight"), a: a.caught_deaths, b: b.caught_deaths, more: false },
           { label: t("Deaths that left the team short for a fight"), a: a.costly_deaths, b: b.costly_deaths, more: false },

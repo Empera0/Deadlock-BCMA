@@ -135,7 +135,7 @@ export default function App() {
             setData(fresh);
             const known = new Set(d.heroes.map((h) => h.class_name));
             const added = fresh.heroes.filter((h) => !known.has(h.class_name)).map((h) => h.name);
-            if (added.length) setStatus(t("Game data updated: new hero {names}", { names: added.join(", ") }));
+            if (added.length) setStatus(t("Game data updated. New hero: {names}", { names: added.join(", ") }));
             else if (fresh.client_version !== d.client_version) setStatus(t("Game data updated to version {v}", { v: fresh.client_version ?? "?" }));
           })
           .catch(() => {});
@@ -512,7 +512,7 @@ export default function App() {
         />
       )}
       <footer style={mode === "build" ? undefined : { display: "none" }}>
-        {t("Click a stat to see its formula and contributions.")}
+        {t("Click a stat to see where it comes from.")}
         {sheet && ` · ${t("{n} souls", { n: fmt(sheet.souls) })}`}
       </footer>
       </div>

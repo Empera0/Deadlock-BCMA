@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { fmt, MatchPlayer, MatchReport, MatchSummary } from "../api";
 import { Bars, clock } from "./MatchCharts";
-import { date, percent, t } from "../i18n";
+import { date, percent, t, tn } from "../i18n";
 
 const TEAM_NAME = ["Hidden King", "Archmother"];
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
@@ -27,7 +27,7 @@ export function MatchDuels({ report }: { report: MatchReport }) {
   return (
     <>
       <div className="muted">
-        {t("Hero damage each player dealt to each enemy, with kills in brackets. Read a row for what a player did, a column for what was done to a player. Brighter cells are more damage.")}
+        {t("The damage everyone dealt to each enemy hero, kills in brackets. A row is what a player did, a column is what was done to them. Brighter means more damage.")}
       </div>
       {[0, 1].map((team) => {
         const attackers = report.players.filter((p) => p.team === team);
@@ -65,7 +65,7 @@ export function MatchDuels({ report }: { report: MatchReport }) {
                         <td
                           key={target.slot}
                           style={{ background: `rgba(226, 87, 76, ${(damage / top) * 0.75})` }}
-                          title={`${a.hero_name} → ${target.hero_name}: ${t("{n} damage, {k} kill(s)", { n: fmt(damage, 0), k: c?.kills ?? 0 })}`}
+                          title={`${a.hero_name} → ${target.hero_name}: ${t("{n} damage", { n: fmt(damage, 0) })}, ${tn(c?.kills ?? 0, "{n} kill", "{n} kills")}`}
                         >
                           {fmt(damage, 0)}
                           {c && c.kills > 0 ? <b> ({c.kills})</b> : ""}
@@ -151,7 +151,7 @@ export function MatchMap({ report }: { report: MatchReport }) {
         </div>
         <div className="muted">
           {t(
-            "Dots are a position every {n} seconds; where they pile up, the player spent time. A red cross is a death{kills}. Numbered circles are the team fights from the overview, in order. Hover a mark for the time. {team}'s base is at the bottom.",
+            "Each dot is where the player was, {n} seconds apart, so a pile of dots is where they spent time. A red cross is a death{kills}. Numbered circles are the team fights from the overview, in order. Hover a mark for the time. {team}'s base is at the bottom.",
             { n: report.map.step, kills: who !== null ? t(", a green ring a kill by {hero}", { hero: names.get(who) ?? "?" }) : "", team: TEAM_NAME[0] },
           )}
         </div>
@@ -265,8 +265,8 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
   if (rows.length === 0) {
     return (
       <p className="muted">
-        {t("None of the recent matches could be analyzed")}
-        {skipped > 0 ? ` ${t("({n} were not available)", { n: skipped })}` : ""}.
+        {t("None of the recent matches could be read")}
+        {skipped > 0 ? ` ${t("(couldn't get {n})", { n: skipped })}` : ""}.
       </p>
     );
   }
@@ -298,9 +298,9 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
     { label: t("Died outside a fight and left the team short for a fight or a mid boss"), games: rows.filter((r) => r.costly_deaths > 0), total: (r: MatchSummary) => r.costly_deaths },
     { label: t("Alive but not at the pit for a mid boss"), games: rows.filter((r) => r.mid_boss_alive > r.mid_boss_present), total: (r: MatchSummary) => r.mid_boss_alive - r.mid_boss_present },
     { label: t("Lost the lane (behind the lane opponent in souls)"), games: rows.filter((r) => r.lane_souls_diff < 0), total: () => 1 },
-    { label: t("Took more damage from the lane opponents than was dealt to them"), games: rows.filter((r) => r.lane_damage_taken > r.lane_damage_dealt), total: () => 1 },
+    { label: t("Took more damage from the lane opponents than they dealt back"), games: rows.filter((r) => r.lane_damage_taken > r.lane_damage_dealt), total: () => 1 },
     { label: t("Died to a lane opponent in the laning phase"), games: rows.filter((r) => r.lane_deaths_to > 0), total: (r: MatchSummary) => r.lane_deaths_to },
-    { label: t("Roamed in the laning phase without an enemy dying there"), games: rows.filter((r) => r.roams > r.roams_paid), total: (r: MatchSummary) => r.roams - r.roams_paid },
+    { label: t("Roamed in the laning phase, but no enemy died there"), games: rows.filter((r) => r.roams > r.roams_paid), total: (r: MatchSummary) => r.roams - r.roams_paid },
     { label: t("Went to neutral camps after a clearly won fight the team took nothing from"), games: rows.filter((r) => r.wins_farmed > 0), total: (r: MatchSummary) => r.wins_farmed },
     ...needs.map((need) => ({
       label: t("{need}: bought 10 minutes or more late, or never", { need }),
@@ -333,13 +333,13 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
     <>
       <div className="match-title">
         {t("{n} recent matches", { n: rows.length })}
-        {skipped > 0 ? ` ${t("({n} more were not available from the match service)", { n: skipped })}` : ""}
+        {skipped > 0 ? ` ${t("(couldn't get {n} more from the match service)", { n: skipped })}` : ""}
       </div>
       <div className="group">
         <h3>{t("Over time")}</h3>
-        <div className="muted">{t("Each dot is a match, oldest on the left: green won, red lost. Above each chart, the first half of the matches against the second.")}</div>
+        <div className="muted">{t("Each dot is a match, the oldest on the left. Green is a win, red a loss. Above each chart, the first half of the matches is next to the second half.")}</div>
         <div className="trend-charts">
-          <TrendChart rows={timeline} title={t("Win rate (last 5)")} help={t("Matches won out of the five up to each one")} value={rolling} format={(v) => percent(fmt(v, 0))} better="higher" />
+          <TrendChart rows={timeline} title={t("Win rate (last 5)")} help={t("How many of the five matches up to each one were won")} value={rolling} format={(v) => percent(fmt(v, 0))} better="higher" />
           <TrendChart rows={timeline} title={t("Score")} help={t("The match score, the same as in the player ranking")} value={(r) => r.score} format={(v) => fmt(v, 1)} better="higher" />
           <TrendChart rows={timeline} title={t("Deaths")} help={t("Deaths per match")} value={(r) => r.deaths} format={(v) => fmt(v, 1)} better="lower" />
           <TrendChart
@@ -393,7 +393,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
           <span>{t("Caught alone per match")}</span>
           <b className={average(rows.map((r) => r.caught_deaths)) >= 1.5 ? "warn" : ""}>{fmt(average(rows.map((r) => r.caught_deaths)), 1)}</b>
         </div>
-        <div title={t("How well the builds answered the enemies: resists, resist reduction, healing reduction and answers to abilities, bought and bought in time")}>
+        <div title={t("How well the builds answered the enemies: resists, resist reduction, healing reduction and answers to abilities, and whether they came in time")}>
           <span>{t("Items against the enemy")}</span>
           <b>{answered.length > 0 ? `${fmt(average(answered), 0)}%` : "–"}</b>
         </div>
@@ -408,7 +408,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
       {earned.length > 0 && (
         <div className="group">
           <h3>{t("Titles earned")}</h3>
-          <div className="muted">{t("How often each title was earned over these matches: leading all twelve players in something.")}</div>
+          <div className="muted">{t("How often each title came up in these matches. A title means leading all twelve players in something.")}</div>
           <span className="titles">
             {earned.map((t) => (
               <i key={t.name} className={"title " + t.tone}>
@@ -421,12 +421,12 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
 
       {habits.length > 0 && (
         <div className="group">
-          <h3>{t("Recurring habits")}</h3>
+          <h3>{t("What keeps going wrong")}</h3>
           <div className="muted">
-            {t("Mistakes by the number of matches they showed up in, most frequent first. One match can be chance; the same thing in half the matches or more (red) is a habit.")}
+            {t("Mistakes by how many matches they showed up in, the most frequent first. Once can be chance. The same thing in half the matches or more (red) is a habit.")}
           </div>
           {habits.map((h) => (
-            <div key={h.label} className="source" title={t("{a} time(s) over {b} match(es)", { a: h.times, b: h.matches })}>
+            <div key={h.label} className="source" title={`${tn(h.times, "{n} time", "{n} times")}, ${tn(h.matches, "in {n} match", "in {n} matches")}`}>
               <div className="source-head">
                 <span>{h.label}</span>
                 <b className={h.matches * 2 >= rows.length ? "warn" : ""}>
@@ -445,7 +445,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
       <div className="match-columns">
         <div className="group">
           <h3>{t("Where the points go missing")}</h3>
-          <div className="muted">{t("Average points left on the table in each part of the score, largest first.")}</div>
+          <div className="muted">{t("Points left on the table in each part of the score, on average, the most first.")}</div>
           {parts.map((p) => (
             <div key={p.label} className="source" title={t("{a} of {b} points on average", { a: fmt(p.points, 1), b: fmt(p.max, 1) })}>
               <div className="source-head">
@@ -479,7 +479,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
             <h3>{t("By hero")}</h3>
             <Bars
               share={false}
-              rows={heroes.map((h) => ({ key: h.name, name: `${h.name} · ${t("{a} game(s) · {b} won · average score", { a: h.games, b: h.wins })}`, amount: h.score }))}
+              rows={heroes.map((h) => ({ key: h.name, name: `${h.name} · ${tn(h.games, "{n} match", "{n} matches")} · ${t("{n} won", { n: h.wins })} · ${t("average score")}`, amount: h.score }))}
             />
           </div>
         </div>
@@ -499,8 +499,8 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
               <th>{t("Fights joined")}</th>
               <th>{t("Late fights skipped")}</th>
               <th title={t("Caught alone outside a team fight / deaths that left the team short for a fight or a mid boss")}>{t("Caught / left short")}</th>
-              <th title={t("At the pit for the mid boss kills the player was alive for")}>{t("Mid boss")}</th>
-              <th title={t("Items bought against the enemy, and bought in time")}>{t("Answers")}</th>
+              <th title={t("How many of the mid bosses killed while they were alive they were at the pit for")}>{t("Mid boss")}</th>
+              <th title={t("Items bought against the enemy, and in time")}>{t("Answers")}</th>
               <th>{t("Unspent souls")}</th>
               <th>{t("Enabled damage")}</th>
             </tr>
@@ -599,14 +599,14 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
               </small>
             </h3>
             <div className="muted">
-              {t("Everything up to 9:00, from the game's own snapshots. Damage dealt and taken, and kills and deaths in the K / D column after the slash, are against the lane opponents only; the rest is everything the player did in that time. Guardian damage is the player's objective damage, which in the laning phase is the enemy guardian. The best value of the lane is highlighted.")}
+              {t("Everything up to 9:00, from the game's own snapshots. Damage dealt and taken only counts the lane opponents, and so do the kills and deaths after the slash in the K / D column. The rest is everything the player did in that time. Guardian damage is their objective damage, which this early means the enemy guardian. The best value in the lane is highlighted.")}
             </div>
             <div className="lane-sides">
               {lane.sides.map((side, team) => (
                 <span key={team} style={{ borderColor: LANE_TEAM_COLOR[team] }}>
                   <b style={{ color: LANE_TEAM_COLOR[team] }}>{LANE_TEAM_NAME[team]}</b>
                   <span title={t("Souls of the side at 3:00, 6:00 and 9:00")}>{t("souls {list}", { list: side.souls_at.map(k).join(" → ") })}</span>
-                  <span title={t("This side's guardian: first hit, when it fell, and how much of the damage it took came from players")}>
+                  <span title={t("This side's guardian: when it was first hit, when it fell, and how much of its damage came from players")}>
                     {t("own guardian: first hit {first}, {fell}, {n}% of its damage from players", {
                       first: side.guardian_first_hit !== null ? clock(side.guardian_first_hit) : "–",
                       fell: side.guardian_lost_at !== null ? t("fell {time}", { time: clock(side.guardian_lost_at) }) : t("held"),
@@ -622,9 +622,9 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
                   <th className="left">{t("Player")}</th>
                   <th title={t("Souls at 3:00, 6:00 and 9:00")}>{t("Souls 3 / 6 / 9")}</th>
                   <th title={t("Souls ahead of the average lane opponent at 9:00")}>{t("Lead")}</th>
-                  <th title={t("Trooper last hits out of the troopers that could have been last hit")}>{t("Last hits")}</th>
-                  <th title={t("Denies, and the souls from denies (shared with the lane partner)")}>{t("Denies")}</th>
-                  <th title={t("Kills / deaths / assists up to 9:00; after the slash, kills on and deaths to the lane opponents")}>{t("K / D / A")}</th>
+                  <th title={t("Of the troopers they could have last hit, how many they did")}>{t("Last hits")}</th>
+                  <th title={t("Denies, and the souls they gave (shared with the lane partner)")}>{t("Denies")}</th>
+                  <th title={t("Kills / deaths / assists up to 9:00. After the slash, only against the lane opponents")}>{t("K / D / A")}</th>
                   <th title={t("Hero damage dealt to the lane opponents")}>{t("Dealt")}</th>
                   <th title={t("Hero damage taken from the lane opponents")}>{t("Taken")}</th>
                   <th title={t("Shots at enemy heroes that hit")}>{t("Accuracy")}</th>
@@ -633,7 +633,7 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
                   <th title={t("Souls from boxes and statues")}>{t("Boxes")}</th>
                   <th title={t("Permanent power-ups picked up from golden statues")}>{t("Statues")}</th>
                   <th title={t("Souls lost by dying")}>{t("Lost on death")}</th>
-                  <th title={t("Trips to another lane, and how many of them had an enemy die there")}>{t("Roams")}</th>
+                  <th title={t("Trips to another lane, and how many of them an enemy died on")}>{t("Roams")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -688,7 +688,7 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
         <div className="group">
           <h3>{t("Bridge power-ups (whole match)")}</h3>
           <div className="muted">
-            {t("Temporary power-ups picked up under the bridges, by kind, and by which snapshot of the match they had been picked up. The match record has how many each player took but not the moment or the place, so who contested a power-up cannot be read from it.")}
+            {t("Temporary power-ups picked up under the bridges, by kind and by when the match was recorded. The record says how many each player took, but not exactly when or where, so you can't tell who fought over one.")}
           </div>
           <table className="match-table compare lane-table">
             <thead>

@@ -30,7 +30,7 @@ export default function SessionView({ report }: { report: SessionReport }) {
     .filter((g) => g.clear)
     .sort((a, b) => a.diff - b.diff)
     .map((g) =>
-      t(g.diff < 0 ? "{group}: {p} won in {n} matches, {d} points below your {o}." : "{group}: {p} won in {n} matches, {d} points above your {o}.", {
+      t(g.diff < 0 ? "{group}: {p} won over {n} matches, {d} points below your usual {o}." : "{group}: {p} won over {n} matches, {d} points above your usual {o}.", {
         group: t(g.label),
         p: percent(fmt(g.win_pct, 0)),
         n: g.matches,
@@ -43,7 +43,7 @@ export default function SessionView({ report }: { report: SessionReport }) {
       <div className="group">
         <h3>{t("Your sessions")}</h3>
         <p>
-          {t("{m} normal matches of the last half year in {s} sessions (a new session starts after an hour without a match), {p} a session on average. You won {w} of them.", {
+          {t("{m} normal matches over the last half year in {s} sessions, {p} a session on average. A new session starts after an hour without a match. You won {w} of them.", {
             m: report.matches,
             s: report.sessions,
             p: fmt(report.per_session, 1),
@@ -57,12 +57,12 @@ export default function SessionView({ report }: { report: SessionReport }) {
             ))}
           </ul>
         ) : (
-          <p className="muted">{t("No clear difference: every group's win rate is within what chance makes with that many matches. The bars show where each one stands.")}</p>
+          <p className="muted">{t("No clear difference. With that many matches, every gap here could just be luck. The bars show where each group stands.")}</p>
         )}
-        <p className="muted">{t("The line on each bar is your overall win rate. Green and red rows differ from it by more than chance would make with their matches.")}</p>
+        <p className="muted">{t("The line on each bar is your overall win rate. Green and red rows are further from it than luck alone would put them.")}</p>
       </div>
       <div className="session-grid">
-        <Groups title={t("By the match's place in the session")} groups={report.by_place} overall={report.win_pct} />
+        <Groups title={t("By which match of the session it was")} groups={report.by_place} overall={report.win_pct} />
         <Groups title={t("After wins and losses in the same session")} groups={report.by_streak} overall={report.win_pct} />
         <Groups title={t("By the time of day")} groups={report.by_hour} overall={report.win_pct} />
       </div>

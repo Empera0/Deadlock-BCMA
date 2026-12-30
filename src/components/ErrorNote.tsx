@@ -15,24 +15,24 @@ export function explain(error: unknown): Explained {
   const english = englishOf(raw);
   const has = (re: RegExp) => re.test(english);
   if (has(/rate limit|429|too many requests|busy/i)) {
-    return { title: t("The statistics service is busy"), hint: t("It limits how often one computer can ask. Wait a minute and try again."), raw };
+    return { title: t("The statistics service is busy"), hint: t("It limits how often one computer can ask. Wait a minute, then try again."), raw };
   }
   if (has(/download failed|failed to download|failed to read|error sending request|connection|dns|timed out|timeout|unreachable|network/i)) {
     return {
       title: t("Could not reach the statistics service"),
-      hint: t("Check your internet connection. The service may also be down for a moment; what was fetched before still works."),
+      hint: t("Check your internet connection. The service may also be down for a moment. Anything you got before still works."),
       raw,
     };
   }
   if (has(/unexpected form|expected value|missing field|invalid type|eof while parsing/i)) {
     return {
-      title: t("The statistics service answered in a form the app does not know"),
-      hint: t("The service has likely changed. An app update usually fixes this; until then, try again later."),
+      title: t("The statistics service sent something the app can't read"),
+      hint: t("The service has probably changed. An app update usually fixes this. Until then, try again later."),
       raw,
     };
   }
   if (has(/5\d\d|bad gateway|service unavailable|internal server error/i)) {
-    return { title: t("The statistics service had a problem"), hint: t("It is on their side. Try again in a few minutes."), raw };
+    return { title: t("The statistics service had a problem"), hint: t("It's on their side. Try again in a few minutes."), raw };
   }
   if (has(/console log was not found|-condebug/i)) {
     return { title: t("The game's console log was not found"), hint: t("Add -condebug to Deadlock's launch options in Steam and start the game again (see Settings)."), raw };

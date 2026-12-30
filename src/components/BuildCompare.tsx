@@ -145,7 +145,7 @@ export default function BuildCompare({ current, heroes, items, onClose }: { curr
   }, [ready]);
   const leadText = (list: { souls: number; ahead: 0 | 1 }[] | undefined) =>
     !list || list.length === 0
-      ? t("No crossing: the same build leads all the way.")
+      ? t("The same build leads all the way.")
       : list.map((c) => t("{name} ahead from {n} souls", { name: names[c.ahead], n: fmt(c.souls) })).join(" · ");
   const pick = (i: 0 | 1, name: string) => setPicks((p) => (i === 0 ? [name, p[1]] : [p[0], name]));
 
@@ -175,7 +175,7 @@ export default function BuildCompare({ current, heroes, items, onClose }: { curr
             ))}
           </div>
           <ErrorNote error={error} />
-          {saved.length === 0 && <p className="muted">{t("Save a build first: the current one is compared with a saved one, or two saved ones with each other.")}</p>}
+          {saved.length === 0 && <p className="muted">{t("Save a build first. Then you can compare the current one with it, or two saved ones with each other.")}</p>}
           {builds.some((b) => b && b.purchases.length === 0) && <p className="muted">{t("A build without items has nothing to compare.")}</p>}
           {ready && passes && (
             <>
@@ -217,7 +217,7 @@ export default function BuildCompare({ current, heroes, items, onClose }: { curr
                 </table>
               )}
               <p className="muted">
-                {t("Each dot is a purchase, at the souls spent by then. Fight damage is a team fight: every ability and active item once and six seconds of shooting. Effective health is max health over what the resists let through. Higher is not always better for every stat in the table: read cooldowns and reload times the other way.")}
+                {t("Each dot is a purchase, at the souls spent by then. Fight damage is what the build does in a team fight: every ability and active item once, plus six seconds of shooting. Effective health is the damage it takes to kill you once resists are counted. Higher isn't always better in the table: for cooldowns and reload time, lower is.")}
               </p>
             </>
           )}

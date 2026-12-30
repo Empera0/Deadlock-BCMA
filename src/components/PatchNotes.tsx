@@ -156,7 +156,7 @@ export default function PatchNotes({ dataAt }: { dataAt: number }) {
             <div className="whats-new-head">
               <b>
                 {t("Game version {a} → {b}", { a: notes.from_version ?? "?", b: notes.to_version ?? "?" })}{" "}
-                <small className="muted">{t("read on {date}", { date: date(notes.to_fetched) })}</small>
+                <small className="muted">{t("seen on {date}", { date: date(notes.to_fetched) })}</small>
               </b>
               <button className="ghost small" onClick={() => setOpen(false)}>
                 {t("Close")}
@@ -164,7 +164,7 @@ export default function PatchNotes({ dataAt }: { dataAt: number }) {
             </div>
             <div className="whats-new-body">
               <p className="muted">
-                {tn(notes.changes.length, "{n} thing changed, read from the game's own numbers.", "{n} things changed, read from the game's own numbers.")}{" "}
+                {tn(notes.changes.length, "{n} thing changed in the game's own numbers.", "{n} things changed in the game's own numbers.")}{" "}
                 {mine > 0 && tn(mine, "{n} of them is in your saved builds.", "{n} of them are in your saved builds.")}
               </p>
               {groups.map((g) => (

@@ -88,21 +88,21 @@ export default function Advisor({ build, onChange }: { build: Build; onChange: (
       {advice && (
         <>
           <p className="muted">
-            {t("{n} souls free · {a}/{b} slots. Gains are on the playstyle's fight. Click a move to apply it; selling returns half the price.", {
+            {t("{n} souls free · {a}/{b} slots. Gains are for a fight in this playstyle. Click a move to apply it. Selling gives half the price back.", {
               n: fmt(advice.free_souls),
               a: advice.slots_used,
               b: advice.slot_limit,
             })}
           </p>
-          {advice.slots_used < advice.slot_limit && section(t("Buy"), advice.buys, t("Nothing affordable adds to the fight."))}
-          {section(t("Upgrade an owned item"), advice.upgrades, t("No affordable upgrade adds to the fight."))}
+          {advice.slots_used < advice.slot_limit && section(t("Buy"), advice.buys, t("Nothing you can afford adds to the fight."))}
+          {section(t("Upgrade an owned item"), advice.upgrades, t("No upgrade you can afford adds to the fight."))}
           {section(t("Sell one for another"), advice.swaps, t("No swap beats the build as it is."))}
           {advice.worth.length > 0 && (
             <>
               <h4>{t("What each item does for the fight")}</h4>
               <div className="advice-worth">
                 {advice.worth.map((w) => (
-                  <span key={w.item} title={t("{n} souls: the fight loses {p}% without it", { n: fmt(w.cost), p: fmt(w.loss * 100, 1) })}>
+                  <span key={w.item} title={t("{n} souls: without it the build is {p}% weaker in a fight", { n: fmt(w.cost), p: fmt(w.loss * 100, 1) })}>
                     <img src={w.icon} alt="" />
                     {w.name} <b>{fmt(w.loss * 100, 1)}%</b>
                   </span>

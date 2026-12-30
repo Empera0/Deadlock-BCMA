@@ -9,7 +9,7 @@ const COLUMNS: [Key, string, string][] = [
   ["cost", "Cost", "What it costs"],
   ["win_rate", "Win rate", "Matches won by the players who bought it"],
   ["pick_rate", "Bought by", "Share of players who bought it"],
-  ["buy_minute", "Bought at", "When it is bought on average"],
+  ["buy_minute", "Bought at", "When it's bought, on average"],
   ["matches", "Matches", "Matches it was bought in"],
 ];
 const ORDER = ["S", "A", "B", "C", "D"];
@@ -76,7 +76,7 @@ export default function ItemTiers({ heroes, badge, maxBadge, hero, onHero }: { h
         <>
           <p className="muted">
             {t(
-              "Items are compared with the others of the same cost: an expensive item is bought by players already ahead, so its raw win rate is high whatever it does. S and A win clearly more than their cost's average, C and D clearly less.",
+              "Items are compared with others at the same cost. Expensive items are bought by players who are already ahead, so their win rate looks high whatever they do. S and A win clearly more than the average for their cost, C and D clearly less.",
             )}
           </p>
           <table className="hero-tiers">

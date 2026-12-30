@@ -101,7 +101,7 @@ const TOPICS_EN: Topic[] = [
       { title: "Enter the picks", body: "Add the enemy picks and your team's picks as they come in; bans too. Load my live match fills them from the game when -condebug is set." },
       { title: "Pick the ranks", body: "Win rates come from the last 30 days of matches in the ranks you choose at the top, from everyone who played them. Your own matches are not needed." },
       { title: "Read the list", body: "Heroes are ranked by how they do into the enemy picks and in your lane. Each line says what it counts, with how many matches stand behind it." },
-      { title: "Fit with the placed heroes", body: "The table shows, for each hero you placed, how every other hero has done beside it (an ally) or against it (an enemy). Green and red mark what the heroes' own strength does not explain." },
+      { title: "Fit with the heroes you've added", body: "The table shows, for each hero you placed, how every other hero has done beside it (an ally) or against it (an enemy). Green and red mark what the heroes' own strength does not explain." },
       { title: "Your own record", body: "Your Steam account ID adds your own record on each hero to the ranking. It is optional." },
       { title: "Then build", body: "Open the Master builder from the draft for the hero you pick: the teams carry over." },
     ],
@@ -157,7 +157,7 @@ const TOPICS_EN: Topic[] = [
         body: "Each death is a duel: how fast the killer's full fight kills you, and how fast yours would have killed them, with the builds of the time. The items listed would have turned it or changed it most; ones that only keep you alive a second longer are left out.",
       },
       {
-        title: "Against top players",
+        title: "Next to top players",
         body: "Each item you bought, against the minute top players of your hero buy it: early, on time, late or very late, and the items most of them buy that you never did. An item rushed ahead of its time (a counter) pushes back the ones after it; that delay is worked out from your soul income and not held against you.",
       },
       {
