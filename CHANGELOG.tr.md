@@ -2,6 +2,12 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.12.2] – 2026-12-30
+
+### Değişenler
+
+1. Rehber'in Başlarken sayfası artık Oyunum'u da anıyor ve ekranları "beş" diye saymıyor.
+
 ## [0.12.1] – 2026-12-30
 
 ### Değişenler
