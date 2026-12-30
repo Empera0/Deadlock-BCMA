@@ -7748,9 +7748,18 @@ textarea:focus {
   padding: 0 14px 0 22px;
 }
 .topbar .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
   font-size: 13.5px;
   font-weight: 650;
   letter-spacing: 0.01em;
+}
+.topbar .brand-mark {
+  flex: none;
+  width: 12px;
+  height: 15px;
+  fill: currentColor;
 }
 .topbar .tabs {
   align-self: stretch;
