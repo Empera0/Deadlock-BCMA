@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, fmt, ItemTimingReport } from "../api";
+import { api, fmt, ItemTimingReport, signed } from "../api";
 import { clock } from "./MatchCharts";
 import ErrorNote from "./ErrorNote";
 import { t } from "../i18n";
@@ -59,7 +59,7 @@ export default function ItemTimingPanel({ matchId, slot, hero }: { matchId: numb
                     {clock(i.early_s)}–{clock(i.late_s)}
                   </td>
                   <td className={"timing-" + (TONE[i.tone] ?? "info")}>
-                    {Math.abs(i.minutes_off) < 0.5 ? "–" : t("{sign}{n} min", { sign: i.minutes_off > 0 ? "+" : "−", n: fmt(Math.abs(i.minutes_off), 0) })} · {t(i.tone)}
+                    {Math.abs(i.minutes_off) < 0.5 ? "–" : t("{n} min", { n: signed(i.minutes_off) })} · {t(i.tone)}
                     {i.shift_min >= 0.5 && (
                       <small className="muted shifted" title={t("Souls that went to items you bought earlier than top players do, at what you were earning then")}>
                         {t("{n} min of it because {items} came first", { n: fmt(i.shift_min, 1), items: i.shifted_by.join(", ") })}
@@ -67,7 +67,7 @@ export default function ItemTimingPanel({ matchId, slot, hero }: { matchId: numb
                     )}
                   </td>
                   <td className={i.win_pp_then === null ? "muted" : i.win_pp_then >= 1 ? "up" : i.win_pp_then <= -1 ? "down" : "muted"}>
-                    {i.win_pp_then === null ? "–" : t("{sign}{n} pts", { sign: i.win_pp_then > 0 ? "+" : "", n: fmt(i.win_pp_then, 1) })}
+                    {i.win_pp_then === null ? "–" : t("{n} pts", { n: signed(i.win_pp_then, 1) })}
                   </td>
                 </tr>
               ))}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fmt, Hero, LaneEnemy } from "../api";
+import { fmt, Hero, LaneEnemy, signed } from "../api";
 import { percent, t } from "../i18n";
 import { useLive } from "../liveMatch";
 import { SETTINGS, useSetting } from "../settings";
@@ -7,7 +7,6 @@ import { SETTINGS, useSetting } from "../settings";
 /** Late-game strength (win rate points, long matches over short) that is worth a word. */
 const LATE_PP = 2;
 
-const signed = (v: number) => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), 1)}`;
 
 /** Each enemy in the player's lane: how the player's hero has done against it, when it is strongest, and what is
  *  bought against it. */
@@ -21,7 +20,7 @@ export function LaneEnemies({ enemies }: { enemies: LaneEnemy[] }) {
             <strong>{e.name}</strong>
             <span>
               {e.lane.rate !== null ? (
-                <span title={t("{n} matches · {p} pts beyond expected", { n: fmt(e.lane.matches), p: signed(e.lane.points) })}>
+                <span title={t("{n} matches · {p} pts beyond expected", { n: fmt(e.lane.matches), p: signed(e.lane.points, 1) })}>
                   {t("You win the lane {n} of the time", { n: percent(fmt(e.lane.rate, 0)) })}
                 </span>
               ) : (
@@ -36,7 +35,7 @@ export function LaneEnemies({ enemies }: { enemies: LaneEnemy[] }) {
               <div className="lane-note-items">
                 <small className="muted">{t("Bought against it:")}</small>
                 {e.counters.map((i) => (
-                  <span key={i.item} title={t("{name}: wins {p} points more than usual against this hero", { name: i.name, p: signed(i.win_pp) })}>
+                  <span key={i.item} title={t("{name}: wins {p} points more than usual against this hero", { name: i.name, p: signed(i.win_pp, 1) })}>
                     <img src={i.icon} alt="" />
                     {i.name}
                   </span>

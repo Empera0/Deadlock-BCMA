@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { fmt, MatchPlayer, MatchReport, MatchSummary } from "../api";
+import { fmt, MatchPlayer, MatchReport, MatchSummary, signed } from "../api";
 import { Bars, clock } from "./MatchCharts";
 import { date, percent, t, tn } from "../i18n";
 
@@ -540,8 +540,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
                   {r.kills} / {r.deaths} / {r.assists}
                 </td>
                 <td className={r.lane_souls_diff < 0 ? "off" : "match"}>
-                  {r.lane_souls_diff > 0 ? "+" : ""}
-                  {fmt(r.lane_souls_diff, 0)}
+                  {signed(r.lane_souls_diff)}
                 </td>
                 <td>
                   {r.fights_joined}/{r.fights_possible}
@@ -647,8 +646,7 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
                       </td>
                       <td className={mark.souls(p)}>{l.souls_at.map(k).join(" / ")}</td>
                       <td className={p.lane_souls_diff < 0 ? "off" : "match"}>
-                        {p.lane_souls_diff > 0 ? "+" : ""}
-                        {fmt(p.lane_souls_diff, 0)}
+                        {signed(p.lane_souls_diff)}
                       </td>
                       <td className={mark.lastHits(p)}>
                         {l.trooper_last_hits}/{l.possible_last_hits} <small>{percent(fmt((l.trooper_last_hits / Math.max(l.possible_last_hits, 1)) * 100, 0))}</small>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fmt, MatchPlayer, MatchReport, MatchSample } from "../api";
+import { fmt, MatchPlayer, MatchReport, MatchSample, signed } from "../api";
 import { clock, LineChart } from "./MatchCharts";
 import { engineText } from "../engineText";
 import { LOCALE, percent, t } from "../i18n";
@@ -243,7 +243,7 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
         title={t("Macro habits")}
         rows={[
           { label: t("Souls at the end of laning ({time})", { time: clock(a.lane_time) }), a: a.lane_souls, b: b.lane_souls },
-          { label: t("Souls ahead of the lane opponent"), a: a.lane_souls_diff, b: b.lane_souls_diff, format: (v) => `${v > 0 ? "+" : ""}${fmt(v, 0)}` },
+          { label: t("Souls ahead of the lane opponent"), a: a.lane_souls_diff, b: b.lane_souls_diff, format: (v) => signed(v) },
           { label: t("Laning last hits"), a: a.lane_last_hits, b: b.lane_last_hits },
           { label: t("Laning denies"), a: a.lane_denies, b: b.lane_denies },
           { label: t("Trooper last hits taken"), a: a.last_hit_pct, b: b.last_hit_pct, format: asPercent },

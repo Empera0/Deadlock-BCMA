@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api, fmt, PatchChange, PatchNotes as Notes, PatchValue } from "../api";
+import { api, fmt, PatchChange, PatchNotes as Notes, PatchValue, signed } from "../api";
 import { date, percent, t, tn, withUnit } from "../i18n";
 import { SETTINGS, useSetting } from "../settings";
 
@@ -18,9 +18,8 @@ function Change({ v }: { v: PatchValue }) {
     <>
       {unit(v.from)} → <b>{unit(v.to)}</b>{" "}
       <small className="muted">
-        ({by >= 0 ? "+" : "−"}
-        {fmt(Math.abs(by), 2)}
-        {pct !== null && `, ${by >= 0 ? "+" : "−"}${percent(fmt(Math.abs(pct), 0))}`})
+        ({signed(by, 2)}
+        {pct !== null && `, ${percent(signed(pct))}`})
       </small>
     </>
   );

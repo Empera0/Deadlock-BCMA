@@ -77,7 +77,7 @@ export function tn(n: number, one: string, many: string, vars?: Record<string, s
 
 /** A share as the language writes it: "45%" and "+45%" in English, "%45" and "+%45" in Turkish. */
 export function percent(n: string | number): string {
-  return LANG === "tr" ? String(n).replace(/^[−+-]?/, "$&%") : `${n}%`;
+  return LANG === "tr" ? String(n).replace(/^[−+±-]?/, "$&%") : `${n}%`;
 }
 
 /** The units the game's numbers come in, as Turkish writes them after the number. */

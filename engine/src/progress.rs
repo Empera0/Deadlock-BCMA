@@ -17,7 +17,7 @@ const TRIED: u64 = 3;
 /// Matches that make a win rate count half: fewer pull it toward the average.
 const WIN_PULL: f64 = 15.0;
 const STAT_PULL: f64 = 5.0;
-/// Each stat's difference counts up to this share either way.
+/// Each stat's difference counts toward the score up to this share either way.
 const STAT_CAP: f64 = 0.5;
 /// Heroes named as best, as weakest and as worth a try; and the score past which a hero is either.
 const BEST: usize = 3;
@@ -92,7 +92,7 @@ pub fn fits(data: &GameData, mastery: &[Mastery], average: &[HeroRow]) -> HeroFi
         .filter(|m| m.matches >= FIT_MATCHES)
         .map(|m| {
             let n = m.matches as f64;
-            let share = |mine: f64, avg: f64| if avg > 0.0 { ((mine - avg) / avg).clamp(-STAT_CAP, STAT_CAP) } else { 0.0 };
+            let share = |mine: f64, avg: f64| if avg > 0.0 { (mine - avg) / avg } else { 0.0 };
             let stats = [
                 ("souls", share(m.souls.mine, m.souls.average)),
                 ("damage", share(m.damage.mine, m.damage.average)),
@@ -102,7 +102,7 @@ pub fn fits(data: &GameData, mastery: &[Mastery], average: &[HeroRow]) -> HeroFi
                 ("deaths", -share(m.deaths.mine, m.deaths.average)),
                 ("last_hits", share(m.last_hits.mine, m.last_hits.average)),
             ];
-            let perf = stats.iter().map(|s| s.1).sum::<f64>() / stats.len() as f64 * 100.0;
+            let perf = stats.iter().map(|s| s.1.clamp(-STAT_CAP, STAT_CAP)).sum::<f64>() / stats.len() as f64 * 100.0;
             let edge = m.win_rate.mine - m.win_rate.average;
             let score = shrink(edge, n, WIN_PULL) + shrink(perf, n, STAT_PULL) / 2.0;
             let mut reasons: Vec<Reason> = stats

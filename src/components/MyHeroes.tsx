@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, fmt, Mastery, MyHeroes as Report, Versus } from "../api";
+import { api, fmt, Mastery, MyHeroes as Report, Versus, signed } from "../api";
 import { percent, t } from "../i18n";
 import { SETTINGS, TIERS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
@@ -38,8 +38,7 @@ function Cell({ v, better, digits, unit = (n: string) => n }: { v: Versus; bette
     <td title={t("Average: {n}", { n: unit(fmt(v.average, digits)) })}>
       <b>{unit(fmt(v.mine, digits))}</b>
       <small className={near ? "muted" : good ? "good" : "bad"}>
-        {diff >= 0 ? "+" : "−"}
-        {unit(fmt(Math.abs(diff), digits))}
+        {unit(signed(diff, digits))}
       </small>
     </td>
   );

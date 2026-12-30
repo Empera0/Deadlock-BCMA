@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { api, DeathMap, DeathTrend, Fit, FitsReport, fmt, Growth, GrowthPoint, GrowthStat, HABIT_KINDS, HeroTiming, MinuteShares, RecentReport, Timeline } from "../api";
-import { date, percent, t } from "../i18n";
+import { api, DeathMap, DeathTrend, Fit, FitsReport, fmt, Growth, GrowthPoint, GrowthStat, HABIT_KINDS, HeroTiming, MinuteShares, RecentReport, Timeline, signed } from "../api";
+import { date, percent, t, tn } from "../i18n";
 import { SETTINGS, TIERS, useSetting, writeSetting } from "../settings";
 import { DeathTrendView } from "./DeathAnalysisPanel";
 import ErrorNote from "./ErrorNote";
@@ -146,7 +146,7 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
           <b>{id}</b>
           {r && (
             <small>
-              {t("{n} matches · {w} won", { n: r.matches, w: wins })}
+              {tn(r.matches, "{n} match · {w} won", "{n} matches · {w} won", { w: wins })}
               {r.skipped > 0 && ` · ${t("couldn't get {n}", { n: r.skipped })}`}
             </small>
           )}
@@ -579,12 +579,18 @@ function DeathsView({ map, onOpen }: { map: DeathMap; onOpen: (matchId: number) 
 }
 
 const TONE: Record<string, string> = { early: "good", "on time": "good", "late by order": "info", late: "info", "very late": "bad" };
-const minutesOff = (m: number) => (Math.abs(m) < 0.5 ? "±0" : `${m > 0 ? "+" : "−"}${fmt(Math.abs(m), 1)}`);
+const minutesOff = (m: number) => (Math.abs(m) < 0.5 ? "±0" : signed(m, 1));
 
 /** When the items of each hero played often enough came, against the players compared with, over the matches. */
 function ItemsView({ timing, matches, who, inText }: { timing: HeroTiming[]; matches: number; who: string; inText: string }) {
   if (timing.length === 0)
-    return <p className="mg-empty">{t("You played a different hero in each of these {n} matches. Play one twice, or pick one on the left, to see when your items come.", { n: matches })}</p>;
+    return (
+      <p className="mg-empty">
+        {matches === 1
+          ? t("One match doesn't show when you usually buy things. Play this hero again and look back.")
+          : t("You played a different hero in each of these {n} matches. Play one twice, or pick one on the left, to see when your items come.", { n: matches })}
+      </p>
+    );
   return (
     <>
       <p className="muted">
@@ -683,8 +689,7 @@ function FitCard({ fit }: { fit: Fit }) {
             .filter((r) => r.stat !== "win_rate")
             .map((r) => (
               <i key={r.stat} className={r.good ? "good" : "bad"}>
-                {t(REASON_NAMES[r.stat] ?? r.stat)} {r.value >= 0 ? "+" : "−"}
-                {percent(fmt(Math.abs(r.value) * 100, 0))}
+                {t(REASON_NAMES[r.stat] ?? r.stat)} {percent(signed(r.value * 100))}
               </i>
             ))}
         </span>

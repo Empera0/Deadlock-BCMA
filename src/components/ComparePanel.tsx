@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api, Build, fmt, Hero, Item, PowerPoint, Sheet, Stat } from "../api";
+import { api, Build, fmt, Hero, Item, PowerPoint, Sheet, Stat, signed } from "../api";
 import { readShareCode } from "../share";
 import ErrorNote from "./ErrorNote";
 import { t, withUnit } from "../i18n";
@@ -202,7 +202,7 @@ export default function ComparePanel({ heroes, items, build, sheet }: { heroes: 
                         {withUnit(fmt(b?.value, 1), b?.unit ?? "")}
                       </td>
                       <td className={d === null || Math.abs(d) < 1e-6 ? "muted" : d > 0 ? "up" : "down"}>
-                        {d === null ? "–" : `${d > 0 ? "+" : ""}${fmt(d, 1)}`}
+                        {d === null ? "–" : signed(d, 1)}
                       </td>
                     </tr>
                   );

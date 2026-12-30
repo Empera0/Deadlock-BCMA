@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, fmt, HABIT_GRID, HABIT_KINDS, INCOME_KINDS, Habits, MatchPlayer, MatchReport, MatchReview, PhaseHabits, VersusAverage } from "../api";
+import { api, fmt, HABIT_GRID, HABIT_KINDS, INCOME_KINDS, Habits, MatchPlayer, MatchReport, MatchReview, PhaseHabits, VersusAverage, signed } from "../api";
 import { clock } from "./MatchCharts";
 import { LOCALE, percent, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
@@ -80,8 +80,7 @@ function TimeBars({ mine, top }: { mine: PhaseHabits; top: PhaseHabits | null })
                 {top && <td>{pct(top.time[i])}</td>}
                 {top && (
                   <td className={notable ? "habit-notable" : "muted"}>
-                    {diff >= 0 ? "+" : "−"}
-                    {t("{n} min", { n: fmt(Math.abs(minutes(diff)), 1) })}
+                    {t("{n} min", { n: signed(minutes(diff), 1) })}
                   </td>
                 )}
               </tr>
@@ -92,7 +91,7 @@ function TimeBars({ mine, top }: { mine: PhaseHabits; top: PhaseHabits | null })
               <td className="left">{t("Unspent souls, on average")}</td>
               <td>{fmt(mine.unspent, 0)}</td>
               {top && <td>{top.unspent !== null ? fmt(top.unspent, 0) : "–"}</td>}
-              {top && <td className={top.unspent !== null && mine.unspent - top.unspent > 500 ? "habit-notable" : "muted"}>{top.unspent !== null ? (mine.unspent >= top.unspent ? "+" : "−") + fmt(Math.abs(mine.unspent - top.unspent), 0) : ""}</td>}
+              {top && <td className={top.unspent !== null && mine.unspent - top.unspent > 500 ? "habit-notable" : "muted"}>{top.unspent !== null ? signed(mine.unspent - top.unspent) : ""}</td>}
             </tr>
           )}
         </tbody>
@@ -122,7 +121,7 @@ function IncomeTable({ mine, top }: { mine: PhaseHabits; top: PhaseHabits | null
               <td className="left">{t(kind)}</td>
               <td>{fmt(mine.income[i] ?? 0, 0)}</td>
               {top && <td>{fmt(top.income[i] ?? 0, 0)}</td>}
-              {top && <td className={Math.abs(diff) >= 60 ? (diff > 0 ? "good" : "bad") : "muted"}>{(diff >= 0 ? "+" : "−") + fmt(Math.abs(diff), 0)}</td>}
+              {top && <td className={Math.abs(diff) >= 60 ? (diff > 0 ? "good" : "bad") : "muted"}>{signed(diff)}</td>}
             </tr>
           );
         })}
@@ -134,7 +133,7 @@ function IncomeTable({ mine, top }: { mine: PhaseHabits; top: PhaseHabits | null
             <b>{fmt(total(mine), 0)}</b>
           </td>
           {top && <td>{fmt(total(top), 0)}</td>}
-          {top && <td className={total(mine) >= total(top) ? "good" : "bad"}>{(total(mine) >= total(top) ? "+" : "−") + fmt(Math.abs(total(mine) - total(top)), 0)}</td>}
+          {top && <td className={total(mine) >= total(top) ? "good" : "bad"}>{signed(total(mine) - total(top))}</td>}
         </tr>
       </tbody>
     </table>
@@ -354,8 +353,7 @@ function AverageCard({ v }: { v: VersusAverage }) {
                 <td>{fmt(r.this, digits)}</td>
                 <td>{fmt(r.average, digits)}</td>
                 <td className={tone}>
-                  {rel >= 0 ? "+" : "−"}
-                  {percent(fmt(Math.abs(rel), 0))}
+                  {percent(signed(rel))}
                 </td>
               </tr>
             );

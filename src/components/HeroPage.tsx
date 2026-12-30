@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api, DraftFitRow, fmt, Hero, HeroPageReport, PopularReport } from "../api";
+import { api, DraftFitRow, fmt, Hero, HeroPageReport, PopularReport, signed } from "../api";
 import { percent, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
 import HeroGuide from "./HeroGuide";
@@ -7,7 +7,6 @@ import HeroGuide from "./HeroGuide";
 /** Rows shown in each list of matchups. */
 const SHOWN = 7;
 
-const signed = (v: number) => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), 1)}`;
 
 function Matchups({ title, help, rows, byId }: { title: string; help: string; rows: DraftFitRow[]; byId: Map<number, Hero> }) {
   return (
@@ -18,11 +17,11 @@ function Matchups({ title, help, rows, byId }: { title: string; help: string; ro
         const h = byId.get(r.hero_id);
         if (!h) return null;
         return (
-          <div key={r.hero_id} className="hero-page-row" title={t("{n} matches · {p} pts beyond expected", { n: fmt(r.matches), p: signed(r.points) })}>
+          <div key={r.hero_id} className="hero-page-row" title={t("{n} matches · {p} pts beyond expected", { n: fmt(r.matches), p: signed(r.points, 1) })}>
             <img src={h.icon} alt="" />
             <span>{h.name}</span>
             <b>{percent(fmt(r.rate ?? 0, 1))}</b>
-            <small className={r.points >= 0.5 ? "good" : r.points <= -0.5 ? "bad" : "muted"}>{signed(r.points)}</small>
+            <small className={r.points >= 0.5 ? "good" : r.points <= -0.5 ? "bad" : "muted"}>{signed(r.points, 1)}</small>
           </div>
         );
       })}

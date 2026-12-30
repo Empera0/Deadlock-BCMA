@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { api, Build, EMPTY_MAP, fmt, Hero, JudgedItem, LiveMatch, MasterBuild, MasterItem, MasterReport, MatchPreset, PopularItem, PopularReport } from "../api";
+import { api, Build, EMPTY_MAP, fmt, Hero, JudgedItem, LiveMatch, MasterBuild, MasterItem, MasterReport, MatchPreset, PopularItem, PopularReport, signed } from "../api";
 import PowerCurve from "./PowerCurve";
 import LobbyScout from "./LobbyScout";
 import { clock } from "./MatchCharts";
@@ -693,7 +693,7 @@ function MasterPanel({
                             {x.popular_pct >= 0.5 && <i className="why-pop">{t("{n}% of top players", { n: fmt(x.popular_pct, 0) })}</i>}
                             {Math.abs(x.win_pp) >= 1 && (
                               <i className={x.win_pp > 0 ? "why-win" : "why-lose"} title={t("When top players buy it at this point, they win {n}% of those matches", { n: fmt(x.win_pct, 0) })}>
-                                {t("win rate {sign}{n}", { sign: x.win_pp > 0 ? "+" : "−", n: fmt(Math.abs(x.win_pp), 0) })}
+                                {t("win rate {n}", { n: signed(x.win_pp) })}
                               </i>
                             )}
                             {x.engine_pct >= 1 && <i className="why-engine">{t("+{n}% {style}", { n: fmt(x.engine_pct, 0), style: t(report.master.style) })}</i>}
@@ -735,10 +735,10 @@ function MasterPanel({
                                 </span>
                               </span>
                             </td>
-                            <td>{fmt(c.score, 2)}</td>
+                            <td>{c.score.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                             <td>{percent(fmt(c.popular_pct, 0))}</td>
-                            <td>{c.win_pct > 0 ? `${percent(fmt(c.win_pct, 0))} (${c.win_pp >= 0 ? "+" : "−"}${fmt(Math.abs(c.win_pp), 1)})` : "–"}</td>
-                            <td>{percent(`+${fmt(c.engine_pct, 0)}`)}</td>
+                            <td>{c.win_pct > 0 ? `${percent(fmt(c.win_pct, 0))} (${signed(c.win_pp, 1)})` : "–"}</td>
+                            <td>{percent(signed(c.engine_pct))}</td>
                             <td>{percent(fmt(c.counter_pct, 0))}</td>
                             <td className="left other-what">
                               <span className="verdict">{c.verdict}.</span>

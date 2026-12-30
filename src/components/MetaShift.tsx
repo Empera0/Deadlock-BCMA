@@ -1,12 +1,11 @@
 import { useEffect, useState } from "react";
-import { api, fmt, MetaReport, MetaShiftRow } from "../api";
+import { api, fmt, MetaReport, MetaShiftRow, signed } from "../api";
 import { date, percent, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
 /** Rows shown per list before "show all". */
 const SHOWN = 12;
 
-const signed = (v: number, digits = 1) => `${v > 0 ? "+" : v < 0 ? "−" : ""}${fmt(Math.abs(v), digits)}`;
 
 function Rows({ rows, kind }: { rows: MetaShiftRow[]; kind: "heroes" | "items" }) {
   const [all, setAll] = useState(false);
@@ -45,11 +44,11 @@ function Rows({ rows, kind }: { rows: MetaShiftRow[]; kind: "heroes" | "items" }
                 <td>{percent(fmt(r.win_before, 1))}</td>
                 <td>{percent(fmt(r.win_after, 1))}</td>
                 <td className={r.clear ? (r.win_change > 0 ? "good" : "bad") : "muted"}>
-                  <b>{signed(r.win_change)}</b>
+                  <b>{signed(r.win_change, 1)}</b>
                 </td>
                 <td>{percent(fmt(r.pick_before, 1))}</td>
                 <td className="muted">
-                  {percent(fmt(r.pick_after, 1))} ({signed(r.pick_change)})
+                  {percent(fmt(r.pick_after, 1))} ({signed(r.pick_change, 1)})
                 </td>
                 <td>{fmt(r.matches_after)}</td>
               </tr>

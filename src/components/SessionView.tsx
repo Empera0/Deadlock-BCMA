@@ -1,5 +1,5 @@
 import { fmt, SessionGroup, SessionReport } from "../api";
-import { percent, t } from "../i18n";
+import { percent, t, tn } from "../i18n";
 
 function Groups({ title, groups, overall }: { title: string; groups: SessionGroup[]; overall: number }) {
   // Win rates sit between about 25% and 85%: the bars span that, so the differences show.
@@ -10,13 +10,13 @@ function Groups({ title, groups, overall }: { title: string; groups: SessionGrou
       {groups.map((g) => (
         <div key={g.label} className={"session-row" + (g.clear ? (g.diff < 0 ? " bad" : " good") : "")}>
           <span>{t(g.label)}</span>
-          <span className="session-bar" title={t("{n} matches, {w} won", { n: g.matches, w: g.wins })}>
+          <span className="session-bar" title={tn(g.matches, "{n} match, {w} won", "{n} matches, {w} won", { w: g.wins })}>
             <i style={{ width: `${g.matches > 0 ? at(g.win_pct) : 0}%` }} />
             <em style={{ left: `${at(overall)}%` }} />
           </span>
           <b>{g.matches > 0 ? percent(fmt(g.win_pct, 0)) : "–"}</b>
           <small className="muted">
-            {t("{n} matches", { n: g.matches })} · {t("{d} deaths", { d: fmt(g.deaths, 1) })}
+            {tn(g.matches, "{n} match", "{n} matches")} · {t("{d} deaths", { d: fmt(g.deaths, 1) })}
           </small>
         </div>
       ))}

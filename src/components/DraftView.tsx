@@ -3,7 +3,7 @@ import { findLiveMatch } from "../live";
 import { SETTINGS, useSetting } from "../settings";
 import RankRange from "./RankRange";
 import LobbyScout from "./LobbyScout";
-import { api, LiveMatch, DraftFocus, DraftPick, DraftReason, DraftReport, fmt, Hero, MatchPreset } from "../api";
+import { api, LiveMatch, DraftFocus, DraftPick, DraftReason, DraftReport, fmt, Hero, MatchPreset, signed } from "../api";
 import ErrorNote from "./ErrorNote";
 import { percent, t } from "../i18n";
 
@@ -20,7 +20,6 @@ const SIDES: [Side, string][] = [
   ["banned", "Bans"],
 ];
 
-const signed = (v: number, digits = 1) => `${v >= 0 ? "+" : "−"}${fmt(Math.abs(v), digits)}`;
 /** A fit smaller than this (in win rate points) is shown plain. */
 const FIT_PP = 0.5;
 

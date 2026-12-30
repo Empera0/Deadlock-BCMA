@@ -741,9 +741,17 @@ export const api = {
   lessonHabits: (accountId: string, except: number) => call<LessonHabits>("lesson_habits", { accountId, except }),
 };
 
+/** A number as the language writes it, with a true minus sign and never "-0". */
 export function fmt(v: number | null | undefined, digits = 2): string {
   if (v === null || v === undefined || !Number.isFinite(v)) return "∞";
-  return v.toLocaleString(LOCALE, { maximumFractionDigits: digits });
+  const text = v.toLocaleString(LOCALE, { maximumFractionDigits: digits });
+  return text === "-0" ? "0" : text.replace("-", "−");
+}
+
+/** A difference with its sign: "+12", "−3", and "±0" when rounding leaves nothing of it. */
+export function signed(v: number, digits = 0): string {
+  const size = fmt(Math.abs(v), digits);
+  return (size === "0" ? "±" : v > 0 ? "+" : "−") + size;
 }
 
 export const CATEGORY_LABEL: Record<Category, string> = {

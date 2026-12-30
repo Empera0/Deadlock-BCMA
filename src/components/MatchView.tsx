@@ -1,5 +1,5 @@
 import { MouseEvent, useEffect, useMemo, useState } from "react";
-import { api, Build, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample } from "../api";
+import { api, Build, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample, signed } from "../api";
 import { MatchDuels, MatchLanes, MatchMap } from "./MatchExtras";
 import { Bars, clock, FightStrip, LineChart, Marker, Series } from "./MatchCharts";
 import MatchCompare from "./MatchCompare";
@@ -103,7 +103,6 @@ const METRICS: Metric[] = [
 ];
 
 const SPLIT_COLORS = ["#e2574c", "#f2b84b", "#26a69a", "#6b6f7a", "#2b2b2b"];
-const signed = (v: number) => `${v > 0 ? "+" : ""}${fmt(v, 0)}`;
 const inOrder = (taken: { time: number; name: string }[]) => listed(taken.map((o) => `${o.name} (${clock(o.time)})`));
 
 /** Buttons that jump to the headings of whatever the match screen is showing. */
@@ -1535,7 +1534,7 @@ function Report({
                       {t("Kills {a} to {b}, soul lead {lead}.", {
                         a: b.kills[own],
                         b: b.kills[other],
-                        lead: `${b.lead_change >= 0 ? "+" : "−"}${fmt(Math.abs(b.lead_change), 0)}`,
+                        lead: signed(b.lead_change),
                       })}
                     </span>
                   </div>
@@ -1881,7 +1880,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
                 </select>
                 {tagFilter && (
                   <small className="muted">
-                    {t("{n} matches, {w} won", { n: shownHistory.length, w: shownHistory.filter((h) => h.won).length })}
+                    {tn(shownHistory.length, "{n} match, {w} won", "{n} matches, {w} won", { w: shownHistory.filter((h) => h.won).length })}
                     {shownHistory.length > 0 && ` (${percent(Math.round((shownHistory.filter((h) => h.won).length / shownHistory.length) * 100))})`}
                   </small>
                 )}
