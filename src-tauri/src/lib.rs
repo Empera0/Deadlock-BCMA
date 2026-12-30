@@ -579,15 +579,20 @@ struct MyHeroes {
 /// A player's rank badge, kept for a while: it changes only with ranked matches.
 const RANK_KEEP_S: u64 = 12 * 3600;
 
-/// The player's own rank, the ranks the averages come from (the rank's own tier when the player has a rank, the
-/// ranks given otherwise), the player's statistics on each hero and the average player's at those ranks.
-type MasteryRows = (u32, u32, Option<u32>, Vec<engine::tiers::MyHeroRow>, Vec<engine::tiers::HeroRow>);
-fn mastery_rows(cache: &Cache, dir: &std::path::Path, id: u64, badge: u32, max_badge: Option<u32>) -> Result<MasteryRows, String> {
+/// The player's own rank badge, 0 when it is not known. Blocking.
+fn own_badge(dir: &std::path::Path, id: u64) -> u32 {
     let rank: serde_json::Value = kept(&dir.join(format!("{id}.rank.json")), RANK_KEEP_S, || get(&format!("{MATCH_API}/players/{id}/rank"), ""))
         .ok()
         .and_then(|s| serde_json::from_str(&s).ok())
         .unwrap_or_default();
-    let own = rank.get("badge").and_then(serde_json::Value::as_u64).unwrap_or(0) as u32;
+    rank.get("badge").and_then(serde_json::Value::as_u64).unwrap_or(0) as u32
+}
+
+/// The player's own rank, the ranks the averages come from (the rank's own tier when the player has a rank, the
+/// ranks given otherwise), the player's statistics on each hero and the average player's at those ranks.
+type MasteryRows = (u32, u32, Option<u32>, Vec<engine::tiers::MyHeroRow>, Vec<engine::tiers::HeroRow>);
+fn mastery_rows(cache: &Cache, dir: &std::path::Path, id: u64, badge: u32, max_badge: Option<u32>) -> Result<MasteryRows, String> {
+    let own = own_badge(dir, id);
     let (min, max) = if own >= 10 { (own / 10 * 10 + 1, Some(own / 10 * 10 + 6)) } else { (badge, max_badge) };
     let stats = kept(&dir.join(format!("{id}.hero-stats.json")), OWN_AVERAGE_KEEP_S, || {
         get(&format!("{MATCH_API}/players/hero-stats?account_ids={id}"), "No matches found for this account.")
@@ -962,20 +967,19 @@ fn steam_account(text: &str) -> Result<u64, String> {
     Ok(if id > STEAM_ID64_BASE { id - STEAM_ID64_BASE } else { id })
 }
 
-/// Why a player keeps dying: the deaths of their last matches put together.
+/// Why a player keeps dying: the deaths of their last matches put together, on one hero when given.
 #[tauri::command]
-async fn death_trend(app: AppHandle, state: State<'_, AppState>, account_id: String, count: usize) -> Result<engine::deaths::DeathTrend, String> {
+async fn death_trend(app: AppHandle, state: State<'_, AppState>, account_id: String, count: usize, hero: Option<u64>) -> Result<engine::deaths::DeathTrend, String> {
     let id = steam_account(&account_id)?;
     let json = {
         let app = app.clone();
         tauri::async_runtime::spawn_blocking(move || history_json(&app, id, false)).await.map_err(|e| e.to_string())??
     };
     let data = std::sync::Arc::new(state.data.read().unwrap().clone());
-    let history = matches::parse_history(&data, &json, count.clamp(1, 20))?;
     let mut analyses = vec![];
-    for entry in history {
+    for match_id in engine::recent::pick(&json, count.clamp(1, RECENT_MAX), hero)? {
         // One at a time: the match service limits how fast it can be asked; matches seen before are on disk.
-        let Ok(json) = match_json(&app, entry.match_id).await else { continue };
+        let Ok(json) = match_json(&app, match_id).await else { continue };
         let data = data.clone();
         let found = tauri::async_runtime::spawn_blocking(move || {
             let slot = engine::deaths::slot_of(&json, id)?;
@@ -984,7 +988,7 @@ async fn death_trend(app: AppHandle, state: State<'_, AppState>, account_id: Str
         .await
         .map_err(|e| e.to_string())?;
         if let Some(a) = found {
-            analyses.push((entry.match_id, a));
+            analyses.push((match_id, a));
         }
     }
     if analyses.is_empty() {
@@ -1747,16 +1751,20 @@ const RECENT_MAX: usize = 20;
 /// Top-rank matches whose every player's time, minute by minute, is the timeline's reference.
 const TOP_MINUTE_MATCHES: usize = 5;
 
-/// Top players' time minute by minute: every player of a few recent top-rank matches, read once a week. Blocking.
-fn top_minutes(app: &AppHandle) -> Option<engine::recent::TopMinutes> {
-    let path = data_dir(app).ok()?.join("references").join("top-minutes-v1.json");
+/// Time minute by minute of every player of a few recent matches at the ranks given (the top of the ladder
+/// without), read once a week. Blocking.
+fn top_minutes(app: &AppHandle, ranks: Option<Range>) -> Option<engine::recent::TopMinutes> {
+    let file = ranks.map(|(min, _)| format!("top-minutes-{min}-v1.json")).unwrap_or_else(|| "top-minutes-v1.json".into());
+    let path = data_dir(app).ok()?.join("references").join(file);
+    let (min, max) = ranks.unwrap_or((REFERENCE_BADGE, None));
+    let ranks = with_max(&format!("min_average_badge={min}"), max);
     let text = kept(&path, REFERENCE_KEEP_S, || {
         let day = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) / 86_400;
         let from = (day - REFERENCE_DAYS) * 86_400;
         let url = format!(
-            "{MATCH_API}/matches/metadata?min_average_badge={REFERENCE_BADGE}&min_unix_timestamp={from}&min_duration_s=1500&game_mode=normal&order_by=match_id&order_direction=desc&limit=10"
+            "{MATCH_API}/matches/metadata?{ranks}&min_unix_timestamp={from}&min_duration_s=1500&game_mode=normal&order_by=match_id&order_direction=desc&limit=10"
         );
-        let bulk: Vec<serde_json::Value> = parse(&get(&url, "No recent top-rank matches.")?)?;
+        let bulk: Vec<serde_json::Value> = parse(&get(&url, "No recent matches at these ranks.")?)?;
         let ids: Vec<u64> = bulk.iter().filter_map(|m| m.get("match_id")?.as_u64()).take(TOP_MINUTE_MATCHES).collect();
         let (mut all, mut matches) = (vec![], 0);
         for id in ids {
@@ -1770,7 +1778,7 @@ fn top_minutes(app: &AppHandle) -> Option<engine::recent::TopMinutes> {
             matches += 1;
         }
         if all.is_empty() {
-            return Err("No recent top-rank match could be read.".into());
+            return Err("No recent match at these ranks could be read.".into());
         }
         let (mut minutes, counts) = engine::recent::average_minutes(&all.iter().collect::<Vec<_>>());
         // Minutes past the end of most of the matches are a few players' only.
@@ -1782,21 +1790,28 @@ fn top_minutes(app: &AppHandle) -> Option<engine::recent::TopMinutes> {
     serde_json::from_str(&text).ok()
 }
 
-/// A player's last matches read together: the lessons that keep coming back, what their time went to minute by
-/// minute beside top players, where they died and when their items came. Matches read before are on disk.
-#[tauri::command]
-async fn recent_review(app: AppHandle, state: State<'_, AppState>, account_id: String, count: usize) -> Result<engine::recent::RecentReport, String> {
-    let id = steam_account(&account_id)?;
-    let data = std::sync::Arc::new(state.data.read().unwrap().clone());
-    let history = {
-        let app = app.clone();
-        tauri::async_runtime::spawn_blocking(move || history_json(&app, id, false)).await.map_err(|e| e.to_string())??
+/// The ranks a player's matches are compared with: the player's own (`own`), the one above it (`above`) or a tier by
+/// its number; `None` is the top of the ladder, also when the player's rank is not known.
+fn compared_with(choice: &str, own: u32) -> Option<Range> {
+    let tier = match choice {
+        "own" if own >= 10 => own / 10,
+        "above" if own >= 10 => own / 10 + 1,
+        other => other.parse().ok()?,
     };
-    let picked = engine::recent::pick(&history, count.clamp(1, RECENT_MAX))?;
+    (1..=TIER_NAMES.len() as u32).contains(&tier).then_some((tier * 10 + 1, Some(tier * 10 + 6)))
+}
+
+/// The player's part of the matches given, in their order, and how many could not be read. With `kept_only`, only
+/// matches already on this computer are read and the others left out.
+async fn read_matches(app: &AppHandle, data: &std::sync::Arc<GameData>, id: u64, ids: Vec<u64>, kept_only: bool) -> Result<(Vec<engine::recent::Read>, u32), String> {
+    let dir = data_dir(app)?.join("matches");
     let (mut reads, mut skipped) = (vec![], 0);
-    for match_id in picked {
+    for match_id in ids {
+        if kept_only && !dir.join(format!("{match_id}.json")).exists() {
+            continue;
+        }
         // One at a time: the match service limits how fast it can be asked; matches seen before are on disk.
-        let Ok(json) = match_json(&app, match_id).await else {
+        let Ok(json) = match_json(app, match_id).await else {
             skipped += 1;
             continue;
         };
@@ -1806,23 +1821,109 @@ async fn recent_review(app: AppHandle, state: State<'_, AppState>, account_id: S
             None => skipped += 1,
         }
     }
+    Ok((reads, skipped))
+}
+
+/// The player's match history off the main thread.
+async fn history_of(app: &AppHandle, id: u64) -> Result<String, String> {
+    let app = app.clone();
+    tauri::async_runtime::spawn_blocking(move || history_json(&app, id, false)).await.map_err(|e| e.to_string())?
+}
+
+/// Top players' (or the given ranks') purchases of each item by the minute, on a hero.
+fn item_minutes(cache: &Cache, hero_id: u64, ranks: Option<Range>) -> Option<Vec<popular::ItemStat>> {
+    let (min, max) = ranks.unwrap_or((ASCENDANT, None));
+    let rows = analytics(cache, "item-stats", &with_max(&format!("hero_id={hero_id}&bucket=game_time_min"), max), min).ok()?;
+    serde_json::from_str(&rows).ok()
+}
+
+#[derive(serde::Serialize)]
+struct RecentReview {
+    #[serde(flatten)]
+    report: engine::recent::RecentReport,
+    /// The heroes whose matches can be read on their own.
+    played: Vec<engine::recent::Played>,
+    /// The player's rank badge (0 unknown), and the ranks compared with: none for the top of the ladder.
+    badge: u32,
+    against: Option<Range>,
+}
+
+/// A player's last matches read together, on one hero when given: the lessons that keep coming back, what their time
+/// went to minute by minute beside other players', where they died and when their items came. `against` says whose:
+/// the top players', or those of a rank near the player's (`compared_with`). Matches read before are on disk.
+#[tauri::command]
+async fn recent_review(
+    app: AppHandle,
+    state: State<'_, AppState>,
+    account_id: String,
+    count: usize,
+    hero: Option<u64>,
+    against: String,
+) -> Result<RecentReview, String> {
+    let id = steam_account(&account_id)?;
+    let data = std::sync::Arc::new(state.data.read().unwrap().clone());
+    let history = history_of(&app, id).await?;
+    let played = engine::recent::played(&data, &history)?;
+    let picked = engine::recent::pick(&history, count.clamp(1, RECENT_MAX), hero)?;
+    let (reads, skipped) = read_matches(&app, &data, id, picked, false).await?;
     if reads.is_empty() {
         return Err("None of the recent matches could be read.".into());
     }
     let cache = Cache::new(&app, &data)?;
+    let players = data_dir(&app)?.join("players");
     tauri::async_runtime::spawn_blocking(move || {
-        let top = top_minutes(&app);
-        let stats: Vec<(u64, Vec<popular::ItemStat>)> = engine::recent::timed_heroes(&reads)
-            .into_iter()
-            .filter_map(|hero_id| {
-                let rows = analytics(&cache, "item-stats", &format!("hero_id={hero_id}&bucket=game_time_min"), ASCENDANT).ok()?;
-                Some((hero_id, serde_json::from_str(&rows).ok()?))
-            })
-            .collect();
-        Ok(engine::recent::report(&data, &reads, skipped, top.as_ref(), &stats))
+        let badge = own_badge(&players, id);
+        let ranks = compared_with(&against, badge);
+        let top = top_minutes(&app, ranks);
+        let stats: Vec<(u64, Vec<popular::ItemStat>)> =
+            engine::recent::timed_heroes(&reads).into_iter().filter_map(|hero_id| Some((hero_id, item_minutes(&cache, hero_id, ranks)?))).collect();
+        Ok(RecentReview { report: engine::recent::report(&data, &reads, skipped, top.as_ref(), &stats), played, badge, against: ranks })
     })
     .await
     .map_err(|e| e.to_string())?
+}
+
+/// The matches on a hero its note is made from.
+const NOTE_MATCHES: usize = 6;
+
+/// What the player's own last matches on a hero say as the next one starts: how they went, what keeps going wrong
+/// and when their items usually come. A match is downloaded once, so later notes on the hero ask for little.
+#[tauri::command]
+async fn hero_note(app: AppHandle, state: State<'_, AppState>, account_id: String, hero_id: u64) -> Result<Option<engine::recent::HeroNote>, String> {
+    let id = steam_account(&account_id)?;
+    let data = std::sync::Arc::new(state.data.read().unwrap().clone());
+    let picked = engine::recent::pick(&history_of(&app, id).await?, NOTE_MATCHES, Some(hero_id))?;
+    let (reads, _) = read_matches(&app, &data, id, picked, false).await?;
+    if reads.is_empty() {
+        return Ok(None);
+    }
+    let cache = Cache::new(&app, &data)?;
+    tauri::async_runtime::spawn_blocking(move || Ok(engine::recent::hero_note(&data, &reads, item_minutes(&cache, hero_id, None).unwrap_or_default())))
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// The matches looked at for how often a lesson comes back.
+const HABIT_MATCHES: usize = 10;
+
+#[derive(serde::Serialize)]
+struct LessonHabits {
+    of: u32,
+    /// Each lesson with the matches it came up in.
+    lessons: Vec<(String, u32)>,
+}
+
+/// How often each lesson came up in the player's matches apart from the one just played, from those already on this
+/// computer: nothing is downloaded for it but the match history.
+#[tauri::command]
+async fn lesson_habits(app: AppHandle, state: State<'_, AppState>, account_id: String, except: u64) -> Result<LessonHabits, String> {
+    let id = steam_account(&account_id)?;
+    let data = std::sync::Arc::new(state.data.read().unwrap().clone());
+    let picked = engine::recent::pick(&history_of(&app, id).await?, HABIT_MATCHES + 1, None)?;
+    let before = picked.into_iter().filter(|m| *m != except).take(HABIT_MATCHES).collect();
+    let (reads, _) = read_matches(&app, &data, id, before, true).await?;
+    let lessons = engine::recent::recurring(&reads).into_iter().map(|l| (l.title, l.count)).collect();
+    Ok(LessonHabits { of: reads.len() as u32, lessons })
 }
 
 fn build_path(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
@@ -1963,6 +2064,8 @@ pub fn run() {
             hero_fits,
             growth,
             recent_review,
+            hero_note,
+            lesson_habits,
             item_payoff,
             match_order,
             meta_shift,

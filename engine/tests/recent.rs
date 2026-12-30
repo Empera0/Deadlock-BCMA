@@ -1,30 +1,60 @@
-use engine::{data::GameData, recent};
+use engine::{data::GameData, matches, recent};
 
 fn data() -> GameData {
     serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 const SAMPLE: &str = include_str!("sample-match.json");
-/// A player of the sample match: slot 3 of team 0, with 7 deaths.
-const PLAYER: u64 = 412715305;
+
+/// A player of the sample match: slot 3, with 7 deaths.
+fn player(data: &GameData) -> u64 {
+    matches::parse(data, SAMPLE).unwrap().players.iter().find(|p| p.slot == 3).unwrap().account_id
+}
+
+/// Haze is hero 13, Apollo 77.
+const HISTORY: &str = r#"[
+    {"match_id": 1, "start_time": 100, "game_mode": 1, "abandoned_time_s": 0, "hero_id": 77},
+    {"match_id": 2, "start_time": 300, "game_mode": 4, "abandoned_time_s": 0, "hero_id": 13},
+    {"match_id": 3, "start_time": 200, "game_mode": 1, "abandoned_time_s": 0, "hero_id": 13},
+    {"match_id": 4, "start_time": 400, "game_mode": 1, "abandoned_time_s": 600, "hero_id": 13},
+    {"match_id": 5, "start_time": 500, "game_mode": 1, "hero_id": 77},
+    {"match_id": 6, "start_time": 600, "game_mode": 1, "hero_id": 77}
+]"#;
 
 #[test]
 fn picks_the_newest_normal_matches() {
-    let history = r#"[
-        {"match_id": 1, "start_time": 100, "game_mode": 1, "abandoned_time_s": 0},
-        {"match_id": 2, "start_time": 300, "game_mode": 4, "abandoned_time_s": 0},
-        {"match_id": 3, "start_time": 200, "game_mode": 1, "abandoned_time_s": 0},
-        {"match_id": 4, "start_time": 400, "game_mode": 1, "abandoned_time_s": 600},
-        {"match_id": 5, "start_time": 500, "game_mode": 1}
-    ]"#;
-    assert_eq!(recent::pick(history, 10).unwrap(), vec![5, 3, 1]);
-    assert_eq!(recent::pick(history, 2).unwrap(), vec![5, 3]);
+    assert_eq!(recent::pick(HISTORY, 10, None).unwrap(), vec![6, 5, 3, 1]);
+    assert_eq!(recent::pick(HISTORY, 2, None).unwrap(), vec![6, 5]);
+}
+
+#[test]
+fn picks_the_matches_of_one_hero() {
+    assert_eq!(recent::pick(HISTORY, 10, Some(77)).unwrap(), vec![6, 5, 1]);
+    assert_eq!(recent::pick(HISTORY, 10, Some(13)).unwrap(), vec![3], "neither the other mode nor the match left");
+    assert!(recent::pick(HISTORY, 10, Some(1)).unwrap().is_empty());
+    // Only a hero with three normal matches is offered on its own.
+    let played = recent::played(&data(), HISTORY).unwrap();
+    assert_eq!(played.iter().map(|p| (p.hero_id, p.matches)).collect::<Vec<_>>(), vec![(77, 3)]);
+    assert_eq!(played[0].name, "Apollo");
+}
+
+#[test]
+fn the_note_for_a_hero_names_what_keeps_going_wrong() {
+    let data = data();
+    let one = recent::read(&data, SAMPLE, player(&data)).unwrap();
+    assert!(recent::hero_note(&data, &[], vec![]).is_none());
+    let note = recent::hero_note(&data, &[one.clone(), one.clone()], vec![]).unwrap();
+    assert_eq!((note.matches, note.wins), (2, if one.won { 2 } else { 0 }));
+    let lesson = note.lesson.expect("the same match twice repeats its lessons");
+    assert_eq!((lesson.count, lesson.of), (2, 2));
+    assert!(note.items.is_empty(), "no statistics, no timing");
+    assert!(recent::hero_note(&data, &[one], vec![]).unwrap().lesson.is_none(), "once is not a habit");
 }
 
 #[test]
 fn reads_the_players_part_of_a_match() {
     let data = data();
-    let r = recent::read(&data, SAMPLE, PLAYER).expect("the player is in the match");
+    let r = recent::read(&data, SAMPLE, player(&data)).expect("the player is in the match");
     assert_eq!(r.hero_id, 77);
     assert_eq!(r.minutes.len(), 1917usize.div_ceil(60));
     for m in &r.minutes {
@@ -39,7 +69,7 @@ fn reads_the_players_part_of_a_match() {
 #[test]
 fn puts_the_matches_together() {
     let data = data();
-    let one = recent::read(&data, SAMPLE, PLAYER).unwrap();
+    let one = recent::read(&data, SAMPLE, player(&data)).unwrap();
     let reads = vec![one.clone(), one.clone(), one];
     let top = recent::TopMinutes { minutes: vec![[0.2, 0.1, 0.1, 0.4, 0.1, 0.05, 0.05]; 40], players: 12, matches: 1 };
     let r = recent::report(&data, &reads, 1, Some(&top), &[]);

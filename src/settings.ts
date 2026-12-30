@@ -10,6 +10,9 @@ export const SETTINGS = {
   /** The ranks the Build generator reads what players build at: "" for the top of the ladder, else as the Draft's. */
   buildBadge: "build-badge",
   buildMaxBadge: "build-max-badge",
+  /** Whose matches My game puts the player's beside: "top", "above" (the rank above theirs), "own" or a rank's
+   *  number (1 for Initiate). */
+  compareWith: "compare-with",
   /** The Master builder's focus and damage to start with. */
   masterFocus: "master-focus",
   masterDamage: "master-damage",
@@ -42,6 +45,7 @@ export const DEFAULTS: Record<string, string> = {
   [SETTINGS.draftMaxBadge]: "",
   [SETTINGS.buildBadge]: "",
   [SETTINGS.buildMaxBadge]: "",
+  [SETTINGS.compareWith]: "top",
   [SETTINGS.masterFocus]: "auto",
   [SETTINGS.masterDamage]: "auto",
   [SETTINGS.watchLive]: "0",

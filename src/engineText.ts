@@ -2,6 +2,7 @@ import { LANG, NAMES } from "./i18n";
 import { PREFIXES, SENTENCES, WORDS } from "./locales/engine-tr";
 import GAME from "./locales/game-tr.json";
 import NAME_ROWS from "./locales/names-tr.json";
+import { PART, withEnding } from "./turkish";
 
 /**
  * The engine writes its sentences in English, and also reads some of them back, so it keeps writing English. Its
@@ -9,8 +10,9 @@ import NAME_ROWS from "./locales/names-tr.json";
  * English sentence templates the engine writes, and the matching Turkish template is filled with the parts.
  *
  * A template is the engine's sentence with `{name}` for each part that changes. A part named `n`, `n1`, `n2`… is a
- * number and is written the Turkish way; any other part is put into Turkish on its own when it is a known word or
- * sentence, and kept as it is otherwise (hero and item names).
+ * number and is written the Turkish way, with an ending when the Turkish asks for one (`{n1'sinde}`, `turkish.ts`);
+ * any other part is put into Turkish on its own when it is a known word or sentence, and kept as it is otherwise
+ * (hero and item names).
  *
  * Hero, item and ability names have a language of their own (NAMES): with Turkish names, the game's Turkish name takes
  * the place of the English one, in the game data, in the engine's answers and inside its sentences, whatever the
@@ -127,11 +129,12 @@ function part(s: string, depth: number): string {
 }
 
 function apply(rule: Rule, m: RegExpExecArray, depth: number): string {
-  return rule.tr.replace(/\{(\w+)\}/g, (all, name: string) => {
+  return rule.tr.replace(PART, (all, name: string, ending?: string) => {
     const at = rule.names.indexOf(name);
     if (at < 0) return all;
     const value = m[at + 1];
-    return /^n\d*$/.test(name) ? number(value) : part(value, depth);
+    const done = /^n\d*$/.test(name) ? number(value) : part(value, depth);
+    return ending ? withEnding(done, ending) : done;
   });
 }
 

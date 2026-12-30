@@ -1,5 +1,5 @@
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
-import { api, LaneEnemy, LiveMatch } from "./api";
+import { api, HeroNote, LaneEnemy, LiveMatch } from "./api";
 import { savedAccount } from "./live";
 import { SETTINGS, useSetting } from "./settings";
 
@@ -19,24 +19,26 @@ export interface LiveState {
   since: number;
   live: LiveMatch | null;
   lane: LaneEnemy[] | null;
+  /** What the player's own last matches on the hero say; null while they are read, or when there are none. */
+  note: HeroNote | null;
   /** Why the teams are not in yet (Valve not broadcasting, the service busy…). */
   error: string;
   /** Reads the teams again now. */
   retry: () => void;
 }
 
-const empty: LiveState = { phase: "off", matchId: null, since: 0, live: null, lane: null, error: "", retry: () => {} };
+const empty: LiveState = { phase: "off", matchId: null, since: 0, live: null, lane: null, note: null, error: "", retry: () => {} };
 const Context = createContext<LiveState>(empty);
 
-/** The match being played, followed on its own: the console log names it, then its teams, and the note for the
- *  player's lane, are read once. Everything that shows the live match reads it from here. */
+/** The match being played, followed on its own: the console log names it, then its teams, the note for the player's
+ *  lane and the player's own note on the hero are read once. Everything that shows the live match reads it from here. */
 export function LiveProvider({ children }: { children: ReactNode }) {
   const [setting] = useSetting(SETTINGS.liveTrack);
   const [badge] = useSetting(SETTINGS.draftBadge);
   const [maxBadge] = useSetting(SETTINGS.draftMaxBadge);
   const on = setting !== "0";
   const [state, setState] = useState<LiveState>(empty);
-  const current = useRef<{ id: number; tried: number; done: boolean; laneRead?: boolean } | null>(null);
+  const current = useRef<{ id: number; tried: number; done: boolean; laneRead?: boolean; noteRead?: boolean } | null>(null);
   const [nudge, setNudge] = useState(0);
 
   useEffect(() => {
@@ -80,6 +82,14 @@ export function LiveProvider({ children }: { children: ReactNode }) {
           cur.done = full;
           const lanePending = cur.laneRead !== true;
           setState((s) => ({ ...s, phase: "ready", live, error: full ? "" : "Not every player was in yet; asking again shortly." }));
+          // On its own: the first note on a hero downloads a few matches, and nothing else waits for it.
+          if (!cur.noteRead) {
+            cur.noteRead = true;
+            api
+              .heroNote(account, live.hero)
+              .then((note) => setState((s) => (s.matchId === id ? { ...s, note } : s)))
+              .catch(() => {});
+          }
           if (live.lane.length > 0 && lanePending) {
             cur.laneRead = true;
             const lane = await api.laneNote(live.hero, live.lane, Number(badge) || 0, maxBadge ? Number(maxBadge) : null).catch(() => null);

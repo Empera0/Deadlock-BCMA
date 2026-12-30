@@ -1,6 +1,7 @@
 //! Reads a player's last matches together, as the My game screen does, from files downloaded beforehand:
 //! `cargo run -p engine --example recent_check -- <dir> <account id> [<out dir>]`; with an out dir, the screen's
-//! answers are written there as JSON (`recent_review.json`, `hero_fits.json`, `growth.json`, `session_report.json`).
+//! answers are written there as JSON (`recent_review.json`, `hero_fits.json`, `growth.json`, `session_report.json`)
+//! with the ones that come from the same matches elsewhere (`hero_note.json`, `lesson_habits.json`).
 //!
 //! The folder holds `hist.json` (the match history), `m/<match id>.json` (match metadata), `top-*.raw` (raw
 //! metadata of top-rank matches), `stats-<hero id>.json` (item statistics by minute), `herostats.json` (the
@@ -14,7 +15,7 @@ fn main() {
     let data: GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
     let read = |name: &str| std::fs::read_to_string(format!("{dir}/{name}"));
     let history = read("hist.json").unwrap();
-    let reads: Vec<recent::Read> = recent::pick(&history, 10)
+    let reads: Vec<recent::Read> = recent::pick(&history, 10, None)
         .unwrap()
         .iter()
         .filter_map(|m| recent::read(&data, &read(&format!("m/{m}.json")).ok()?, id))
@@ -75,7 +76,17 @@ fn main() {
     }
     if let Some(out) = args.get(3) {
         let write = |name: &str, value: serde_json::Value| std::fs::write(format!("{out}/{name}.json"), value.to_string()).unwrap();
-        write("recent_review", serde_json::to_value(&r).unwrap());
+        let mut review = serde_json::to_value(&r).unwrap();
+        review["played"] = serde_json::to_value(recent::played(&data, &history).unwrap()).unwrap();
+        review["badge"] = 84.into();
+        review["against"] = serde_json::Value::Null;
+        write("recent_review", review);
+        // The hero with the most matches among those read, as if one on it was starting.
+        let hero = stats.iter().max_by_key(|s| reads.iter().filter(|r| r.hero_id == s.0).count()).unwrap();
+        let on_hero: Vec<recent::Read> = reads.iter().filter(|r| r.hero_id == hero.0).cloned().collect();
+        write("hero_note", serde_json::to_value(recent::hero_note(&data, &on_hero, hero.1.clone())).unwrap());
+        let habits: Vec<(&str, u32)> = r.lessons.iter().map(|l| (l.title.as_str(), l.count)).collect();
+        write("lesson_habits", serde_json::json!({ "of": r.matches, "lessons": habits }));
         write(
             "hero_fits",
             serde_json::json!({ "badge": 0, "min_badge": 81, "max_badge": 86, "fits": f, "heroes": mastery }),

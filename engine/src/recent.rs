@@ -35,19 +35,54 @@ const BIG_ITEM: u32 = 3_200;
 /// Past the late quartile by this much (or by the spread of the middle half, if more), an item is very late.
 const VERY_LATE_S: u32 = 180;
 
-/// The newest matches of a player's history (deadlock-api `/v1/players/{id}/match-history`) worth reading: normal
-/// matches the player did not leave, newest first.
-pub fn pick(history_json: &str, count: usize) -> Result<Vec<u64>, String> {
+/// A hero is offered on its own from this many normal matches on.
+const PLAYED: u32 = 3;
+
+/// The normal matches of a player's history (deadlock-api `/v1/players/{id}/match-history`) the player did not
+/// leave, newest first, as (match, hero).
+fn normal(history_json: &str) -> Result<Vec<(u64, u64)>, String> {
     let rows: Vec<Value> = serde_json::from_str(history_json).map_err(|e| format!("Unreadable match history: {e}"))?;
     let num = |r: &Value, k: &str| r.get(k).and_then(Value::as_u64).unwrap_or(0);
-    let mut picked: Vec<(u64, u64)> = rows
+    let mut all: Vec<(u64, u64, u64)> = rows
         .iter()
         .filter(|r| num(r, "game_mode") == NORMAL_MODE && num(r, "abandoned_time_s") == 0 && num(r, "match_id") > 0)
-        .map(|r| (num(r, "start_time"), num(r, "match_id")))
+        .map(|r| (num(r, "start_time"), num(r, "match_id"), num(r, "hero_id")))
         .collect();
-    picked.sort_by(|a, b| b.cmp(a));
-    picked.dedup_by_key(|p| p.1);
-    Ok(picked.into_iter().take(count).map(|p| p.1).collect())
+    all.sort_by(|a, b| b.cmp(a));
+    all.dedup_by_key(|m| m.1);
+    Ok(all.into_iter().map(|m| (m.1, m.2)).collect())
+}
+
+/// The newest of a player's matches worth reading, on one hero (by id) when given.
+pub fn pick(history_json: &str, count: usize, hero: Option<u64>) -> Result<Vec<u64>, String> {
+    Ok(normal(history_json)?.into_iter().filter(|m| hero.is_none_or(|h| m.1 == h)).take(count).map(|m| m.0).collect())
+}
+
+/// A hero the player has played often enough to read its matches on their own.
+#[derive(Debug, Clone, Serialize)]
+pub struct Played {
+    pub hero_id: u64,
+    pub name: String,
+    pub icon: String,
+    pub matches: u32,
+}
+
+/// The heroes of a player's normal matches, the most played first.
+pub fn played(data: &GameData, history_json: &str) -> Result<Vec<Played>, String> {
+    let mut out: Vec<Played> = vec![];
+    for (_, hero_id) in normal(history_json)? {
+        match out.iter_mut().find(|p| p.hero_id == hero_id) {
+            Some(p) => p.matches += 1,
+            None => {
+                if let Some(h) = data.heroes.iter().find(|h| h.id == hero_id) {
+                    out.push(Played { hero_id, name: h.name.clone(), icon: h.icon.clone(), matches: 1 });
+                }
+            }
+        }
+    }
+    out.retain(|p| p.matches >= PLAYED);
+    out.sort_by(|a, b| b.matches.cmp(&a.matches).then(a.name.cmp(&b.name)));
+    Ok(out)
 }
 
 /// A death of the player, laid on the minimap with the own base at the bottom.
@@ -478,6 +513,35 @@ pub fn timings(data: &GameData, reads: &[Read], stats: &[(u64, Vec<ItemStat>)]) 
         });
     }
     out
+}
+
+/// Items shown in a hero's note, the first ones the player usually buys.
+const NOTE_ITEMS: usize = 5;
+
+/// What a player's last matches on a hero say to them as the next one starts: how they went, what keeps going
+/// wrong and when their items usually come. From the player's own matches only.
+#[derive(Debug, Clone, Serialize)]
+pub struct HeroNote {
+    pub matches: u32,
+    pub wins: u32,
+    /// The lesson that came up in the most of them, when one did in at least two.
+    pub lesson: Option<Recurring>,
+    /// The first items bought in at least two of them, in the order they usually come.
+    pub items: Vec<UsualTiming>,
+}
+
+/// The note from the player's matches on one hero (newest first) and the hero's item statistics by minute.
+pub fn hero_note(data: &GameData, reads: &[Read], stats: Vec<ItemStat>) -> Option<HeroNote> {
+    let hero_id = reads.first()?.hero_id;
+    let mut items = timings(data, reads, &[(hero_id, stats)]).pop().map(|t| t.items).unwrap_or_default();
+    items.sort_by_key(|i| i.mine_s);
+    items.truncate(NOTE_ITEMS);
+    Some(HeroNote {
+        matches: reads.len() as u32,
+        wins: reads.iter().filter(|r| r.won).count() as u32,
+        lesson: recurring(reads).into_iter().find(|l| l.count >= 2),
+        items,
+    })
 }
 
 #[derive(Debug, Clone, Serialize)]

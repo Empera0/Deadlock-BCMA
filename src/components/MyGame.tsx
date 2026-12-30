@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { api, DeathMap, DeathTrend, Fit, FitsReport, fmt, Growth, GrowthPoint, GrowthStat, HABIT_KINDS, HeroTiming, MinuteShares, RecentReport, Timeline } from "../api";
 import { date, percent, t } from "../i18n";
-import { SETTINGS, useSetting, writeSetting } from "../settings";
+import { SETTINGS, TIERS, useSetting, writeSetting } from "../settings";
 import { DeathTrendView } from "./DeathAnalysisPanel";
 import ErrorNote from "./ErrorNote";
 import { clock } from "./MatchCharts";
@@ -23,8 +23,9 @@ const SECTIONS: [Section, string, string][] = [
   ["sessions", "Sessions", "How you do over a sitting"],
   ["matches", "Matches", "Every match side by side"],
 ];
-/** The parts read from the last matches together. */
+/** The parts read from the last matches together, and those of them that put other players beside the player. */
 const FROM_RECENT: Section[] = ["lessons", "time", "deaths", "items", "matches"];
+const COMPARED: Section[] = ["time", "items"];
 /** The phases of a match: up to 10 minutes, to 20, and after; translated where shown. */
 const PHASES = ["Laning (0–10 min)", "Mid game (10–20 min)", "Late game (20+ min)"];
 const PHASE_SPANS: [number, number][] = [
@@ -66,6 +67,36 @@ function Loaded<T>({ state, working, children }: { state: ReturnType<typeof useL
   );
 }
 
+/** The players a report is compared with, by name: the top players or those of a rank. As a label, or as it stands
+ *  inside a sentence. */
+function whoOf(against: RecentReport["against"], label = true): string {
+  return against ? t("{rank} players", { rank: TIERS[Math.floor(against[0] / 10) - 1] }) : label ? t("Top players") : t("the top players");
+}
+
+/** Whose matches the player's are put beside: the top players', those of a rank near the player's, or of any rank. */
+function CompareWith({ badge }: { badge: number }) {
+  const [against, setAgainst] = useSetting(SETTINGS.compareWith);
+  const own = Math.floor(badge / 10);
+  const named = (label: string, tier: string | undefined) => (tier ? `${label} · ${tier}` : label);
+  return (
+    <label className="mg-count">
+      {t("Compare with")}
+      <select value={against} onChange={(e) => setAgainst(e.target.value)}>
+        <option value="top">{t("Top players")}</option>
+        {own < TIERS.length && <option value="above">{named(t("One rank up"), own > 0 ? TIERS[own] : undefined)}</option>}
+        <option value="own">{named(t("Your own rank"), TIERS[own - 1])}</option>
+        <optgroup label={t("Another rank")}>
+          {TIERS.map((name, i) => (
+            <option key={name} value={i + 1}>
+              {name}
+            </option>
+          ))}
+        </optgroup>
+      </select>
+    </label>
+  );
+}
+
 /** Everything about the player's own game, from their matches: lessons, time, deaths, items, heroes, growth. */
 export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenMatch: (matchId: number) => void }) {
   const [account] = useSetting(SETTINGS.account);
@@ -77,16 +108,33 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
   const badge = Number(badgeSetting) || 0;
   const maxBadge = maxSetting ? Number(maxSetting) : null;
   const [duelsWanted, setDuelsWanted] = useState(false);
+  // One hero's matches only, picked from the heroes the last report named (kept while another one loads).
+  const [hero, setHero] = useState<number | null>(null);
+  const [played, setPlayed] = useState<RecentReport["played"]>([]);
+  const [against] = useSetting(SETTINGS.compareWith);
+  const only = hero === null ? null : (played.find((p) => p.hero_id === hero) ?? null);
+  useEffect(() => {
+    setHero(null);
+    setPlayed([]);
+  }, [id]);
 
-  const recent = useLoad(id && `${id}:${count}`, shown && FROM_RECENT.includes(section), () => api.recentReview(id, count));
+  const fromRecent = FROM_RECENT.includes(section);
+  const recent = useLoad(id && `${id}:${count}:${hero ?? ""}:${against}`, shown && fromRecent, () => api.recentReview(id, count, hero, against));
+  useEffect(() => {
+    if (recent.data) setPlayed(recent.data.played);
+  }, [recent.data]);
   const fits = useLoad(id && `${id}:${badge}:${maxBadge}`, shown && section === "heroes", () => api.heroFits(id, badge, maxBadge));
   const growth = useLoad(id, shown && section === "growth", () => api.growth(id));
   const sessions = useLoad(id, shown && section === "sessions", () => api.sessionReport(id));
-  const duels = useLoad<DeathTrend>(id && `${id}:${count}`, shown && section === "deaths" && duelsWanted, () => api.deathTrend(id, count));
+  const duels = useLoad<DeathTrend>(id && `${id}:${count}:${hero ?? ""}`, shown && section === "deaths" && duelsWanted, () => api.deathTrend(id, count, hero));
 
   if (!id) return <Welcome />;
-  const reading = t("Reading your last {n} matches… the first time, each match is downloaded once.", { n: count });
+  const reading = only
+    ? t("Reading your last {hero} matches. The first time takes a little, each match is downloaded once.", { hero: only.name })
+    : t("Reading your last {n} matches. The first time takes a little, each match is downloaded once.", { n: count });
   const r = recent.data;
+  // The rank picked to compare with is not known, so the top players stand in for it.
+  const unranked = r !== null && r.against === null && (against === "own" || against === "above") && r.badge === 0;
   const wins = r ? r.rows.filter((m) => m.won).length : 0;
   const current = SECTIONS.find((x) => x[0] === section) ?? SECTIONS[0];
 
@@ -112,16 +160,32 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
             </button>
           ))}
         </nav>
-        <label className="mg-count">
-          {t("Matches read")}
-          <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-            {[10, 20].map((n) => (
-              <option key={n} value={n}>
-                {t("Last {n}", { n })}
-              </option>
-            ))}
-          </select>
-        </label>
+        {fromRecent && (
+          <div className="mg-filters">
+            <label className="mg-count">
+              {t("Hero")}
+              <select value={hero ?? ""} onChange={(e) => setHero(e.target.value ? Number(e.target.value) : null)} disabled={played.length === 0}>
+                <option value="">{t("All heroes")}</option>
+                {played.map((p) => (
+                  <option key={p.hero_id} value={p.hero_id}>
+                    {p.name} ({p.matches})
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="mg-count">
+              {t("Matches read")}
+              <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
+                {[10, 20].map((n) => (
+                  <option key={n} value={n}>
+                    {t("Last {n}", { n })}
+                  </option>
+                ))}
+              </select>
+            </label>
+            {COMPARED.includes(section) && <CompareWith badge={r?.badge ?? fits.data?.badge ?? 0} />}
+          </div>
+        )}
       </aside>
 
       <div className="mg-main">
@@ -132,6 +196,16 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
           {t(current[1])}.
           <small>{t(current[2])}.</small>
         </h2>
+        {fromRecent && only && (
+          <p className="mg-only">
+            <img src={only.icon} alt="" />
+            <span>{t("Only your {hero} matches", { hero: only.name })}</span>
+            <button className="ghost small" onClick={() => setHero(null)}>
+              {t("Show all heroes")}
+            </button>
+          </p>
+        )}
+        {COMPARED.includes(section) && unranked && <p className="muted">{t("Your rank could not be read, so these are the top players.")}</p>}
         {section === "heroes" ? (
           <Loaded state={fits} working={t("Comparing your heroes with your rank…")}>
             {(f) => <HeroesView report={f} />}
@@ -150,7 +224,7 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
               section === "lessons" ? (
                 <LessonsView report={rep} onOpen={onOpenMatch} />
               ) : section === "time" ? (
-                <TimeView timeline={rep.timeline} />
+                <TimeView timeline={rep.timeline} who={whoOf(rep.against)} inText={whoOf(rep.against, false)} />
               ) : section === "deaths" ? (
                 <>
                   <DeathsView map={rep.deaths} onOpen={onOpenMatch} />
@@ -166,7 +240,7 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
                   </div>
                 </>
               ) : section === "items" ? (
-                <ItemsView timing={rep.timing} matches={rep.matches} />
+                <ItemsView timing={rep.timing} matches={rep.matches} who={whoOf(rep.against)} inText={whoOf(rep.against, false)} />
               ) : (
                 <MatchTrend rows={rep.rows} skipped={rep.skipped} onOpen={onOpenMatch} />
               )
@@ -303,8 +377,8 @@ function Ribbon({ minutes, length, label }: { minutes: MinuteShares[]; length: n
   );
 }
 
-/** Where the player's minutes go beside top players', with the biggest differences first. */
-function TimeView({ timeline }: { timeline: Timeline }) {
+/** Where the player's minutes go beside those of the players compared with, with the biggest differences first. */
+function TimeView({ timeline, who, inText }: { timeline: Timeline; who: string; inText: string }) {
   const length = Math.max(timeline.mine.length, timeline.top.length, 1);
   const hasTop = timeline.top.length > 0;
   // More of these is better, less of these is better; the rest is neither.
@@ -316,11 +390,12 @@ function TimeView({ timeline }: { timeline: Timeline }) {
     <>
       <p className="muted">
         {hasTop
-          ? t("Each column is a minute of your matches, averaged; below, the same for {p} players of {m} recent top-rank matches. Hover a column for its numbers.", {
+          ? t("Each column is one minute of your matches, averaged. The row below is {who}, from {m} recent matches and {p} players. Hover a column to see its numbers.", {
+              who: inText,
               p: timeline.top_players,
               m: timeline.top_matches,
             })
-          : t("Each column is a minute of your matches, averaged. Top players' minutes could not be read this time.")}
+          : t("Each column is one minute of your matches, averaged. The other players' minutes could not be read this time.")}
       </p>
       {timeline.notes.length > 0 && (
         <ul className="mg-notes">
@@ -328,7 +403,7 @@ function TimeView({ timeline }: { timeline: Timeline }) {
             <li key={i} className={tone(n.kind, n.mine - n.top)}>
               <b>{t(PHASES[n.phase])}</b>
               <span>
-                {t("{kind}: you {mine}, top players {top}", { kind: t(HABIT_KINDS[n.kind]), mine: percent(fmt(n.mine, 0)), top: percent(fmt(n.top, 0)) })}
+                {t("{kind}: you {mine}, {who} {top}", { kind: t(HABIT_KINDS[n.kind]), mine: percent(fmt(n.mine, 0)), who: inText, top: percent(fmt(n.top, 0)) })}
               </span>
             </li>
           ))}
@@ -336,7 +411,7 @@ function TimeView({ timeline }: { timeline: Timeline }) {
       )}
       <div className="mg-ribbons">
         <Ribbon minutes={timeline.mine} length={length} label={t("You")} />
-        {hasTop && <Ribbon minutes={timeline.top} length={length} label={t("Top players")} />}
+        {hasTop && <Ribbon minutes={timeline.top} length={length} label={who} />}
         <div className="mg-ticks">
           {ticks.map((m) => (
             <span key={m} style={{ left: `${(m / length) * 100}%` }}>
@@ -375,7 +450,7 @@ function TimeView({ timeline }: { timeline: Timeline }) {
                 return (
                   <td key={p} className={mine !== null && top !== null ? tone(kind, mine - top) : ""}>
                     <b>{mine === null ? "–" : percent(fmt(mine, 0))}</b>
-                    {top !== null && <small>{t("top {n}", { n: percent(fmt(top, 0)) })}</small>}
+                    {top !== null && <small title={who}>{t("them {n}", { n: percent(fmt(top, 0)) })}</small>}
                   </td>
                 );
               })}
@@ -506,14 +581,14 @@ function DeathsView({ map, onOpen }: { map: DeathMap; onOpen: (matchId: number) 
 const TONE: Record<string, string> = { early: "good", "on time": "good", "late by order": "info", late: "info", "very late": "bad" };
 const minutesOff = (m: number) => (Math.abs(m) < 0.5 ? "±0" : `${m > 0 ? "+" : "−"}${fmt(Math.abs(m), 1)}`);
 
-/** When the items of each hero played often enough came, against top players of the hero, over the matches. */
-function ItemsView({ timing, matches }: { timing: HeroTiming[]; matches: number }) {
+/** When the items of each hero played often enough came, against the players compared with, over the matches. */
+function ItemsView({ timing, matches, who, inText }: { timing: HeroTiming[]; matches: number; who: string; inText: string }) {
   if (timing.length === 0)
-    return <p className="mg-empty">{t("Item timing needs at least two of the {n} matches on the same hero.", { n: matches })}</p>;
+    return <p className="mg-empty">{t("None of these {n} matches share a hero. Play a hero twice, or pick one on the left, to see when your items come.", { n: matches })}</p>;
   return (
     <>
       <p className="muted">
-        {t("For each hero you played at least twice: the minute you usually buy each item against the minute top players of the hero do. When an item came late because you bought something else first, the part of the delay that order explains is said.")}
+        {t("When you usually buy each item, and when {who} buy it on the same hero. Only heroes you played at least twice are here. If an item came late because you bought something else first, that is said too.", { who: inText })}
       </p>
       {timing.map((h) => (
         <section key={h.hero} className="mg-card">
@@ -533,7 +608,7 @@ function ItemsView({ timing, matches }: { timing: HeroTiming[]; matches: number 
                 <th>{t("Item")}</th>
                 <th>{t("Bought in")}</th>
                 <th>{t("You")}</th>
-                <th>{t("Top players")}</th>
+                <th>{who}</th>
                 <th>{t("Difference")}</th>
               </tr>
             </thead>
@@ -564,7 +639,7 @@ function ItemsView({ timing, matches }: { timing: HeroTiming[]; matches: number 
           </table>
           {h.missing.length > 0 && (
             <div className="mg-missing">
-              <h4>{t("Most top players buy these; you did not")}</h4>
+              <h4>{t("{who} usually buy these, you didn't", { who })}</h4>
               {h.missing.map((m) => (
                 <span key={m.item} className="mg-item">
                   <img src={m.icon} alt="" loading="lazy" />

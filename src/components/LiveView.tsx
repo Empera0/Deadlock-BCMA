@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Hero, MatchPreset } from "../api";
+import { Hero, HeroNote, MatchPreset } from "../api";
 import { t } from "../i18n";
 import { CONDEBUG_HELP } from "../live";
 import { useLive } from "../liveMatch";
@@ -7,6 +7,7 @@ import { SETTINGS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
 import { LaneEnemies } from "./LaneNote";
 import LobbyScout from "./LobbyScout";
+import { clock } from "./MatchCharts";
 
 const PARTIAL = "Not every player was in yet; asking again shortly.";
 
@@ -21,13 +22,54 @@ function useElapsed(since: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** The match being played, followed on its own: both teams player by player, the note for the lane, and a way to
- *  plan the build for it. Read once, at the start of the match. */
+/** What the player's own last matches on the hero say as this one starts: how they went, the lesson that keeps coming
+ *  back and when their items usually come. */
+function OwnNote({ note, hero }: { note: HeroNote; hero: Hero }) {
+  const l = note.lesson;
+  return (
+    <div className="group live-own">
+      <h3>{t("Your last {n} {hero} matches", { n: note.matches, hero: hero.name })}</h3>
+      <div className="live-own-body">
+        <img src={hero.icon} alt="" />
+        <div>
+          <span className="muted">{t("You won {w} of {n}.", { w: note.wins, n: note.matches })}</span>
+          {l ? (
+            <>
+              <strong>{l.title}</strong>
+              <span>{t("This cost you points in {n} of those {m} matches. Keep an eye on it this time.", { n: l.count, m: l.of })}</span>
+              {l.seen[0] && <small className="muted">{t("Last time: {detail}", { detail: l.seen[0].detail })}</small>}
+            </>
+          ) : (
+            note.matches >= 2 && <span>{t("No mistake kept coming back in them. Play your game.")}</span>
+          )}
+        </div>
+        {note.items.length > 0 && (
+          <div>
+            <small className="muted">{t("When your items usually come")}</small>
+            <ul>
+              {note.items.map((i) => (
+                <li key={i.item} title={t("Top players buy it at {time}", { time: clock(i.top_s) })}>
+                  <img src={i.icon} alt="" />
+                  <span>{i.name}</span>
+                  <b>{clock(i.mine_s)}</b>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/** The match being played, followed on its own: both teams player by player, the note for the lane, the player's own
+ *  note on their hero, and a way to plan the build for it. Read once, at the start of the match. */
 export default function LiveView({ heroes, onPlan }: { heroes: Hero[]; onPlan: (preset: MatchPreset) => void }) {
   const live = useLive();
   const [, setTrack] = useSetting(SETTINGS.liveTrack);
   const elapsed = useElapsed(live.since);
   const byId = new Map(heroes.map((h) => [h.id, h]));
+  const mine = live.live && byId.get(live.live.hero);
   const cls = (ids: number[]) => ids.map((id) => byId.get(id)?.class_name).filter((c): c is string => !!c);
   const plan = () => {
     const m = live.live;
@@ -106,6 +148,7 @@ export default function LiveView({ heroes, onPlan }: { heroes: Hero[]; onPlan: (
           </div>
         </div>
       )}
+      {live.note && mine && <OwnNote note={live.note} hero={mine} />}
       {live.live && <LobbyScout live={live.live} heroes={heroes} />}
     </div>
   );

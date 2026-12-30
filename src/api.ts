@@ -707,7 +707,7 @@ export const api = {
   itemTiers: (badge: number, maxBadge: number | null, heroId: number | null) => call<ItemTier[]>("item_tiers", { badge, maxBadge, heroId }),
   heroTiers: (badge: number, maxBadge: number | null) => call<HeroTier[]>("hero_tiers", { badge, maxBadge }),
   abilityOrder: (build: Build) => call<OrderReport>("ability_order", { build }),
-  deathTrend: (accountId: string, count: number) => call<DeathTrend>("death_trend", { accountId, count }),
+  deathTrend: (accountId: string, count: number, hero: number | null) => call<DeathTrend>("death_trend", { accountId, count, hero }),
   consoleMatch: () => call<ConsoleState>("console_match"),
   shareMatch: (matchId: number) => call<SharedMatch>("share_match", { matchId }),
   itemTiming: (matchId: number, slot: number) => call<ItemTimingReport>("item_timing", { matchId, slot }),
@@ -735,7 +735,10 @@ export const api = {
   findLocalMatches: () => call<LocalScan>("find_local_matches"),
   heroFits: (accountId: string, badge: number, maxBadge: number | null) => call<FitsReport>("hero_fits", { accountId, badge, maxBadge }),
   growth: (accountId: string) => call<Growth>("growth", { accountId }),
-  recentReview: (accountId: string, count: number) => call<RecentReport>("recent_review", { accountId, count }),
+  recentReview: (accountId: string, count: number, hero: number | null, against: string) =>
+    call<RecentReport>("recent_review", { accountId, count, hero, against }),
+  heroNote: (accountId: string, heroId: number) => call<HeroNote | null>("hero_note", { accountId, heroId }),
+  lessonHabits: (accountId: string, except: number) => call<LessonHabits>("lesson_habits", { accountId, except }),
 };
 
 export function fmt(v: number | null | undefined, digits = 2): string {
@@ -1187,6 +1190,25 @@ export interface RecentReport {
   timeline: Timeline;
   deaths: DeathMap;
   timing: HeroTiming[];
+  /** The heroes played often enough to be read on their own, the most played first. */
+  played: { hero_id: number; name: string; icon: string; matches: number }[];
+  /** The player's rank badge (0 unknown), and the ranks compared with, lowest and highest (null for top players). */
+  badge: number;
+  against: [number, number | null] | null;
+}
+
+/** What the player's own last matches on a hero say as the next one starts. */
+export interface HeroNote {
+  matches: number;
+  wins: number;
+  lesson: RecurringLesson | null;
+  items: UsualTiming[];
+}
+
+/** How often each lesson came up in the matches before one, by its title. */
+export interface LessonHabits {
+  of: number;
+  lessons: [string, number][];
 }
 
 export interface HistoryShare {

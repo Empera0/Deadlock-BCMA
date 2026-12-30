@@ -1,4 +1,5 @@
 import { TR } from "./locales/tr";
+import { PART, withEnding } from "./turkish";
 
 /** The languages the app is written in. English is the source: every text is written in English in the code and
  *  looked up in the other language's dictionary by that English text. */
@@ -57,12 +58,16 @@ export function setLang(lang: Lang) {
   window.location.reload();
 }
 
-/** A text in the app's language, with `{name}` filled from `vars`. A text missing from the dictionary stays in
- *  English; `npm run i18n` lists any such text. */
+/** A text in the app's language, with `{name}` filled from `vars`; a Turkish text may ask for an ending on a number,
+ *  `{n'sinde}` (`turkish.ts`). A text missing from the dictionary stays in English; `npm run i18n` lists any such
+ *  text. */
 export function t(en: string, vars?: Record<string, string | number>): string {
   const text = LANG === "en" ? en : (TR[en] ?? en);
   if (!vars) return text;
-  return text.replace(/\{(\w+)\}/g, (all, name: string) => (name in vars ? String(vars[name]) : all));
+  return text.replace(PART, (all, name: string, ending?: string) => {
+    if (!(name in vars)) return all;
+    return ending ? withEnding(String(vars[name]), ending) : String(vars[name]);
+  });
 }
 
 /** A text with a count: the singular or the plural English text, looked up and filled with `n` and `vars`. */
