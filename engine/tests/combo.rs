@@ -6,7 +6,7 @@ use engine::{
 };
 
 fn data() -> GameData {
-    serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap()
+    serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 fn build(items: &[&str]) -> BuildInput {

@@ -1,7 +1,7 @@
 use engine::{data::GameData, progress, tiers};
 
 fn data() -> GameData {
-    serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap()
+    serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 fn mastery(data: &GameData, id: u64, matches: u64, win: f64, avg_win: f64, stat: f64) -> tiers::Mastery {

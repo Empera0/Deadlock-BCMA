@@ -3,7 +3,7 @@ use engine::draft::{self, DraftData, DraftInput, Pair};
 use engine::popular::HeroStat;
 
 fn data() -> GameData {
-    serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap()
+    serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 fn stat(hero_id: u64, wins: u64, matches: u64) -> HeroStat {

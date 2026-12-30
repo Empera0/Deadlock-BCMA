@@ -3,7 +3,7 @@ use engine::tiers::{tiers, HeroRow};
 
 #[test]
 fn heroes_are_ranked_by_a_pulled_win_rate() {
-    let d: GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
+    let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
     let ids: Vec<u64> = d.heroes.iter().take(3).map(|h| h.id).collect();
     let row = |hero_id, wins, matches| HeroRow { hero_id, wins, matches, total_kills: matches * 5, ..Default::default() };
     // A lucky hero with few matches, a strong one with many, and an even one; a hero's buckets are added up.
@@ -25,7 +25,7 @@ fn heroes_are_ranked_by_a_pulled_win_rate() {
 #[test]
 fn items_are_ranked_against_their_own_cost() {
     use engine::popular::ItemStat;
-    let d: GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
+    let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
     let cheap: Vec<&engine::data::Item> = d.items.iter().filter(|i| i.cost == 800).take(2).collect();
     let dear = d.items.iter().find(|i| i.cost == 6400).unwrap();
     let row = |item_id, wins, matches| -> ItemStat {
@@ -46,7 +46,7 @@ fn items_are_ranked_against_their_own_cost() {
 #[test]
 fn a_players_heroes_stand_beside_the_average_player() {
     use engine::tiers::{mastery, MyHeroRow};
-    let d: GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
+    let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
     let (a, b) = (d.heroes[0].id, d.heroes[1].id);
     // Ten matches of 30 minutes: 600 souls a minute is 18,000 a match.
     let mine = vec![
@@ -82,7 +82,7 @@ fn a_players_heroes_stand_beside_the_average_player() {
 #[test]
 fn answers_to_an_enemy_are_measured_against_the_median_item_against_it() {
     use engine::popular::Lift;
-    let d: GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
+    let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
     let ids: Vec<u64> = d.items.iter().take(5).map(|i| i.id).collect();
     // A strong enemy: everything wins about 2 points less against it; one item loses less and is bought more.
     let lifts = vec![

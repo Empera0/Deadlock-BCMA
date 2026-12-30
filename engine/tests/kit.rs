@@ -1,4 +1,4 @@
-//! Hero-specific ability behavior in the combo simulation.
+//! Hero-specific ability behavior in the combo simulation, on the frozen game data of `tests/data` (see `live_data.rs`).
 
 use engine::{
     build::BuildInput,
@@ -8,7 +8,7 @@ use engine::{
 };
 
 fn data() -> GameData {
-    serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap()
+    serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 fn hero(d: &GameData, name: &str) -> BuildInput {
@@ -42,24 +42,6 @@ fn source(r: &ComboResult, name: &str) -> f64 {
 
 fn close(a: f64, b: f64) -> bool {
     (a - b).abs() < 1e-6 * b.abs().max(1.0)
-}
-
-#[test]
-fn every_hero_and_ability_simulates_without_errors() {
-    let d = data();
-    for h in &d.heroes {
-        for tier in [0u8, 3] {
-            let mut b = BuildInput { hero: h.class_name.clone(), ability_tiers: vec![tier; 4], ..Default::default() };
-            b.target.health = 5000.0;
-            let mut actions: Vec<Action> = (0..4).map(cast).collect();
-            actions.push(Action::Shoot { seconds: 3.0 });
-            actions.push(Action::Melee { heavy: true });
-            let r = run(&d, &b, actions, 25.0);
-            assert!(r.total.is_finite() && r.total > 0.0, "{} tier {tier}: {}", h.name, r.total);
-            assert_eq!(r.abilities.len(), 4, "{}", h.name);
-            assert!(r.abilities.iter().all(|a| !a.lines.is_empty()), "{}", h.name);
-        }
-    }
 }
 
 #[test]
@@ -543,23 +525,6 @@ fn hero_conditions_change_single_abilities() {
     let plain = run(&d, &b, vec![shoot.clone()], 0.0).total;
     let through = run(&d, &b, vec![condition("hero:paradox_time_wall"), shoot], 0.0).total;
     assert!(close(through, plain * (1.0 + value(&wall_ability, "FriendlyBulletDamageBonus") / 100.0)));
-}
-
-#[test]
-fn every_hero_condition_can_be_switched_on() {
-    let d = data();
-    for h in &d.heroes {
-        let b = BuildInput { hero: h.class_name.clone(), ability_tiers: vec![3; 4], ..Default::default() };
-        let listed = run(&d, &b, vec![], 0.0).usable_items;
-        for c in listed.iter().filter(|u| u.condition) {
-            let mut actions = vec![condition(&c.item)];
-            actions.extend((0..4).map(cast));
-            actions.push(Action::Shoot { seconds: 2.0 });
-            let r = run(&d, &b, actions, 0.0);
-            assert!(r.total.is_finite() && r.total > 0.0, "{} / {}", h.name, c.name);
-            assert!(r.events.iter().any(|e| e.source == c.name), "{} / {} left no trace in the timeline", h.name, c.name);
-        }
-    }
 }
 
 #[test]

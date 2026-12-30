@@ -3,7 +3,7 @@ use engine::master::{self, MasterInput};
 use engine::popular::{self, Ally, Enemy, HeroStat, ItemStat, Matchup};
 
 fn data() -> GameData {
-    serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap()
+    serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 fn stats(json: &str) -> Vec<ItemStat> {

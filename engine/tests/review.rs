@@ -3,7 +3,7 @@ use engine::matches;
 use engine::review;
 
 fn data() -> GameData {
-    serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap()
+    serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 const MATCH: &str = include_str!("sample-match.json");

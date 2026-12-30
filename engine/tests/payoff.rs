@@ -2,7 +2,7 @@ use engine::data::GameData;
 use engine::{matches, payoff};
 
 fn data() -> GameData {
-    serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap()
+    serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 const MATCH: &str = include_str!("sample-match.json");

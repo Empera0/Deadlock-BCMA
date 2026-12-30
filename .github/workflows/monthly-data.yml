@@ -43,8 +43,35 @@ jobs:
           cargo run --release -p engine --example replay_fetch -- measure/replays 150
           cargo run --release -p engine --example area_calibrate -- measure/replays
 
+      # A failure does not throw away the hours of measuring above: the pull request is opened anyway, says what
+      # failed, and the run still ends red.
       - name: Engine tests on the new numbers
-        run: cargo test -p engine
+        id: tests
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          cargo test -p engine --no-fail-fast 2>&1 | tee tests.log
+
+      - name: What the tests said
+        id: said
+        env:
+          OUTCOME: ${{ steps.tests.outcome }}
+        run: |
+          {
+            if [ "$OUTCOME" = "success" ]; then
+              echo "title=Monthly data refresh"
+              echo "text=The engine's tests passed on the new numbers. Merge, then release, for the app to carry them."
+            else
+              echo "title=Monthly data refresh (tests failed)"
+              echo "text<<END_OF_TEXT"
+              echo "**Not ready to merge.** The engine's tests failed on the new numbers:"
+              echo
+              echo '```'
+              grep -E "^test .* FAILED$|panicked at|^error" tests.log | head -20 || true
+              echo '```'
+              echo "END_OF_TEXT"
+            fi
+          } >> "$GITHUB_OUTPUT"
 
       - uses: peter-evans/create-pull-request@v6
         with:
@@ -57,7 +84,7 @@ jobs:
             src/locales/game-tr.json
             src/locales/names-tr.json
           commit-message: "Monthly data: game snapshot, gun shares and area densities"
-          title: "Monthly data refresh"
+          title: ${{ steps.said.outputs.title }}
           body: |
             The measurements the engine reads, taken again:
 
@@ -67,4 +94,8 @@ jobs:
             - `src/locales/game-tr.json`: the game's own Turkish for item and ability texts.
             - `src/locales/names-tr.json`: the game's Turkish names of heroes, items and abilities.
 
-            The engine's tests ran on the new numbers. Merge, then release, for the app to carry them.
+            ${{ steps.said.outputs.text }}
+
+      - name: Fail the run when the tests did
+        if: steps.tests.outcome != 'success'
+        run: exit 1

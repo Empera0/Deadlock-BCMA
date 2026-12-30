@@ -3,7 +3,7 @@
 use engine::{data::GameData, matches::Purchase, popular::ItemStat, timing};
 
 fn data() -> GameData {
-    serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap()
+    serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 fn row(item_id: u64, minute: u64, matches: u64, wins: u64) -> ItemStat {

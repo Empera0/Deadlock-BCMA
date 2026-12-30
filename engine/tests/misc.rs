@@ -24,7 +24,7 @@ fn the_rift_comeback_scales_with_the_deficit_and_the_minute() {
 
 #[test]
 fn farming_is_faster_with_monster_rounds() {
-    let d: engine::data::GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
+    let d: engine::data::GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
     let rounds = d.items.iter().find(|i| i.name == "Monster Rounds").unwrap().class_name.clone();
     let plain = engine::build::BuildInput { hero: "hero_haze".into(), souls: Some(3000), ..Default::default() };
     let with = engine::build::BuildInput { purchases: vec![rounds], ..plain.clone() };
@@ -34,11 +34,4 @@ fn farming_is_faster_with_monster_rounds() {
         assert!(y.clear_seconds < x.clear_seconds && y.souls_per_minute > x.souls_per_minute, "{}", x.name);
         println!("{}: {:.1}s {:.0}/min -> {:.1}s {:.0}/min", x.name, x.clear_seconds, x.souls_per_minute, y.clear_seconds, y.souls_per_minute);
     }
-}
-
-#[test]
-fn event_items_without_a_name_are_kept_apart() {
-    let data: engine::data::GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
-    assert!(data.items.iter().all(|i| i.name != i.class_name && !i.name.starts_with("upgrade_")));
-    assert!(data.seasonal.iter().all(|i| !i.name.is_empty() && !i.name.starts_with("upgrade_")));
 }

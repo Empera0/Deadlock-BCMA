@@ -42,7 +42,7 @@ fn the_file_reads_as_the_services_json() {
 
 #[test]
 fn the_analysis_is_the_same_from_either() {
-    let data: GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
+    let data: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
     let ours = matches::parse(&data, &cached_meta::metadata_json(FILE).unwrap()).unwrap();
     let theirs = matches::parse(&data, &service_json()).unwrap();
     assert_eq!(serde_json::to_value(&ours).unwrap(), serde_json::to_value(&theirs).unwrap());

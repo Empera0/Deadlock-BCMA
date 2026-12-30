@@ -4,7 +4,7 @@ use engine::data::GameData;
 use engine::team::{self, Effect};
 
 fn data() -> GameData {
-    serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap()
+    serde_json::from_str(include_str!("data/snapshot.json")).unwrap()
 }
 
 fn ability<'a>(d: &'a GameData, hero: &str, name: &str) -> &'a engine::data::Ability {

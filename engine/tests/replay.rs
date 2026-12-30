@@ -3,7 +3,7 @@
 use engine::{data::GameData, replay};
 
 fn study() -> replay::ReplayStudy {
-    let data: GameData = serde_json::from_str(include_str!("../../src-tauri/data/snapshot.json")).unwrap();
+    let data: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
     let hits = replay::decompress(include_bytes!("replay/hits.ndjson.zst")).unwrap();
     replay::study(&data, include_str!("replay/match.json"), 6, &hits, include_str!("replay/notes.ndjson"), include_str!("replay/kills.ndjson")).unwrap()
 }
