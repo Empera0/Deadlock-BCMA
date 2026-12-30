@@ -41,6 +41,8 @@
     "longDescription": "Builds, combos and match analysis for Deadlock, computed from the game's own data.",
     "windows": {
       "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
         "installMode": "currentUser",
         "languages": [
           "English"
