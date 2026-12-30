@@ -2,6 +2,12 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.12.1] – 2026-12-30
+
+### Değişenler
+
+1. Kurulum ve kaldırma programı da artık kurulum aracının kendi ikonu yerine uygulamanın ikonunu gösteriyor.
+
 ## [0.12.0] – 2026-12-30
 
 Kendi maçların bir arada ve daha sade bir görünüm.

@@ -2,6 +2,12 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.12.1] – 2026-12-30
+
+### Changed
+
+1. The installer and the uninstaller show the app's icon instead of the installer maker's own.
+
 ## [0.12.0] – 2026-12-30
 
 Your own matches read together, and a plainer look.
@@ -771,6 +777,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.12.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.2...v0.12.0
 [0.11.2]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.0...v0.11.1
