@@ -17,12 +17,13 @@ const TOPICS_EN: Topic[] = [
   {
     key: "start",
     title: "Getting started",
-    intro: "Deadlock BCMA works out builds from the game's own numbers and from what top players buy, and studies your matches. Five screens, in the menu at the top (Ctrl K finds any screen or hero):",
+    intro: "Deadlock BCMA works out builds from the game's own numbers and from what top players buy, and studies your matches. The main screens, in the menu at the top (Ctrl K finds any screen or hero):",
     steps: [
       { title: "Build maker", body: "Put a build together item by item and see every number it gives: damage, health, resists, a fight against a target, the order to upgrade abilities in." },
       { title: "Build generator", body: "Let the app build for you: the popular build of top players, or the Master builder, which builds for one match against the enemy team you give it." },
       { title: "Draft", body: "During hero selection: which heroes do well into the enemy picks and with your team, and what the enemy will likely ban." },
       { title: "Hero tiers", body: "Every hero at the ranks you choose: how often it wins, is picked and banned, and what its players average." },
+      { title: "My game", body: "Your last 10 or 20 matches read together: the lessons that keep coming back, where your minutes go, where you die, when your items come and the heroes that suit you." },
       { title: "Match analysis", body: "Open any match by its number, or your recent ones by your Steam account: how it went, why you died, what the build lacked." },
       {
         title: "First thing to set up",
@@ -199,12 +200,13 @@ const TOPICS_TR: Topic[] = [
   {
     key: "start",
     title: "Başlarken",
-    intro: "Deadlock BCMA, oyunun kendi sayılarından ve en iyi oyuncuların aldıklarından build çıkarır ve maçlarını inceler. Üstteki menüde beş ekran var (Ctrl K ile her ekranı ya da heroyu bulabilirsin):",
+    intro: "Deadlock BCMA, oyunun kendi sayılarından ve en iyi oyuncuların aldıklarından build çıkarır ve maçlarını inceler. Ana ekranlar üstteki menüde (Ctrl K ile her ekranı ya da heroyu bulabilirsin):",
     steps: [
       { title: "Build kur", body: "Eşya eşya bir build kur ve verdiği her sayıyı gör: hasar, sağlık, dirençler, bir hedefe karşı savaş, yeteneklerin hangi sırayla yükseltileceği." },
       { title: "Build önerici", body: "Build'i uygulama kursun: en iyi oyuncuların popüler build'i ya da senin verdiğin rakip takıma göre maç için build kuran Usta build." },
       { title: "Kahraman seçimi", body: "Kahraman seçerken: hangi kahraman rakiplere karşı ve takımınla iyi gider, rakip büyük ihtimalle neyi yasaklar." },
       { title: "Hero sıralaması", body: "Seçtiğin rütbelerde her hero: ne kadar kazanıyor, ne sıklıkla seçiliyor ve yasaklanıyor, oyuncuları ortalama ne yapıyor." },
+      { title: "Oyunum", body: "Son 10 ya da 20 maçın birlikte okunur: tekrar eden dersler, dakikalarının nereye gittiği, nerede öldüğün, eşyalarının ne zaman geldiği ve sana uyan herolar." },
       { title: "Maç analizi", body: "Herhangi bir maçı numarasıyla aç ya da Steam hesabınla son maçlarına bak: maç nasıl geçti, neden öldün, build'de ne eksikti." },
       {
         title: "İlk yapılacak ayar",
