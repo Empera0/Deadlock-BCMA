@@ -7927,6 +7927,7 @@ textarea:focus {
   flex-direction: column;
   gap: 4px;
   max-width: 720px;
+  margin: 40px auto 0;
   padding: 28px 30px;
   border: 1px solid var(--line);
   background-color: var(--bg);
