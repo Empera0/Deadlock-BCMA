@@ -34,8 +34,6 @@ The app updates itself: when a new version is out, an **Update** button appears 
 
 ## Build generator
 
-Open it from the sidebar on the left.
-
 ![Suggested builds](docs/images/builds.png)
 
 - **Calculated**: pick a playstyle (full kit, gun, spirit, melee or frontline) and the app builds it from scratch, the way a match goes: cheap items in the lane, bigger ones in the mid and late game, selling the cheapest once the slots are full. Every pick is the item that helps that playstyle the most per soul, using the hero's own abilities.
@@ -71,6 +69,8 @@ Enter a match ID, your Steam account for your recent matches, or let the app fin
 
 Your own matches, read together, in one place. Set your Steam account once.
 
+![Where your minutes go](docs/images/my-game.png)
+
 - **Lessons**: what cost you score in more than one of your last 10 or 20 matches, and whether it comes up less often lately.
 - **Time**: minute by minute, what your time goes to (fights, troopers and objectives, camps, moving, the base, waiting, being dead), beside every player of a few recent top-rank matches.
 - **Deaths**: every death on one map, by phase, half of the map, side and how, and each death studied as a duel.
@@ -78,6 +78,8 @@ Your own matches, read together, in one place. Set your Steam account once.
 - **Heroes**: the heroes you play better and worse than the average player of your rank, why, and heroes worth a try that play like your best ones.
 - **Growth**: souls, deaths, KDA and last hits on each hero over the last half year, older matches against newer ones.
 - **Sessions**: your win rate by the match's place in a sitting, after wins and losses, and by the time of day.
+
+![Every death on one map](docs/images/my-game-deaths.png)
 
 ## Data
 
