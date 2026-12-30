@@ -2821,6 +2821,7 @@ header {
 header.match,
 header.draft,
 header.heroes,
+header.mygame,
 header.settings {
   display: none;
 }
@@ -4847,29 +4848,30 @@ header.settings {
    Every color, corner and spacing the screens use comes from these tokens. A theme sets them on the root
    (data-theme), and the density (data-density) sets the spacing. Obsidian is the default. */
 :root {
-  --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --r-xs: 3px;
-  --r-sm: 6px;
-  --r: 8px;
-  --r-lg: 12px;
+  --font: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", monospace;
+  --r-xs: 0px;
+  --r-sm: 0px;
+  --r: 0px;
+  --r-lg: 0px;
   --ease: cubic-bezier(0.2, 0, 0, 1);
-  --shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
-  --focus: color-mix(in srgb, var(--accent) 55%, transparent);
-  /* Obsidian: near black, soft gold. */
-  --bg: #0b0b0d;
-  --bg-deep: #070708;
-  --panel: #121215;
-  --panel-2: #1a1a1e;
-  --line: #232328;
-  --border: #1c1c21;
-  --line-strong: #2c2c33;
-  --line-hover: #3a3a43;
-  --hover: rgba(255, 255, 255, 0.04);
-  --text: #ececef;
-  --muted: #8a8a94;
-  --accent: #e6cf9c;
-  --on-accent: #0b0b0d;
-  --card-base: #0d0d10;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+  --focus: color-mix(in srgb, var(--text) 40%, transparent);
+  /* Obsidian: near-black greys, hairlines, one warm amber used sparingly. */
+  --bg: #0f0f0f;
+  --bg-deep: #0a0a0a;
+  --panel: #151515;
+  --panel-2: #1b1b1b;
+  --line: #262626;
+  --border: #202020;
+  --line-strong: #333333;
+  --line-hover: #4d4d4d;
+  --hover: rgba(255, 255, 255, 0.045);
+  --text: #ededed;
+  --muted: #8a8a8a;
+  --accent: #d9a441;
+  --on-accent: #0f0f0f;
+  --card-base: #121212;
   --card-text: #ffffff;
   color-scheme: dark;
   font-family: var(--font);
@@ -7651,4 +7653,931 @@ button.link {
 }
 .session-notes {
   padding-left: 18px;
+}
+
+/* ================================================================== Design C: plain
+   Square corners, hairlines and few fills. One font (Inter) for reading, a monospace for small labels, times and
+   counts. Near-black greys with one warm accent, used for what is on or what matters most. Labels above a
+   section are small capitals in monospace; a screen's title comes in two tones: what it is, then what it is for. */
+:root {
+  --text-2: color-mix(in srgb, var(--text) 74%, var(--bg));
+  --good: #6cc68f;
+  --bad: #e2685a;
+  --warn: #d9a441;
+  font-feature-settings: "cv11", "ss03";
+}
+:root[data-theme="paper"] {
+  --good: #2f8a4f;
+  --bad: #c8443a;
+  --warn: #a46a12;
+}
+
+/* Square: every corner at 90 degrees; the small round dots that mean "live" stay round. */
+:root[data-corners="square"] *,
+:root[data-corners="square"] *::before,
+:root[data-corners="square"] *::after {
+  border-radius: 0 !important;
+}
+:root[data-corners="square"] :is(.live-dot, .live-tab-dot, .patch-dot, .palette-dot) {
+  border-radius: 50% !important;
+}
+
+/* Type. */
+h1,
+h2 {
+  font-weight: 560;
+  letter-spacing: -0.022em;
+}
+.eyebrow {
+  display: block;
+  font: 500 10.5px/1.3 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+table,
+.tiles b,
+kbd {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Controls: outlined by default, the main action of a screen filled in the text color. */
+button {
+  background: transparent;
+  border-color: var(--line-strong);
+}
+button:hover:not(:disabled) {
+  background-color: var(--hover);
+  border-color: var(--line-hover);
+}
+button:active:not(:disabled) {
+  transform: none;
+}
+button.primary {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+  font-weight: 560;
+  padding: 7px 14px;
+}
+button.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 84%, var(--bg));
+  border-color: color-mix(in srgb, var(--text) 84%, var(--bg));
+}
+input,
+select,
+textarea {
+  background: var(--bg-deep);
+  border-color: var(--line-strong);
+}
+:focus-visible,
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: var(--text-2);
+  box-shadow: 0 0 0 1px var(--text-2);
+}
+::-webkit-scrollbar-thumb {
+  border-width: 4px;
+}
+
+/* The top menu: plain words, the screen shown underlined in the accent. */
+.topbar {
+  height: 52px;
+  gap: 24px;
+  padding: 0 14px 0 22px;
+}
+.topbar .brand {
+  font-size: 13.5px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+.topbar .tabs {
+  align-self: stretch;
+  gap: 0;
+}
+.topbar .tabs button {
+  height: 100%;
+  padding: 0 11px;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+.topbar .tabs button:hover:not(:disabled) {
+  background: transparent;
+}
+.topbar .tabs button.on {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+.topbar .search {
+  background: transparent;
+  border-color: var(--line-strong);
+}
+.topbar kbd {
+  font-family: var(--mono);
+  font-size: 10px;
+}
+.top-actions button.icon,
+.top-actions .guide-button {
+  border-color: var(--line-strong);
+}
+
+/* A screen's tools and cards. */
+.page > header .hero-button,
+.page > header .souls,
+.page > header .saves {
+  background: transparent;
+  border-color: var(--line-strong);
+}
+.group {
+  border-color: var(--line);
+}
+.overlay > * {
+  border: 1px solid var(--line-strong);
+}
+.hero-tiers th,
+.mg-table th {
+  font: 500 10px/1.3 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* A field of faint dots behind maps and empty places. */
+.dot-grid,
+.mygame.welcome,
+.mg-deaths .map {
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 14%, transparent) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+}
+
+/* ================================================================== My game */
+.mygame {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 252px minmax(0, 1fr);
+}
+.mg-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  padding: 22px 0;
+  border-right: 1px solid var(--line);
+  overflow-y: auto;
+}
+.mg-who {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 0 20px;
+}
+.mg-who > small:first-child {
+  font: 500 10px/1.3 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.mg-who b {
+  font-size: 15px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.mg-nav nav {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.mg-nav nav button {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  column-gap: 4px;
+  row-gap: 1px;
+  align-items: baseline;
+  padding: 10px 20px;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 2px 0 0 transparent;
+}
+.mg-nav nav button:hover:not(:disabled) {
+  background: var(--hover);
+}
+.mg-nav nav button.on {
+  background: var(--panel);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+.mg-nav nav button b {
+  font-weight: 560;
+}
+.mg-nav nav button small {
+  grid-column: 2;
+  line-height: 1.3;
+}
+.mg-num {
+  font: 500 10.5px var(--mono);
+  color: var(--muted);
+}
+.mg-nav nav button.on .mg-num {
+  color: var(--accent);
+}
+.mg-count {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0 20px;
+  font: 500 10px/1.3 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mg-count select {
+  font: inherit;
+  font-family: var(--font);
+  font-size: 12.5px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+  padding: 6px 8px;
+}
+.mg-main {
+  min-width: 0;
+  overflow-y: auto;
+  padding: 26px 36px 56px;
+}
+.mg-main > * {
+  max-width: 1180px;
+}
+.screen-title,
+.mg-title {
+  display: flex;
+  flex-direction: column;
+  margin: 8px 0 14px;
+  font-size: 27px;
+  line-height: 1.1;
+  font-weight: 560;
+  letter-spacing: -0.028em;
+}
+.screen-title small,
+.mg-title small {
+  font: inherit;
+  color: var(--muted);
+}
+/* A screen with nothing open yet: what it does, over a field of dots. */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-width: 720px;
+  padding: 28px 30px;
+  border: 1px solid var(--line);
+  background-color: var(--bg);
+  background-image: radial-gradient(color-mix(in srgb, var(--text) 12%, transparent) 1px, transparent 1.3px);
+  background-size: 14px 14px;
+}
+.empty-state .screen-title {
+  font-size: 30px;
+}
+.empty-state p {
+  margin: 0;
+  line-height: 1.55;
+  max-width: 600px;
+}
+.mg-main > p.muted,
+.mg-main > .muted {
+  max-width: 760px;
+  line-height: 1.55;
+  margin: 0 0 18px;
+}
+.mg-working {
+  font: 500 11px/1.4 var(--mono);
+  color: var(--muted);
+  padding: 14px 0;
+}
+.mg-working::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  background: var(--accent);
+  animation: mg-blink 1s steps(2) infinite;
+}
+@keyframes mg-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.mg-empty {
+  padding: 14px 16px;
+  border: 1px dashed var(--line-strong);
+  color: var(--muted);
+  margin: 0;
+}
+.mg-tag {
+  display: inline-block;
+  padding: 2px 7px;
+  border: 1px solid var(--line-strong);
+  font: 500 10px/1.4 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.mg-tag.good {
+  color: var(--good);
+  border-color: color-mix(in srgb, var(--good) 45%, transparent);
+}
+.mg-tag.bad {
+  color: var(--bad);
+  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+}
+.mygame .good {
+  color: var(--good);
+}
+.mygame .bad {
+  color: var(--bad);
+}
+
+/* Lessons: numbered rows between hairlines. */
+.mg-lessons {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.mg-lesson {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  padding: 16px 0;
+  border-bottom: 1px solid var(--line);
+}
+.mg-index {
+  font: 500 11px/1.9 var(--mono);
+  color: var(--muted);
+}
+.mg-lesson-body {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.mg-lesson-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.mg-lesson-head b {
+  font-size: 15px;
+  font-weight: 560;
+  letter-spacing: -0.01em;
+}
+.mg-strip {
+  display: flex;
+  gap: 3px;
+  flex-wrap: wrap;
+}
+.mg-strip i {
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line-strong);
+}
+.mg-strip i.on {
+  background: var(--text);
+  border-color: var(--text);
+}
+.mg-strip i.won {
+  background: var(--good);
+  border-color: var(--good);
+}
+.mg-strip i.lost {
+  background: var(--bad);
+  border-color: var(--bad);
+}
+.mg-lesson details summary {
+  cursor: pointer;
+  color: var(--muted);
+  font: 500 10.5px/1.6 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  list-style: none;
+}
+.mg-lesson details summary::before {
+  content: "+ ";
+}
+.mg-lesson details[open] summary::before {
+  content: "− ";
+}
+.mg-lesson details summary:hover {
+  color: var(--text);
+}
+.mg-seen {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 10px;
+  text-align: left;
+  border-color: var(--line);
+}
+.mg-seen img {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+}
+.mg-seen small {
+  font: 500 10.5px var(--mono);
+}
+
+/* Notes: the biggest differences, one per row. */
+.mg-notes {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.mg-notes li {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 12px;
+  padding: 9px 0 9px 14px;
+  border-bottom: 1px solid var(--line);
+  box-shadow: inset 2px 0 0 var(--line-strong);
+}
+.mg-notes li:has(> span:only-child) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.mg-notes li.good {
+  box-shadow: inset 2px 0 0 var(--good);
+  color: var(--text);
+}
+.mg-notes li.bad {
+  box-shadow: inset 2px 0 0 var(--bad);
+  color: var(--text);
+}
+.mg-notes li b {
+  font: 500 10.5px/1.7 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Time: two ribbons on one minute scale. */
+.mg-ribbons {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 20px;
+  margin-bottom: 12px;
+}
+.mg-ribbon {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+.mg-ribbon span {
+  font: 500 10.5px var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mg-ribbon svg {
+  width: 100%;
+  height: 92px;
+  display: block;
+  shape-rendering: crispEdges;
+}
+.mg-ticks {
+  position: absolute;
+  left: 122px;
+  right: 0;
+  bottom: 0;
+  height: 16px;
+}
+.mg-ticks span {
+  position: absolute;
+  transform: translateX(-1px);
+  font: 500 10px var(--mono);
+  color: var(--muted);
+  border-left: 1px solid var(--line-strong);
+  padding-left: 4px;
+}
+.mg-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 4px 0 18px;
+  color: var(--text-2);
+}
+.mg-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.mg-legend i,
+.mg-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+}
+.mg-swatch {
+  margin-right: 8px;
+  vertical-align: -1px;
+}
+.mg-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.mg-table th {
+  text-align: left;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--line-strong);
+}
+.mg-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.mg-table tbody tr:hover td {
+  background: var(--hover);
+}
+.mg-table td small {
+  display: block;
+  font: 500 10.5px/1.5 var(--mono);
+  color: var(--muted);
+}
+.mg-table td.good b,
+.mg-table td.good {
+  color: var(--good);
+}
+.mg-table td.bad b,
+.mg-table td.bad {
+  color: var(--bad);
+}
+.mg-table .timing-good {
+  color: var(--good);
+}
+.mg-table .timing-bad {
+  color: var(--bad);
+}
+.mg-table .timing-info {
+  color: var(--warn);
+}
+
+/* Deaths: one map and the counts beside it. */
+.mg-deaths {
+  display: grid;
+  grid-template-columns: minmax(0, 560px) minmax(260px, 1fr);
+  gap: 28px;
+  align-items: start;
+}
+.mg-deaths .map {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  background-color: var(--bg-deep);
+}
+.mg-map-image {
+  opacity: 0.9;
+  filter: grayscale(1) brightness(1.9) contrast(0.9);
+}
+:root[data-theme="paper"] .mg-map-image {
+  filter: grayscale(1) invert(1) brightness(1.1) contrast(0.8);
+}
+.mg-death {
+  cursor: pointer;
+}
+.mg-death:hover {
+  stroke: var(--text);
+}
+.mg-death-side {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.mg-death-side .mg-legend {
+  margin: 0;
+}
+.mg-bars h4,
+.mg-missing h4 {
+  margin: 0 0 8px;
+  font: 500 10.5px/1.4 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mg-bar {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: 10px;
+  padding: 3px 0;
+}
+.mg-bar-track {
+  height: 8px;
+  background: var(--panel-2);
+}
+.mg-bar-track i {
+  display: block;
+  height: 100%;
+  background: var(--text-2);
+}
+.mg-bar b {
+  text-align: right;
+  font: 500 11px var(--mono);
+}
+.mg-duels {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+
+/* Items, and cards in general. */
+.mg-card {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  margin-bottom: 18px;
+}
+.mg-card > header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  min-height: 0;
+}
+.mg-card > header img {
+  width: 28px;
+  height: 28px;
+  object-fit: cover;
+}
+.mg-card > header b {
+  font-size: 14px;
+  font-weight: 600;
+}
+.mg-card > header .mg-tag {
+  margin-left: auto;
+}
+.mg-card .mg-table th:first-child,
+.mg-card .mg-table td:first-child {
+  padding-left: 14px;
+}
+.mg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.mg-item img {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+  background: var(--panel-2);
+}
+.mg-missing {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}
+.mg-missing h4 {
+  flex-basis: 100%;
+}
+.mg-missing .mg-item small {
+  font: 500 10.5px var(--mono);
+}
+
+/* Heroes. */
+.mg-fits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--line);
+  margin: 14px 0 26px;
+}
+.mg-fits > section {
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.mg-fits > section + section {
+  border-left: 1px solid var(--line);
+}
+.mg-fits h3,
+.mg-subtitle {
+  margin: 0;
+  font: 500 10.5px/1.4 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mg-subtitle {
+  margin: 0 0 10px;
+}
+.mg-fit {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr);
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.mg-fits h3 + .mg-fit {
+  border-top: none;
+  padding-top: 2px;
+}
+.mg-fit img {
+  width: 40px;
+  height: 40px;
+  object-fit: cover;
+}
+.mg-fit > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.mg-fit b {
+  font-size: 14px;
+  font-weight: 580;
+}
+.mg-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.mg-chips i {
+  font: 500 10px/1.5 var(--mono);
+  font-style: normal;
+  padding: 1px 6px;
+  border: 1px solid var(--line-strong);
+}
+.mg-chips i.good {
+  border-color: color-mix(in srgb, var(--good) 45%, transparent);
+}
+.mg-chips i.bad {
+  border-color: color-mix(in srgb, var(--bad) 45%, transparent);
+}
+
+/* Growth. */
+.mg-heroes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+.mg-heroes button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 3px 10px 3px 3px;
+}
+.mg-heroes button img {
+  width: 26px;
+  height: 26px;
+  object-fit: cover;
+}
+.mg-heroes button small {
+  font: 500 10px var(--mono);
+}
+.mg-heroes button.on {
+  background: var(--text);
+  border-color: var(--text);
+  color: var(--bg);
+}
+.mg-heroes button.on small {
+  color: var(--bg);
+}
+.mg-wins {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  margin-bottom: 12px;
+}
+.mg-wins > span,
+.mg-spark-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font: 500 10.5px/1.4 var(--mono);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mg-wins b,
+.mg-spark-head b {
+  font: 600 13px var(--mono);
+  letter-spacing: 0;
+  color: var(--text);
+}
+.mg-wins .mg-strip i {
+  width: 10px;
+  height: 10px;
+}
+.mg-sparks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border: 1px solid var(--line);
+}
+.mg-spark {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 16px;
+}
+.mg-spark:nth-child(even) {
+  border-left: 1px solid var(--line);
+}
+.mg-spark:nth-child(n + 3) {
+  border-top: 1px solid var(--line);
+}
+.mg-spark svg {
+  width: 100%;
+  height: 96px;
+  overflow: visible;
+}
+.mg-spark line {
+  stroke-width: 5;
+  stroke-linecap: square;
+}
+.mg-spark line.won {
+  stroke: color-mix(in srgb, var(--good) 75%, transparent);
+}
+.mg-spark line.lost {
+  stroke: color-mix(in srgb, var(--bad) 75%, transparent);
+}
+.mg-spark polyline {
+  stroke: var(--accent);
+  stroke-width: 2;
+}
+.mg-spark > small {
+  font: 500 10.5px var(--mono);
+}
+
+/* Before an account is set. */
+.mygame.welcome {
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  padding: 40px;
+}
+.mg-welcome {
+  width: min(560px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 28px 30px;
+  background: var(--bg);
+  border: 1px solid var(--line-strong);
+}
+.mg-welcome .mg-title {
+  font-size: 32px;
+  margin: 2px 0 0;
+}
+.mg-welcome p {
+  margin: 0;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.mg-welcome label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font: 500 10.5px/1.3 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mg-welcome input {
+  font: 14px var(--font);
+  letter-spacing: 0;
+  padding: 9px 10px;
+  color: var(--text);
+}
+.mg-welcome button.primary {
+  align-self: flex-start;
+}
+
+/* My game's parts that come from other screens sit at the screen's width. */
+.mygame .session-view,
+.mygame .death-trend {
+  max-width: 1180px;
+}
+
+@media (max-width: 1100px) {
+  .mygame {
+    grid-template-columns: 210px minmax(0, 1fr);
+  }
+  .mg-deaths,
+  .mg-fits {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mg-fits > section + section {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
 }

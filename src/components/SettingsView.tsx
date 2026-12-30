@@ -163,6 +163,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
           <label className="field">
             {t("Corners")}
             <select value={corners} onChange={(e) => setCorners(e.target.value)}>
+              <option value="square">{t("Square (90°)")}</option>
               <option value="sharp">{t("Sharp")}</option>
               <option value="normal">{t("Normal")}</option>
               <option value="round">{t("Round")}</option>

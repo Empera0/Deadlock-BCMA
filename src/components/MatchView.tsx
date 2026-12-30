@@ -1,9 +1,9 @@
 import { MouseEvent, useEffect, useMemo, useState } from "react";
-import { api, Build, DeathTrend, SessionReport, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample, MatchSummary } from "../api";
-import { MatchDuels, MatchLanes, MatchMap, MatchTrend } from "./MatchExtras";
+import { api, Build, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample } from "../api";
+import { MatchDuels, MatchLanes, MatchMap } from "./MatchExtras";
 import { Bars, clock, FightStrip, LineChart, Marker, Series } from "./MatchCharts";
 import MatchCompare from "./MatchCompare";
-import DeathAnalysisPanel, { DeathTrendView } from "./DeathAnalysisPanel";
+import DeathAnalysisPanel from "./DeathAnalysisPanel";
 import ItemTimingPanel from "./ItemTimingPanel";
 import ReplayPanel from "./ReplayPanel";
 import MatchReplay from "./MatchReplay";
@@ -12,7 +12,6 @@ import { ItemPayoffPanel, OrderComparePanel } from "./BuildReviewPanels";
 import { rankName } from "./MyHeroes";
 import { matchCard } from "../matchCard";
 import MatchNotes from "./MatchNotes";
-import SessionView from "./SessionView";
 import { allTags, useMatchNotes } from "../matchNotes";
 import { accountFrom, readSetting, SETTINGS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
@@ -1721,8 +1720,6 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
   const [mine] = useSetting(SETTINGS.account);
   const [accountId, setAccountId] = useState(() => readSetting(SETTINGS.account));
   useEffect(() => setAccountId(mine), [mine]);
-  const [deaths, setDeaths] = useState<DeathTrend | null>(null);
-  const [showDeaths, setShowDeaths] = useState(false);
   const [report, setReport] = useState<MatchReport | null>(null);
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [notes] = useMatchNotes();
@@ -1730,10 +1727,6 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
   const tags = allTags(notes);
   const shownHistory = tagFilter ? history.filter((h) => notes[h.match_id]?.tags.includes(tagFilter)) : history;
   const [local, setLocal] = useState<LocalScan | null>(null);
-  const [trend, setTrend] = useState<{ rows: MatchSummary[]; skipped: number } | null>(null);
-  const [showTrend, setShowTrend] = useState(false);
-  const [sessions, setSessions] = useState<SessionReport | null>(null);
-  const [showSessions, setShowSessions] = useState(false);
   const [status, setStatus] = useState("");
   // The last thing that failed, with what tries it again.
   const [failure, setFailure] = useState<{ error: unknown; retry: () => void } | null>(null);
@@ -1750,7 +1743,6 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
     setStatus(t("Loading match…"));
     try {
       setReport(await api.fetchMatch(value));
-      setShowSessions(false);
       setMatchId(String(value));
       setStatus("");
     } catch (e) {
@@ -1781,71 +1773,6 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
     } catch (e) {
       setStatus("");
       setFailure({ error: e, retry: loadHistory });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const analyze = async () => {
-    const id = accountId.trim();
-    if (!/^\d+$/.test(id)) {
-      setStatus(t("Enter a Steam account ID (numbers only)."));
-      return;
-    }
-    setBusy(true);
-    setFailure(null);
-    setStatus(t("Analyzing the last 10 matches… the first time this downloads each of them."));
-    try {
-      setTrend(await api.analyzeHistory(id, 10));
-      setShowTrend(true);
-      setShowDeaths(false);
-      setStatus("");
-    } catch (e) {
-      setStatus("");
-      setFailure({ error: e, retry: analyze });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const whyDie = async () => {
-    const id = accountId.trim();
-    if (!/^\d+$/.test(id)) {
-      setStatus(t("Enter a Steam account ID (numbers only)."));
-      return;
-    }
-    setBusy(true);
-    setFailure(null);
-    setStatus(t("Studying the deaths of the last 10 matches… the first time this downloads each of them."));
-    try {
-      setDeaths(await api.deathTrend(id, 10));
-      setShowDeaths(true);
-      setShowTrend(false);
-      setStatus("");
-    } catch (e) {
-      setStatus("");
-      setFailure({ error: e, retry: whyDie });
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const mySessions = async () => {
-    const id = accountId.trim();
-    if (!/^\d+$/.test(id)) {
-      setStatus(t("Enter a Steam account ID (numbers only)."));
-      return;
-    }
-    setBusy(true);
-    setFailure(null);
-    setStatus(t("Reading the match history…"));
-    try {
-      setSessions(await api.sessionReport(id));
-      setShowSessions(true);
-      setStatus("");
-    } catch (e) {
-      setStatus("");
-      setFailure({ error: e, retry: mySessions });
     } finally {
       setBusy(false);
     }
@@ -1888,34 +1815,6 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
         <button disabled={busy} onClick={loadHistory}>
           {t("Recent matches")}
         </button>
-        <button
-          disabled={busy}
-          onClick={analyze}
-          title={t("Analyzes this account's last 10 matches and shows the averages, where points are lost and every match side by side.")}
-        >
-          {t("Analyze last 10")}
-        </button>
-        <button disabled={busy} onClick={whyDie} title={t("Studies every death of this account's last 10 matches: who kills you, with what, and what would have helped.")}>
-          {t("Why do I die?")}
-        </button>
-        <button disabled={busy} onClick={mySessions} title={t("How you do over a sitting: by the match's place in the session, after wins and losses, and by the time of day")}>
-          {t("My sessions")}
-        </button>
-        {sessions && showSessions && (
-          <button className="ghost" onClick={() => setShowSessions(false)}>
-            {t("Hide the sessions")}
-          </button>
-        )}
-        {deaths && (report || trend) && (
-          <button className="ghost" onClick={() => setShowDeaths(!showDeaths)}>
-            {showDeaths ? t("Hide the deaths") : t("Show the deaths")}
-          </button>
-        )}
-        {trend && report && (
-          <button className="ghost" onClick={() => setShowTrend(!showTrend)}>
-            {showTrend ? t("Back to the match") : t("Back to the 10 matches")}
-          </button>
-        )}
         <button
           disabled={busy}
           onClick={findLocal}
@@ -2011,32 +1910,20 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
         )}
 
         <div className="match-main" onClick={toggleDetails}>
-          {sessions && showSessions ? (
-            <SessionView report={sessions} />
-          ) : deaths && showDeaths ? (
-            <DeathTrendView
-              trend={deaths}
-              onOpen={(id) => {
-                setShowDeaths(false);
-                loadMatch(String(id));
-              }}
-            />
-          ) : trend && (showTrend || !report) ? (
-            <MatchTrend
-              rows={trend.rows}
-              skipped={trend.skipped}
-              onOpen={(id) => {
-                setShowTrend(false);
-                loadMatch(String(id));
-              }}
-            />
-          ) : report ? (
+          {report ? (
             // A new match starts from the overview with nobody selected.
             <Report key={report.match_id} report={report} onOpenBuild={onOpenBuild} onOpenMaster={onOpenMaster} />
           ) : (
-            <p className="muted">
-              {t("Enter a match ID to see the player ranking, graphs of how the match went, every player's purchases, soul sources, damage sources and how the calculator compares with the game. The match ID is shown in the game's match history and in the watch tab.")}
-            </p>
+            <div className="empty-state">
+              <span className="eyebrow">{t("Match analysis")}</span>
+              <h2 className="screen-title">
+                {t("Open a match.")}
+                <small>{t("See what decided it.")}</small>
+              </h2>
+              <p className="muted">
+                {t("Enter a match ID to see the player ranking, graphs of how the match went, every player's purchases, soul sources, damage sources and how the calculator compares with the game. The match ID is shown in the game's match history and in the watch tab.")}
+              </p>
+            </div>
           )}
         </div>
       </div>

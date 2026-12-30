@@ -4,6 +4,7 @@ import App from "./App";
 import { LiveProvider } from "./liveMatch";
 import { LANG } from "./i18n";
 import { applyLook } from "./settings";
+import "@fontsource-variable/inter";
 import "@fontsource/barlow-condensed/600.css";
 import "@fontsource/barlow-condensed/700.css";
 import "@fontsource/zilla-slab/700.css";

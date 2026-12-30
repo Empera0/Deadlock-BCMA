@@ -576,6 +576,27 @@ struct MyHeroes {
     heroes: Vec<engine::tiers::Mastery>,
 }
 
+/// A player's rank badge, kept for a while: it changes only with ranked matches.
+const RANK_KEEP_S: u64 = 12 * 3600;
+
+/// The player's own rank, the ranks the averages come from (the rank's own tier when the player has a rank, the
+/// ranks given otherwise), the player's statistics on each hero and the average player's at those ranks.
+type MasteryRows = (u32, u32, Option<u32>, Vec<engine::tiers::MyHeroRow>, Vec<engine::tiers::HeroRow>);
+fn mastery_rows(cache: &Cache, dir: &std::path::Path, id: u64, badge: u32, max_badge: Option<u32>) -> Result<MasteryRows, String> {
+    let rank: serde_json::Value = kept(&dir.join(format!("{id}.rank.json")), RANK_KEEP_S, || get(&format!("{MATCH_API}/players/{id}/rank"), ""))
+        .ok()
+        .and_then(|s| serde_json::from_str(&s).ok())
+        .unwrap_or_default();
+    let own = rank.get("badge").and_then(serde_json::Value::as_u64).unwrap_or(0) as u32;
+    let (min, max) = if own >= 10 { (own / 10 * 10 + 1, Some(own / 10 * 10 + 6)) } else { (badge, max_badge) };
+    let stats = kept(&dir.join(format!("{id}.hero-stats.json")), OWN_AVERAGE_KEEP_S, || {
+        get(&format!("{MATCH_API}/players/hero-stats?account_ids={id}"), "No matches found for this account.")
+    })?;
+    let mine: Vec<engine::tiers::MyHeroRow> = parse(&stats)?;
+    let average: Vec<engine::tiers::HeroRow> = parse(&analytics_over(cache, "hero-stats", &with_max("", max), min, DRAFT_DAYS)?)?;
+    Ok((own, min, max, mine, average))
+}
+
 /// The player's heroes beside the average player of their rank: the rank's own tier when the player has a rank,
 /// the ranks given otherwise.
 #[tauri::command]
@@ -583,13 +604,36 @@ async fn my_heroes(app: AppHandle, state: State<'_, AppState>, account_id: Strin
     let id = steam_account(&account_id)?;
     let data = state.data.read().unwrap().clone();
     let cache = Cache::new(&app, &data)?;
+    let dir = data_dir(&app)?.join("players");
     tauri::async_runtime::spawn_blocking(move || {
-        let rank: serde_json::Value = get(&format!("{MATCH_API}/players/{id}/rank"), "").ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or_default();
-        let own = rank.get("badge").and_then(serde_json::Value::as_u64).unwrap_or(0) as u32;
-        let (min, max) = if own >= 10 { (own / 10 * 10 + 1, Some(own / 10 * 10 + 6)) } else { (badge, max_badge) };
-        let mine: Vec<engine::tiers::MyHeroRow> = parse(&get(&format!("{MATCH_API}/players/hero-stats?account_ids={id}"), "No matches found for this account.")?)?;
-        let average: Vec<engine::tiers::HeroRow> = parse(&analytics_over(&cache, "hero-stats", &with_max("", max), min, DRAFT_DAYS)?)?;
+        let (own, min, max, mine, average) = mastery_rows(&cache, &dir, id, badge, max_badge)?;
         Ok(MyHeroes { badge: own, min_badge: min, max_badge: max, heroes: engine::tiers::mastery(&data, &mine, &average) })
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[derive(serde::Serialize)]
+struct FitsReport {
+    badge: u32,
+    min_badge: u32,
+    max_badge: Option<u32>,
+    fits: engine::progress::HeroFits,
+    heroes: Vec<engine::tiers::Mastery>,
+}
+
+/// The heroes the player plays better and worse than the average player of their rank, why, and heroes worth a
+/// try that play like the best ones.
+#[tauri::command]
+async fn hero_fits(app: AppHandle, state: State<'_, AppState>, account_id: String, badge: u32, max_badge: Option<u32>) -> Result<FitsReport, String> {
+    let id = steam_account(&account_id)?;
+    let data = state.data.read().unwrap().clone();
+    let cache = Cache::new(&app, &data)?;
+    let dir = data_dir(&app)?.join("players");
+    tauri::async_runtime::spawn_blocking(move || {
+        let (own, min, max, mine, average) = mastery_rows(&cache, &dir, id, badge, max_badge)?;
+        let heroes = engine::tiers::mastery(&data, &mine, &average);
+        Ok(FitsReport { badge: own, min_badge: min, max_badge: max, fits: engine::progress::fits(&data, &heroes, &average), heroes })
     })
     .await
     .map_err(|e| e.to_string())?
@@ -922,12 +966,11 @@ struct Trend {
 /// Analyzes a player's most recent matches and returns one row per match for that player.
 #[tauri::command]
 async fn analyze_history(app: AppHandle, state: State<'_, AppState>, account_id: String, count: usize) -> Result<Trend, String> {
-    let id: u64 = account_id.trim().parse().map_err(|_| "Enter a Steam account ID (numbers only)".to_string())?;
-    let id = if id > STEAM_ID64_BASE { id - STEAM_ID64_BASE } else { id };
-    let url = format!("{MATCH_API}/players/{id}/match-history");
-    let json = tauri::async_runtime::spawn_blocking(move || get(&url, "No match history found for this account."))
-        .await
-        .map_err(|e| e.to_string())??;
+    let id = steam_account(&account_id)?;
+    let json = {
+        let app = app.clone();
+        tauri::async_runtime::spawn_blocking(move || history_json(&app, id, false)).await.map_err(|e| e.to_string())??
+    };
     let history = matches::parse_history(&state.data.read().unwrap(), &json, count.clamp(1, 25))?;
     let (mut rows, mut skipped) = (vec![], 0);
     for entry in history {
@@ -954,10 +997,10 @@ fn steam_account(text: &str) -> Result<u64, String> {
 #[tauri::command]
 async fn death_trend(app: AppHandle, state: State<'_, AppState>, account_id: String, count: usize) -> Result<engine::deaths::DeathTrend, String> {
     let id = steam_account(&account_id)?;
-    let url = format!("{MATCH_API}/players/{id}/match-history");
-    let json = tauri::async_runtime::spawn_blocking(move || get(&url, "No match history found for this account."))
-        .await
-        .map_err(|e| e.to_string())??;
+    let json = {
+        let app = app.clone();
+        tauri::async_runtime::spawn_blocking(move || history_json(&app, id, false)).await.map_err(|e| e.to_string())??
+    };
     let data = std::sync::Arc::new(state.data.read().unwrap().clone());
     let history = matches::parse_history(&data, &json, count.clamp(1, 20))?;
     let mut analyses = vec![];
@@ -1686,26 +1729,128 @@ async fn find_local_matches(state: State<'_, AppState>) -> Result<LocalScan, Str
     Ok(scan)
 }
 
+/// How long a player's match history is kept: screens opened together read the same copy and ask once.
+const HISTORY_KEEP_S: u64 = 300;
+
+/// A player's match history: the copy kept a few minutes ago, or a fresh one; `fresh` always asks again. Blocking.
+fn history_json(app: &AppHandle, id: u64, fresh: bool) -> Result<String, String> {
+    let path = data_dir(app)?.join("players").join(format!("{id}.history.json"));
+    kept(&path, if fresh { 0 } else { HISTORY_KEEP_S }, || get(&format!("{MATCH_API}/players/{id}/match-history"), "No match history found for this account."))
+}
+
 #[tauri::command]
-async fn match_history(state: State<'_, AppState>, account_id: String) -> Result<Vec<matches::HistoryEntry>, String> {
-    let id: u64 = account_id.trim().parse().map_err(|_| "Enter a Steam account ID (numbers only)".to_string())?;
-    let id = if id > STEAM_ID64_BASE { id - STEAM_ID64_BASE } else { id };
-    let url = format!("{MATCH_API}/players/{id}/match-history");
-    let json = tauri::async_runtime::spawn_blocking(move || get(&url, "No match history found for this account."))
-        .await
-        .map_err(|e| e.to_string())??;
+async fn match_history(app: AppHandle, state: State<'_, AppState>, account_id: String) -> Result<Vec<matches::HistoryEntry>, String> {
+    let id = steam_account(&account_id)?;
+    let json = tauri::async_runtime::spawn_blocking(move || history_json(&app, id, true)).await.map_err(|e| e.to_string())??;
     matches::parse_history(&state.data.read().unwrap(), &json, 40)
 }
 
 /// How the player does over a sitting: win rate by the match's place in the session, after wins and losses in a
 /// row, and by the time of day. One request for the match history.
 #[tauri::command]
-async fn session_report(account_id: String, utc_offset_s: i64) -> Result<engine::sessions::SessionReport, String> {
+async fn session_report(app: AppHandle, account_id: String, utc_offset_s: i64) -> Result<engine::sessions::SessionReport, String> {
     let id = steam_account(&account_id)?;
     tauri::async_runtime::spawn_blocking(move || {
-        let json = get(&format!("{MATCH_API}/players/{id}/match-history"), "No match history found for this account.")?;
+        let json = history_json(&app, id, false)?;
         let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
         engine::sessions::sessions(&json, utc_offset_s, now)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// How the player's numbers on each hero moved from match to match. One request for the match history.
+#[tauri::command]
+async fn growth(app: AppHandle, state: State<'_, AppState>, account_id: String) -> Result<engine::progress::Growth, String> {
+    let id = steam_account(&account_id)?;
+    let data = state.data.read().unwrap().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let json = history_json(&app, id, false)?;
+        let now = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        engine::progress::growth(&data, &json, now)
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+/// The most of a player's last matches read together.
+const RECENT_MAX: usize = 20;
+/// Top-rank matches whose every player's time, minute by minute, is the timeline's reference.
+const TOP_MINUTE_MATCHES: usize = 5;
+
+/// Top players' time minute by minute: every player of a few recent top-rank matches, read once a week. Blocking.
+fn top_minutes(app: &AppHandle) -> Option<engine::recent::TopMinutes> {
+    let path = data_dir(app).ok()?.join("references").join("top-minutes-v1.json");
+    let text = kept(&path, REFERENCE_KEEP_S, || {
+        let day = SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0) / 86_400;
+        let from = (day - REFERENCE_DAYS) * 86_400;
+        let url = format!(
+            "{MATCH_API}/matches/metadata?min_average_badge={REFERENCE_BADGE}&min_unix_timestamp={from}&min_duration_s=1500&game_mode=normal&order_by=match_id&order_direction=desc&limit=10"
+        );
+        let bulk: Vec<serde_json::Value> = parse(&get(&url, "No recent top-rank matches.")?)?;
+        let ids: Vec<u64> = bulk.iter().filter_map(|m| m.get("match_id")?.as_u64()).take(TOP_MINUTE_MATCHES).collect();
+        let (mut all, mut matches) = (vec![], 0);
+        for id in ids {
+            let mut bytes = vec![];
+            let Ok(resp) = ureq::get(&format!("{MATCH_API}/matches/{id}/metadata/raw")).timeout(Duration::from_secs(60)).call() else { continue };
+            if resp.into_reader().read_to_end(&mut bytes).is_err() {
+                continue;
+            }
+            let Some(minutes) = engine::cached_meta::metadata_json(&bytes).ok().and_then(|json| engine::review::minutes_of(&json).ok()) else { continue };
+            all.extend(minutes.into_iter().map(|m| m.1));
+            matches += 1;
+        }
+        if all.is_empty() {
+            return Err("No recent top-rank match could be read.".into());
+        }
+        let (mut minutes, counts) = engine::recent::average_minutes(&all.iter().collect::<Vec<_>>());
+        // Minutes past the end of most of the matches are a few players' only.
+        let shown = counts.iter().take_while(|n| **n as usize * 2 >= all.len()).count();
+        minutes.truncate(shown);
+        serde_json::to_string(&engine::recent::TopMinutes { minutes, players: all.len() as u32, matches }).map_err(|e| e.to_string())
+    })
+    .ok()?;
+    serde_json::from_str(&text).ok()
+}
+
+/// A player's last matches read together: the lessons that keep coming back, what their time went to minute by
+/// minute beside top players, where they died and when their items came. Matches read before are on disk.
+#[tauri::command]
+async fn recent_review(app: AppHandle, state: State<'_, AppState>, account_id: String, count: usize) -> Result<engine::recent::RecentReport, String> {
+    let id = steam_account(&account_id)?;
+    let data = std::sync::Arc::new(state.data.read().unwrap().clone());
+    let history = {
+        let app = app.clone();
+        tauri::async_runtime::spawn_blocking(move || history_json(&app, id, false)).await.map_err(|e| e.to_string())??
+    };
+    let picked = engine::recent::pick(&history, count.clamp(1, RECENT_MAX))?;
+    let (mut reads, mut skipped) = (vec![], 0);
+    for match_id in picked {
+        // One at a time: the match service limits how fast it can be asked; matches seen before are on disk.
+        let Ok(json) = match_json(&app, match_id).await else {
+            skipped += 1;
+            continue;
+        };
+        let data = data.clone();
+        match tauri::async_runtime::spawn_blocking(move || engine::recent::read(&data, &json, id)).await.map_err(|e| e.to_string())? {
+            Some(read) => reads.push(read),
+            None => skipped += 1,
+        }
+    }
+    if reads.is_empty() {
+        return Err("None of the recent matches could be read.".into());
+    }
+    let cache = Cache::new(&app, &data)?;
+    tauri::async_runtime::spawn_blocking(move || {
+        let top = top_minutes(&app);
+        let stats: Vec<(u64, Vec<popular::ItemStat>)> = engine::recent::timed_heroes(&reads)
+            .into_iter()
+            .filter_map(|hero_id| {
+                let rows = analytics(&cache, "item-stats", &format!("hero_id={hero_id}&bucket=game_time_min"), ASCENDANT).ok()?;
+                Some((hero_id, serde_json::from_str(&rows).ok()?))
+            })
+            .collect();
+        Ok(engine::recent::report(&data, &reads, skipped, top.as_ref(), &stats))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -1846,6 +1991,9 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             session_report,
+            hero_fits,
+            growth,
+            recent_review,
             item_payoff,
             match_order,
             meta_shift,

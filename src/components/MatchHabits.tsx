@@ -5,7 +5,8 @@ import { LOCALE, percent, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
-const KIND_COLORS = ["#e2574c", "#f2b84b", "#26a69a", "#6f7fe0", "#9fb4c4", "#6b6f7a", "#2b2b2b"];
+/** The color of each of `HABIT_KINDS`. */
+export const KIND_COLORS = ["#e2574c", "#f2b84b", "#26a69a", "#6f7fe0", "#9fb4c4", "#6b6f7a", "#2b2b2b"];
 const PHASE_NAMES = ["0–10 min", "10–20 min", "20+ min", "Whole match"];
 const PHASE_HELP = ["Laning (0–10 min)", "Mid game (10–20 min)", "Late game (20+ min)", "Whole match"];
 /** A difference in a kind of time is pointed out from this many percentage points on. */

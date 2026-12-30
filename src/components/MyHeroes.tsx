@@ -21,6 +21,13 @@ export function rankName(badge: number): string {
   return tier ? `${tier} ${badge % 10}` : "";
 }
 
+/** The ranks an average comes from, by name: one tier, or a span of badges. */
+export function rankSpan(min: number, max: number | null): string {
+  return max !== null && Math.floor(min / 10) === Math.floor(max / 10)
+    ? (TIERS[Math.floor(min / 10) - 1] ?? "")
+    : `${rankName(min) || t("the lowest")} – ${max ? rankName(max) : t("the highest")}`;
+}
+
 /** The player's value, and how far it is from the average, colored by which way is better. */
 function Cell({ v, better, digits, unit = (n: string) => n }: { v: Versus; better: "higher" | "lower"; digits: number; unit?: (n: string) => string }) {
   const diff = v.mine - v.average;
@@ -62,10 +69,7 @@ export default function MyHeroes({ badge, maxBadge, onOpen }: { badge: number; m
   }, [account, badge, maxBadge, attempt]);
 
   if (!account.trim()) return <p className="muted">{t("Set your Steam account ID in Settings to see your heroes here.")}</p>;
-  const range = (r: Report) =>
-    r.max_badge !== null && Math.floor(r.min_badge / 10) === Math.floor(r.max_badge / 10)
-      ? TIERS[Math.floor(r.min_badge / 10) - 1] ?? ""
-      : `${rankName(r.min_badge) || t("the lowest")} – ${r.max_badge ? rankName(r.max_badge) : t("the highest")}`;
+  const range = (r: Report) => rankSpan(r.min_badge, r.max_badge);
   return (
     <>
       {busy && <p className="muted">{t("Working…")}</p>}
@@ -79,41 +83,53 @@ export default function MyHeroes({ badge, maxBadge, onOpen }: { badge: number; m
             {t("Green is better than the average, red worse; the small number is the difference per match.")}
           </p>
           {report.heroes.length === 0 && <p className="muted">{t("No matches found for this account.")}</p>}
-          {report.heroes.length > 0 && (
-            <table className="hero-tiers my-heroes">
-              <thead>
-                <tr>
-                  <th>{t("Hero")}</th>
-                  <th>{t("Matches")}</th>
-                  <th>{t("Win rate")}</th>
-                  {COLUMNS.map(([key, label]) => (
-                    <th key={key}>{t(label)}</th>
-                  ))}
-                  <th>{t("Accuracy")}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {report.heroes.map((h: Mastery) => (
-                  <tr key={h.hero_id}>
-                    <td>
-                      <button className="ghost small tier-hero" onClick={() => onOpen(h.hero_id)} title={t("Open the page of {hero}", { hero: h.name })}>
-                        <img src={h.icon} alt="" loading="lazy" />
-                        <span>{h.name}</span>
-                      </button>
-                    </td>
-                    <td>{fmt(h.matches)}</td>
-                    <Cell v={h.win_rate} better="higher" digits={0} unit={percent} />
-                    {COLUMNS.map(([key, , better, digits]) => (
-                      <Cell key={key} v={h[key]} better={better} digits={digits} />
-                    ))}
-                    {h.accuracy ? <Cell v={h.accuracy} better="higher" digits={0} unit={percent} /> : <td className="muted">–</td>}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          )}
+          {report.heroes.length > 0 && <MasteryTable heroes={report.heroes} onOpen={onOpen} />}
         </>
       )}
     </>
+  );
+}
+
+/** The player's heroes, each beside the average player of the rank on it. */
+export function MasteryTable({ heroes, onOpen }: { heroes: Mastery[]; onOpen?: (heroId: number) => void }) {
+  return (
+    <table className="hero-tiers my-heroes">
+      <thead>
+        <tr>
+          <th>{t("Hero")}</th>
+          <th>{t("Matches")}</th>
+          <th>{t("Win rate")}</th>
+          {COLUMNS.map(([key, label]) => (
+            <th key={key}>{t(label)}</th>
+          ))}
+          <th>{t("Accuracy")}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {heroes.map((h: Mastery) => (
+          <tr key={h.hero_id}>
+            <td>
+              {onOpen ? (
+                <button className="ghost small tier-hero" onClick={() => onOpen(h.hero_id)} title={t("Open the page of {hero}", { hero: h.name })}>
+                  <img src={h.icon} alt="" loading="lazy" />
+                  <span>{h.name}</span>
+                </button>
+              ) : (
+                <span className="tier-hero">
+                  <img src={h.icon} alt="" loading="lazy" />
+                  <span>{h.name}</span>
+                </span>
+              )}
+            </td>
+            <td>{fmt(h.matches)}</td>
+            <Cell v={h.win_rate} better="higher" digits={0} unit={percent} />
+            {COLUMNS.map(([key, , better, digits]) => (
+              <Cell key={key} v={h[key]} better={better} digits={digits} />
+            ))}
+            {h.accuracy ? <Cell v={h.accuracy} better="higher" digits={0} unit={percent} /> : <td className="muted">–</td>}
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

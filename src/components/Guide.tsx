@@ -3,7 +3,7 @@ import { LANG, t } from "../i18n";
 
 const SEEN_KEY = "guide-seen";
 
-export type GuideTopic = "start" | "build" | "generator" | "draft" | "live" | "heroes" | "match" | "setup" | "settings";
+export type GuideTopic = "start" | "build" | "generator" | "draft" | "live" | "heroes" | "mygame" | "match" | "setup" | "settings";
 
 interface Step {
   title: string;
@@ -124,6 +124,20 @@ const TOPICS_EN: Topic[] = [
       { title: "Tiers", body: "Each hero is compared with the average one. S and A win clearly more, C and D clearly less. A hero played rarely is pulled toward 50% so a lucky run does not put it on top." },
       { title: "A hero's page", body: "Click a hero: its numbers, the heroes it is strong and weak against, its best teammates and its popular build. Open its build from there." },
       { title: "Items", body: "The Items tab ranks the shop at the same ranks, for every hero or one: win rate, how many buy it and when. Items are compared within their own cost, as expensive ones are bought by players already ahead." },
+    ],
+  },
+  {
+    key: "mygame",
+    title: "My game",
+    intro: "What your own matches say about you, read together.",
+    steps: [
+      { title: "Your account", body: "Set your Steam account ID once; the screen reads your last 10 or 20 matches. Matches read before stay on this computer, so the second time is quick." },
+      { title: "Lessons", body: "The things that cost you score in more than one match, the most frequent first, and whether they come up less often in your newer matches. Open a match where one came up to see it." },
+      { title: "Time", body: "Minute by minute, what your time goes to: fighting heroes, troopers and objectives, neutral camps, moving, the base, waiting and being dead, beside every player of a few recent top-rank matches. The biggest differences are said first." },
+      { title: "Deaths", body: "Every death of the matches on one map with your base at the bottom: when, where, on which side and how. Why do I die studies each death as a duel." },
+      { title: "Items", body: "For each hero you played at least twice: the minute you usually buy each item against top players of the hero, and the items most of them buy that you did not. A delay that comes from buying something else first is said apart." },
+      { title: "Heroes", body: "The heroes you play better and worse than the average player of your rank, why, and heroes worth a try that play like your best ones." },
+      { title: "Growth", body: "Souls, deaths, KDA and last hits on each hero over the last half year, and whether your newer matches are clearly better than your older ones." },
     ],
   },
   {
@@ -292,6 +306,20 @@ const TOPICS_TR: Topic[] = [
       { title: "Seviyeler", body: "Her hero ortalama bir heroyla karşılaştırılır. S ve A belirgin şekilde daha çok, C ve D belirgin şekilde daha az kazanır. Az oynanan bir hero %50'ye doğru çekilir, şanslı birkaç maçla tepeye çıkmasın diye." },
       { title: "Hero sayfası", body: "Bir heroya tıkla: değerleri, karşısında güçlü ve zayıf olduğu herolar, en iyi takım arkadaşları ve popüler build'i. Build'ini oradan açabilirsin." },
       { title: "Eşyalar", body: "Eşyalar sekmesi dükkânı aynı rütbelerde sıralar, bütün herolar ya da tek bir hero için: kazanma oranı, ne kadar alındığı ve ne zaman. Eşyalar kendi fiyatındakilerle karşılaştırılır, çünkü pahalıları zaten önde olanlar alır." },
+    ],
+  },
+  {
+    key: "mygame",
+    title: "Oyunum",
+    intro: "Kendi maçlarının senin hakkında söyledikleri, birlikte okunmuş hâlde.",
+    steps: [
+      { title: "Hesabın", body: "Steam hesap numaranı bir kez gir; ekran son 10 ya da 20 maçını okur. Daha önce okunan maçlar bu bilgisayarda kalır, ikinci sefer hızlıdır." },
+      { title: "Dersler", body: "Birden fazla maçta sana puan kaybettiren şeyler, en sık olandan başlayarak; yeni maçlarında daha az çıkıp çıkmadıkları da. Görmek için çıktığı bir maçı aç." },
+      { title: "Zaman", body: "Dakika dakika zamanın nereye gidiyor: kahramanlarla savaş, askerler ve yapılar, orman kampları, yol, üs, bekleme ve ölü geçen süre; yakın zamandaki birkaç en üst rütbe maçının bütün oyuncularının yanında. En büyük farklar önce söylenir." },
+      { title: "Ölümler", body: "Maçlardaki bütün ölümlerin, üssün altta olacak şekilde tek haritada: ne zaman, nerede, hangi tarafta ve nasıl. Neden ölüyorum? her ölümü bir düello olarak inceler." },
+      { title: "Eşyalar", body: "En az iki kez oynadığın her kahraman için: her eşyayı genelde hangi dakikada aldığın, o kahramanın en iyi oyuncularına göre; ve çoğunun aldığı ama senin almadığın eşyalar. Önce başka bir şey almaktan gelen gecikme ayrıca söylenir." },
+      { title: "Herolar", body: "Rütbendeki ortalama oyuncudan daha iyi ve daha kötü oynadığın kahramanlar, nedenleri, ve en iyilerin gibi oynanan, denemeye değer kahramanlar." },
+      { title: "Gelişim", body: "Son yarım yılda her kahramanda ruh, ölüm, KDA ve son vuruş; yeni maçlarının eskilerinden açıkça iyi olup olmadığı." },
     ],
   },
   {

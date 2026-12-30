@@ -120,6 +120,58 @@ fn income_curves(player: &Value) -> Vec<Vec<(u32, f64)>> {
         .collect()
 }
 
+/// What a player was doing at a second of the match, as an index of `KINDS`.
+fn kind_at(track: &Track, team: u32, t: u32) -> usize {
+    if !track.alive_at(t) {
+        return 6;
+    }
+    let (x, y) = track.place(t);
+    let (_, top) = on_map(x, y);
+    let top = if team == 1 { 1.0 - top } else { top };
+    match track.combat_at(t) {
+        1 => 0,
+        2 => 1,
+        3 => 2,
+        _ if top >= BASE_FROM => 4,
+        _ => {
+            let (px, py) = track.place(t.saturating_sub(1));
+            if ((x - px).powi(2) + (y - py).powi(2)).sqrt() > MOVING {
+                3
+            } else {
+                5
+            }
+        }
+    }
+}
+
+/// What every player of a match was doing minute by minute: for each player slot, one entry per minute with the
+/// share of the minute per kind of time (`KINDS`). The last minute counts only the seconds the match lasted.
+pub fn minutes_of(json: &str) -> Result<Vec<(u32, Vec<[f64; 7]>)>, String> {
+    let root: Value = serde_json::from_str(json).map_err(|e| format!("Unreadable match data: {e}"))?;
+    let info = root.get("match_info").ok_or("The response has no match information")?;
+    let players = list(info, "players");
+    let team_of = |s: u32| players.iter().find(|p| int(p, "player_slot") == s).map(|p| int(p, "team"));
+    let tracks = fights::tracks(info, team_of);
+    let duration = int(info, "duration_s").min(tracks.iter().map(|t| t.len() as u32).max().unwrap_or(0));
+    Ok(tracks
+        .iter()
+        .map(|track| {
+            let minutes = (0..duration.div_ceil(60))
+                .map(|m| {
+                    let (from, to) = (m * 60, ((m + 1) * 60).min(duration));
+                    let mut share = [0.0; 7];
+                    for t in from..to {
+                        share[kind_at(track, track.team, t)] += 1.0;
+                    }
+                    let seconds = (to - from).max(1) as f64;
+                    share.map(|n| n / seconds)
+                })
+                .collect();
+            (track.slot, minutes)
+        })
+        .collect())
+}
+
 fn phase(track: &Track, team: u32, from: u32, to: u32, curve: &[(u32, f64)], income: &[Vec<(u32, f64)>]) -> PhaseHabits {
     let to = to.min(track.len() as u32);
     if from >= to {
@@ -143,21 +195,7 @@ fn phase(track: &Track, team: u32, from: u32, to: u32, curve: &[(u32, f64)], inc
         let in_base = top >= BASE_FROM;
         base += in_base as u32;
         own += (top >= 0.5 && !in_base) as u32;
-        let kind = match track.combat_at(t) {
-            1 => 0,
-            2 => 1,
-            3 => 2,
-            _ if in_base => 4,
-            _ => {
-                let (px, py) = track.place(t.saturating_sub(1));
-                if ((x - px).powi(2) + (y - py).powi(2)).sqrt() > MOVING {
-                    3
-                } else {
-                    5
-                }
-            }
-        };
-        time[kind] += 1;
+        time[kind_at(track, team, t)] += 1;
     }
     let seconds = to - from;
     let share = |n: u32, of: u32| n as f64 / of.max(1) as f64;

@@ -29,7 +29,7 @@ export const SETTINGS = {
   density: "density",
   /** The colors of the Custom theme, as JSON (`CustomColors`). */
   customTheme: "custom-theme",
-  /** The size of everything in percent, corners (sharp, normal, round), font, and whether controls animate. */
+  /** The size of everything in percent, corners (square, sharp, normal, round), font, and whether controls animate. */
   fontScale: "font-scale",
   corners: "corners",
   font: "font",
@@ -54,7 +54,7 @@ export const DEFAULTS: Record<string, string> = {
   [SETTINGS.density]: "compact",
   [SETTINGS.customTheme]: "",
   [SETTINGS.fontScale]: "100",
-  [SETTINGS.corners]: "normal",
+  [SETTINGS.corners]: "square",
   [SETTINGS.font]: "default",
   [SETTINGS.motion]: "1",
 };
@@ -75,7 +75,7 @@ export function rankRange(fromKey: string, toKey: string): { minBadge: number | 
 
 /** The themes, with the colors their swatch shows: background, panel, text, accent; the names translated where shown. */
 export const THEMES: [string, string, [string, string, string, string]][] = [
-  ["obsidian", "Obsidian", ["#0b0b0d", "#121215", "#ececef", "#e6cf9c"]],
+  ["obsidian", "Obsidian", ["#0f0f0f", "#151515", "#ededed", "#d9a441"]],
   ["graphite", "Graphite", ["#17181b", "#1e1f23", "#e8eaed", "#8ab4f8"]],
   ["midnight", "Midnight", ["#0b1020", "#10172a", "#e4ebf7", "#5fd4e6"]],
   ["moss", "Moss", ["#0e1311", "#131a17", "#e5ede8", "#7fd6a4"]],
@@ -165,6 +165,7 @@ export function themeTokens(c: CustomColors): Record<string, string> {
 /** The fonts that can be picked; `default` is the theme's own. */
 export const FONTS: [string, string, string][] = [
   ["default", "Default", ""],
+  ["inter", "Inter", '"Inter Variable", "Inter", system-ui, sans-serif'],
   ["segoe", "Segoe UI", '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'],
   ["barlow", "Barlow Condensed", '"Barlow Condensed", "Segoe UI", sans-serif'],
   ["serif", "Serif", 'Georgia, "Times New Roman", serif'],
@@ -173,6 +174,7 @@ export const FONTS: [string, string, string][] = [
 
 /** Corner sizes per choice: extra small, small, normal, large. */
 const CORNERS: Record<string, [number, number, number, number]> = {
+  square: [0, 0, 0, 0],
   sharp: [0, 1, 2, 3],
   normal: [3, 6, 8, 12],
   round: [6, 10, 14, 20],
@@ -195,7 +197,10 @@ export function applyLook() {
   // The whole window is scaled, text and layout together: sizes are set in pixels throughout.
   const scale = Math.max(80, Math.min(140, Number(readSetting(SETTINGS.fontScale)) || 100)) / 100;
   root.style.zoom = scale === 1 ? "" : String(scale);
-  const [xs, sm, r, lg] = CORNERS[readSetting(SETTINGS.corners)] ?? CORNERS.normal;
+  const corners = CORNERS[readSetting(SETTINGS.corners)] ? readSetting(SETTINGS.corners) : "square";
+  // Square corners are every corner on the page, set apart from the tokens: some shapes are round by their own rule.
+  root.dataset.corners = corners;
+  const [xs, sm, r, lg] = CORNERS[corners];
   Object.assign(tokens, { "--r-xs": `${xs}px`, "--r-sm": `${sm}px`, "--r": `${r}px`, "--r-lg": `${lg}px` });
   const font = FONTS.find(([key]) => key === readSetting(SETTINGS.font))?.[2];
   if (font) tokens["--font"] = font;

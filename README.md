@@ -67,7 +67,17 @@ Enter a match ID, your Steam account for your recent matches, or let the app fin
 
 **Builds in the match**: which enemy each item answered, whether resists, healing reduction and the like came in time, and what would have helped.
 
-Analyze your last 10 matches together to see the habits that keep coming back.
+## My game
+
+Your own matches, read together, in one place. Set your Steam account once.
+
+- **Lessons**: what cost you score in more than one of your last 10 or 20 matches, and whether it comes up less often lately.
+- **Time**: minute by minute, what your time goes to (fights, troopers and objectives, camps, moving, the base, waiting, being dead), beside every player of a few recent top-rank matches.
+- **Deaths**: every death on one map, by phase, half of the map, side and how, and each death studied as a duel.
+- **Items**: the minute you usually buy each item against top players of the hero, and the ones most of them buy that you do not.
+- **Heroes**: the heroes you play better and worse than the average player of your rank, why, and heroes worth a try that play like your best ones.
+- **Growth**: souls, deaths, KDA and last hits on each hero over the last half year, older matches against newer ones.
+- **Sessions**: your win rate by the match's place in a sitting, after wins and losses, and by the time of day.
 
 ## Data
 

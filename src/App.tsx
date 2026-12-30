@@ -8,6 +8,7 @@ import GeneratorView from "./components/GeneratorView";
 import MiscPanel from "./components/MiscPanel";
 import HeroPicker from "./components/HeroPicker";
 import MatchView from "./components/MatchView";
+import MyGame from "./components/MyGame";
 import Shop from "./components/Shop";
 import StatsPanel from "./components/StatsPanel";
 import Guide, { GuideButton, useFirstStart, useGuide } from "./components/Guide";
@@ -64,7 +65,7 @@ function restoreBuild(): Build | null {
   }
 }
 
-type Mode = "build" | "generator" | "draft" | "live" | "heroes" | "match" | "settings";
+type Mode = "build" | "generator" | "draft" | "live" | "heroes" | "mygame" | "match" | "settings";
 /** The screens, in the order of the top menu; the names translated where shown. */
 const SCREENS: [Mode, string][] = [
   ["build", "Build maker"],
@@ -72,6 +73,7 @@ const SCREENS: [Mode, string][] = [
   ["draft", "Draft"],
   ["live", "Live"],
   ["heroes", "Hero tiers"],
+  ["mygame", "My game"],
   ["match", "Match analysis"],
   ["settings", "Settings"],
 ];
@@ -365,6 +367,17 @@ export default function App() {
           onOpenMaster={(preset) => {
             setMasterPreset(preset);
             setMode("generator");
+          }}
+        />
+      </div>
+
+      {/* Kept mounted so what was read stays read. */}
+      <div style={{ display: mode === "mygame" ? "contents" : "none" }}>
+        <MyGame
+          shown={mode === "mygame"}
+          onOpenMatch={(id) => {
+            setOpenMatch({ id, key: Date.now() });
+            setMode("match");
           }}
         />
       </div>

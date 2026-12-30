@@ -734,6 +734,9 @@ export const api = {
   shareHistory: (accountId: string) => call<HistoryShare>("share_history", { accountId }),
   findLocalMatches: () => call<LocalScan>("find_local_matches"),
   analyzeHistory: (accountId: string, count: number) => call<{ rows: MatchSummary[]; skipped: number }>("analyze_history", { accountId, count }),
+  heroFits: (accountId: string, badge: number, maxBadge: number | null) => call<FitsReport>("hero_fits", { accountId, badge, maxBadge }),
+  growth: (accountId: string) => call<Growth>("growth", { accountId }),
+  recentReview: (accountId: string, count: number) => call<RecentReport>("recent_review", { accountId, count }),
 };
 
 export function fmt(v: number | null | undefined, digits = 2): string {
@@ -1035,6 +1038,156 @@ export interface SessionReport {
   by_streak: SessionGroup[];
   by_hour: SessionGroup[];
   notes: string[];
+}
+
+/** A stat of the player's on a hero against the average player of the rank: a share (0.12 is 12% more), or
+ * points of win rate for `win_rate`. Fewer deaths reads as a negative share and good. */
+export interface FitReason {
+  stat: "win_rate" | "souls" | "damage" | "kills" | "assists" | "deaths" | "last_hits";
+  value: number;
+  good: boolean;
+}
+
+export interface Fit {
+  hero_id: number;
+  hero: string;
+  name: string;
+  icon: string;
+  matches: number;
+  win_rate: number;
+  average_win_rate: number;
+  score: number;
+  reasons: FitReason[];
+}
+
+export interface TryHero {
+  hero_id: number;
+  hero: string;
+  name: string;
+  icon: string;
+  win_rate: number;
+  gun_pct: number;
+  /** The player's best hero it plays like. */
+  like: string;
+}
+
+export interface FitsReport {
+  badge: number;
+  min_badge: number;
+  max_badge: number | null;
+  fits: { best: Fit[]; weak: Fit[]; try_next: TryHero[]; min_matches: number };
+  heroes: Mastery[];
+}
+
+export interface GrowthPoint {
+  match_id: number;
+  start_time: number;
+  won: boolean;
+  souls_min: number;
+  deaths_10: number;
+  kda: number;
+  last_hits_min: number;
+}
+
+export type GrowthStat = "win_rate" | "souls_min" | "deaths_10" | "kda" | "last_hits_min";
+
+export interface HeroGrowth {
+  hero_id: number;
+  hero: string;
+  name: string;
+  icon: string;
+  /** Oldest first. */
+  points: GrowthPoint[];
+  trend: { stat: GrowthStat; before: number; after: number; better: boolean; clear: boolean }[];
+}
+
+export interface Growth {
+  heroes: HeroGrowth[];
+  days: number;
+  min_matches: number;
+}
+
+export interface RecurringLesson {
+  title: string;
+  section: string;
+  count: number;
+  of: number;
+  points: number;
+  older: number;
+  newer: number;
+  seen: { match_id: number; start_time: number; hero_name: string; hero_icon: string; detail: string; points: number }[];
+}
+
+/** Shares of `HABIT_KINDS` in one minute, 0-1. */
+export type MinuteShares = [number, number, number, number, number, number, number];
+
+export interface Timeline {
+  kinds: string[];
+  mine: MinuteShares[];
+  mine_matches: number[];
+  top: MinuteShares[];
+  top_players: number;
+  top_matches: number;
+  /** Phase 0 is the laning phase (to 10 minutes), 1 the mid game (to 20), 2 the late game; shares in percent. */
+  notes: { phase: number; kind: number; mine: number; top: number }[];
+}
+
+export interface DeathMark {
+  match_id: number;
+  time: number;
+  left: number;
+  top: number;
+  hero_icon: string;
+  killer_name: string;
+  killer_icon: string;
+  in_fight: boolean;
+  caught: boolean;
+}
+
+export interface DeathMap {
+  image: string;
+  deaths: DeathMark[];
+  matches: number;
+  by_phase: [number, number, number];
+  by_half: [number, number, number];
+  by_side: [number, number, number];
+  in_fight: number;
+  caught: number;
+}
+
+export interface UsualTiming {
+  item: string;
+  name: string;
+  icon: string;
+  cost: number;
+  times: number;
+  mine_s: number;
+  top_s: number;
+  early_s: number;
+  late_s: number;
+  raw_min: number;
+  late_min: number;
+  tone: "early" | "on time" | "late" | "very late";
+}
+
+export interface HeroTiming {
+  hero: string;
+  hero_name: string;
+  hero_icon: string;
+  matches: number;
+  items: UsualTiming[];
+  missing: { item: string; name: string; icon: string; cost: number; median_s: number; missed: number }[];
+  big_late_min: number | null;
+}
+
+export interface RecentReport {
+  matches: number;
+  skipped: number;
+  rows: MatchSummary[];
+  lessons: RecurringLesson[];
+  timeline: Timeline;
+  deaths: DeathMap;
+  timing: HeroTiming[];
 }
 
 export interface HistoryShare {
