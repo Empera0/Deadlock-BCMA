@@ -50,6 +50,13 @@ fn main() {
             let Some(b) = other.abilities.iter().find(|b| b.class_name == a.class_name) else { continue };
             pair(&a.description, &b.description);
             pair(&a.quip, &b.quip);
+            for (x, y) in a.upgrade_texts.iter().zip(&b.upgrade_texts) {
+                pair(x, y);
+                // Its lines too: a patch often changes one of them.
+                if x.matches(" · ").count() == y.matches(" · ").count() {
+                    x.split(" · ").zip(y.split(" · ")).for_each(|(x, y)| pair(x, y));
+                }
+            }
             props(&a.props, &b.props, &mut pair);
         }
     }
@@ -76,6 +83,11 @@ fn main() {
                 if let Some(b) = other.abilities.iter().find(|b| b.class_name == a.class_name) {
                     rows.push([&a.class_name, &a.name, &b.name]);
                 }
+            }
+        }
+        for (class, name) in &en.other_names {
+            if let Some(other) = tr.other_names.get(class) {
+                rows.push([class, name, other]);
             }
         }
         rows.retain(|r| !r[2].trim().is_empty());

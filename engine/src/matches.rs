@@ -2280,26 +2280,31 @@ pub(crate) fn source_label(data: &GameData, raw: &str) -> String {
     if melee(raw) {
         return "Melee".into();
     }
-    // The longest known class name the source starts with; what is left over names a part of it.
+    if raw == "UnknownAbility" {
+        return "Other".into();
+    }
+    // The longest known class name the source starts with. What is left over (`_dot`, `_flatdamage`) is how the game
+    // splits it up: the parts are one ability to a player, so they share its name and add up.
     let known = data
         .items
         .iter()
         .map(|i| (i.class_name.as_str(), i.name.as_str()))
         .chain(data.heroes.iter().flat_map(|h| h.abilities.iter().map(|a| (a.class_name.as_str(), a.name.as_str()))))
+        .chain(data.other_names.iter().map(|(class, name)| (class.as_str(), name.as_str())))
         .filter(|(class, _)| !class.is_empty() && raw.starts_with(class))
         .max_by_key(|(class, _)| class.len());
-    match known {
-        Some((class, name)) => {
-            let rest = raw[class.len()..].trim_matches('_').replace('_', " ");
-            if rest.is_empty() { name.to_string() } else { format!("{name} ({rest})") }
-        }
-        // Sources shared by every hero (the zipline) are in neither list: their class name, read as words.
-        None => {
-            let words = raw.trim_start_matches("citadel_").trim_start_matches("ability_").replace('_', " ");
-            let mut chars = words.chars();
-            chars.next().map(|c| c.to_uppercase().chain(chars).collect()).unwrap_or_else(|| raw.to_string())
-        }
+    if let Some((_, name)) = known {
+        return name.to_string();
     }
+    // Not in the game's names: the class name read as words, without the hero's own code in front.
+    let words = raw.trim_start_matches("citadel_").trim_start_matches("ability_");
+    let words = data
+        .heroes
+        .iter()
+        .filter_map(|h| words.strip_prefix(h.class_name.trim_start_matches("hero_"))?.strip_prefix('_'))
+        .next()
+        .unwrap_or(words);
+    capitalized(&words.replace('_', " "))
 }
 
 /// Totals of one kind (0 = damage, 1 = healing) from the damage matrix for one player.

@@ -1963,5 +1963,360 @@
     "citadel_ability_infinity_slash",
     "Shadow Transformation",
     "Gölge Dönüşümü"
+  ],
+  [
+    "ability_bebop_stickybomb2",
+    "Sticky Bomb",
+    "Yapışkan Bomba"
+  ],
+  [
+    "ability_chessmaster_forkpiece_trigger",
+    "Rook Battery",
+    "Kale Bataryası"
+  ],
+  [
+    "ability_chessmaster_queen_trigger",
+    "Develop Queen",
+    "Vezir Geliştir"
+  ],
+  [
+    "ability_chessmaster_throwbishop_trigger",
+    "Setup Bishop",
+    "Fil Yerleştir"
+  ],
+  [
+    "ability_digger_entertunnel",
+    "Digging...",
+    "Kazılıyor..."
+  ],
+  [
+    "ability_doorman_doorway_close",
+    "Close Doors",
+    "Kapıları Kapat"
+  ],
+  [
+    "ability_empowerbullet",
+    "Sleight of Hand",
+    "El Çabukluğu"
+  ],
+  [
+    "ability_familiar_attach_trigger",
+    "Hop To Ally",
+    "Dosta Zıpla"
+  ],
+  [
+    "ability_golden_idol",
+    "Soul Urn",
+    "Ruh Vazosu"
+  ],
+  [
+    "ability_gunslinger_demon_carbine",
+    "Hellfire Salvo",
+    "Cehennem Bombardımanı"
+  ],
+  [
+    "ability_gunslinger_salvo",
+    "Demontrigger Blitz",
+    "Şeytani Ağır Saldırı"
+  ],
+  [
+    "ability_gunslinger_spreadingfire",
+    "Flame Imp",
+    "Alev İblisi"
+  ],
+  [
+    "ability_ice_dome_trigger",
+    "Frozen Shelter",
+    "Buz Kubbe"
+  ],
+  [
+    "ability_magician_animalcurse",
+    "Rabbit Hex",
+    "Tavşan Büyüsü"
+  ],
+  [
+    "ability_magician_bigbolt",
+    "Grand Finale!",
+    "Büyük Final!"
+  ],
+  [
+    "ability_magician_cloneturret_trigger",
+    "Spectral Assistant",
+    "Hayalet Asistan"
+  ],
+  [
+    "ability_magician_escape",
+    "Escape Artist",
+    "Kaçış Ustası"
+  ],
+  [
+    "ability_magician_shadowclone",
+    "The Great Homunculus!",
+    "Büyük Homunkulus!"
+  ],
+  [
+    "ability_magician_stage",
+    "Captive Audience",
+    "Tutsak Seyirci"
+  ],
+  [
+    "ability_nano_pounce",
+    "Pounce",
+    "Atlama"
+  ],
+  [
+    "ability_nano_proximity_ritual",
+    "Nekomata Ward",
+    "Gardiyan Nekomata"
+  ],
+  [
+    "ability_nano_shadow_step",
+    "Queen of Shadows",
+    "Gölgelerin Kraliçesi"
+  ],
+  [
+    "ability_necro_coffin",
+    "Back Off!",
+    "Geri Çekil!"
+  ],
+  [
+    "ability_necro_haunt",
+    "Haunting Spectres",
+    "Hayalet Takibi"
+  ],
+  [
+    "ability_necro_killsummon",
+    "Borrow Life",
+    "Ödünç Can"
+  ],
+  [
+    "ability_necro_wither",
+    "Wither & Die",
+    "Soldur ve Öldür"
+  ],
+  [
+    "ability_perched_predator",
+    "Sekhmet's Spirit",
+    "Sekhmet'in Ruhu"
+  ],
+  [
+    "ability_priest_antispiritvest",
+    "Blessed Tac-Vest",
+    "Kutsanmış Hücum Yeleği"
+  ],
+  [
+    "ability_priest_selfheal",
+    "Potent Vapors",
+    "Güçlü Duman"
+  ],
+  [
+    "ability_priest_silencebomb",
+    "Choking Incense",
+    "Boğucu Tütsü"
+  ],
+  [
+    "ability_priest_smokegrenade",
+    "Teargas Grenade",
+    "Biber Gazı Bombası"
+  ],
+  [
+    "ability_priest_stackingdefense",
+    "Grit",
+    "Azim"
+  ],
+  [
+    "ability_ratking_entertunnel",
+    "Squeezing In...",
+    "Sıkışıyor..."
+  ],
+  [
+    "ability_scrap_blast",
+    "Bio Blast",
+    "Biyolojik Patlama"
+  ],
+  [
+    "ability_skyrunner_flakshot",
+    "Flakshot",
+    "Uçaksavar Ateşi"
+  ],
+  [
+    "ability_skyrunner_swingline",
+    "Lifethread",
+    "Hayat İpliği"
+  ],
+  [
+    "ability_swan_acrobat",
+    "Acrobat",
+    "Akrobat"
+  ],
+  [
+    "ability_swan_leap",
+    "Jeté",
+    "Jeté"
+  ],
+  [
+    "ability_trapper_fear",
+    "Spectral Silk",
+    "Hayalet İpek"
+  ],
+  [
+    "ability_trapper_poisonjar",
+    "Bottled Phantasmicide",
+    "Hayalitist"
+  ],
+  [
+    "ability_trapper_spidershield",
+    "Pest Barrier",
+    "Haşere Bariyeri"
+  ],
+  [
+    "ability_trapper_spiderwave",
+    "Crawling Plague",
+    "Örümcekli Veba"
+  ],
+  [
+    "ability_trapper_webwall",
+    "Silktrap",
+    "İpek Tuzağı"
+  ],
+  [
+    "ability_viper_hookdagger",
+    "Hook Blade",
+    "Kanca Bıçağı"
+  ],
+  [
+    "ability_viper_ult",
+    "Petrify",
+    "Taşa Çevirme"
+  ],
+  [
+    "ability_werewolf_cripplingslash",
+    "Tail Whack",
+    "Kuyruk Darbesi"
+  ],
+  [
+    "ability_werewolf_frenzy",
+    "Go For The Throat",
+    "Cinnet"
+  ],
+  [
+    "ability_werewolf_leap",
+    "Crushing Leap",
+    "Ezici Sıçrama"
+  ],
+  [
+    "ability_werewolf_maulingleap",
+    "Mauling Leap",
+    "Yırtıcı Sıçrama"
+  ],
+  [
+    "ability_werewolf_onthehunt",
+    "On The Hunt",
+    "Av Zamanı"
+  ],
+  [
+    "ability_werewolf_transformation_trigger",
+    "End the Curse",
+    "Laneti Sonlandır"
+  ],
+  [
+    "ability_wrecker_salvage",
+    "Consume",
+    "Tüketme"
+  ],
+  [
+    "ability_wrecker_teleport",
+    "Astral Walk",
+    "Astral Yürüyüş"
+  ],
+  [
+    "ability_wrecker_ultimate",
+    "Magnetic Flux",
+    "Manyetik Akım"
+  ],
+  [
+    "ability_wrecking_ball",
+    "Wrecking Ball",
+    "Yıkım Topu"
+  ],
+  [
+    "citadel_ability_dash",
+    "Dash",
+    "Atılma"
+  ],
+  [
+    "citadel_ability_jump",
+    "Jump",
+    "Zıplama"
+  ],
+  [
+    "citadel_ability_jump_ratking",
+    "Jump",
+    "Zıplama"
+  ],
+  [
+    "citadel_ability_magewalk",
+    "Misdirection",
+    "Hedef Saptırma"
+  ],
+  [
+    "citadel_ability_mantle",
+    "Mantle",
+    "Tırmanma"
+  ],
+  [
+    "citadel_ability_melee_parry",
+    "Parry",
+    "Savuştur"
+  ],
+  [
+    "citadel_ability_slide",
+    "Slide",
+    "Kayma"
+  ],
+  [
+    "citadel_ability_static_charge_v2",
+    "Static Charge",
+    "Statik Yük"
+  ],
+  [
+    "citadel_ability_wrecker_bouldergrenade",
+    "Wrecking Ball",
+    "Yıkım Topu"
+  ],
+  [
+    "citadel_ability_wrecker_garbage_suck",
+    "Overload",
+    "Aşırı Yük"
+  ],
+  [
+    "citadel_ability_zip_line",
+    "Knocked off Zipline",
+    "Ulaşım Halatı'ndan Düşürüldü"
+  ],
+  [
+    "drifter_shadow_mark_teleport",
+    "Ambush",
+    "Baskın"
+  ],
+  [
+    "gunslinger_demonMark",
+    "Infernal Brand",
+    "Şeytani Damga"
+  ],
+  [
+    "operative_blindside",
+    "Blindside",
+    "Kör Nokta"
+  ],
+  [
+    "operative_revelation",
+    "Revelation",
+    "Vahiy"
+  ],
+  [
+    "operative_umbrella_maneuver",
+    "Umbrella Maneuver",
+    "Şemsiye Manevrası"
   ]
 ]

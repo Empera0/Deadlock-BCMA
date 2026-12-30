@@ -14,6 +14,10 @@ pub struct GameData {
     /// suggestions never offer them, and only read to name them in a match.
     #[serde(default)]
     pub seasonal: Vec<Item>,
+    /// Abilities that are on no hero's list of four (a second form's, a trigger's), by class name: only read to name
+    /// a match's damage.
+    #[serde(default)]
+    pub other_names: BTreeMap<String, String>,
 }
 
 impl GameData {
@@ -152,6 +156,9 @@ pub struct Ability {
     pub description: String,
     #[serde(default)]
     pub quip: String,
+    /// The game's own words for what each tier adds, empty for a tier that only raises numbers.
+    #[serde(default)]
+    pub upgrade_texts: Vec<String>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

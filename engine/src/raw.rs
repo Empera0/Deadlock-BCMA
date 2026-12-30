@@ -32,7 +32,8 @@ fn f(v: &Value, key: &str) -> f64 {
 /// Game units per meter.
 pub const UNITS_PER_METER: f64 = 39.37;
 
-/// Removes HTML tags and collapses whitespace.
+/// Removes HTML tags and collapses whitespace, also the space a tag leaves before a full stop or a comma and the
+/// parentheses that only held an icon.
 fn plain(html: &str) -> String {
     let mut out = String::new();
     let mut depth = 0u32;
@@ -47,7 +48,37 @@ fn plain(html: &str) -> String {
             _ => {}
         }
     }
-    out.replace("&amp;", "&").split_whitespace().collect::<Vec<_>>().join(" ")
+    let text = out.replace("&amp;", "&").split_whitespace().collect::<Vec<_>>().join(" ") + " ";
+    text.replace(" ( )", "").replace(" . ", ". ").replace(" , ", ", ").trim_end().to_string()
+}
+
+/// The game's own words for what each tier of an ability adds: "+1 Charge · +1m Radius". Tiers that only raise
+/// numbers have none.
+fn upgrade_texts(item: &Value, tiers: usize) -> Vec<String> {
+    (1..=tiers)
+        .map(|n| {
+            let html = item.get("description").and_then(|d| d.get(format!("t{n}_desc"))).and_then(Value::as_str).unwrap_or_default();
+            let lines = html.split("<br>").map(|line| whole_numbers(plain(line).trim_end_matches('.')));
+            lines.filter(|line| !line.is_empty()).collect::<Vec<_>>().join(" · ")
+        })
+        .collect()
+}
+
+/// "16.0" as "16".
+fn whole_numbers(text: &str) -> String {
+    let chars: Vec<char> = text.chars().collect();
+    let digit = |i: usize| chars.get(i).is_some_and(|c| c.is_ascii_digit());
+    let mut out = String::new();
+    let mut i = 0;
+    while i < chars.len() {
+        if chars[i] == '.' && i > 0 && digit(i - 1) && chars.get(i + 1) == Some(&'0') && !digit(i + 2) {
+            i += 2;
+            continue;
+        }
+        out.push(chars[i]);
+        i += 1;
+    }
+    out
 }
 
 /// Every piece of tooltip text of an item, each once.
@@ -171,6 +202,7 @@ fn ability(item: &Value) -> Ability {
                 .collect()
         })
         .unwrap_or_default();
+    let upgrade_texts = upgrade_texts(item, upgrades.len());
     Ability {
         id: f(item, "id") as u64,
         class_name: text(item, "class_name"),
@@ -180,6 +212,7 @@ fn ability(item: &Value) -> Ability {
         upgrades,
         description: plain(item.get("description").and_then(|d| d.get("desc")).and_then(Value::as_str).unwrap_or_default()),
         quip: plain(item.get("description").and_then(|d| d.get("quip")).and_then(Value::as_str).unwrap_or_default()),
+        upgrade_texts,
     }
 }
 
@@ -404,6 +437,15 @@ pub fn normalize(
     }
     seasonal.sort_by(|a, b| (a.tier, &a.name).cmp(&(b.tier, &b.name)));
 
+    let listed: HashSet<&str> = out_heroes.iter().flat_map(|h| h.abilities.iter().map(|a| a.class_name.as_str())).collect();
+    let other_names = items
+        .iter()
+        .filter(|i| text(i, "type") == "ability")
+        .map(|i| (text(i, "class_name"), text(i, "name")))
+        // Every hero's melee has the same name, and the bosses' attacks are no player's damage.
+        .filter(|(class, name)| !name.is_empty() && name != class && name != "Melee" && !class.contains("boss_") && !listed.contains(class.as_str()))
+        .collect();
+
     if out_heroes.is_empty() || out_items.is_empty() {
         return Err("data came back empty (the API format may have changed)".into());
     }
@@ -413,6 +455,7 @@ pub fn normalize(
         heroes: out_heroes,
         items: out_items,
         seasonal,
+        other_names,
     })
 }
 

@@ -44,6 +44,43 @@ fn damage_sources_use_readable_names_and_skip_the_summary_rows() {
 }
 
 #[test]
+fn every_hero_s_gun_and_melee_are_told_apart_from_abilities() {
+    let mut d = data();
+    d.other_names.insert("ability_werewolf_maulingleap".into(), "Mauling Leap".into());
+    let report = matches::parse(&d, SAMPLE).unwrap();
+    let sources = |hero: &str| -> Vec<&str> {
+        let p = report.players.iter().find(|p| p.hero_name == hero).unwrap();
+        p.damage_sources.iter().map(|s| s.name.as_str()).collect()
+    };
+    // Rem's gun is an ability in the game's files, and Shiv's and Baba's melee have class names unlike the others'.
+    assert!(sources("Rem").contains(&"Weapon") && sources("Rem").contains(&"Weapon (headshots)"), "{:?}", sources("Rem"));
+    assert!(sources("Shiv").contains(&"Melee"), "{:?}", sources("Shiv"));
+    assert!(sources("Baba").contains(&"Melee"), "{:?}", sources("Baba"));
+    // Silver's second form has abilities on no hero's list of four. Without a name in the data they read as words.
+    assert!(sources("Silver").contains(&"Mauling Leap") && sources("Silver").contains(&"Cripplingslash"), "{:?}", sources("Silver"));
+    // Nothing shows the game's own bookkeeping, and an ability split into parts is one line.
+    for p in &report.players {
+        let names: Vec<&str> = p.damage_sources.iter().map(|s| s.name.as_str()).collect();
+        assert!(names.iter().all(|n| !n.contains('_') && (*n == "Weapon (headshots)" || !n.contains('('))), "{names:?}");
+        let mut once = names.clone();
+        once.sort_unstable();
+        once.dedup();
+        assert_eq!(once.len(), names.len(), "{names:?}");
+    }
+    // What a player died to counts all of those as bullet damage: slot 2 was hit by Shiv's melee and by Rem's gun.
+    let deaths = engine::deaths::analyze(&d, SAMPLE, 2).unwrap().deaths;
+    let hit_by = |name: &str| deaths.iter().any(|x| x.taken.iter().any(|h| h.name == name));
+    assert!(hit_by("Shiv: Melee") && hit_by("Rem: Weapon"));
+    for death in &deaths {
+        let sum = |bullets_only: bool| -> f64 {
+            let bullet = |name: &str| [": Weapon", ": Weapon (headshots)", ": Melee"].iter().any(|x| name.ends_with(x));
+            death.taken.iter().filter(|h| !bullets_only || bullet(&h.name)).map(|h| h.amount).sum()
+        };
+        assert!((death.bullet_share - sum(true) / sum(false).max(1.0)).abs() < 1e-6, "{death:?}");
+    }
+}
+
+#[test]
 fn the_calculator_matches_the_health_the_game_recorded() {
     let d = data();
     let report = matches::parse(&d, SAMPLE).unwrap();

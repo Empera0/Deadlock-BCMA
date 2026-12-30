@@ -495,7 +495,12 @@ fn abilities(hero: &Hero, b: &BuildInput, c: &Ctx, imbues: &[Imbue], copied: Opt
                 upgrade_notes: ab
                     .upgrades
                     .iter()
-                    .map(|tier| {
+                    .enumerate()
+                    .map(|(i, tier)| {
+                        // The game's own words where it has some, the numbers with their labels where it has none.
+                        if let Some(text) = ab.upgrade_texts.get(i).filter(|t| !t.is_empty()) {
+                            return text.clone();
+                        }
                         tier.iter()
                             .map(|u| {
                                 let prop = ab.props.iter().find(|p| p.key == u.name);
