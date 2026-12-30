@@ -13,7 +13,7 @@ use crate::build::BuildInput;
 use crate::calc;
 use crate::combo::{ComboResult, Kind};
 use crate::data::GameData;
-use crate::matches::{build_at, events, int, list, num, source_label, AGGREGATES};
+use crate::matches::{build_at, events, gun_or_melee, int, list, num, source_label, AGGREGATES};
 use crate::suggest;
 
 /// The killer's fight: every ability and active item once and this many seconds of shooting.
@@ -157,7 +157,7 @@ fn taken_around(data: &GameData, matrix: &Value, heroes: &BTreeMap<u32, String>,
                 }
                 *totals.entry(format!("{hero}: {}", source_label(data, raw))).or_default() += amount;
                 all += amount;
-                if raw.starts_with("citadel_weapon_") || raw.starts_with("ability_melee_") {
+                if gun_or_melee(raw) {
                     bullet += amount;
                 }
             }

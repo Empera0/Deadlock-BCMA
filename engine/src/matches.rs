@@ -1172,7 +1172,7 @@ pub(crate) fn damage_over_time(matrix: &Value) -> (Vec<u32>, BTreeMap<(u32, u32,
             if types.get(index).and_then(Value::as_u64) != Some(0) || AGGREGATES.contains(&raw) {
                 continue;
             }
-            let bullet = raw.starts_with("citadel_weapon_") || raw.starts_with("ability_melee_");
+            let bullet = gun_or_melee(raw);
             for target in list(source, "damage_to_players") {
                 let values = list(target, "damage");
                 let total = out.entry((int(dealer, "dealer_player_slot"), int(target, "target_player_slot"), bullet)).or_insert_with(|| vec![0.0; times.len()]);
@@ -1317,7 +1317,7 @@ fn rows(matrix: &Value) -> Vec<Row> {
                     dealer: int(dealer, "dealer_player_slot"),
                     target: int(target, "target_player_slot"),
                     kind,
-                    bullet: raw.starts_with("citadel_weapon_") || raw.starts_with("ability_melee_"),
+                    bullet: gun_or_melee(raw),
                     amount: list(target, "damage").last().and_then(Value::as_f64).unwrap_or(0.0),
                 });
             }
@@ -2257,12 +2257,27 @@ const LATE_GAME_S: u32 = 25 * 60;
 /// Damage-matrix rows that only repeat the sum of the detailed rows.
 pub(crate) const AGGREGATES: [&str; 4] = ["Ability", "Bullet", "Melee", "Misc"];
 
+/// The gun as a damage source. A few heroes' guns are abilities in the game's files.
+fn gun(raw: &str) -> bool {
+    raw.starts_with("citadel_weapon_") || raw.contains("_primary_weapon_")
+}
+
+/// Melee as a damage source: `ability_melee_haze` for one hero, `citadel_ability_melee_bull` for another.
+fn melee(raw: &str) -> bool {
+    raw.contains("ability_melee_") || raw.ends_with("_melee")
+}
+
+/// Whether a damage source is a gun or melee hit, the kind bullet resist works against.
+pub(crate) fn gun_or_melee(raw: &str) -> bool {
+    gun(raw) || melee(raw)
+}
+
 /// Turns a damage source's internal name into what the player would call it.
 pub(crate) fn source_label(data: &GameData, raw: &str) -> String {
-    if raw.starts_with("citadel_weapon_") {
+    if gun(raw) {
         return if raw.ends_with("_crit") { "Weapon (headshots)".into() } else { "Weapon".into() };
     }
-    if raw.starts_with("ability_melee_") {
+    if melee(raw) {
         return "Melee".into();
     }
     // The longest known class name the source starts with; what is left over names a part of it.
