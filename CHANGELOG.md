@@ -2,6 +2,27 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.12.0] – 2026-12-30
+
+Your own matches read together, and a plainer look.
+
+### Added
+
+1. **My game.** A new screen that reads your last 10 or 20 matches together; set your Steam account once.
+2. **Lessons.** What cost you score in more than one of those matches, with a square for each match, and whether it comes up less often lately.
+3. **Time.** Minute by minute, what your time went to (fighting heroes, troopers and objectives, neutral camps, moving, the base, waiting, being dead), beside every player of a few recent top-rank matches, with the largest differences named.
+4. **Deaths.** Every death on one map with your own base at the bottom, by phase, half of the map, side and how; each death can still be studied as a duel.
+5. **Items.** The minute you usually buy each item beside top players of the hero, with the delay that only comes from buying something else first told apart, and the items most of them buy that you do not.
+6. **Heroes for you.** The heroes you play better and worse than the average player of your rank, and why, and heroes worth a try that play like your best ones.
+7. **Growth.** Souls, deaths, KDA and last hits on each hero over the last half year, older matches against newer ones.
+
+### Changed
+
+1. **A plainer look.** Square corners by default (the others are still in Settings), the Inter typeface built in, hairlines, small spaced labels, two-tone titles, near-black greys and one amber accent; the open tab is underlined.
+2. **A new icon.** A white padlock with a square shackle and a bar chart on a black square, drawn on its own pixel grid at the small sizes the taskbar uses. The same padlock stands before the name in the top bar.
+3. Analyze last 10, Why do I die? and My sessions moved from Match analysis to My game.
+4. Screens opened together share one copy of your match history for five minutes, and your rank and hero statistics are kept for twelve hours, so the statistics service is asked less often.
+
 ## [0.11.2] – 2026-12-29
 
 ### Changed
@@ -750,6 +771,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.12.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.2...v0.12.0
 [0.11.2]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.1...v0.11.2
 [0.11.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.0...v0.11.1
 [0.11.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.10.1...v0.11.0

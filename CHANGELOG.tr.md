@@ -2,6 +2,27 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.12.0] – 2026-12-30
+
+Kendi maçların bir arada ve daha sade bir görünüm.
+
+### Eklenenler
+
+1. **Oyunum.** Son 10 ya da 20 maçını birlikte okuyan yeni bir ekran; Steam hesabını bir kez girmen yeter.
+2. **Dersler.** Bu maçların birden fazlasında sana puan kaybettiren şeyler, her maç bir kare; son maçlarda azalıp azalmadığı yazılı.
+3. **Zaman.** Dakika dakika zamanının nereye gittiği (kahramanlarla savaş, askerler ve yapılar, orman kampları, yolda, üste, beklemede, ölü), yakın zamandaki birkaç en yüksek rütbe maçının bütün oyuncularıyla yan yana; en büyük farklar yazılı.
+4. **Ölümler.** Bütün ölümlerin tek haritada, kendi üssün altta; evreye, haritanın yarısına, tarafına ve nasıl olduğuna göre. Her ölüm yine düello olarak incelenebilir.
+5. **Eşyalar.** Her eşyayı genelde hangi dakikada aldığın, herodaki en iyi oyuncularla yan yana; sadece önce başka bir eşya aldığın için gelen gecikme ayrıca yazılı. En iyilerin çoğunun alıp senin almadığın eşyalar da listede.
+6. **Sana uyan herolar.** Rütbendeki ortalama oyuncudan daha iyi ve daha zayıf oynadığın herolar ve nedenleri; en iyi herolarına benzeyen, denemeye değer herolar.
+7. **Gelişim.** Son yarım yılda her heroda ruh, ölüm, KDA ve son vuruşların; eski maçlarla yenileri karşılaştırmalı.
+
+### Değişenler
+
+1. **Daha sade bir görünüm.** Köşeler varsayılan olarak dik (diğerleri Ayarlar'da duruyor), Inter yazı tipi uygulamanın içinde, ince çizgiler, küçük aralıklı etiketler, iki tonlu başlıklar, siyaha yakın griler ve tek bir amber vurgu; açık sekmenin altı çizili.
+2. **Yeni ikon.** Siyah bir kare üstünde, halkası dik köşeli beyaz bir asma kilit ve içinde bir çubuk grafik; görev çubuğunun kullandığı küçük boyutlar kendi piksel ızgaralarına çizildi. Aynı kilit üst çubukta uygulamanın adının önünde de var.
+3. Son 10 maçı incele, Neden ölüyorum? ve Oturumlarım, Maç analizinden Oyunum'a taşındı.
+4. Birlikte açılan ekranlar maç geçmişinin aynı kopyasını beş dakika paylaşıyor; rütben ve hero istatistiklerin on iki saat saklanıyor. İstatistik servisine daha az soruluyor.
+
 ## [0.11.2] – 2026-12-29
 
 ### Değişenler
