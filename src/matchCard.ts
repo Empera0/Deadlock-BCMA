@@ -140,7 +140,7 @@ export async function matchCard(report: MatchReport, slot: number): Promise<Blob
     let y = 460;
     ctx.fillStyle = "#f2efe9";
     ctx.font = `700 22px ${font}`;
-    ctx.fillText(t("Three lessons for {hero}", { hero: p.hero_name }), 48, y);
+    ctx.fillText(t("Lessons for {hero}", { hero: p.hero_name }), 48, y);
     y += 22;
     lessons.forEach((l, i) => {
       rounded(ctx, 48, y, W - 96, 76, 12);

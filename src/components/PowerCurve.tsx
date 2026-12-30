@@ -165,7 +165,7 @@ export default function PowerCurve({ master }: { master: MasterBuild }) {
     <div className="group power-curve">
       <h3>
         {t("Power curve")}{" "}
-        <small className="muted">· {t("every {n} souls · dots mark spikes: +{p}% fight damage or more in one step", { n: fmt(STEP), p: SPIKE * 100 })}</small>
+        <small className="muted">{t("every {n} souls · dots mark spikes: +{p}% fight damage or more in one step", { n: fmt(STEP), p: SPIKE * 100 })}</small>
       </h3>
       <div className="power-charts">
         <Chart title={t("Fight damage")} points={points} value={(p) => p.fight_damage} color="var(--accent)" hover={hover} onHover={setHover} spikes />

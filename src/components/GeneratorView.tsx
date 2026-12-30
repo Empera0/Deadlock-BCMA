@@ -618,7 +618,7 @@ function MasterPanel({
             <h3>
               {t("{hero} as {role}", { hero: report.master.hero_name, role: report.master.focus_name })}{" "}
               <small className="muted">
-                · {report.master.focus_goal} · {t("{style} damage", { style: t(report.master.style) })}
+                {report.master.focus_goal} · {t("{style} damage", { style: t(report.master.style) })}
               </small>
             </h3>
             {report.master.notes.map((n) => (

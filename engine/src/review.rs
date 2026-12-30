@@ -651,7 +651,7 @@ pub fn lessons(report: &MatchReport, slot: u32) -> Vec<Lesson> {
     let share = |label: &str| part(label).map(|x| if x.max_points > 0.0 { x.points / x.max_points } else { 1.0 }).unwrap_or(1.0);
     let most = |f: &dyn Fn(&crate::matches::PlayerReport) -> f64| report.players.iter().map(f).fold(0.0, f64::max);
     let minutes = (report.duration_s as f64 / 60.0).max(1.0);
-    let n = |v: f64| format!("{}", v.round() as i64);
+    let n = crate::matches::n;
     let clock = |s: u32| format!("{}:{:02}", s / 60, s % 60);
     let mut out: Vec<Lesson> = vec![];
     let mut add = |title: &str, detail: String, points: f64, section: &str| {

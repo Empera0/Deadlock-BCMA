@@ -1485,7 +1485,7 @@ export const TR: Record<string, string> = {
   "Only {n} days after the patch yet: the numbers will move as more matches come in.": "Yamadan sonra henüz sadece {n} gün var: maç geldikçe sayılar değişecek.",
   "What the patch changed in win and pick rates": "Yamanın kazanma ve seçilme oranlarında değiştirdikleri",
   "Patch effect": "Yama etkisi",
-  "Three lessons for {hero}": "{hero} için 3 ders",
+  "Lessons for {hero}": "{hero} için dersler",
   "Cost {n} points of the score": "Puandan {n} götürdü",
   "Set this build beside a saved one: power by souls and the complete numbers": "Bu build'i kayıtlı bir build'le yan yana koy: ruha göre güç ve tamamlanmış değerler",
   "Current build": "Şu anki build",

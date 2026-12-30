@@ -241,7 +241,9 @@ export default function App() {
           <svg className="brand-mark" viewBox="8 6 16 20" aria-hidden="true">
             <path fillRule="evenodd" d="M11 6h10v8h-2V8h-6v6h-2zM8 14h16v12H8zM12 19v5h2v-5zM15 17v7h2v-7zM18 21v3h2v-3z" />
           </svg>
-          DEADLOCK <i>BCMA</i>
+          <span className="brand-name">
+            DEADLOCK <i>BCMA</i>
+          </span>
         </span>
         <nav className="tabs">
           {SCREENS.map(([key, label]) => (

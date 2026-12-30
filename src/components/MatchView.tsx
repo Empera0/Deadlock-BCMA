@@ -106,14 +106,13 @@ const METRICS: Metric[] = [
 const SPLIT_COLORS = ["#e2574c", "#f2b84b", "#26a69a", "#6b6f7a", "#2b2b2b"];
 const signed = (v: number) => `${v > 0 ? "+" : ""}${fmt(v, 0)}`;
 
-/** One bar showing how a player's match time was spent. */
 /** Buttons that jump to the headings of whatever the match screen is showing. */
 function JumpBar({ watch }: { watch: string }) {
   const [titles, setTitles] = useState<string[]>([]);
   const headings = () => [...document.querySelectorAll<HTMLElement>(".match-main .group > h3")];
   useEffect(() => {
-    // The heading's own text, without the counters some headings carry.
-    const found = headings().map((h) => (h.childNodes[0]?.textContent ?? h.textContent ?? "").trim());
+    // The heading's own text: past the picture some start with, without the counters some end with.
+    const found = headings().map((h) => [...h.childNodes].map((n) => n.textContent?.trim()).find(Boolean) ?? "");
     setTitles((before) => (before.join("|") === found.join("|") ? before : found));
   }, [watch]);
   if (titles.length < 3) return null;
@@ -140,8 +139,7 @@ function toggleDetails(e: MouseEvent<HTMLElement>) {
   target.closest(".match-table.timing tbody tr")?.classList.toggle("open");
 }
 
-/** The titles a player earned in the match, as small plates. */
-/** The three biggest things a player could have done better, each with the points of the score it cost. */
+/** The biggest things a player could have done better, three at most, each with the points of the score it cost. */
 function Lessons({ report, slot, onOpen }: { report: MatchReport; slot: number; onOpen: (slot: number, section: string) => void }) {
   const lessons = report.lessons.find(([s]) => s === slot)?.[1] ?? [];
   const player = report.players.find((p) => p.slot === slot);
@@ -150,7 +148,7 @@ function Lessons({ report, slot, onOpen }: { report: MatchReport; slot: number; 
     <div className="group lessons">
       <h3>
         <img src={player.hero_icon} alt="" className="lessons-hero" />
-        {t("Three lessons for {hero}", { hero: player.hero_name })}
+        {t("Lessons for {hero}", { hero: player.hero_name })}
       </h3>
       <div className="lesson-list">
         {lessons.map((l, i) => (

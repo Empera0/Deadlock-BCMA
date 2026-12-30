@@ -2232,7 +2232,8 @@ fn n_pct(v: f64) -> String {
     format!("{v:.0}")
 }
 
-fn n(v: f64) -> String {
+/// A whole number with commas between the thousands.
+pub(crate) fn n(v: f64) -> String {
     let s = format!("{:.0}", v);
     // Thousands separators for the larger numbers.
     let (sign, digits) = if let Some(rest) = s.strip_prefix('-') { ("-", rest) } else { ("", s.as_str()) };
