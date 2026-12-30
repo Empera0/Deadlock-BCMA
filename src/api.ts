@@ -733,7 +733,6 @@ export const api = {
   metaShift: (patch: number | null, badge: number, maxBadge: number | null) => call<MetaReport>("meta_shift", { patch, badge, maxBadge }),
   shareHistory: (accountId: string) => call<HistoryShare>("share_history", { accountId }),
   findLocalMatches: () => call<LocalScan>("find_local_matches"),
-  analyzeHistory: (accountId: string, count: number) => call<{ rows: MatchSummary[]; skipped: number }>("analyze_history", { accountId, count }),
   heroFits: (accountId: string, badge: number, maxBadge: number | null) => call<FitsReport>("hero_fits", { accountId, badge, maxBadge }),
   growth: (accountId: string) => call<Growth>("growth", { accountId }),
   recentReview: (accountId: string, count: number) => call<RecentReport>("recent_review", { accountId, count }),

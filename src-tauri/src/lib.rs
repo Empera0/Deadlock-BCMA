@@ -956,37 +956,6 @@ async fn death_analysis(app: AppHandle, state: State<'_, AppState>, match_id: u6
     engine::deaths::analyze(&state.data.read().unwrap(), &json, slot)
 }
 
-#[derive(serde::Serialize)]
-struct Trend {
-    rows: Vec<matches::MatchSummary>,
-    /// Matches of the history that could not be loaded or read.
-    skipped: usize,
-}
-
-/// Analyzes a player's most recent matches and returns one row per match for that player.
-#[tauri::command]
-async fn analyze_history(app: AppHandle, state: State<'_, AppState>, account_id: String, count: usize) -> Result<Trend, String> {
-    let id = steam_account(&account_id)?;
-    let json = {
-        let app = app.clone();
-        tauri::async_runtime::spawn_blocking(move || history_json(&app, id, false)).await.map_err(|e| e.to_string())??
-    };
-    let history = matches::parse_history(&state.data.read().unwrap(), &json, count.clamp(1, 25))?;
-    let (mut rows, mut skipped) = (vec![], 0);
-    for entry in history {
-        // One at a time: the match service limits how fast it can be asked.
-        let row = match match_json(&app, entry.match_id).await {
-            Ok(json) => matches::parse(&state.data.read().unwrap(), &json).ok().and_then(|report| matches::summarize(&report, id)),
-            Err(_) => None,
-        };
-        match row {
-            Some(row) => rows.push(row),
-            None => skipped += 1,
-        }
-    }
-    Ok(Trend { rows, skipped })
-}
-
 /// A Steam account ID as typed: the long SteamID64 or the short account ID.
 fn steam_account(text: &str) -> Result<u64, String> {
     let id: u64 = text.trim().parse().map_err(|_| "Enter a Steam account ID (numbers only)".to_string())?;
@@ -2039,8 +2008,7 @@ pub fn run() {
             ability_order,
             match_history,
             find_local_matches,
-            share_cached_salts,
-            analyze_history
+            share_cached_salts
         ])
         .run(tauri::generate_context!())
         .expect("error while running tauri application");
