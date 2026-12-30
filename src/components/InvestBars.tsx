@@ -1,5 +1,5 @@
 import { Category, CATEGORY_LABEL, fmt, Hero, Sheet } from "../api";
-import { t } from "../i18n";
+import { t, withUnit } from "../i18n";
 
 interface Props {
   hero: Hero;
@@ -13,7 +13,7 @@ const BONUS: Record<Category, { unit: string; name: string }> = {
   spirit: { unit: "", name: "Spirit Power" },
 };
 
-const short = (souls: number) => (souls >= 1000 ? `${souls / 1000}k` : String(souls));
+const short = (souls: number) => (souls >= 1000 ? `${fmt(souls / 1000)}k` : String(souls));
 
 export default function InvestBars({ hero, sheet }: Props) {
   const spent: Record<Category, number> = {
@@ -49,8 +49,7 @@ export default function InvestBars({ hero, sheet }: Props) {
               <strong>{t(CATEGORY_LABEL[cat])}</strong>
               <span className="muted">{t("{n} souls", { n: fmt(souls) })}</span>
               <b>
-                +{fmt(current)}
-                {unit} {name}
+                {withUnit(`+${fmt(current)}`, unit)} {name}
               </b>
             </div>
             <div className="invest-bar">
@@ -64,19 +63,16 @@ export default function InvestBars({ hero, sheet }: Props) {
                     className={"seg" + (fill >= 1 ? " reached" : "") + (i === reached ? " next" : "")}
                     title={t("{n} souls: +{total} {name} in total (+{gain} from this spike)", {
                       n: fmt(tier.threshold),
-                      total: `${fmt(tier.bonus)}${unit}`,
+                      total: withUnit(fmt(tier.bonus), unit),
                       name,
-                      gain: `${fmt(gain)}${unit}`,
+                      gain: withUnit(fmt(gain), unit),
                     })}
                   >
                     <span className="seg-threshold">{short(tier.threshold)}</span>
                     <div className="seg-track">
                       <div style={{ width: `${fill * 100}%` }} />
                     </div>
-                    <span className="seg-total">
-                      +{fmt(tier.bonus)}
-                      {unit}
-                    </span>
+                    <span className="seg-total">{withUnit(`+${fmt(tier.bonus)}`, unit)}</span>
                     <span>(+{fmt(gain)})</span>
                   </div>
                 );
@@ -87,7 +83,7 @@ export default function InvestBars({ hero, sheet }: Props) {
                 <>
                   {t("Next spike at {n}: +{gain} {name} · {left} souls to go", {
                     n: fmt(next.threshold),
-                    gain: `${fmt(next.bonus - current)}${unit}`,
+                    gain: withUnit(fmt(next.bonus - current), unit),
                     name,
                     left: fmt(next.threshold - souls),
                   })}

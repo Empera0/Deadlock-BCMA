@@ -75,9 +75,25 @@ export function tn(n: number, one: string, many: string, vars?: Record<string, s
   return t(n === 1 ? one : many, { n, ...vars });
 }
 
-/** A share as the language writes it: "45%" in English, "%45" in Turkish. */
+/** A share as the language writes it: "45%" and "+45%" in English, "%45" and "+%45" in Turkish. */
 export function percent(n: string | number): string {
-  return LANG === "tr" ? `%${n}` : `${n}%`;
+  return LANG === "tr" ? String(n).replace(/^[−+-]?/, "$&%") : `${n}%`;
+}
+
+/** The units the game's numbers come in, as Turkish writes them after the number. */
+const UNITS: Record<string, string> = { s: " sn", m: " m", "/s": "/sn", "m/s": " m/sn", "HP/s": " sağlık/sn", x: "×", deg: "°" };
+
+/** A number with its unit as the language writes it: "12%" and "2.3s" in English, "%12" and "2,3 sn" in Turkish. */
+export function withUnit(n: string, unit: string): string {
+  if (LANG !== "tr") return n + unit;
+  const plain = unit.trim();
+  if (plain.startsWith("%")) return percent(n) + plain.slice(1).replace("/s", "/sn");
+  return n + (UNITS[plain] ?? unit);
+}
+
+/** Names in a row: "A", "A and B", "A, B and C". */
+export function listed(names: string[]): string {
+  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")}${t(" and ")}${names[names.length - 1]}`;
 }
 
 /** A date as the language writes it. */

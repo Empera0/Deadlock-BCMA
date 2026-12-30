@@ -116,7 +116,11 @@ pub fn scout(data: &GameData, players: &[LivePlayer], hero_stats: &str, ranks: &
                 tags.push(format!("{} main: {:.0}% of their matches", hero_name(p.hero), hero_matches as f64 / matches as f64 * 100.0));
             }
             if hero_matches < NEW_ON_HERO {
-                tags.push(if hero_matches == 0 { "First match on this hero".to_string() } else { format!("New on this hero: {hero_matches} matches") });
+                tags.push(match hero_matches {
+                    0 => "First match on this hero".to_string(),
+                    1 => "New on this hero: one match".to_string(),
+                    _ => format!("New on this hero: {hero_matches} matches"),
+                });
             }
             if streak >= STREAK {
                 tags.push(format!("{streak} wins in a row"));

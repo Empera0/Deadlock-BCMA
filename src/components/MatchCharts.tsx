@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { fmt } from "../api";
-import { t } from "../i18n";
+import { percent, t } from "../i18n";
 
 export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 
@@ -139,7 +139,7 @@ export function Bars({ rows, onPick, share = true }: { rows: BarRow[]; onPick?: 
           <div className="source-head">
             <span>{r.name}</span>
             <b>
-              {fmt(r.amount, 0)} {share && <small>{fmt((r.amount / Math.max(total, 1)) * 100, 1)}%</small>}
+              {fmt(r.amount, 0)} {share && <small>{percent(fmt((r.amount / Math.max(total, 1)) * 100, 1))}</small>}
             </b>
           </div>
           <div className="source-bar">

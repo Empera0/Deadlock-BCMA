@@ -524,7 +524,7 @@ fn ease(item: &Item, gun: Option<f64>) -> (f64, Vec<String>) {
     let (duration, cooldown) = (get("AbilityDuration"), get("AbilityCooldown"));
     let (debuff, immune) = (get("DebuffDuration"), get("ImmunityDuration"));
     let uptime = if item.active && duration > 0.0 {
-        notes.push(format!("Timing: lasts {duration:.1}s, every {cooldown:.0}s; cast it when the fight starts"));
+        notes.push(format!("Timing: lasts {duration:.1}s, every {cooldown:.0}s. Cast it as the fight starts"));
         0.4 + 0.6 * (duration / FIGHT_S).min(1.0)
     } else if !item.active && debuff > 0.0 && immune > debuff && get("BuildUpPerShot") == 0.0 {
         // e.g. Spirit Burn: burns for 8s, then cannot burn the same enemy for 20s.
@@ -561,7 +561,7 @@ fn roles_of(item: &Item, shred: (f64, f64)) -> Vec<(Role, f64, String)> {
     } else if fire_slow > 0.0 {
         out.push((Role::Gun, fire_slow / 25.0, format!("-{fire_slow:.0}% fire rate on enemies it hits")));
     } else if disarm {
-        out.push((Role::Gun, 1.2, "disarms: the enemy cannot shoot for a while".into()));
+        out.push((Role::Gun, 1.2, "disarms: the enemy can't shoot for a while".into()));
     } else if deflect > 0.0 {
         out.push((Role::Gun, deflect / 22.0, format!("deflects {deflect:.0}% of the bullets that hit you")));
     } else if reflect > 0.0 {
@@ -582,7 +582,7 @@ fn roles_of(item: &Item, shred: (f64, f64)) -> Vec<(Role, f64, String)> {
     } else if proc_cut > 0.0 {
         out.push((Role::Spirit, proc_cut / 60.0, format!("cuts the next big spirit hit by {proc_cut:.0}%")));
     } else if crate::team::silences_enemies(item) {
-        out.push((Role::Spirit, 1.0, "silences: the enemy cannot cast for a while".into()));
+        out.push((Role::Spirit, 1.0, "silences: the enemy can't cast for a while".into()));
     } else if spirit >= 10.0 {
         out.push((Role::Spirit, spirit / 22.0, format!("{spirit:.0}% spirit resist")));
     }
@@ -678,7 +678,7 @@ fn need(role: Role, p: &EnemyProfile, own_escape: bool) -> (f64, String) {
     match role {
         Role::Healing if !p.heals.is_empty() => ((p.heals.len() as f64 * 0.45).min(1.2), format!("{} heals with {}", p.hero_name, p.heals.join(", "))),
         // Most heroes mix the two; each side counts from 40% of the build up.
-        Role::Gun if p.weapon_pct >= 40.0 => ((p.weapon_pct - 30.0) / 60.0, format!("{} deals about {:.0}% of its damage with the gun", p.hero_name, p.weapon_pct)),
+        Role::Gun if p.weapon_pct >= 40.0 => ((p.weapon_pct - 30.0) / 60.0, format!("{} deals about {:.0}% of their damage with the gun", p.hero_name, p.weapon_pct)),
         Role::Spirit if p.weapon_pct <= 60.0 => ((70.0 - p.weapon_pct) / 60.0, format!("{} deals about {:.0}% spirit damage", p.hero_name, 100.0 - p.weapon_pct)),
         Role::Mobility if !p.mobility.is_empty() => ((p.mobility.len() as f64 * 0.3).min(0.6), format!("{} gets around with {}", p.hero_name, p.mobility.join(", "))),
         Role::Control if !p.lockdown.is_empty() => {
@@ -921,10 +921,10 @@ pub fn counter_plan(data: &GameData, m: &Matchup) -> CounterPlan {
                     })
                     .fold(f64::INFINITY, f64::min);
                 let when = match role {
-                    Role::Control | Role::Mobility => "From the lane: these come with their abilities".to_string(),
-                    Role::Gun | Role::Spirit => "As soon as their damage starts to hurt; it grows with their items".to_string(),
+                    Role::Control | Role::Mobility => "From the lane, since these come with their abilities".to_string(),
+                    Role::Gun | Role::Spirit => "As soon as their damage starts to hurt. It grows with their items".to_string(),
                     _ if when.is_finite() => format!("By about {}, when they usually have it", clock(when)),
-                    _ => "From the lane: their abilities do it from the start".to_string(),
+                    _ => "From the lane, since their abilities do it from the start".to_string(),
                 };
                 Some(CounterAdvice {
                     item: item.class_name.clone(),
@@ -1206,7 +1206,7 @@ pub fn counter_plan(data: &GameData, m: &Matchup) -> CounterPlan {
             }
             let alternatives = best(*low, *high, &jobs, included, &[], &taken, cuts).into_iter().take(ALTERNATIVES).map(|b| b.1).collect();
             let note = if lane_only {
-                format!("Against your lane: {}. The rest of their team comes later and is answered in the mid game", lane_names.join(" and "))
+                format!("Against your lane: {}. The rest of their team comes later, so the mid game answers them", crate::matches::listed(&lane_names))
             } else {
                 note.to_string()
             };

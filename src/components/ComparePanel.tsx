@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, Build, fmt, Hero, Item, PowerPoint, Sheet, Stat } from "../api";
 import { readShareCode } from "../share";
 import ErrorNote from "./ErrorNote";
-import { t } from "../i18n";
+import { t, withUnit } from "../i18n";
 
 const STEP = 1000;
 
@@ -196,12 +196,10 @@ export default function ComparePanel({ heroes, items, build, sheet }: { heroes: 
                     <tr key={a.key}>
                       <td className="left">{a.label}</td>
                       <td>
-                        {fmt(a.value, 1)}
-                        {a.unit}
+                        {withUnit(fmt(a.value, 1), a.unit)}
                       </td>
                       <td>
-                        {fmt(b?.value, 1)}
-                        {b?.unit}
+                        {withUnit(fmt(b?.value, 1), b?.unit ?? "")}
                       </td>
                       <td className={d === null || Math.abs(d) < 1e-6 ? "muted" : d > 0 ? "up" : "down"}>
                         {d === null ? "–" : `${d > 0 ? "+" : ""}${fmt(d, 1)}`}

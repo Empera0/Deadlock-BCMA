@@ -731,7 +731,7 @@ pub fn target_debuffs(data: &GameData, b: &BuildInput) -> Result<Vec<TargetDebuf
                 max_stacks: value("MaxStacks").max(1.0) as u32,
                 team: true,
                 duty: if cooldown > life && cooldown > 0.0 { life / cooldown } else { 1.0 },
-                needs: "the enemy to stay near the gravestone (how its stacks build is not documented)".into(),
+                needs: "the enemy to stay near the gravestone (the game doesn't say how its stacks build)".into(),
             });
         }
     }
@@ -745,7 +745,7 @@ pub fn target_debuffs(data: &GameData, b: &BuildInput) -> Result<Vec<TargetDebuf
             max_stacks: 1,
             team: true,
             duty: 1.0,
-            needs: format!("the enemy to be within {} m of the owner (doubled when only one enemy is near, which is not counted)", n(value("Radius"))),
+            needs: format!("the enemy to be within {} m of the owner (doubled when only one enemy is near, which isn't counted)", n(value("Radius"))),
         });
     }
     out.retain(|d| !d.effect.is_empty() && d.seconds > 0.0);
@@ -855,7 +855,7 @@ fn buff_rules(data: &GameData, sheet: &Sheet) -> (Vec<BuffRule>, Vec<Proc>, Vec<
                 0.0,
                 0.0,
                 1.0,
-                "when used (the explosion at the end is not simulated)",
+                "when used (the explosion at the end isn't counted)",
             ),
             "Diviner's Kevlar" => add(
                 On::Ultimate,
@@ -1010,7 +1010,7 @@ fn imbue_buff_rules(data: &GameData, sheet: &Sheet, b: &BuildInput) -> (Vec<Buff
             passives.push(format!("{name}: imbued into {ability}"));
             continue;
         }
-        passives.push(format!("{name}: imbued into {ability}; using it grants {} for {}s", buff.text(), n(seconds)));
+        passives.push(format!("{name}: imbued into {ability}. Using it grants {} for {}s", buff.text(), n(seconds)));
         rules.push(BuffRule {
             item: name.to_string(),
             on: On::AbilityCast,
@@ -1150,7 +1150,7 @@ fn heal_rules(sheet: &Sheet) -> (Vec<HealRule>, Vec<String>) {
             "Healbane" => (HealRule { cooldown: 0.0, ..rule(On::Kill, v("HealOnKill")) }, "when the target dies".into()),
             "Mystic Conduit" => (
                 HealRule { threshold: v("DamageThreshold"), ..rule(On::Damage, v("HealAmount")) },
-                format!("after you deal {} damage, {}s cooldown (the 5s window is not checked)", n(v("DamageThreshold")), n(cd)),
+                format!("after you deal {} damage, {}s cooldown (the 5s window isn't checked)", n(v("DamageThreshold")), n(cd)),
             ),
             _ => continue,
         };
@@ -1671,7 +1671,7 @@ impl Sim {
                 to_health = (self.health - 1.0 - self.defense.to_health).max(0.0);
                 self.defense.cheat_until = now + seconds;
                 self.defense.cheat_reduction = reduction;
-                self.log("Enemy's Cheat Death", format!("cannot die for {}s and takes {}% less damage", n(seconds), n(reduction)), None);
+                self.log("Enemy's Cheat Death", format!("can't die for {}s and takes {}% less damage", n(seconds), n(reduction)), None);
             }
         }
         self.defense.to_health += to_health;
@@ -2032,7 +2032,11 @@ impl Sim {
         }
         let now = self.t;
         self.t = start;
-        let reload_note = if reloads > 0 { format!(", {reloads} reload(s)") } else { String::new() };
+        let reload_note = match reloads {
+            0 => String::new(),
+            1 => ", one reload".to_string(),
+            _ => format!(", {reloads} reloads"),
+        };
         self.log("Weapon", format!("{shots} shots over {}s{reload_note}", n(seconds)), Some(damage));
         self.t = now;
     }
@@ -2040,7 +2044,7 @@ impl Sim {
     fn cast(&mut self, plan: &Plan, index: usize, ready_at: &mut [f64]) {
         let name = plan.name.as_str();
         if !plan.castable {
-            self.log(name, "passive: it applies on its own, not as an action", None);
+            self.log(name, "passive: works on its own, so it's not an action", None);
             return;
         }
         // A charged ability needs a ready charge and the wait between two casts to be over.
@@ -2344,7 +2348,7 @@ pub fn resolve_target(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Re
         ));
         let actives = sheet.owned.iter().filter_map(|c| data.item(c)).filter(|i| i.active).map(|i| i.name.as_str()).collect::<Vec<_>>();
         if !actives.is_empty() {
-            t.notes.push(format!("The enemy's active items are assumed unused: {}", actives.join(", ")));
+            t.notes.push(format!("Counts the enemy's active items as unused: {}", actives.join(", ")));
         }
     }
     let z = &combo.zone;
@@ -2354,7 +2358,7 @@ pub fn resolve_target(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Re
             t.notes.push("Inside the rift: the teams are even, so neither gets the comeback resist".into());
         } else if rift.own_team_trails {
             t.notes.push(format!(
-                "Inside the rift: your team is {}% behind and gets {}% bullet, spirit and debuff resist; it protects you, not the target",
+                "Inside the rift: your team is {}% behind and gets {}% bullet, spirit and debuff resist, which protects you, not the target",
                 n(rift.behind_pct),
                 n(rift.resist)
             ));
@@ -2478,7 +2482,7 @@ pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<C
     });
     if let Some((bonus, cooldown, ammo, _)) = express {
         passives.push(format!(
-            "Express Shot: every {}s one attack fires twice with +{}% weapon damage, uses {} extra ammo and cannot headshot",
+            "Express Shot: every {}s one attack fires twice with +{}% weapon damage, uses {} extra ammo and can't headshot",
             n(cooldown),
             n(bonus),
             n(ammo)
@@ -2643,7 +2647,7 @@ pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<C
             end: f64::INFINITY,
         });
         passives.push(format!(
-            "Your Walker: its fireballs keep the target at -{}% bullet and spirit resist (assumed to hit it the whole fight); the Walker's own damage is not counted",
+            "Your Walker: its fireballs keep the target at -{}% bullet and spirit resist (counted as hitting it the whole fight). The Walker's own damage isn't counted",
             n(shred)
         ));
     }
@@ -2691,7 +2695,7 @@ pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<C
             }
             Action::EnemyItem { item } => match enemy_owned.iter().find(|i| &i.class_name == item) {
                 Some(i) => sim.enemy_item(i),
-                None => sim.log(item, "the enemy does not own this item", None),
+                None => sim.log(item, "the enemy doesn't own this item", None),
             },
             Action::Wait { seconds } => {
                 let seconds = seconds.clamp(0.0, 120.0);

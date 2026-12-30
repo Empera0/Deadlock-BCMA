@@ -868,7 +868,7 @@ fn healing(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: Opt
             if v("MeleeLifesteal") > 0.0 {
                 plan.passives.push(Passive::Always { buff: Buff { melee_lifesteal: v("MeleeLifesteal"), ..Default::default() } });
             }
-            plan.notes.push("Regenerating a share of the damage Abrams takes is not simulated: the combo has no incoming damage.".into());
+            plan.notes.push("The share of damage Abrams heals back isn't counted, since nothing hits him in the combo.".into());
         }
         // --- Apollo ---
         "ability_fencer_riposte" => {
@@ -933,7 +933,7 @@ fn healing(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: Opt
         // --- Lady Geist ---
         "ability_life_drain" => plan.leech = v("LifeDrainHealthMult"),
         "ability_blood_bomb" | "ability_blood_shards" => {
-            plan.notes.push(format!("Costs {}% of Lady Geist's current health; the cost is not simulated.", n(v("SelfDamagePct"))));
+            plan.notes.push(format!("Costs {}% of Lady Geist's current health, which isn't counted.", n(v("SelfDamagePct"))));
         }
         // --- Lash ---
         "ability_lash_flog" => plan.leech = v("HealPctVsHeroes"),
@@ -1060,7 +1060,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
         // --- Calico ---
         "ability_nano_clustergrenade" => {
             plan.parts = vec![hits("Bomb", Kind::Spirit, v("Damage"), hit_override.unwrap_or(v("GrenadeCount")), 0.0, 0.65)];
-            plan.notes.push("Assumes every bomb hits the target; lower the hit count if only some connect.".into());
+            plan.notes.push("Assumes every bomb hits the target. Lower the hit count if only some connect.".into());
         }
         "ability_nano_shadow_pulse" => {
             plan.parts = vec![
@@ -1191,14 +1191,14 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
                 health: Health { current: v("CurrentHealthDamagePercentage"), ..Default::default() },
             }];
             plan.notes.push(format!(
-                "{} ghouls spawn over {}s ({} every {}s). Enter how many reach the target in the hits box (now {}). Ghouls only melee troopers; against heroes they explode.",
+                "{} ghouls spawn over {}s ({} every {}s). Enter how many reach the target in the hits box (now {}). Ghouls only melee troopers. Against heroes they explode.",
                 n(spawned),
                 n(life),
                 n(v("SummonBurstCount").max(1.0)),
                 n(v("SummonFrequency")),
                 n(reached)
             ));
-            plan.notes.push("The gravestone aura stacks in the game data (slow and spirit resist per stack) are not simulated.".into());
+            plan.notes.push("The gravestone aura's stacks (slow and spirit resist per stack) aren't counted.".into());
         }
         // --- Haze ---
         "ability_stacking_damage" => {
@@ -1275,7 +1275,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             plan.notes.push("Assumes every shard hits the target.".into());
         }
         "ability_health_swap" => {
-            plan.notes.push("The health swap is not simulated.".into());
+            plan.notes.push("The health swap isn't counted.".into());
         }
         // --- Lash ---
         "citadel_ability_lash_down_strike" => {
@@ -1293,7 +1293,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
         // --- McGinnis ---
         "citadel_ability_shieldedsentry" => {
             plan.parts = vec![dot("Turret", Kind::Spirit, v("TurretDPS"), duration.unwrap_or(v("TurretLifetime")))];
-            plan.notes.push("Assumes one turret shoots the target for its whole lifetime; set the seconds to shorten it.".into());
+            plan.notes.push("Assumes one turret shoots the target for its whole lifetime. Set the seconds to shorten it.".into());
         }
         "citadel_ability_fissure_wall" => {
             let effect = Effect { all_amp: v("BonusDamagePercent"), ..Default::default() };
@@ -1378,7 +1378,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             plan.notes.push("Assumes the target stands in the burning trail for its whole duration.".into());
         }
         "ability_bookworm_knightcharge" => {
-            plan.notes.push("Counts one knight at base damage; distance amplifies it up to the listed maximum.".into());
+            plan.notes.push("Counts one knight at base damage. Distance amplifies it up to the listed maximum.".into());
         }
         // --- Paradox ---
         "citadel_ability_chrono_pulse_grenade" => {
@@ -1404,7 +1404,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             let bonus = props.iter().find(|p| p.key == "MaxBonusBulletDamage").map(|p| p.coef).unwrap_or(0.0);
             let bullets = props.iter().find(|p| p.key == "MaxBonusBulletDamage").map(|p| p.base).unwrap_or(0.0);
             plan.parts = vec![instant("Fully charged shot", Kind::Spirit, bullets * weapon * (1.0 + bonus / 100.0))];
-            plan.notes.push(format!("{} bullets worth of weapon damage × {}; assumes a full charge.", n(bullets), n(1.0 + bonus / 100.0)));
+            plan.notes.push(format!("{} bullets worth of weapon damage × {}, assuming a full charge.", n(bullets), n(1.0 + bonus / 100.0)));
         }
         "citadel_ability_chrono_swap" => {
             for part in &mut plan.parts {
@@ -1433,16 +1433,16 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
         }
         "ability_familiar_ability01" => {
             plan.parts = vec![delayed("Wake-up damage", Kind::Spirit, v("AwakeDamage"), v("AbilityChannelTime") + v("SleepDuration"))];
-            plan.notes.push("Assumes the target sleeps for the full duration; damage wakes it earlier.".into());
+            plan.notes.push("Assumes the target sleeps for the full duration. Damage wakes it earlier.".into());
         }
         "ability_familiar_helpinghands" => {
             plan.parts.clear();
-            plan.notes.push("Helpers are not simulated.".into());
+            plan.notes.push("Helpers aren't counted.".into());
         }
         // --- Seven ---
         "citadel_ability_lightning_ball" => {
             plan.parts = vec![dot("Lightning Ball", Kind::Spirit, v("DPS"), duration.unwrap_or(v("MaxLifetime")))];
-            plan.notes.push("Assumes the target stays inside the ball for its whole lifetime; set the seconds to shorten it.".into());
+            plan.notes.push("Assumes the target stays inside the ball for its whole lifetime. Set the seconds to shorten it.".into());
         }
         "citadel_ability_static_charge" => {
             plan.parts = vec![delayed("Shock", Kind::Spirit, v("Damage"), v("ShockDelay"))];
@@ -1479,7 +1479,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             // At full rage an echo retraces the dash and hits again.
             if on("hero:shiv_rage") {
                 plan.parts.push(delayed("Echo", Kind::Spirit, v("ImpactDamage"), 1.0));
-                plan.notes.push("The echo is assumed to hit 1s after the dash.".into());
+                plan.notes.push("The echo counts as hitting 1s after the dash.".into());
             }
         }
         "citadel_ability_shiv_killing_blow" => {
@@ -1514,7 +1514,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
                     ramp: None,
                 });
             }
-            plan.notes.push("Only the bonus damage of the empowered shots; add a Shoot action for the shots themselves. Lower the hit count if some shots miss.".into());
+            plan.notes.push("Only the bonus damage of the empowered shots. Add a Shoot action for the shots themselves, and lower the hit count if some miss.".into());
         }
         "ability_werewolf_kickflip" => {
             plan.parts = vec![
@@ -1555,7 +1555,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
         // --- Venator ---
         "ability_priest_flashbang" => {
             plan.notes.push(format!(
-                "The burning target deals {} pure DPS to other enemies near it for {}s; a single target takes none of it.",
+                "The burning target deals {} pure DPS to other enemies near it for {}s. A single target takes none of it.",
                 n(v("DPS")),
                 n(v("BurnDuration"))
             ));
@@ -1598,7 +1598,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             ];
             plan.buff = Buff::default();
             plan.notes.push(format!(
-                "Counts the bonus of {} empowered bullets ({}% bullet damage) on top of the shooting; enter how many hit in the hits box. Each hit on a hero takes {}s off all ability cooldowns (not simulated).",
+                "Counts the bonus of {} empowered bullets ({}% bullet damage) on top of the shooting. Enter how many hit in the hits box. Each hit on a hero also takes {}s off all ability cooldowns, which isn't counted.",
                 n(shots),
                 n(v("BulletDamageMultiplier")),
                 n(v("CooldownReductionPerHit"))
@@ -1611,7 +1611,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             let damage = v("MinDamage") + (v("MaxDamage") - v("MinDamage")) * share;
             plan.parts = vec![instant("Brush", Kind::Spirit, damage)];
             plan.notes.push(format!(
-                "Deals {} to {} spirit damage, the maximum after {}s of travel; set the seconds to the travel time.",
+                "Deals {} to {} spirit damage, the maximum after {}s of travel. Set the seconds to the travel time.",
                 n(v("MinDamage")),
                 n(v("MaxDamage")),
                 n(v("MaxDamageTime"))
@@ -1726,7 +1726,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
                     },
                 );
                 plan.notes.push(format!(
-                    "Cards come from weapon hits: {} card resource a hit ({} on a headshot), a card every {}, each thrown at once for the average of the suits (+{}% damage from spades one card in four). Jokers and the diamond resist shred are not counted.",
+                    "Cards come from weapon hits: {} card resource a hit ({} on a headshot), a card every {}, each thrown at once for the average of the suits (+{}% damage from spades one card in four). Jokers and the diamond resist shred aren't counted.",
                     n(per_hit),
                     n(v("CardResourcePerBulletCrit")),
                     n(v("ResourcePerCard")),
@@ -1736,7 +1736,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
         }
         // --- Yamato ---
         "citadel_ability_power_slash" => {
-            plan.notes.push("Fully charged; releasing early deals 30% or 50%.".into());
+            plan.notes.push("Fully charged. Releasing early deals 30% or 50%.".into());
         }
         // --- Kelvin ---
         "ability_icepath" => {
@@ -1765,7 +1765,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             let burn = duration.unwrap_or(v("BurnDuration"));
             plan.parts = vec![dot("Scalding brew", Kind::Spirit, v("DamagePerSecond"), burn)];
             plan.debuffs = vec![once("Spirit resist", Effect { spirit: v("SpiritResistReduction").abs(), ..Default::default() }, burn)];
-            plan.notes.push("Assumes the scalding brew; the pot cycles between a barrier, a silence and this burn.".into());
+            plan.notes.push("Assumes the scalding brew. The pot cycles between a barrier, a silence and this burn.".into());
         }
         "ability_baba_ultimate_2" => {
             plan.parts = vec![delayed("Pigeon barrage", Kind::Spirit, v("BarrageMaxDamage"), v("AbilityChannelTime"))];
@@ -1780,9 +1780,9 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
                 hits("Missile explosion", Kind::Spirit, v("Damage"), landed, 0.0, 1.0),
                 hits("Mark consumed by a charged shot", Kind::Spirit, v("CoatedDamage"), landed, 0.0, 1.0),
             ];
+            let counted = if landed == 1.0 { "one missile exploding on the target, leaving".to_string() } else { format!("{} missiles exploding on the target, each leaving", n(landed)) };
             plan.notes.push(format!(
-                "Counts {} missile(s) exploding on the target, each leaving a mark that a charged shot then consumes. {} missiles are launched along a line; enter how many hit in the hits box. The fading slow is not simulated.",
-                n(landed),
+                "Counts {counted} a mark that a charged shot then sets off. {} missiles fly along a line, so enter how many hit in the hits box. The fading slow isn't counted.",
                 n(launched)
             ));
         }
@@ -1792,14 +1792,14 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
                 instant("Landing explosion (weapon)", Kind::Bullet, v("ExplosionBulletDamage")),
             ];
             plan.notes.push(format!(
-                "Counts the explosion when Danny dives back down after flying; it has a spirit part and a weapon part. Danny takes {}% of his max health himself and is stunned for {}s if no hero is hit (not simulated).",
+                "Counts the explosion when Danny dives back down, in a spirit and a weapon part. If it hits no hero, Danny loses {}% of his max health and is stunned for {}s, which isn't counted.",
                 n(v("MaxHealthSelfDamagePercent")),
                 n(v("OverheatStunDurationSelf"))
             ));
         }
         "ability_deadpack_flamethrower" => {
             if v("BurstMarkStacks") > 0.0 {
-                plan.notes.push("The last upgrade adds a Strix Salvo mark to the backblast; the extra marked damage is not counted here.".into());
+                plan.notes.push("The last upgrade adds a Strix Salvo mark to the backblast. The extra marked damage isn't counted here.".into());
             }
         }
         "ability_deadpack_ultimate" => {
@@ -1809,7 +1809,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             let part = |label: &str, raw: f64| Part::Instant { label: label.into(), kind: Kind::Spirit, raw, health: Health::default(), delay: 0.0, low_hp: low, ramp: None };
             plan.parts = vec![part("Fall", v("DamagePerMeter") * meters), part("Impact", v("Damage"))];
             plan.notes.push(format!(
-                "Counts {} spirit damage per meter over the whole {}m drop, then the impact. Danny takes {}% of it himself (not simulated).",
+                "Counts {} spirit damage per meter over the whole {}m drop, then the impact. The {}% Danny takes himself isn't counted.",
                 n(v("DamagePerMeter")),
                 n(meters),
                 n(v("SelfDamagePercent"))
@@ -1843,7 +1843,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
         "ability_chessmaster_knightbuff" => {
             plan.parts.clear();
             plan.buff = Buff::default();
-            plan.notes.push("Gives an ally stamina and a barrier (double the barrier on Solomon himself); it deals no damage.".into());
+            plan.notes.push("Gives an ally stamina and a barrier (double the barrier on Solomon himself). It deals no damage.".into());
         }
         "ability_chessmaster_forkpiece" => {
             let rooks = hit_override.unwrap_or(1.0).round().clamp(0.0, 2.0 * (1.0 + v("MaxReflectCount")));
@@ -1856,9 +1856,9 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
                 falloff: 1.0,
                 health: Health { current: v("CurrentHealthPercent"), ..Default::default() },
             }];
+            let back = if v("MaxReflectCount") == 1.0 { "once".to_string() } else { format!("{} times", n(v("MaxReflectCount"))) };
             plan.notes.push(format!(
-                "One rook hit is counted. Two rooks are released and each can come back off a wall {} time(s): enter how many hits land in the hits box.",
-                n(v("MaxReflectCount"))
+                "One rook hit is counted. Two rooks are released and each can come back off a wall {back}, so enter how many hits land in the hits box."
             ));
         }
         "ability_chessmaster_queen" => {
@@ -1868,20 +1868,19 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
                 hits("Queen", Kind::Spirit, v("Damage"), moves, (moves - 1.0) * v("MoveCooldown"), 1.0),
                 dot("Queen's squares", Kind::Spirit, v("DPS"), time),
             ];
-            plan.notes.push(format!(
-                "Counts the queen landing and {}s on her squares. She can move {} more time(s), {}s apart; enter how many of her moves hit in the hits box.",
-                n(time),
-                n(v("QueenBonusMoves")),
-                n(v("MoveCooldown"))
-            ));
+            let more = match n(v("QueenBonusMoves")).as_str() {
+                "1" => format!("once more after {}s", n(v("MoveCooldown"))),
+                moves => format!("{moves} more times, {}s apart", n(v("MoveCooldown"))),
+            };
+            plan.notes.push(format!("Counts the queen landing and {}s on her squares. She can move {more}, so enter how many of her moves hit in the hits box.", n(time)));
             if v("CheckmateThreshold") > 0.0 {
-                plan.notes.push(format!("Checkmate executes heroes below {} health; the execute is not simulated.", n(v("CheckmateThreshold"))));
+                plan.notes.push(format!("Checkmate executes heroes below {} health, which isn't counted.", n(v("CheckmateThreshold"))));
             }
         }
         // --- Nurse Harrow ---
         "ability_nurse_leech_therapy" => {
             plan.notes.push(format!(
-                "Assumes the leeches stay on the target for the whole {}s; they also eat {}s of the target's buffs per second. Leeches left on the ground are collected afterwards (see the Leeches collected condition).",
+                "Assumes the leeches stay on the target for the whole {}s. They also eat {}s of the target's buffs per second. Leeches left on the ground are collected afterwards (see the Leeches collected condition).",
                 n(seconds("AbilityDuration")),
                 n(v("LeechEatDurationPerSecond"))
             ));
@@ -1892,7 +1891,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             plan.buff = Buff { fire_rate: v("RushTimeScaleBonusPercent"), ..Default::default() };
             plan.buff_seconds = seconds("AbilityDuration");
             plan.notes.push(format!(
-                "Cast on yourself: +{}% speed of all actions for {}s, read as fire rate. Damage taken meanwhile is put off and lands {}% larger when it ends, followed by {}s {}% slower; neither is simulated.",
+                "Cast on yourself: +{}% speed of all actions for {}s, counted as fire rate. Damage taken meanwhile is put off and lands {}% larger when it ends, followed by {}s {}% slower. Neither is counted.",
                 n(v("RushTimeScaleBonusPercent")),
                 n(seconds("AbilityDuration")),
                 n(v("DeferredDamageBonusPercent")),
@@ -1906,7 +1905,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             plan.parts.clear();
             plan.debuffs.clear();
             plan.notes.push(format!(
-                "Heals allies {} per syringe ({}% more on a headshot); charges come back by dealing damage. Not part of the damage combo.",
+                "Heals allies {} per syringe ({}% more on a headshot). Charges come back by dealing damage. Not part of the damage combo.",
                 n(v("HealRegen")),
                 n(v("HeadshotHealBonusPercent"))
             ));
@@ -1914,7 +1913,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
         "ability_nurse_fear" => {
             let fear = v("DebuffDuration") + v("FearDurationPerLeechStack") * count("hero:nurse_leeches");
             plan.notes.push(format!(
-                "Assumes the target faces you, so it takes full damage until feared ({}s to build up, then {}s of fear). Facing away it takes {}%. It also slows {}% and cuts fire rate {}%, and the target cannot use stamina or movement abilities.",
+                "Assumes the target faces you, so it takes full damage until feared ({}s to build up, then {}s of fear). Facing away it takes {}%. It also slows {}% and cuts fire rate {}%, and the target can't use stamina or movement abilities.",
                 n(v("BuildupTime")),
                 n(fear),
                 n(v("FacingAwayDamagePercent")),
@@ -1930,7 +1929,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
             plan.parts = vec![delayed("Binding Word", Kind::Spirit, v("Damage"), v("EscapeTime"))];
             let effect = Effect { bullet_amp: v("BulletArmorReduction").abs(), ..Default::default() };
             plan.debuffs = vec![once("Bullet damage amp", effect, v("BulletArmorReductionDuration"))];
-            plan.notes.push("Assumes the target fails to escape.".into());
+            plan.notes.push("Assumes the target doesn't escape.".into());
         }
         _ => {}
     }

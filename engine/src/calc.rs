@@ -309,16 +309,16 @@ fn scaled(p: &Prop, c: &Ctx) -> ScaledProp {
     };
     if p.key == "AbilityCooldown" && c.cooldown_reduction != 0.0 {
         value *= 1.0 - c.cooldown_reduction / 100.0;
-        formula = format!("({formula}) × (1 − {}%)", fmt(c.cooldown_reduction));
+        formula = format!("{} × (1 − {}% cooldown reduction)", grouped(&formula), fmt(c.cooldown_reduction));
     }
     // The time between charges has its own reduction; cooldown reduction does not shorten it.
     if p.key == "AbilityCooldownBetweenCharge" && c.charge_reduction != 0.0 && value > 0.0 {
         value *= 1.0 - c.charge_reduction / 100.0;
-        formula = format!("({formula}) × (1 − {}% faster charges)", fmt(c.charge_reduction));
+        formula = format!("{} × (1 − {}% faster charges)", grouped(&formula), fmt(c.charge_reduction));
     }
     if (p.key == "AbilityDuration" || p.grows == "duration") && c.duration_bonus != 0.0 {
         value *= 1.0 + c.duration_bonus / 100.0;
-        formula = format!("({formula}) × (1 + {}%)", fmt(c.duration_bonus));
+        formula = format!("{} × (1 + {}% ability duration)", grouped(&formula), fmt(c.duration_bonus));
     }
     // Sizes marked to grow with ability range or radius.
     let size = match p.grows.as_str() {
@@ -328,7 +328,7 @@ fn scaled(p: &Prop, c: &Ctx) -> ScaledProp {
     };
     if size != 0.0 && value > 0.0 {
         value *= 1.0 + size / 100.0;
-        formula = format!("({formula}) × (1 + {}% ability {})", fmt(size), p.grows);
+        formula = format!("{} × (1 + {}% ability {})", grouped(&formula), fmt(size), p.grows);
     }
     ScaledProp {
         key: p.key.clone(),
@@ -343,6 +343,11 @@ fn scaled(p: &Prop, c: &Ctx) -> ScaledProp {
         modifier: p.modifier.clone(),
         note,
     }
+}
+
+/// A sum in parentheses, a single number as it is.
+fn grouped(formula: &str) -> String {
+    if formula.contains(' ') { format!("({formula})") } else { formula.to_string() }
 }
 
 fn fmt(v: f64) -> String {
@@ -523,7 +528,7 @@ fn abilities(hero: &Hero, b: &BuildInput, c: &Ctx, imbues: &[Imbue], copied: Opt
             if let (Some(_), Some(pct)) = (copy, copy_cooldown) {
                 for p in sheet.props.iter_mut().filter(|p| p.key == "AbilityCooldown") {
                     p.value *= pct / 100.0;
-                    p.formula = format!("({}) × {}% copied cooldown", p.formula, fmt(pct));
+                    p.formula = format!("{} × {}% copied cooldown", grouped(&p.formula), fmt(pct));
                 }
             }
             sheet
@@ -827,7 +832,7 @@ fn compute_at(data: &GameData, b: &BuildInput, force_level: Option<u32>) -> Resu
         "weapon",
         crit,
         "×",
-        "1 + 0.65 + the hero's crit bonus scale (some heroes hit heads for less, some cannot at all)",
+        "1 + 0.65 + the hero's crit bonus scale (some heroes hit heads for less, some can't at all)",
         vec![],
     );
 
@@ -1111,7 +1116,7 @@ fn compute_at(data: &GameData, b: &BuildInput, force_level: Option<u32>) -> Resu
         "spirit",
         item_cdr,
         "%",
-        "applies to item cooldowns only; ability cooldown reduction does not affect items",
+        "applies to item cooldowns only, ability cooldown reduction doesn't affect items",
         item_cdr_terms,
     );
     let charge_terms = bag.take(&[BETWEEN_CHARGES]);
@@ -1353,7 +1358,7 @@ fn compute_at(data: &GameData, b: &BuildInput, force_level: Option<u32>) -> Resu
             "vitality",
             largest,
             "",
-            "each item's barrier with its scaling; they trigger separately, so the largest one is shown",
+            "each item's barrier with its scaling. They trigger separately, so the largest one is shown",
             barrier_terms.clone(),
         );
         add(

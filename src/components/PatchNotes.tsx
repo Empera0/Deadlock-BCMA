@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, fmt, PatchChange, PatchNotes as Notes, PatchValue } from "../api";
-import { date, percent, t, tn } from "../i18n";
+import { date, percent, t, tn, withUnit } from "../i18n";
 import { SETTINGS, useSetting } from "../settings";
 
 const SEEN_KEY = "patch-seen";
@@ -9,7 +9,7 @@ const ALERT_ROWS = 5;
 
 /** A value's change: old → new, and by how much. */
 function Change({ v }: { v: PatchValue }) {
-  const unit = (n: number) => `${fmt(n, 2)}${v.postfix}`;
+  const unit = (n: number) => withUnit(fmt(n, 2), v.postfix);
   if (v.from === null) return <>{t("new: {v}", { v: unit(v.to ?? 0) })}</>;
   if (v.to === null) return <>{t("gone (was {v})", { v: unit(v.from) })}</>;
   const by = v.to - v.from;

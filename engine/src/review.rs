@@ -661,41 +661,57 @@ pub fn lessons(report: &MatchReport, slot: u32) -> Vec<Lesson> {
     };
 
     if p.caught_deaths >= 2 || p.costly_deaths >= 1 {
+        let caught = match (p.caught_deaths, p.deaths) {
+            (0, 1) => "You died once.".to_string(),
+            (0, all) => format!("You died {all} times."),
+            (_, 1) => "You died once, caught alone or outnumbered, away from a team fight.".to_string(),
+            (some, all) => format!("In {some} of your {all} deaths you were caught alone or outnumbered, away from a team fight."),
+        };
+        let costly = match (p.costly_deaths, p.deaths) {
+            (0, _) => String::new(),
+            (_, 1) => " It left your team a player short for a fight or the mid boss.".to_string(),
+            (1, _) => " One of your deaths left your team a player short for a fight or the mid boss.".to_string(),
+            (some, _) => format!(" {some} of your deaths left your team a player short for a fight or the mid boss."),
+        };
         add(
-            "Die less often alone",
-            format!(
-                "{} of your {} deaths came outside a team fight, alone or outnumbered; {} left your team a player short for a fight or the mid boss. You spent {} dead and lost {} souls to deaths.",
-                p.caught_deaths,
-                p.deaths,
-                p.costly_deaths,
-                clock(p.dead_seconds),
-                n(p.souls_lost_on_death)
-            ),
+            "Don't get caught alone",
+            format!("{caught}{costly} You were dead for {} and lost {} souls.", clock(p.dead_seconds), n(p.souls_lost_on_death)),
             lost(&["Deaths that left the team short", "Deaths and revives"]),
             "player",
         );
     }
     if p.fights_missed >= 2 || p.late_fights_skipped >= 1 {
+        let joined = match (p.fights_possible, p.fights_joined) {
+            (1, 0) => "You were alive for one team fight and didn't join it.".to_string(),
+            (all, 0) => format!("You were alive for {all} team fights and joined none of them."),
+            (all, some) => format!("You were alive for {all} team fights and joined {some}."),
+        };
+        let needed = match (p.fights_missed, p.late_fights_skipped) {
+            (1, 1) => "Your team needed you in one of the ones you missed, late in the match.".to_string(),
+            (all, 0) => format!("Your team needed you in {all} of the ones you missed."),
+            (all, late) => format!("Your team needed you in {all} of the ones you missed, {late} of them late in the match."),
+        };
         add(
-            "Be there for team fights",
-            format!(
-                "You were alive for {} team fights and joined {}; {} of the ones you stayed away from were fights your team needed you in, {} of them late in the match.",
-                p.fights_possible, p.fights_joined, p.fights_missed, p.late_fights_skipped
-            ),
+            "Get to the team fights",
+            format!("{joined} {needed}"),
             lost(&["Late-game fights skipped", "Team fights joined %"]),
             "player",
         );
     }
     if !p.lane_opponents.is_empty() && p.lane_souls_diff <= -500.0 {
+        let died = match p.lane_deaths_to {
+            0 => String::new(),
+            1 => " You died to them once in the lane.".to_string(),
+            times => format!(" You died to them {times} times in the lane."),
+        };
         add(
             "Win the lane",
             format!(
-                "At {} you were {} souls behind your lane opponents, with {} last hits and {} denies; you died {} times to them in the lane.",
+                "At {} you were {} souls behind your lane opponents, with {} last hits and {} denies.{died}",
                 clock(p.lane_time),
                 n(-p.lane_souls_diff),
                 p.lane_last_hits,
-                p.lane_denies,
-                p.lane_deaths_to
+                p.lane_denies
             ),
             lost(&["Lane lead over the lane opponent"]),
             "lanes",
@@ -705,26 +721,32 @@ pub fn lessons(report: &MatchReport, slot: u32) -> Vec<Lesson> {
         let late = p.build_timing.iter().find(|x| x.tone == "bad").map(|x| x.text.clone());
         add(
             "Buy against their team",
-            late.unwrap_or_else(|| format!("Your items answered {}% of what the enemy team called for.", n(p.counter_score.unwrap_or(0.0)))),
+            late.unwrap_or_else(|| format!("Your items covered {}% of what their team called for.", n(p.counter_score.unwrap_or(0.0)))),
             lost(&["Items bought against the enemy team %"]),
             "player",
         );
     }
     if p.avg_unspent_souls > 1500.0 {
-        add("Spend your souls", format!("You carried {} unspent souls on average over the match.", n(p.avg_unspent_souls)), lost(&["Average unspent souls"]), "player");
+        add("Spend your souls", format!("You sat on {} unspent souls on average.", n(p.avg_unspent_souls)), lost(&["Average unspent souls"]), "player");
     }
     if p.wins_farmed >= 1 {
+        let when = if p.wins_farmed == 1 { "Once,".to_string() } else { format!("{} times", p.wins_farmed) };
         add(
-            "Take objectives after won fights",
-            format!("{} times your team clearly won a fight and took nothing after it, while you went to the neutral camps.", p.wins_farmed),
+            "Turn won fights into objectives",
+            format!("{when} your team clearly won a fight but took nothing from it, and you went off to farm camps."),
             lost(&["Won a fight, then farmed"]),
             "player",
         );
     }
     if p.mid_boss_alive > 0 && p.mid_boss_present < p.mid_boss_alive {
+        let text = match (p.mid_boss_alive, p.mid_boss_present) {
+            (1, _) => "Your team killed a mid boss while you were alive, and you weren't there.".to_string(),
+            (all, 0) => format!("Your team killed {all} mid bosses while you were alive, and you weren't at any of them."),
+            (all, some) => format!("Your team killed {all} mid bosses while you were alive, and you were there for {some}."),
+        };
         add(
             "Go to the mid boss",
-            format!("You were alive for {} mid boss kills of your team's and at {} of them.", p.mid_boss_alive, p.mid_boss_present),
+            text,
             lost(&["Mid boss attendance %"]),
             "player",
         );
@@ -732,7 +754,7 @@ pub fn lessons(report: &MatchReport, slot: u32) -> Vec<Lesson> {
     if share("Objective damage") < 0.4 {
         add(
             "Hit objectives",
-            format!("You dealt {} damage to objectives; the most in the match was {}.", n(p.objective_damage), n(most(&|x| x.objective_damage))),
+            format!("You dealt {} damage to objectives. The most in the match was {}.", n(p.objective_damage), n(most(&|x| x.objective_damage))),
             lost(&["Objective damage"]),
             "player",
         );
@@ -740,7 +762,7 @@ pub fn lessons(report: &MatchReport, slot: u32) -> Vec<Lesson> {
     if share("Souls") < 0.6 {
         add(
             "Farm more",
-            format!("You had {} souls, {} a minute; you last-hit {}% of the troopers you could.", n(p.net_worth as f64), n(p.net_worth as f64 / minutes), n(p.last_hit_pct)),
+            format!("You made {} souls, {} a minute. You last-hit {}% of the troopers you could have.", n(p.net_worth as f64), n(p.net_worth as f64 / minutes), n(p.last_hit_pct)),
             lost(&["Souls"]),
             "player",
         );
@@ -748,7 +770,7 @@ pub fn lessons(report: &MatchReport, slot: u32) -> Vec<Lesson> {
     if share("Hero damage") < 0.5 {
         add(
             "Deal more damage to heroes",
-            format!("You dealt {} damage to heroes; the most in the match was {}.", n(p.hero_damage), n(most(&|x| x.hero_damage))),
+            format!("You dealt {} damage to heroes. The most in the match was {}.", n(p.hero_damage), n(most(&|x| x.hero_damage))),
             lost(&["Hero damage"]),
             "player",
         );

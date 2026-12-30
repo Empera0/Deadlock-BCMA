@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fmt, MatchPlayer, MatchReport, MatchSample } from "../api";
 import { clock, LineChart } from "./MatchCharts";
 import { engineText } from "../engineText";
-import { LOCALE, t } from "../i18n";
+import { LOCALE, percent, t } from "../i18n";
 
 interface Metric {
   key: string;
@@ -75,7 +75,7 @@ function Picker({ report, value, onChange, color }: { report: MatchReport; value
 }
 
 const pct = (part: number, whole: number) => (whole > 0 ? (part / whole) * 100 : 0);
-const percent = (v: number) => `${fmt(v, 1)}%`;
+const asPercent = (v: number) => percent(fmt(v, 1));
 
 export default function MatchCompare({ report, metrics, first, second }: Props) {
   const [slotA, setSlotA] = useState(first);
@@ -203,7 +203,7 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
           { label: t("Went down but revived"), a: a.revives_at.length, b: b.revives_at.length, more: false },
           { label: t("Close calls (survived on 10% health or less)"), a: a.close_calls, b: b.close_calls, more: false },
           { label: t("Team fights joined"), a: a.fights_joined, b: b.fights_joined },
-          { label: t("Team fights joined %"), a: pct(a.fights_joined, a.fights_possible), b: pct(b.fights_joined, b.fights_possible), format: percent },
+          { label: t("Team fights joined %"), a: pct(a.fights_joined, a.fights_possible), b: pct(b.fights_joined, b.fights_possible), format: asPercent },
           { label: t("Fights the team had to take without them"), a: a.fights_missed, b: b.fights_missed, more: false },
           { label: t("Late-game fights skipped"), a: a.late_fights_skipped, b: b.late_fights_skipped, more: false },
           { label: t("Team fights won when there"), a: a.fights_won, b: b.fights_won },
@@ -223,8 +223,8 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
           { label: t("Damage mitigated"), a: a.mitigated, b: b.mitigated },
           { label: t("Self healing"), a: a.self_healing, b: b.self_healing },
           { label: t("Healing and barriers for teammates"), a: a.teammate_support, b: b.teammate_support },
-          { label: t("Accuracy vs heroes"), a: pct(a.hero_hits, a.hero_shots), b: pct(b.hero_hits, b.hero_shots), format: percent },
-          { label: t("Headshot share"), a: pct(a.hero_headshots, a.hero_hits), b: pct(b.hero_headshots, b.hero_hits), format: percent },
+          { label: t("Accuracy vs heroes"), a: pct(a.hero_hits, a.hero_shots), b: pct(b.hero_hits, b.hero_shots), format: asPercent },
+          { label: t("Headshot share"), a: pct(a.hero_headshots, a.hero_hits), b: pct(b.hero_headshots, b.hero_hits), format: asPercent },
         ]}
       />
 
@@ -246,7 +246,7 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
           { label: t("Souls ahead of the lane opponent"), a: a.lane_souls_diff, b: b.lane_souls_diff, format: (v) => `${v > 0 ? "+" : ""}${fmt(v, 0)}` },
           { label: t("Laning last hits"), a: a.lane_last_hits, b: b.lane_last_hits },
           { label: t("Laning denies"), a: a.lane_denies, b: b.lane_denies },
-          { label: t("Trooper last hits taken"), a: a.last_hit_pct, b: b.last_hit_pct, format: percent },
+          { label: t("Trooper last hits taken"), a: a.last_hit_pct, b: b.last_hit_pct, format: asPercent },
           { label: t("Average unspent souls"), a: a.avg_unspent_souls, b: b.avg_unspent_souls, more: false },
           { label: t("Average unspent ability points"), a: a.avg_unspent_ap, b: b.avg_unspent_ap, more: false, format: (v) => fmt(v, 1) },
           { label: t("Time dead (seconds)"), a: a.dead_seconds, b: b.dead_seconds, more: false },
@@ -257,7 +257,7 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
               label: t("{name} (share of the match)", { name: part.name }),
               a: pct(part.amount, report.duration_s),
               b: pct(b.time_split[i]?.amount ?? 0, report.duration_s),
-              format: percent,
+              format: asPercent,
               more: part.name !== engineText("Out of combat"),
             })),
         ]}

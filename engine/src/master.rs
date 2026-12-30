@@ -170,7 +170,7 @@ fn push_gain(data: &GameData, b: &BuildInput, class: &str, phase: usize) -> f64 
 }
 
 fn push_note(push: f64) -> Option<String> {
-    (push >= 0.1).then(|| format!("Clears the wave {:.0}% faster: pressure on the lane", push * 100.0))
+    (push >= 0.1).then(|| format!("Clears the wave {:.0}% faster, so you press the lane", push * 100.0))
 }
 /// A win rate this many points higher in long matches than in short ones makes a hero a late-game carry.
 pub const LATE_SCALER_PP: f64 = 4.0;
@@ -361,59 +361,68 @@ const VERDICT_GAP: f64 = 0.02;
 
 /// Why an item weighed in a phase was not bought: against the weakest item the phase did buy (the bar it had to
 /// clear), the parts of the score it fell short on, its price, a job already done, and what counted against it.
-fn verdict(c: &Considered, items: &[MasterItem], phase: usize, parts: &Parts) -> String {
+/// `left` is what the phase had left to spend at its end.
+fn verdict(c: &Considered, items: &[MasterItem], phase: usize, parts: &Parts, left: u32) -> String {
     if c.left_out {
-        return format!(
-            "Not in the running: {:.0}% of top players buy it at this point (it takes {:.0}%) and its answer to their team is {:.0}% of a full one (it takes {:.0}%); an item needs one or the other",
-            c.popular_pct,
-            POPULAR_FROM * parts.pop_top * 100.0,
-            c.counter_pct,
-            STRONG_COUNTER * 100.0
-        );
+        let bought = if c.popular_pct < 0.5 {
+            "top players hardly ever buy it at this point".to_string()
+        } else {
+            format!("{:.0}% of top players buy it at this point (it takes {:.0}%)", c.popular_pct, POPULAR_FROM * parts.pop_top * 100.0)
+        };
+        let answers = if c.counter_pct < 0.5 {
+            "it answers nothing on their team".to_string()
+        } else {
+            format!("against this team it's worth {:.0}% of the best answer (it takes {:.0}%)", c.counter_pct, STRONG_COUNTER * 100.0)
+        };
+        return format!("Never in the running: {bought}, and {answers}. It needed one of the two to get in");
     }
     // The bar is the weakest item the phase chose on its score; counters are bought for the enemy team regardless.
     let chosen = items.iter().filter(|x| x.phase == phase && !x.counter);
     let Some(bar) = chosen.min_by(|a, b| parts.rank(a.score, a.paid).total_cmp(&parts.rank(b.score, b.paid))) else {
-        return "Only counters were bought in this phase: the rest of its souls went to them".into();
+        return "Every item bought in this phase answers their team, so there were no souls left for anything else".into();
     };
     let mine = parts.of(c.popular_pct, c.engine_pct, c.counter_pct);
     let theirs = parts.of(bar.popular_pct, bar.engine_pct, bar.answer_pct);
     let mut reasons: Vec<(f64, String)> = vec![];
     if theirs[0] - mine[0] > VERDICT_GAP {
-        reasons.push((theirs[0] - mine[0], format!("{} is bought by {:.0}% of top players at this point, this by {:.0}%", bar.name, bar.popular_pct, c.popular_pct)));
+        reasons.push((theirs[0] - mine[0], format!("{:.0}% of top players buy that one at this point, {:.0}% buy this one", bar.popular_pct, c.popular_pct)));
     }
     if theirs[1] - mine[1] > VERDICT_GAP {
-        reasons.push((theirs[1] - mine[1], format!("{} adds +{:.0}% to your {} numbers, this +{:.0}%", bar.name, bar.engine_pct, parts.style, c.engine_pct)));
+        reasons.push((theirs[1] - mine[1], format!("It adds +{:.0}% to your {} numbers, this one +{:.0}%", bar.engine_pct, parts.style, c.engine_pct)));
     }
     if theirs[2] - mine[2] > VERDICT_GAP {
-        reasons.push((theirs[2] - mine[2], format!("{} answers more of their team ({:.0}% of a full answer, this {:.0}%)", bar.name, bar.answer_pct, c.counter_pct)));
+        reasons.push((theirs[2] - mine[2], format!("Against this team it's worth {:.0}% of the best answer, this one {:.0}%", bar.answer_pct, c.counter_pct)));
     }
     reasons.sort_by(|a, b| b.0.total_cmp(&a.0));
     let mut said: Vec<String> = reasons.into_iter().take(2).map(|r| r.1).collect();
     // A job an item bought by then already does.
     if let Some((job, by)) = c.jobs.iter().find_map(|j| items.iter().find(|x| x.phase <= phase && !x.sold && x.jobs.contains(j)).map(|x| (j, x))) {
-        said.push(format!("\"{}\" is already done by {}", job.to_lowercase(), by.name));
+        said.push(format!("{} already does this job: {}", by.name, job.to_lowercase()));
     }
     if c.score >= bar.score && parts.rank(c.score, c.paid) < parts.rank(bar.score, bar.paid) {
-        said.insert(0, format!("it scores {:.2} against {:.2} for {}, but costs {} souls against {}: for its price it does less", c.score, bar.score, bar.name, c.paid, bar.paid));
+        said.insert(0, format!("This one scores {:.2} to its {:.2}, but costs {} souls to its {}, so you get less for your souls", c.score, bar.score, c.paid, bar.paid));
     }
     if c.win_pp <= -1.0 {
-        said.push(format!("top players win {:.0} points less often when they buy it at this point", -c.win_pp));
+        let points = (-c.win_pp).round();
+        said.push(format!("Top players win {points:.0} point{} less often when they buy this one here", if points == 1.0 { "" } else { "s" }));
     }
     if let Some(note) = c.notes.iter().find(|n| n.starts_with("Harder") || n.starts_with("Your team has it")) {
-        // A list of teammates is cut to the first.
-        let short = if note.starts_with("Your team has it") { note.split(" and ").next().unwrap_or(note) } else { note };
-        said.push(lower_first(short));
+        // A list of teammates is cut to the first, who ends with what they do it with in brackets.
+        let short = if note.starts_with("Your team has it") { note.find(')').map_or(note.as_str(), |i| &note[..=i]) } else { note };
+        said.push(short.to_string());
     }
-    if said.is_empty() {
-        return format!("Close: it scores {:.2} against {:.2} for {}, the weakest item bought here", c.score, bar.score, bar.name);
+    if !said.is_empty() {
+        return format!("{} is the better buy here. {}", bar.name, said.join(". "));
     }
-    format!("Lost to {}: {}", bar.name, said.join("; "))
-}
-
-fn lower_first(text: &str) -> String {
-    let mut chars = text.chars();
-    chars.next().map(|f| f.to_lowercase().collect::<String>() + chars.as_str()).unwrap_or_default()
+    if c.score < bar.score {
+        return format!("Just missed out: it scores {:.2}, and {}, the lowest score bought here, {:.2}", c.score, bar.name, bar.score);
+    }
+    // It started the phase above the weakest item bought: either the souls went on something better first, or what
+    // was bought first left it less to add.
+    if c.paid > left {
+        return format!("It scores {:.2}, above {}'s {:.2}, but by the end of the phase only {left} souls were left and it costs {}", c.score, bar.name, bar.score, c.paid);
+    }
+    format!("On its own it scores {:.2}, above {}'s {:.2}, but next to the other items bought here it adds less", c.score, bar.name, bar.score)
 }
 
 pub fn focuses() -> Vec<(String, String, String)> {
@@ -473,8 +482,11 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
         .filter(|s| s.1 >= LATE_SCALER_PP)
         .map(|s| (hero_name(data, s.0), s.1))
         .collect();
-    for (name, pp) in &late_allies {
-        notes.push(format!("{name} wins {pp:.0} points more of the long matches than of the short ones: your team's late game"));
+    if let [(name, pp)] = late_allies.as_slice() {
+        notes.push(format!("{name} wins {pp:.0} points more of the long matches than of the short ones, so {name} is your team's late game"));
+    } else if !late_allies.is_empty() {
+        let who: Vec<String> = late_allies.iter().map(|(name, pp)| format!("{name} (+{pp:.0} points)")).collect();
+        notes.push(format!("{} win more of the long matches than of the short ones, so they're your team's late game", crate::matches::listed(&who)));
     }
     let late_enemies: Vec<String> = m
         .enemies
@@ -484,12 +496,13 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
         .map(|s| hero_name(data, s.0))
         .collect();
     if !late_enemies.is_empty() {
-        notes.push(format!("{} grow strong late: the mid game is the time to end it or get far ahead", late_enemies.join(" and ")));
+        let grow = if late_enemies.len() == 1 { "grows" } else { "grow" };
+        notes.push(format!("{} {grow} strong late, so end it in the mid game or get far ahead", crate::matches::listed(&late_enemies)));
     }
     let focus_key = match input.focus {
         "auto" | "" => {
             if late_allies.iter().any(|a| a.1 > my_scale) {
-                notes.push(format!("Tempo picked for you: {} carries late, so your strength is the mid game", late_allies[0].0));
+                notes.push(format!("Tempo picked for you: {} carries late, so you're strongest in the mid game", late_allies[0].0));
                 "tempo"
             } else {
                 "carry"
@@ -529,7 +542,7 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
     let off_style = matches!(input.damage, "gun" | "spirit" | "hybrid" | "melee") && input.damage != usual && focus.0 != "frontline";
     if off_style {
         notes.push(format!(
-            "Built for {} damage, which {}'s top players do not usually play: the build follows what the items add to your own numbers more than what is popular",
+            "Built for {} damage, which {}'s top players don't usually play. So it leans on what the items add to your own numbers more than on what's popular",
             input.damage,
             hero.name
         ));
@@ -553,7 +566,7 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
             _ => (if style == "melee" { 1.0 } else { 0.25 }, "melee"),
         };
         let note = if kind == "melee" {
-            (style == "melee").then(|| "Fits your build: works on melee hits, which a melee build is made of".to_string())
+            (style == "melee").then(|| "Fits your build: works on melee hits, and that's what a melee build is about".to_string())
         } else if share >= 0.6 {
             Some(format!("Fits your build: works through your {kind}, and {:.0}% of its damage is {what}", share * 100.0))
         } else if share <= 0.4 {
@@ -728,12 +741,12 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
                 // A second cast of the hero's own ability is already in the engine's fight, lockdown on every enemy
                 // it catches included; only an item's own stun is added here.
                 if !by.is_empty() {
-                    why.insert(0, format!("Stuns{by} for {stun:.2}s: counted in what it adds to your fight"));
+                    why.insert(0, format!("Stuns{by} for {stun:.2}s, already counted in what it adds to your fight"));
                     return ((ctr + STUN_WEIGHT * (stun / STUN_FULL).min(1.0)).min(1.0), jobs, why, 0.0);
                 }
                 let (worth, casts) = stun_gain(item, stun, &style, false);
                 let times = if casts > 1.0 { format!(", {casts:.0} times a fight") } else { String::new() };
-                why.insert(0, format!("Stuns{by} for {stun:.2}s{times}: the enemy cannot fight back meanwhile, worth +{:.0}% to your fight", worth * 100.0));
+                why.insert(0, format!("Stuns{by} for {stun:.2}s{times}: the enemy can't fight back meanwhile, worth +{:.0}% to your fight", worth * 100.0));
                 ((ctr + STUN_WEIGHT * (stun / STUN_FULL).min(1.0)).min(1.0), jobs, why, worth)
             };
             let score_of = |g: &suggest::Gain| -> Option<(f64, f64, Vec<String>, Vec<String>, f64, f64)> {
@@ -883,7 +896,7 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
         considered.truncate(CONSIDERED);
         let parts = Parts { weights: [w_pop, w_engine, w_counter], pop_top, price_weight, style: &style };
         for c in &mut considered {
-            c.verdict = verdict(c, &items, index, &parts);
+            c.verdict = verdict(c, &items, index, &parts, to.saturating_sub(paid_total));
         }
         phases.push(MasterPhase { key: key.to_string(), title: title.to_string(), souls_from: *from, souls_to: *to, sold: sold_here, considered });
     }

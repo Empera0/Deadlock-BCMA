@@ -1434,7 +1434,20 @@ header.match .data-info {
 
 .match-table.fights th.narrow,
 .match-table.fights td.narrow {
-  width: 76px;
+  width: 92px;
+}
+
+.match-table.fights th.narrow:nth-child(2) {
+  width: 60px;
+}
+
+/* Six faces a side: on two rows when the window is too narrow for one. */
+.match-table.fights th.name {
+  width: 13.5%;
+}
+
+.match-table.fights .fight-team {
+  flex-wrap: wrap;
 }
 
 .match-table td .fight-team img {
@@ -1628,6 +1641,30 @@ small.player-name {
 
 .time-split-row {
   margin: 8px 0 2px;
+}
+
+.match-table.macro th {
+  white-space: normal;
+}
+
+/* A match with its titles needs far more room than a number: the columns take what is in them. */
+.match-table.macro.by-match {
+  table-layout: auto;
+}
+
+.match-table.macro.by-match td {
+  white-space: nowrap;
+}
+
+.match-table.macro.by-match .titles {
+  max-width: 220px;
+}
+
+/* The name over its titles, from the left: the picker's cell of the same name is centred. */
+.match-table .hero-cell {
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0;
 }
 
 .match-table.macro th.wide,
@@ -2210,6 +2247,11 @@ header,
   white-space: nowrap;
 }
 
+/* A name keeps its own letters: Turkish capitals would put a dot on the i of "Hidden King". */
+.match-table th.name {
+  text-transform: none;
+}
+
 .match-table tbody tr:hover,
 .match-table tbody tr.on {
   background: var(--hover);
@@ -2358,6 +2400,54 @@ header,
 
 .match-table.lane-table td {
   white-space: nowrap;
+}
+
+/* The name, the three soul counts and the roams need more room than a number. */
+.match-table.lane-table th:first-child,
+.match-table.lane-table th:nth-child(2) {
+  width: 10.5%;
+}
+
+.match-table.lane-table th:last-child {
+  width: 9%;
+}
+
+.match-table.lane-table td:last-child {
+  white-space: normal;
+}
+
+/* In a narrow window the columns take what they need, and the small number goes under the big one. */
+@media (max-width: 1380px) {
+  .match-table.lane-table,
+  .match-table.macro {
+    table-layout: auto;
+  }
+
+  .match-table.lane-table th,
+  .match-table.lane-table td,
+  .match-table.macro th,
+  .match-table.macro td {
+    padding-left: 3px;
+    padding-right: 3px;
+  }
+
+  .match-table.macro.by-match td {
+    word-spacing: -1px;
+  }
+
+  .match-table.macro.by-match .titles {
+    max-width: 130px;
+  }
+
+  .match-table.lane-table th,
+  .match-table.macro th {
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .match-table.lane-table td small {
+    display: block;
+  }
 }
 
 .match-table.lane-table td.lead {
@@ -4311,7 +4401,7 @@ header.settings {
   box-shadow: inset 0 0 0 1px rgba(212, 169, 58, 0.45);
 }
 .counter-tag {
-  margin-left: 6px;
+  display: inline-block;
   padding: 0 5px;
   border-radius: var(--r-sm);
   background: #d4a93a;
@@ -4325,14 +4415,28 @@ header.settings {
 }
 
 /* Why an item was not bought */
+/* The reason is a sentence or two: it gets the room, and the heads of the numbers may take two lines. */
+.considered .match-table th {
+  white-space: normal;
+}
+
+.considered .match-table th:first-child {
+  width: 19%;
+}
+
+.considered .match-table th:last-child {
+  width: 42%;
+}
+
+.considered .other-what {
+  max-width: none;
+}
+
 .considered .verdict {
   display: block;
   font-size: 12px;
   line-height: 1.35;
   color: var(--text);
-}
-.considered .verdict.hard {
-  color: var(--muted);
 }
 
 /* Upgrade order */
@@ -4560,6 +4664,10 @@ header.settings {
 .guide-body .whats-new-body {
   flex: 1;
 }
+.guide-steps code {
+  display: inline;
+}
+
 .guide-steps {
   padding-left: 20px;
 }

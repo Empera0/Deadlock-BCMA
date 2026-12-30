@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Build, fmt, Hero, Item, PowerPoint, Sheet } from "../api";
-import { percent, t } from "../i18n";
+import { percent, t, withUnit } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
 const COLORS = ["var(--accent)", "#4fc3f7"];
@@ -203,12 +203,10 @@ export default function BuildCompare({ current, heroes, items, onClose }: { curr
                       <tr key={s.label}>
                         <td className="left">{s.label}</td>
                         <td className={s.a > s.b ? "good" : ""}>
-                          {fmt(s.a, 1)}
-                          {s.unit}
+                          {withUnit(fmt(s.a, 1), s.unit)}
                         </td>
                         <td className={s.b > s.a ? "good" : ""}>
-                          {fmt(s.b, 1)}
-                          {s.unit}
+                          {withUnit(fmt(s.b, 1), s.unit)}
                         </td>
                         <td className="muted">{percent(fmt(((s.b - s.a) / Math.max(Math.abs(s.a), 1e-9)) * 100, 0))}</td>
                       </tr>

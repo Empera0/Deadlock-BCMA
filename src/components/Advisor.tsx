@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Advice, AdviceMove, api, Build, fmt } from "../api";
 import ErrorNote from "./ErrorNote";
-import { t } from "../i18n";
+import { percent, t } from "../i18n";
 
 /** Playstyles; translated where shown. */
 const STYLES: [string, string][] = [
@@ -12,7 +12,7 @@ const STYLES: [string, string][] = [
   ["frontline", "Frontline"],
 ];
 
-const pct = (v: number) => `+${fmt(v * 100, 1)}%`;
+const pct = (v: number) => percent(`+${fmt(v * 100, 1)}`);
 
 function MoveRow({ move, onApply }: { move: AdviceMove; onApply: () => void }) {
   return (
@@ -104,7 +104,7 @@ export default function Advisor({ build, onChange }: { build: Build; onChange: (
                 {advice.worth.map((w) => (
                   <span key={w.item} title={t("{n} souls: without it the build is {p}% weaker in a fight", { n: fmt(w.cost), p: fmt(w.loss * 100, 1) })}>
                     <img src={w.icon} alt="" />
-                    {w.name} <b>{fmt(w.loss * 100, 1)}%</b>
+                    {w.name} <b>{percent(fmt(w.loss * 100, 1))}</b>
                   </span>
                 ))}
               </div>

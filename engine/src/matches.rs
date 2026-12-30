@@ -677,7 +677,8 @@ const SWING_S: u32 = 180;
 /// A swing or a lead smaller than this is not worth a sentence.
 const NOTABLE_SOULS: f64 = 2000.0;
 
-fn listed(words: &[String]) -> String {
+/// Names in a row: "A", "A and B", "A, B and C".
+pub(crate) fn listed(words: &[String]) -> String {
     match words {
         [] => String::new(),
         [one] => one.clone(),
@@ -718,20 +719,24 @@ fn story(
     // --- The lanes ---
     if !lanes.is_empty() {
         let of = |team: Option<u32>| -> Vec<String> { lanes.iter().filter(|l| l.winner == team).map(|l| l.name.clone()).collect() };
-        let mut parts: Vec<String> = vec![];
+        let mut said: Vec<String> = vec![];
         for team in [won, lost] {
-            let names = of(Some(team as u32));
-            if !names.is_empty() {
-                parts.push(format!("{} won {}", TEAM_NAMES[team], listed(&names)));
+            match of(Some(team as u32)).as_slice() {
+                [] => {}
+                all if all.len() == lanes.len() => said.push(format!("{} won every lane.", TEAM_NAMES[team])),
+                [one] => said.push(format!("{} won the {one} lane.", TEAM_NAMES[team])),
+                some => said.push(format!("{} won the {} lanes.", TEAM_NAMES[team], listed(some))),
             }
         }
-        let even = of(None);
-        if !even.is_empty() {
-            parts.push(format!("{} {} even", listed(&even), if even.len() == 1 { "was" } else { "were" }));
+        match of(None).as_slice() {
+            [] => {}
+            [one] => said.push(format!("The {one} lane was even.")),
+            some => said.push(format!("The {} lanes were even.", listed(some))),
         }
         let at_nine = lead(LANE_PHASE_S);
         let ahead = if at_nine >= 0.0 { won } else { lost };
-        add("info", "Laning phase", format!("{}. At {} {} led by {} souls.", parts.join("; "), clock(LANE_PHASE_S), TEAM_NAMES[ahead], n(at_nine.abs())));
+        said.push(format!("At {} {} was {} souls ahead.", clock(LANE_PHASE_S), TEAM_NAMES[ahead], n(at_nine.abs())));
+        add("info", "Laning phase", said.join(" "));
     }
 
     // --- The soul lead over the match ---
@@ -743,16 +748,16 @@ fn story(
         let behind_until = series.iter().filter(|x| x.1 < 0.0).map(|x| x.0).max();
         let text = match behind_until {
             Some(until) if worst.1 <= -NOTABLE_SOULS => format!(
-                "{} led by up to {} souls (at {}){}. {}'s largest lead was {} at {}.",
+                "{} led by as much as {} souls at {}, {}. {}'s biggest lead was {} at {}.",
                 TEAM_NAMES[lost],
                 n(-worst.1),
                 clock(worst.0),
-                if until > worst.0 { format!(" and was still ahead at {}", clock(until)) } else { ", the last time it was ahead".to_string() },
+                if until > worst.0 { format!("and was still ahead at {}", clock(until)) } else { "but never again after that".to_string() },
                 TEAM_NAMES[won],
                 n(best.1.max(0.0)),
                 clock(best.0)
             ),
-            _ => format!("{} was ahead in souls for practically the whole match; the largest lead was {} at {}.", TEAM_NAMES[won], n(best.1.max(0.0)), clock(best.0)),
+            _ => format!("{} led in souls almost the whole match, by as much as {} at {}.", TEAM_NAMES[won], n(best.1.max(0.0)), clock(best.0)),
         };
         add("info", "Soul lead", text);
     }
@@ -765,6 +770,11 @@ fn story(
         .map(|f| (swing(f.start, f.end), f))
         .max_by(|a, b| a.0.total_cmp(&b.0));
     let boss_turn = mid_boss.iter().filter(|b| b.team_claimed as usize == won).map(|b| (swing(b.time, b.time), b)).max_by(|a, b| a.0.total_cmp(&b.0));
+    // What the winner made of it.
+    let after = |moved: f64, taken: &[String]| -> String {
+        let took = if taken.is_empty() { String::new() } else { format!(" and took {}", listed(taken)) };
+        format!("Over the next three minutes they made {} more souls than the other team{took}.", n(moved))
+    };
     match (fight_turn, boss_turn) {
         (Some((moved, f)), boss) if moved >= NOTABLE_SOULS && boss.as_ref().is_none_or(|b| b.0 <= moved) => {
             let (own, other) = (&f.sides[won], &f.sides[lost]);
@@ -773,15 +783,14 @@ fn story(
                 "good",
                 "Biggest swing",
                 format!(
-                    "The team fight at {} ({} against {}, {} killed for {} lost): over the next three minutes the soul lead moved {} toward {}{}.",
+                    "{} won the team fight at {}, {} against {}: {} killed, {} lost. {}",
+                    TEAM_NAMES[won],
                     clock(f.start),
                     own.present.len(),
                     other.present.len(),
                     other.deaths.len(),
                     own.deaths.len(),
-                    n(moved),
-                    TEAM_NAMES[won],
-                    if taken.is_empty() { String::new() } else { format!(", with {} taken", listed(&taken)) }
+                    after(moved, &taken)
                 ),
             );
         }
@@ -790,12 +799,14 @@ fn story(
                 "good",
                 "Biggest swing",
                 format!(
-                    "The mid boss at {}{}: over the next three minutes the soul lead moved {} toward {}{}.",
-                    clock(b.time),
-                    if b.stolen { ", stolen from the team that killed it" } else { "" },
-                    n(moved),
+                    "{} {} {}",
                     TEAM_NAMES[won],
-                    if b.taken.is_empty() { String::new() } else { format!(", with {} taken", listed(&b.taken.iter().map(|t| t.name.clone()).collect::<Vec<_>>())) }
+                    if b.stolen {
+                        format!("stole the rejuvenator at {}, after the other team killed the mid boss.", clock(b.time))
+                    } else {
+                        format!("took the mid boss at {}.", clock(b.time))
+                    },
+                    after(moved, &b.taken.iter().map(|t| t.name.clone()).collect::<Vec<_>>())
                 ),
             );
         }
@@ -807,60 +818,72 @@ fn story(
     if let Some(best) = ranked.iter().find(|p| p.team as usize == won) {
         let score = ranking.iter().find(|r| r.slot == best.slot).map(|r| r.score).unwrap_or(0.0);
         let titles: Vec<String> = best.titles.iter().filter(|t| t.tone == "good").map(|t| t.name.clone()).collect();
-        let mut text = format!(
-            "{} ({}, {:.1} points) led {}: scored most from {}.{}",
-            best.hero_name,
-            best.role.to_lowercase(),
-            score,
-            TEAM_NAMES[won],
-            listed(&best.strengths.iter().map(|x| x.name.clone()).collect::<Vec<_>>()),
-            if titles.is_empty() { String::new() } else { format!(" Titles: {}.", titles.join(", ")) }
-        );
-        if let Some(top) = ranked.first().filter(|p| p.team as usize == lost) {
-            text.push_str(&format!(" The best player of the match, {}, was on the losing side.", top.hero_name));
+        let strengths: Vec<String> = best.strengths.iter().map(|x| x.name.clone()).collect();
+        let mut said = vec![format!("{} led {} ({}, {:.1} points).", best.hero_name, TEAM_NAMES[won], best.role.to_lowercase(), score)];
+        if !strengths.is_empty() {
+            said.push(format!("Most of the points came from {}.", listed(&strengths)));
         }
-        add("good", "Carried by", text);
+        if !titles.is_empty() {
+            said.push(format!("Titles: {}.", titles.join(", ")));
+        }
+        if let Some(top) = ranked.first().filter(|p| p.team as usize == lost) {
+            said.push(format!("The best player of the match was on the losing side, though: {}.", top.hero_name));
+        }
+        add("good", "Carried by", said.join(" "));
     }
 
     // --- What cost the loser ---
     let losers: Vec<&PlayerReport> = players.iter().filter(|p| p.team as usize == lost).collect();
     // Named only when one player stands out with it.
-    let most = |value: &dyn Fn(&PlayerReport) -> u32| losers.iter().max_by_key(|p| value(p)).filter(|p| value(p) > 1).map(|p| format!("{} {}", p.hero_name, value(p)));
+    let most = |value: &dyn Fn(&PlayerReport) -> u32| {
+        let top = losers.iter().max_by_key(|p| value(p)).filter(|p| value(p) > 1);
+        top.map(|p| format!(" ({} the most, with {})", p.hero_name, value(p))).unwrap_or_default()
+    };
     let mut costs: Vec<String> = vec![];
     let decided = fights.iter().filter(|f| f.winner.is_some()).count();
     let fights_lost = fights.iter().filter(|f| f.winner == Some(won as u32)).count();
     if decided > 0 && fights_lost * 2 > decided {
-        costs.push(format!("it lost {fights_lost} of the {decided} team fights that had a winner"));
+        costs.push(format!("They lost {fights_lost} of the {decided} team fights that had a winner."));
     }
     let short = deaths.iter().filter(|d| !d.cost.is_empty() && losers.iter().any(|p| p.slot == d.slot)).count();
-    if short > 0 {
-        costs.push(format!(
-            "{short} death(s) outside a fight left it a player short for a fight or a mid boss{}",
-            most(&|p| p.costly_deaths).map(|m| format!(" (most: {m})")).unwrap_or_default()
-        ));
+    match short {
+        0 => {}
+        1 => costs.push("A death outside a fight left them a player short for a fight or a mid boss.".into()),
+        _ => costs.push(format!("{short} deaths outside fights left them a player short for a fight or a mid boss{}.", most(&|p| p.costly_deaths))),
     }
     let skipped: u32 = losers.iter().map(|p| p.late_fights_skipped).sum();
-    if skipped > 0 {
-        costs.push(format!(
-            "living players stayed out of late-game team fights {skipped} time(s){}",
-            most(&|p| p.late_fights_skipped).map(|m| format!(" (most: {m})")).unwrap_or_default()
-        ));
+    match skipped {
+        0 => {}
+        1 => costs.push("A living player skipped a late-game team fight.".into()),
+        _ => {
+            let times = if skipped == 2 { "twice".to_string() } else { format!("{skipped} times") };
+            costs.push(format!("Players who were alive skipped late-game team fights {times}{}.", most(&|p| p.late_fights_skipped)));
+        }
     }
     let bosses = mid_boss.iter().filter(|b| b.team_claimed as usize == won).count();
     if bosses > 0 {
+        let team = TEAM_NAMES[won];
         let stolen = mid_boss.iter().filter(|b| b.team_claimed as usize == won && b.stolen).count();
-        costs.push(format!("{} took {bosses} of the {} rejuvenator(s){}", TEAM_NAMES[won], mid_boss.len(), if stolen > 0 { format!(", {stolen} of them stolen") } else { String::new() }));
+        costs.push(match (bosses, mid_boss.len()) {
+            (1, 1) if stolen == 1 => format!("{team} stole the only rejuvenator."),
+            (1, 1) => format!("{team} took the only rejuvenator."),
+            (2, 2) => format!("{team} took both rejuvenators."),
+            (taken, all) if taken == all => format!("{team} took all {all} rejuvenators."),
+            (taken, all) => format!("{team} took {taken} of the {all} rejuvenators."),
+        });
+        match stolen {
+            _ if mid_boss.len() == 1 || stolen == 0 => {}
+            1 if bosses == 1 => costs.push("It was stolen.".into()),
+            1 => costs.push("One of them was stolen.".into()),
+            _ => costs.push(format!("{stolen} of them were stolen.")),
+        }
     }
     let lanes_lost = lanes.iter().filter(|l| l.winner == Some(won as u32)).count();
     if lanes_lost >= 2 {
-        costs.push(format!("it lost {lanes_lost} of the {} lanes", lanes.len()));
+        costs.push(if lanes_lost == lanes.len() { "They lost every lane.".into() } else { format!("They lost {lanes_lost} of the {} lanes.", lanes.len()) });
     }
     if !costs.is_empty() {
-        let mut text = costs.join("; ");
-        if let Some(first) = text.get(..1) {
-            text = first.to_uppercase() + &text[1..];
-        }
-        add("bad", &format!("What cost {}", TEAM_NAMES[lost]), format!("{text}."));
+        add("bad", &format!("What cost {}", TEAM_NAMES[lost]), costs.join(" "));
     }
     out
 }
@@ -894,6 +917,11 @@ fn part_name(label: &str) -> String {
         "Won a fight, then farmed" => "following up won fights".to_string(),
         "Mid boss attendance %" => "being at the mid boss".to_string(),
         "Damage absorbed (taken + mitigated)" => "absorbing damage".to_string(),
+        "Souls" => "souls earned".to_string(),
+        "Healing" => "healing done".to_string(),
+        "Healing and barriers for teammates" => "keeping teammates alive".to_string(),
+        "Boxes and statues broken" => "breaking boxes".to_string(),
+        "Sinner's Sacrifice jackpots" => label.to_string(),
         other => other.to_lowercase(),
     }
 }
@@ -986,23 +1014,23 @@ fn assign_roles(data: &GameData, players: &mut [PlayerReport]) {
         let (weapon, vitality, spirit) = (spent("weapon") / total * 100.0, spent("vitality") / total * 100.0, spent("spirit") / total * 100.0);
         let team_items = kept.iter().filter(|x| TEAM_ITEMS.contains(&x.name.as_str())).count();
         let support = p.teammate_support / (p.teammate_support + p.hero_damage).max(1.0) * 100.0;
-        let build = format!("souls in items: {weapon:.0}% weapon, {vitality:.0}% vitality, {spirit:.0}% spirit");
+        let build = format!("{weapon:.0}% of item souls on weapon, {vitality:.0}% on vitality, {spirit:.0}% on spirit");
         let (role, why) = if team_items >= SUPPORT_TEAM_ITEMS {
             ("Support", format!("{team_items} team items in the final build"))
         } else if support >= SUPPORT_SHARE_PCT {
-            ("Support", format!("healing and barriers for teammates were {support:.0}% of what the player put out"))
+            ("Support", format!("{support:.0}% of what they put out was healing and barriers for teammates"))
         } else if vitality >= FRONTLINE_VITALITY_PCT || (class == "brawler" && vitality >= BRAWLER_VITALITY_PCT) {
-            ("Frontliner", if class == "brawler" { format!("a brawler; {build}") } else { build.clone() })
+            ("Frontliner", if class == "brawler" { format!("a brawler, {build}") } else { build.clone() })
         } else if class == "assassin" {
-            ("Assassin", format!("an assassin; {build}"))
+            ("Assassin", format!("an assassin, {build}"))
         } else if class == "marksman" && spirit < OFF_CLASS_PCT {
-            ("Marksman", format!("a marksman; {build}"))
+            ("Marksman", format!("a marksman, {build}"))
         } else if class == "mystic" && weapon < OFF_CLASS_PCT {
-            ("Caster", format!("a mystic; {build}"))
+            ("Caster", format!("a mystic, {build}"))
         } else if weapon > spirit {
-            ("Marksman", format!("built for the gun; {build}"))
+            ("Marksman", format!("built for the gun, {build}"))
         } else {
-            ("Caster", format!("built for abilities; {build}"))
+            ("Caster", format!("built for abilities, {build}"))
         };
         p.role = role.to_string();
         p.role_why = why;
@@ -1264,7 +1292,7 @@ fn enabled_damage(data: &GameData, players: &mut [PlayerReport], matrix: &Value,
                                 }
                             };
                             entry.effect = if stacks > 1.0 {
-                                format!("{} per stack, {} stacks assumed on average", debuff.effect.text(), n(stacks))
+                                format!("{} per stack, {} stacks counted on average", debuff.effect.text(), n(stacks))
                             } else {
                                 debuff.effect.text()
                             };
@@ -1407,16 +1435,16 @@ fn insights(data: &GameData, players: &mut [PlayerReport], rows: &[Row]) {
         if total_in > 0.0 {
             let share = pct(spirit_in, total_in);
             let mix = format!(
-                "{}% of the hero damage taken was spirit and {}% weapon or melee. Final resists: {}% spirit, {}% bullet.",
+                "{}% of the hero damage they took was spirit, {}% weapon or melee. Resists at the end: {}% spirit, {}% bullet.",
                 n(share),
                 n(100.0 - share),
                 n(my_spirit_resist),
                 n(my_bullet_resist)
             );
             if share >= 60.0 && (my_spirit_resist < 10.0 || my_spirit_resist + 5.0 < my_bullet_resist) {
-                add("bad", "Resists did not match the damage taken", format!("{mix} Spirit resist would have covered more of it."));
+                add("bad", "Resists didn't match the damage taken", format!("{mix} More spirit resist would have helped."));
             } else if share <= 40.0 && (my_bullet_resist < 10.0 || my_bullet_resist + 5.0 < my_spirit_resist) {
-                add("bad", "Resists did not match the damage taken", format!("{mix} Bullet resist would have covered more of it."));
+                add("bad", "Resists didn't match the damage taken", format!("{mix} More bullet resist would have helped."));
             } else if (share >= 60.0 && my_spirit_resist >= 20.0) || (share <= 40.0 && my_bullet_resist >= 20.0) {
                 add("good", "Resists matched the damage taken", mix);
             } else {
@@ -1441,9 +1469,9 @@ fn insights(data: &GameData, players: &mut [PlayerReport], rows: &[Row]) {
                 n(resist)
             );
             if resist >= 20.0 && shred.is_empty() {
-                add("bad", "No answer to the enemy's resists", format!("{base} There was no {kind} resist reduction in the build."));
+                add("bad", "No answer to the enemy's resists", format!("{base} Nothing in the build lowered it."));
             } else if !shred.is_empty() {
-                add("good", "Resist reduction fits the damage dealt", format!("{base} Reduction from: {}.", names(shred.clone())));
+                add("good", "Resist reduction fits the damage dealt", format!("{base} The build lowered it with {}.", names(shred.clone())));
             } else {
                 add("info", "Damage dealt", base);
             }
@@ -1460,7 +1488,8 @@ fn insights(data: &GameData, players: &mut [PlayerReport], rows: &[Row]) {
                 if shred.is_empty() {
                     continue;
                 }
-                let text = format!("{} lowers {kind} resist, and {}% of the teammates' hero damage was {kind}.", names(shred.clone()), n(share));
+                let lowers = if shred.len() == 1 { "lowers" } else { "lower" };
+                let text = format!("{} {lowers} {kind} resist. {}% of what teammates dealt to heroes was {kind}.", names(shred.clone()), n(share));
                 if share >= 50.0 {
                     add("good", "Resist reduction also helps the team", text);
                 } else if share < 30.0 && pct(if kind == "spirit" { spirit_out } else { bullet_out }, total_out) < 40.0 {
@@ -1487,15 +1516,15 @@ fn insights(data: &GameData, players: &mut [PlayerReport], rows: &[Row]) {
             "The enemy team healed {} ({}% of the damage it took){}.",
             n(enemy_healing),
             n(healed),
-            top.map(|t| format!(", most of it {} with {}", t.hero_name, n(t.healing))).unwrap_or_default()
+            top.map(|t| format!(", {} the most with {}", t.hero_name, n(t.healing))).unwrap_or_default()
         );
         if !anti.is_empty() {
             let tone = if healed >= 25.0 && p.heal_prevented >= 500.0 { "good" } else { "info" };
             add(tone, "Healing reduction", format!("{healing} {} prevented {} healing.", names(anti.clone()), n(p.heal_prevented)));
         } else if healed >= 30.0 && allies_with.is_empty() {
-            add("bad", "Nobody reduced the enemy's healing", format!("{healing} No one on the team had a healing reduction item."));
+            add("bad", "Nobody cut the enemy's healing", format!("{healing} No one on the team had an item that cuts healing."));
         } else if healed >= 30.0 {
-            add("info", "Healing reduction came from teammates", format!("{healing} Healing reduction was covered by {}.", allies_with.join(", ")));
+            add("info", "Healing reduction came from teammates", format!("{healing} {} brought the healing reduction.", allies_with.join(", ")));
         }
 
         // --- Answers to what the enemy heroes' kits do ---
@@ -1537,7 +1566,7 @@ fn insights(data: &GameData, players: &mut [PlayerReport], rows: &[Row]) {
         let own = item_answers(me_now, Threat::Silence);
         // A silence hurts most when the damage comes from abilities.
         if !silences.is_empty() && total_out > 0.0 && pct(spirit_out, total_out) >= 60.0 {
-            let listed = format!("The enemy team could silence: {}. Most of this hero's damage is spirit damage.", silences.join(", "));
+            let listed = format!("The enemy team had silences: {}. Most of this hero's damage is spirit damage.", silences.join(", "));
             if own.is_empty() {
                 add("bad", "No answer to silences", format!("{listed} Nothing in the build removes or shortens a silence."));
             } else {
@@ -1545,9 +1574,9 @@ fn insights(data: &GameData, players: &mut [PlayerReport], rows: &[Row]) {
             }
         }
 
-        for (kind, title, what) in [
-            (Threat::Flight, "flying heroes", "could take to the air"),
-            (Threat::Channel, "channelled ultimates", "had a channelled ultimate that can be interrupted"),
+        for (kind, title, what, nobody) in [
+            (Threat::Flight, "flying heroes", "flying heroes", "No one on the team could bring them down."),
+            (Threat::Channel, "channelled ultimates", "a channelled ultimate you can interrupt", "No one on the team could interrupt it."),
         ] {
             let foes = foes_of_kind(kind);
             if foes.is_empty() {
@@ -1567,13 +1596,13 @@ fn insights(data: &GameData, players: &mut [PlayerReport], rows: &[Row]) {
                         .map(|o| format!("{} (own stun)", o.hero_name)),
                 );
             }
-            let listed = format!("The enemy {what}: {}.", foes.join(", "));
+            let listed = format!("They had {what}: {}.", foes.join(", "));
             if !own.is_empty() {
                 add("good", &format!("An answer to {title}"), format!("{listed} Answered with {}.", own.join(", ")));
             } else if allies.is_empty() {
-                add("bad", &format!("Nobody could stop the {title}"), format!("{listed} No one on the team had a way to bring them down or interrupt them."));
+                add("bad", &format!("Nobody could stop the {title}"), format!("{listed} {nobody}"));
             } else if kind == Threat::Flight {
-                add("info", &format!("Teammates covered the {title}"), format!("{listed} Covered by {}.", allies.join(", ")));
+                add("info", &format!("Teammates covered the {title}"), format!("{listed} Teammates had an answer: {}.", allies.join(", ")));
             }
         }
 
@@ -1804,7 +1833,7 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
         let heavy = |n: u32| format!("By {} the enemy team's healing had passed {HEAVY_HEALING_PCT}% of the damage it took.", clock(n));
         match (needed, own, mate) {
             (Some(n), Some(own), Some(mate)) if mate.0 < own.0 => {
-                let text = format!("{} The team's first healing reduction was {} at {}, {}; {} followed at {}.", heavy(n), mate.1, clock(mate.0), gap(n, mate.0), own.1, clock(own.0));
+                let text = format!("{} The team's first healing reduction was {} at {}, {}. {} followed at {}.", heavy(n), mate.1, clock(mate.0), gap(n, mate.0), own.1, clock(own.0));
                 add(grade(n, Some(mate.0)), "Healing reduction (a teammate had it first)", Some(n), Some(mate), text);
             }
             (Some(n), Some(own), _) => {
@@ -1812,14 +1841,14 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 add(grade(n, Some(own.0)), "Healing reduction", Some(n), Some(own), text);
             }
             (Some(n), None, Some(mate)) => {
-                let text = format!("{} Not bought; the team's first was {} at {}, {}.", heavy(n), mate.1, clock(mate.0), gap(n, mate.0));
+                let text = format!("{} Not bought. The team's first was {} at {}, {}.", heavy(n), mate.1, clock(mate.0), gap(n, mate.0));
                 add(grade(n, Some(mate.0)), "Healing reduction (covered by a teammate)", Some(n), Some(mate), text);
             }
             (Some(n), None, None) => {
                 add("bad", "Healing reduction", Some(n), None, format!("{} Nobody on the team ever bought healing reduction.", heavy(n)));
             }
             (None, Some(own), _) => {
-                let text = format!("{} came at {}, though the enemy team's healing never reached {HEAVY_HEALING_PCT}% of the damage it took.", own.1, clock(own.0));
+                let text = format!("{} came at {}, but the enemy team's healing never reached {HEAVY_HEALING_PCT}% of the damage it took.", own.1, clock(own.0));
                 add("info", "Healing reduction", None, Some(own), text);
             }
             _ => {}
@@ -1860,7 +1889,7 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 let Some((needed, top, amount, share)) = found else { continue };
                 let own = first(p, &|i| gives_resist(i, !bullet) || (bullet && fire_rate_slow_of(i) > 0.0));
                 let base = format!(
-                    "In lane {}, {} had dealt {} {word} damage to {} by {}; {word} damage was {}% of what the lane opponents had dealt.",
+                    "In lane {}, {} had dealt {} {word} damage to {} by {}. Of everything the lane opponents dealt, {}% was {word} damage.",
                     p.lane,
                     name_of(top),
                     n(amount),
@@ -1870,7 +1899,7 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 );
                 let text = match &own {
                     Some(own) => format!("{base} {} came at {}, {}.", own.1, clock(own.0), gap(needed, own.0)),
-                    None => format!("{base} Nothing against {word} damage was ever bought."),
+                    None => format!("{base} Nothing was ever bought against it."),
                 };
                 let tone = match own.as_ref().map(|o| o.0) {
                     None => "bad",
@@ -1900,11 +1929,11 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 if let Some(n) = needed.map(|i| times[i]) {
                     let own = first(p, &|i| gives_resist(i, is_spirit));
                     let base = format!(
-                        "{} {} most of the hero damage taken from the enemy team was {word} ({}% {}).",
+                        "{} {} most of the hero damage from the enemy team was {word} ({}% {}).",
                         if lane_end.is_some() { "After the lane, by" } else { "By" },
-                        clock(n),
+                        if lane_end.is_some() { format!("{},", clock(n)) } else { clock(n) },
                         n_pct(if is_spirit { share } else { 100.0 - share }),
-                        if lane_end.is_some() { "from the end of the lane on" } else { "over the match" }
+                        if lane_end.is_some() { "since the lane ended" } else { "over the match" }
                     );
                     let text = match &own {
                         Some(own) => format!("{base} {} ({resist} resist) came at {}, {}.", own.1, clock(own.0), gap(n, own.0)),
@@ -1925,15 +1954,15 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 let own = first(p, &|i| if is_spirit { shreds_spirit(i) } else { shreds_bullet(i) });
                 match (needed, own) {
                     (Some(n), own) => {
-                        let base = format!("By {} the enemy team averaged {ENEMY_RESIST}% {kind} resist, the kind of damage this hero mostly deals.", clock(n));
+                        let base = format!("By {} the enemy team averaged {ENEMY_RESIST}% {kind} resist, and this hero mostly deals {kind} damage.", clock(n));
                         let text = match &own {
                             Some(own) => format!("{base} {} came at {}, {}.", own.1, clock(own.0), gap(n, own.0)),
-                            None => format!("{base} No {kind} resist reduction was ever bought."),
+                            None => format!("{base} Nothing was ever bought to lower it."),
                         };
                         add(grade(n, own.as_ref().map(|o| o.0)), &format!("{} resist reduction", if is_spirit { "Spirit" } else { "Bullet" }), Some(n), own, text);
                     }
                     (None, Some(own)) => {
-                        let text = format!("{} came at {}; the enemy team never averaged {ENEMY_RESIST}% {kind} resist.", own.1, clock(own.0));
+                        let text = format!("{} came at {}, but the enemy team never averaged {ENEMY_RESIST}% {kind} resist.", own.1, clock(own.0));
                         add("info", &format!("{} resist reduction", if is_spirit { "Spirit" } else { "Bullet" }), None, Some(own), text);
                     }
                     _ => {}
@@ -1985,10 +2014,10 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                         std::cmp::Ordering::Equal => "right at".to_string(),
                         std::cmp::Ordering::Greater => format!("{} after", clock(own.0 - typical)),
                     };
-                    let text = format!("Reached with {} at {}, {against} the match's median of {}.", own.1, clock(own.0), clock(typical));
+                    let text = format!("Got there with {} at {}, {against} the match's median of {}.", own.1, clock(own.0), clock(typical));
                     add(tone, need, None, Some(own), text);
                 }
-                None => add("bad", need, None, None, format!("Never reached; the match's median was {}.", clock(typical))),
+                None => add("bad", need, None, None, format!("Never got there. The match's median was {}.", clock(typical))),
             }
         }
         // --- What would have answered the needs that were met late or never ---
@@ -2072,7 +2101,7 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                         }
                         Kind::Heal => {
                             let healed = (healed_by(until) - healed_by(needed)).max(0.0);
-                            (format!("-{}% healing on the target", n(value)), None, format!("the enemy team healed {} {span}; this cuts the healing of whoever it is on", n(healed)))
+                            (format!("-{}% healing on the target", n(value)), None, format!("it would have cut into the {} health the enemy team healed {span}", n(healed)))
                         }
                         Kind::Answer(Threat::Lockdown) => ("breaks or shortens crowd control".to_string(), None, "an answer to the enemy's stuns, roots and sleeps".to_string()),
                         Kind::Answer(_) => ("removes or shortens a silence".to_string(), None, "an answer to the enemy's silences".to_string()),
@@ -2137,7 +2166,7 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 let (kind_total, other_total) = (rows.iter().map(|r| r.1).sum::<f64>(), rows.iter().map(|r| r.2).sum::<f64>());
                 let total = kind_total + other_total;
                 let Some(top) = rows.iter().max_by(|a, b| a.1.total_cmp(&b.1)).filter(|r| r.1 > 0.0) else {
-                    add("info", effect, format!("No {word} damage had come from {who} {when}."));
+                    add("info", effect, format!("{} had dealt no {word} damage {when}.", capitalized(&who)));
                     continue;
                 };
                 let share = pct(kind_total, total);
@@ -2149,13 +2178,12 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                     "info"
                 };
                 let text = format!(
-                    "{} had dealt {} {word} damage to {} {when} ({}% of {}'s damage). {} damage was {}% of everything {who} had dealt.",
+                    "{} had dealt {} {word} damage to {} {when} ({}% of {}'s damage). Of everything {who} dealt, {}% was {word}.",
                     hero(top.0),
                     n(top.1),
                     p.hero_name,
                     n(pct(top.1, top.1 + top.2)),
                     hero(top.0),
-                    if bullet { "Weapon" } else { "Spirit" },
                     n(share)
                 );
                 add(tone, effect, text);
@@ -2169,7 +2197,7 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 if let Some(top) = healers.iter().max_by(|a, b| a.1.total_cmp(&b.1)) {
                     let share = pct(healed, taken);
                     let tone = if share >= HEAVY_HEALING_PCT { "good" } else { "info" };
-                    let text = format!("{} had healed {} by then, the most of {who}, which together had healed {}% of the damage taken.", hero(top.0), n(top.1), n(share));
+                    let text = format!("{} had healed {} by then, the most of {who}. Together they had healed {}% of the damage they took.", hero(top.0), n(top.1), n(share));
                     add(tone, format!("-{}% healing on the target", n(heal_cut_of(item))), text);
                 }
             }
@@ -2185,7 +2213,7 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 let average = had.iter().map(|h| h.1).sum::<f64>() / had.len().max(1) as f64;
                 let Some(top) = had.iter().max_by(|a, b| a.1.total_cmp(&b.1)) else { continue };
                 let tone = if average >= ENEMY_RESIST || top.1 >= ENEMY_RESIST + 10.0 { "good" } else { "info" };
-                let text = format!("{} averaged {}% {kind} resist then; {} had the most with {}%.", capitalized(&who), n(average), hero(top.0), n(top.1));
+                let text = format!("{} averaged {}% {kind} resist then. {} had the most, {}%.", capitalized(&who), n(average), hero(top.0), n(top.1));
                 add(tone, format!("-{}% {kind} resist on the target", n(value)), text);
             }
 
@@ -2208,9 +2236,9 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 let (tone, text) = if !ready.is_empty() {
                     ("good", format!("The enemy team had {} by then: {}.", what, ready.join(", ")))
                 } else if !theirs.is_empty() {
-                    ("info", format!("No enemy had {what} yet; later: {}.", theirs.iter().map(|t| format!("{} ({})", t.2, clock(t.1))).collect::<Vec<_>>().join(", ")))
+                    ("info", format!("The enemy team had no {what} yet. Later: {}.", theirs.iter().map(|t| format!("{} ({})", t.2, clock(t.1))).collect::<Vec<_>>().join(", ")))
                 } else {
-                    ("info", format!("No enemy hero had {what} in this match."))
+                    ("info", format!("The enemy team had no {what} in this match."))
                 };
                 add(tone, format!("An answer to {what}"), text);
             }
@@ -3602,12 +3630,12 @@ pub fn parse_active(json: &str, match_id: u64, account_id: u64) -> Result<LiveMa
         .iter()
         .find(|m| m.get("match_id").and_then(Value::as_u64) == Some(match_id))
         .or_else(|| rows.iter().find(|m| list(m, "players").iter().any(|p| p.get("account_id").and_then(Value::as_u64) == Some(account_id))))
-        .ok_or("The match is not in Valve's list of live matches.")?;
+        .ok_or("The match isn't in Valve's list of live matches.")?;
     let players: Vec<(u64, u32, u64)> = list(found, "players")
         .iter()
         .map(|p| (p.get("account_id").and_then(Value::as_u64).unwrap_or(0), int(p, "team"), p.get("hero_id").and_then(Value::as_u64).unwrap_or(0)))
         .collect();
-    let &(_, team, hero) = players.iter().find(|p| p.0 == account_id).ok_or("Your account is not among the players of this match")?;
+    let &(_, team, hero) = players.iter().find(|p| p.0 == account_id).ok_or("Your account isn't among the players of this match")?;
     let ids = |same: bool| players.iter().filter(|p| p.0 != account_id && (p.1 == team) == same && p.2 > 0).map(|p| p.2).collect::<Vec<_>>();
     let mut all: Vec<LivePlayer> = players.iter().map(|p| LivePlayer { account_id: p.0, hero: p.2, ally: p.1 == team, lane: 0 }).collect();
     all.sort_by_key(|p| (p.account_id != account_id, !p.ally));
@@ -3649,7 +3677,7 @@ pub fn parse_live_query(text: &str, match_id: u64, account_id: u64) -> Result<Li
         players.push((account, int(&v, "m_iTeamNum") as u64, v.get("hero").and_then(Value::as_u64).unwrap_or(0), v.get("lane").and_then(Value::as_i64).unwrap_or(0)));
     }
     let Some(&(_, team, hero, lane)) = players.iter().find(|p| p.0 == account_id) else {
-        return Err(error.unwrap_or_else(|| "Your account is not among the players of this match".into()));
+        return Err(error.unwrap_or_else(|| "Your account isn't among the players of this match".into()));
     };
     let ids = |same: bool| players.iter().filter(|p| p.0 != account_id && (p.1 == team) == same && p.2 > 0).map(|p| p.2).collect::<Vec<_>>();
     Ok(LiveMatch {

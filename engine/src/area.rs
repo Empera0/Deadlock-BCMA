@@ -310,7 +310,7 @@ pub fn describe(a: &AbilitySheet) -> Option<String> {
     let lock = crate::team::sheet_lockdown_seconds(a);
     let on = if LOCKDOWN_ON_ONE.contains(&a.class_name.as_str()) { 1.0 } else { t };
     let held = if lock > 0.0 { format!(" and locks {on:.1} of them down for {lock:.1}s") } else { String::new() };
-    Some(format!("In a team fight it hits about {t:.1} enemies ({what}){held}; the combo shows one."))
+    Some(format!("In a team fight it hits about {t:.1} enemies ({what}){held}. The combo shows one."))
 }
 
 #[cfg(test)]

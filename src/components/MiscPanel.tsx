@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api, Build, FarmReport, fmt, RiftComeback, Sheet } from "../api";
+import { engineText } from "../engineText";
 import { percent, t } from "../i18n";
 
 /** How fast the build clears each jungle camp at a minute of the match. */
@@ -20,7 +21,7 @@ function Farming({ build }: { build: Build }) {
     <div className="group">
       <h3>{t("Farming the jungle")}</h3>
       <p className="muted">
-        {t("How long the build takes to clear each camp, and how many souls a minute you'd make clearing camps like it one after another. It uses the three basic abilities once (area abilities hit every haunt), then the gun, with any weapon damage against units (Monster Rounds, Cultist Sacrifice). Haunts gain 2.1% health every minute.")}
+        {t("How long the build takes to clear each camp, and how many souls a minute you'd make clearing camps like it one after another. It uses the three basic abilities once (area abilities hit every haunt), then the gun, with any weapon damage against units ({a}, {b}). Haunts gain 2.1% health every minute.", { a: engineText("Monster Rounds"), b: engineText("Cultist Sacrifice") })}
       </p>
       <label className="field inline">
         {t("Minute")}
@@ -34,7 +35,7 @@ function Farming({ build }: { build: Build }) {
                 <th>{t("Camp")}</th>
                 <th>{t("Health")}</th>
                 <th>{t("Souls")}</th>
-                <th>{t("Clear")}</th>
+                <th>{t("Clear time")}</th>
                 <th>{t("Souls / min")}</th>
               </tr>
             </thead>
@@ -53,7 +54,7 @@ function Farming({ build }: { build: Build }) {
             </tbody>
           </table>
           {report.cultist_per_minute > 0 && (
-            <p>{t("Cultist Sacrifice adds about {n} souls a minute if you feed it a large haunt every time it's ready.", { n: fmt(report.cultist_per_minute, 0) })}</p>
+            <p>{t("{item} adds about {n} souls a minute if you feed it a large haunt every time it's ready.", { item: engineText("Cultist Sacrifice"), n: fmt(report.cultist_per_minute, 0) })}</p>
           )}
           {report.notes.map((n) => (
             <p key={n} className="muted">

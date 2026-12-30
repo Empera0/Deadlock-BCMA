@@ -374,7 +374,7 @@ pub fn detect(
                                 (Some(c), _) if even => format!("taking {} while the match was even, instead of joining the fight", c.2),
                                 (Some(c), _) => format!("taking {}", c.2),
                                 (None, 1) => "fighting elsewhere".to_string(),
-                                (None, 2) if late => "hitting troopers or an objective that did not fall, instead of joining a late-game fight".to_string(),
+                                (None, 2) if late => "hitting troopers or an objective that didn't fall, instead of joining a late-game fight".to_string(),
                                 (None, 2) if took_objective => "hitting troopers or an objective (one fell for the team)".to_string(),
                                 (None, 2) => "hitting troopers or an objective".to_string(),
                                 (None, 3) => "farming a neutral camp".to_string(),

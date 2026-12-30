@@ -298,16 +298,16 @@ fn verdict(s: &DeathStudy) -> String {
         "a mix of gun and spirit damage"
     };
     let fight = match s.kill_time {
-        Some(t) => format!("{}'s full fight kills you on its own in {:.1}s ({kind})", s.killer_hero, t),
-        None => format!("{}'s full fight takes {} of your health ({kind}): someone else helped", s.killer_hero, pct(s.health_taken)),
+        Some(t) => format!("Going all in, {} kills you alone in {t:.1}s ({kind}).", s.killer_hero),
+        None => format!("Going all in, {} takes only {} of your health ({kind}), so someone else helped.", s.killer_hero, pct(s.health_taken)),
     };
     let duel = if s.my_time_to_kill < s.their_time_to_kill {
-        format!(" Your own fight kills {} in {}, first: the duel was yours to win", s.killer_hero, secs(s.my_time_to_kill))
+        format!(" You'd kill {} first, in {}, so the duel was yours to win.", s.killer_hero, secs(s.my_time_to_kill))
     } else {
-        format!(" Your own fight needs {} to kill {}, against {} for theirs: the duel was lost", secs(s.my_time_to_kill), s.killer_hero, secs(s.their_time_to_kill))
+        format!(" You'd need {} to kill {} and they need {}, so you lose the duel.", secs(s.my_time_to_kill), s.killer_hero, secs(s.their_time_to_kill))
     };
     let fix = match s.fixes.first() {
-        Some(f) if f.owned => format!(" Using your {} at the start keeps you alive {:.1}s longer.", f.name, f.seconds_gained),
+        Some(f) if f.owned => format!(" Using {} right at the start keeps you alive {:.1}s longer.", f.name, f.seconds_gained),
         Some(f) if f.wins_duel => format!(
             " {} ({} souls{}) turns it: you kill {} in {} and live {}.",
             f.name,
@@ -319,9 +319,9 @@ fn verdict(s: &DeathStudy) -> String {
         ),
         Some(f) if f.kind == "offense" => format!(" {} ({} souls{}) kills {} faster, in {}.", f.name, f.cost, instead(f), s.killer_hero, secs(f.my_time_to_kill)),
         Some(f) => format!(" {} ({} souls{}) keeps you alive {:.1}s longer.", f.name, f.cost, instead(f), f.seconds_gained),
-        None => " No item within reach changes it by much: the fight was lost before it started.".into(),
+        None => " No item within reach changes much: the fight was lost before it started.".into(),
     };
-    format!("{fight}.{duel}.{fix}")
+    format!("{fight}{duel}{fix}")
 }
 
 /// Studies every death of the player in the given slot.
@@ -338,7 +338,7 @@ pub fn analyze(data: &GameData, json: &str, slot: u32) -> Result<DeathAnalysis, 
             Some((int(p, "player_slot"), data.heroes.iter().find(|h| h.id == id)?.name.clone()))
         })
         .collect();
-    let hero = heroes.get(&slot).cloned().ok_or("The player's hero is not in the data")?;
+    let hero = heroes.get(&slot).cloned().ok_or("The player's hero isn't in the data")?;
 
     let records = list(player, "death_details");
     let studies: Vec<Option<DeathStudy>> = std::thread::scope(|scope| {
@@ -414,9 +414,9 @@ pub fn analyze(data: &GameData, json: &str, slot: u32) -> Result<DeathAnalysis, 
         "No deaths to study.".to_string()
     } else {
         let kind = if share >= 0.65 {
-            "Most of the damage around your deaths was gun damage: bullet resist and fire-rate slows pay off most."
+            "Most of the damage around your deaths was gun damage. Bullet resist and fire-rate slows help most."
         } else if share <= 0.35 {
-            "Most of the damage around your deaths was spirit damage: spirit resist and cleanses pay off most."
+            "Most of the damage around your deaths was spirit damage. Spirit resist and cleanses help most."
         } else {
             "The damage around your deaths was a mix of gun and spirit."
         };
@@ -498,18 +498,18 @@ pub fn trend(analyses: &[(u64, DeathAnalysis)]) -> DeathTrend {
     let solo_kills = deaths.iter().filter(|s| s.kill_time.is_some()).count() as u32;
     let matches = analyses.len() as u32;
     let summary = if deaths.is_empty() {
-        "No deaths in these matches.".to_string()
+        "You didn't die in these matches.".to_string()
     } else {
         let kind = if share >= 0.65 {
-            "Most of what kills you is gun damage: bullet resist and fire-rate slows pay off most."
+            "Most of what kills you is gun damage. Bullet resist and fire-rate slows help most."
         } else if share <= 0.35 {
-            "Most of what kills you is spirit damage: spirit resist and cleanses pay off most."
+            "Most of what kills you is spirit damage. Spirit resist and cleanses help most."
         } else {
             "What kills you is a mix of gun and spirit damage."
         };
         let killer = killers.first().map(|(h, n, m)| format!(" {h} killed you the most: {n} times in {m} matches."));
         let alone = format!(
-            " In {solo_kills} of {} deaths the killer's full fight was enough on its own; in the rest someone else helped, so positioning matters as much as items.",
+            " In {solo_kills} of {} deaths the killer could have done it alone. In the rest someone else helped, so positioning matters as much as items.",
             deaths.len()
         );
         let fix = fixes.first().map(|(f, n, m)| format!(" {} ({} souls) would have helped in {n} deaths over {m} matches.", f.name, f.cost));

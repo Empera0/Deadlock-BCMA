@@ -1,5 +1,6 @@
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
 import { api, HeroNote, LaneEnemy, LiveMatch } from "./api";
+import { t } from "./i18n";
 import { savedAccount } from "./live";
 import { SETTINGS, useSetting } from "./settings";
 
@@ -72,7 +73,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         cur.tried = Date.now();
         const account = c.account_id ? String(c.account_id) : savedAccount();
         if (!account) {
-          setState((s) => ({ ...s, error: "The console log doesn't say which account you're on. Add your Steam account ID in Settings." }));
+          setState((s) => ({ ...s, error: t("The console log doesn't say which account you're on. Add your Steam account ID in Settings.") }));
           return;
         }
         try {

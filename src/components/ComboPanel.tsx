@@ -1,6 +1,6 @@
 import { Action, Combo, ComboResult, fmt, Hero, Item, MapBuffs, Sheet, Statues } from "../api";
 import ComboTarget from "./ComboTarget";
-import { t } from "../i18n";
+import { percent, t } from "../i18n";
 
 interface Props {
   heroes: Hero[];
@@ -161,7 +161,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
           ))}
         </div>
         <label className="field inline">
-          {t("Headshot rate %")}
+          {t("Headshot rate (%)")}
           <input
             type="number"
             min={0}
@@ -171,7 +171,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
           />
         </label>
         <label className="field inline" title={t("Your own health when the combo starts. Heals that depend on missing health use it.")}>
-          {t("Your health %")}
+          {t("Your health (%)")}
           <input
             type="number"
             min={0}
@@ -314,7 +314,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
                     {s.source} <small>{t(s.kind)}</small>
                   </span>
                   <b>
-                    {fmt(s.damage, 0)} <small>{fmt((s.damage / Math.max(result.total, 1)) * 100, 1)}%</small>
+                    {fmt(s.damage, 0)} <small>{percent(fmt((s.damage / Math.max(result.total, 1)) * 100, 1))}</small>
                   </b>
                 </div>
                 <div className="source-bar">
@@ -334,7 +334,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
                 </div>
                 <div>
                   <span>{t("Of your max health")}</span>
-                  <b>{fmt((result.healing / Math.max(result.own_max_health, 1)) * 100, 1)}%</b>
+                  <b>{percent(fmt((result.healing / Math.max(result.own_max_health, 1)) * 100, 1))}</b>
                 </div>
                 <div>
                   <span>{t("Your health")}</span>
@@ -353,7 +353,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
                   <div className="source-head">
                     <span>{h.source}</span>
                     <b>
-                      {fmt(h.amount, 0)} <small>{fmt((h.amount / Math.max(result.healing, 1)) * 100, 1)}%</small>
+                      {fmt(h.amount, 0)} <small>{percent(fmt((h.amount / Math.max(result.healing, 1)) * 100, 1))}</small>
                     </b>
                   </div>
                   <div className="source-bar">

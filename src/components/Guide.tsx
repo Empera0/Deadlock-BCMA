@@ -12,343 +12,355 @@ interface Step {
 
 type Topic = { key: GuideTopic; title: string; intro: string; steps: Step[] };
 
-/** The guide in English; the Turkish one is TOPICS_TR, and one of the two is translated where shown by picking it. */
+/** The guide in English. The Turkish one is TOPICS_TR, with the same topics and steps. */
 const TOPICS_EN: Topic[] = [
   {
     key: "start",
     title: "Getting started",
-    intro: "Deadlock BCMA works out builds from the game's own numbers and from what top players buy, and studies your matches. The main screens, in the menu at the top (Ctrl K finds any screen or hero):",
+    intro: "Deadlock BCMA makes builds from the game's own numbers and from what top players buy, and helps you learn from your matches. The main screens are in the menu at the top. Ctrl K jumps to any screen or hero.",
     steps: [
-      { title: "Build maker", body: "Put a build together item by item and see every number it gives: damage, health, resists, a fight against a target, the order to upgrade abilities in." },
-      { title: "Build generator", body: "Let the app build for you: the popular build of top players, or the Master builder, which builds for one match against the enemy team you give it." },
-      { title: "Draft", body: "During hero selection: which heroes do well into the enemy picks and with your team, and what the enemy will likely ban." },
-      { title: "Hero tiers", body: "Every hero at the ranks you choose: how often it wins, is picked and banned, and what its players average." },
-      { title: "My game", body: "Your last 10 or 20 matches read together: the lessons that keep coming back, where your minutes go, where you die, when your items come and the heroes that suit you." },
-      { title: "Match analysis", body: "Open any match by its number, or your recent ones by your Steam account: how it went, why you died, what the build lacked." },
+      { title: "Build maker", body: "Put a build together item by item and see what it does: damage, health, resists, a fight against a target and the order to upgrade your abilities in." },
+      { title: "Build generator", body: "Let the app build for you. Take the popular build of top players, or tell the Master builder who you're up against and get a build made for that match." },
+      { title: "Draft", body: "While heroes are being picked: who does well into the enemy picks, who fits your team and who the enemy will probably ban." },
+      { title: "Hero tiers", body: "How every hero is doing at the ranks you choose: wins, picks, bans and what their players average." },
+      { title: "My game", body: "Your last 10 or 20 matches, read together: the mistakes that keep coming back, where your minutes go, where you die, when your items come and which heroes suit you." },
+      { title: "Match analysis", body: "Open any match by its number, or your recent ones by your Steam account. See how it went, why you died and what the build was missing." },
       {
         title: "First thing to set up",
         body: (
           <>
-            Add <code>-condebug</code> to Deadlock's launch options in Steam (Properties, Launch Options). The app then reads the match you are in from the game's
-            console log, finds your account on its own, and can build for your match as it starts. See <b>Setup</b> for the rest.
+            Add <code>-condebug</code> to Deadlock's launch options in Steam (Properties, Launch Options). The app can then tell which match you're in from the game's
+            console log, find your account on its own and make a build for your match as it starts. The rest is under <b>Setup</b>.
           </>
         ),
       },
-      { title: "Open this guide again", body: "The ? at the top right opens it at the screen you are on, any time." },
+      { title: "Open this guide again", body: "The ? at the top right opens the guide at the screen you're on." },
     ],
   },
   {
     key: "build",
     title: "Build maker",
-    intro: "Your build, with the game's numbers worked out for it.",
+    intro: "Your build, with every number worked out.",
     steps: [
-      { title: "Pick a hero and set the souls", body: "Click the hero at the top left to change it. The souls set the level and the ability points; leave them empty to follow what the items cost." },
+      { title: "Pick a hero and set the souls", body: "Click the hero at the top left to change it. Your level and ability points follow the souls. Leave the souls empty and they follow what your items cost." },
       {
         title: "Buy items",
-        body: "Click an item in the shop to buy it, and again to sell it. Search finds an item by name, stat or what it does. The bar at the top lists the build in order: there an item's effects that only work sometimes can be switched on, an imbued item can be put into an ability, and items can be moved or removed.",
+        body: "Click an item in the shop to buy it, click it again to sell it. You can search by name, by stat or by what an item does. The bar at the top shows your build in order. There you can switch on effects that only work sometimes, put an imbue item into an ability, and move or remove items.",
       },
       {
         title: "Read the tabs on the right",
         body: (
           <>
-            <b>Stats</b>: every stat with where it comes from, the next item worth buying, and the upgrade order for your abilities. <b>Combo</b>: line up abilities,
-            shooting, melee and items and see what they deal to a target you set, step by step. <b>Misc</b>: how fast the build farms the jungle, and the Unstable Rift. <b>Compare</b>: set this build
-            against a saved one or a friend's build code.
+            <b>Stats</b>: every stat and where it comes from, the next item worth buying and the upgrade order for your abilities. <b>Combo</b>: line up abilities, shooting,
+            melee and items, and see step by step what they do to a target. <b>Misc</b>: how fast the build clears camps, and the Unstable Rift. <b>Compare</b>: your build
+            next to a saved one or a friend's.
           </>
         ),
       },
-      { title: "Buy, upgrade or sell", body: "At the bottom of the Stats tab, the advisor says which purchase, upgrade or swap adds the most to your fight, measured, not guessed." },
-      { title: "Save and share", body: "Save builds by name, or copy the build code (BCMA1.…) and send it: pasting a code on the bar loads that build." },
+      { title: "Buy, upgrade or sell", body: "At the bottom of the Stats tab, the advisor tells you which purchase, upgrade or swap helps you most in a fight. It measures, it doesn't guess." },
+      { title: "Save and share", body: "Save a build under a name, or copy its code (BCMA1.…) and send it to a friend. To open a code, paste it into the bar. Picture makes an image of the build that you can paste into a chat." },
     ],
   },
   {
     key: "generator",
     title: "Build generator",
-    intro: "Builds made for you: the popular one, or one made for a match.",
+    intro: "Builds made for you: the popular one, or one made for your match.",
     steps: [
-      { title: "Popular", body: "What top players of the hero buy, phase by phase, with how often and how often they win with it. The core build is what nearly all of them buy." },
+      { title: "Popular", body: "What top players of the hero buy in each phase, how often they buy it and how often they win with it. The core build is what nearly all of them buy." },
       {
         title: "Master builder",
-        body: "Enter the enemy team (and your team, and who is in your lane, if you know them). The app builds phase by phase: what top players buy, what each item adds to your own fight, and what answers the enemy team.",
+        body: "Enter the enemy team. Add your own team and who's in your lane too, if you know them. The app then builds phase by phase from three things: what top players buy, what each item adds to your own fight and what answers the enemy team.",
       },
       {
-        title: "Focus and damage",
-        body: "Focus is your role: carry, tempo, support or frontline (auto picks one from the teams). Damage is gun, spirit, hybrid or melee (auto follows what top players of the hero play). Pick spirit and the build is made for spirit damage even on a gun hero.",
+        title: "Role and damage",
+        body: "Your role is carry, tempo, support or frontline. On auto, the teams decide. Your damage is gun, spirit, hybrid or melee. On auto, it's what top players of the hero play. Pick spirit on a gun hero and you still get a spirit build.",
       },
       {
-        title: "Gold COUNTER items",
-        body: "Items marked COUNTER are there for the enemy team: healing reduction against healers, an answer to their stuns, bullet resist against guns. They come at the end of their phase.",
+        title: "Counter items",
+        body: "Items with the Counter tag are there because of the enemy team: healing reduction against healers, an answer to their stuns, bullet resist against guns. They come at the end of their phase.",
       },
       {
         title: "Why not something else?",
-        body: "Under each phase, the best items not bought and why: what they lost to, by popularity, by what they add to you, by their answer to the enemy team, or by price.",
+        body: "Under each phase you'll find the best items you don't buy and why: fewer players buy them, they add less to you, they answer the enemy team worse, or they cost too much.",
       },
       {
         title: "Your live match",
-        body: "With -condebug set, Load my live match fills both teams from the match you are playing, about a minute after it starts. Watch for my match does it on its own every match while the screen is open. The lobby list shows every player's rank, record on the hero and party.",
+        body: "With -condebug set, Load my live match fills in both teams about a minute after the match starts. Watch for my match does it by itself in every match while the screen is open. The lobby list shows everyone's rank, their record on the hero and who they queued with.",
       },
       {
         title: "How items are measured",
-        body: "Items are measured on a team fight: abilities that hit an area count for every enemy they hit (measured on match replays), stuns count for the time the enemy cannot fight back.",
+        body: "In a team fight. An ability that hits an area counts once for every enemy it usually hits, which comes from match replays. A stun counts for as long as the enemy can't fight back.",
       },
     ],
   },
   {
     key: "draft",
     title: "Draft",
-    intro: "Which hero to pick while the draft is on.",
+    intro: "Who to pick while the draft is on.",
     steps: [
-      { title: "Enter the picks", body: "Add the enemy picks and your team's picks as they come in; bans too. Load my live match fills them from the game when -condebug is set." },
-      { title: "Pick the ranks", body: "Win rates come from the last 30 days of matches in the ranks you choose at the top, from everyone who played them. Your own matches are not needed." },
-      { title: "Read the list", body: "Heroes are ranked by how they do into the enemy picks and in your lane. Each line says what it counts, with how many matches stand behind it." },
-      { title: "Fit with the heroes you've added", body: "The table shows, for each hero you placed, how every other hero has done beside it (an ally) or against it (an enemy). Green and red mark what the heroes' own strength does not explain." },
-      { title: "Your own record", body: "Your Steam account ID adds your own record on each hero to the ranking. It is optional." },
-      { title: "Then build", body: "Open the Master builder from the draft for the hero you pick: the teams carry over." },
+      { title: "Enter the picks", body: "Add the enemy's picks and your team's as they come in, and the bans too. With -condebug set, Load my live match fills them in from the game." },
+      { title: "Pick the ranks", body: "Win rates come from everyone's matches over the last 30 days, at the ranks you choose at the top. You don't need any matches of your own." },
+      { title: "Read the list", body: "Heroes are ranked by how they do into the enemy picks and in your lane. Each line says what counted and how many matches are behind it." },
+      { title: "Fit with the heroes you've added", body: "For each hero you've added, the table shows how every other hero does next to them (on your team) or against them (on the enemy team). Green and red show what's left after how strong the heroes are on their own." },
+      { title: "Your own record", body: "Add your Steam account ID and your own record on each hero counts too. It's up to you." },
+      { title: "Then build", body: "Found your hero? Open the Master builder from here and both teams come along." },
     ],
   },
   {
     key: "live",
     title: "Live",
-    intro: "Your match as it starts, followed on its own.",
+    intro: "Your match, found by itself as it starts.",
     steps: [
-      { title: "On its own", body: "With -condebug, the app reads from the game's console log when a match starts and opens this screen. Nothing to click." },
-      { title: "The lobby", body: "Both teams player by player: hero, rank, record on the hero, most played heroes, streaks and who likely queued together. Read once at the start from the match's broadcast; when Valve does not broadcast a match, the teams cannot be read." },
-      { title: "Your lane", body: "How your hero does against each enemy in your lane, when they are strongest and what is bought against them. Plan my build opens the Master builder with both teams." },
+      { title: "Nothing to click", body: "With -condebug set, the app sees in the game's console log that a match has started and opens this screen." },
+      { title: "The lobby", body: "Both teams, player by player: hero, rank, record on the hero, most played heroes, streaks and who probably queued together. It's read once at the start, from the match's broadcast. If Valve isn't broadcasting the match, the teams can't be read." },
+      { title: "A note on your hero", body: "Your last matches on the hero you're playing: how many you won, the mistake that keeps coming back so you can watch for it this time, and when your items usually come." },
+      { title: "Your lane", body: "How your hero does against each enemy in your lane, when they're strongest and what players buy against them. Plan my build opens the Master builder with both teams." },
     ],
   },
   {
     key: "heroes",
     title: "Hero tiers",
-    intro: "Every hero at the ranks you choose, from the last 30 days of matches.",
+    intro: "How every hero is doing at the ranks you choose, from the last 30 days of matches.",
     steps: [
-      { title: "Pick the ranks", body: "The same range as the Draft screen: changing it on one changes it on the other." },
-      { title: "Tiers", body: "Each hero is compared with the average one. S and A win clearly more, C and D clearly less. A hero played rarely is pulled toward 50% so a lucky run does not put it on top." },
-      { title: "A hero's page", body: "Click a hero: its numbers, the heroes it is strong and weak against, its best teammates and its popular build. Open its build from there." },
-      { title: "Items", body: "The Items tab ranks the shop at the same ranks, for every hero or one: win rate, how many buy it and when. Items are compared within their own cost, as expensive ones are bought by players already ahead." },
+      { title: "Pick the ranks", body: "It's the same range as on the Draft screen. Change it on one and it changes on the other." },
+      { title: "Tiers", body: "Each hero is compared with the average hero. S and A clearly win more, C and D clearly win less. A hero few people play is pulled toward 50%, so a lucky run doesn't put it on top." },
+      { title: "A hero's page", body: "Click a hero to see their numbers, who they're strong and weak against, their best teammates and their popular build. You can open the build from there." },
+      { title: "Items", body: "The Items tab ranks the shop at the same ranks, for every hero or just one: win rate, how many players buy it and when. Items are compared with others at the same price, because expensive ones are bought by players who are already ahead." },
+      { title: "My heroes and Patch effect", body: "My heroes puts your own numbers next to the average player's at your rank. Patch effect shows which heroes and items win or get picked more since the last patch." },
     ],
   },
   {
     key: "mygame",
     title: "My game",
-    intro: "What your own matches say about you, read together.",
+    intro: "What your own matches say about you.",
     steps: [
-      { title: "Your account", body: "Set your Steam account ID once; the screen reads your last 10 or 20 matches. Matches read before stay on this computer, so the second time is quick." },
-      { title: "Lessons", body: "The things that cost you score in more than one match, the most frequent first, and whether they come up less often in your newer matches. Open a match where one came up to see it." },
-      { title: "Time", body: "Minute by minute, what your time goes to: fighting heroes, troopers and objectives, neutral camps, moving, the base, waiting and being dead, beside every player of a few recent top-rank matches. The biggest differences are said first." },
-      { title: "Deaths", body: "Every death of the matches on one map with your base at the bottom: when, where, on which side and how. Why do I die studies each death as a duel." },
-      { title: "Items", body: "For each hero you played at least twice: the minute you usually buy each item against top players of the hero, and the items most of them buy that you did not. A delay that comes from buying something else first is said apart." },
-      { title: "Heroes", body: "The heroes you play better and worse than the average player of your rank, why, and heroes worth a try that play like your best ones." },
-      { title: "Growth", body: "Souls, deaths, KDA and last hits on each hero over the last half year, and whether your newer matches are clearly better than your older ones." },
+      { title: "Your account", body: "Type your Steam account ID once and the screen reads your last 10 or 20 matches. They stay on this computer, so it's quick the next time." },
+      { title: "One hero at a time", body: "Pick a hero on the left and lessons, time, deaths and items only look at your matches on that hero." },
+      { title: "Who you're compared with", body: "Top players, your own rank, one rank up or any rank you like. Players just above you show the gaps you can close first." },
+      { title: "Lessons", body: "The mistakes that cost you points in more than one match, the most common first, and whether they're getting rarer. Open one of those matches to see it for yourself." },
+      { title: "Time", body: "Minute by minute, where your time goes: fighting heroes, troopers and objectives, camps, moving, the base, waiting and being dead. The row below shows the players you're compared with, and the biggest gaps come first." },
+      { title: "Deaths", body: "All your deaths on one map with your base at the bottom: when, where and how. Why do I die? looks at each of them as a duel." },
+      { title: "Items", body: "For each hero you played at least twice: when you usually buy each item, when the players you're compared with buy it, and what most of them buy that you didn't. If an item came late because you bought something else first, it says so." },
+      { title: "Heroes", body: "Which heroes go better and worse for you than for the average player of your rank and why, plus a few worth a try because they play like your best ones." },
+      { title: "Growth", body: "Souls, deaths, KDA and last hits on each hero over the last half year, and whether your newer matches are clearly better than the older ones." },
+      { title: "Sessions", body: "How you do in the first match of a sitting and in the fifth, after a win and after a loss, in the morning and at night." },
     ],
   },
   {
     key: "match",
     title: "Match analysis",
-    intro: "What happened in a match and what to do differently.",
+    intro: "What happened in a match, and what to do differently next time.",
     steps: [
-      { title: "Open a match", body: "Type a match number, or your Steam account ID for your recent matches. Matches stay on this computer once opened." },
-      { title: "The match in short", body: "The story first: the lanes, the soul lead, where it turned, who carried. Then each player: build timing, team fights joined and missed, map play, objectives, titles." },
+      { title: "Open a match", body: "Type a match number, or your Steam account ID for your recent matches. A match you've opened stays on this computer." },
+      { title: "Right after a match", body: "When your match ends, a small card shows how it went, what cost you the most and whether the same thing came up in your earlier matches. You can turn it off in Settings." },
+      { title: "The match in short", body: "The story comes first: the lanes, the soul lead, where it turned and who carried. Then each player: build timing, the team fights they joined and missed, map play, objectives and titles." },
       {
         title: "Deaths",
-        body: "Every death with who was around and where. Caught alone means outside a team fight with no teammate near; outnumbered in lane is a gank in your own lane, not your mistake.",
+        body: "Every death, where it happened and who was around. Caught alone means you were outside a team fight with no teammate near. Outnumbered in lane is a gank in your own lane, and that one isn't on you.",
       },
       {
         title: "Why did you die?",
-        body: "Each death is a duel: how fast the killer's full fight kills you, and how fast yours would have killed them, with the builds of the time. The items listed would have turned it or changed it most; ones that only keep you alive a second longer are left out.",
+        body: "Each death is looked at as a duel: how fast the killer's full fight kills you and how fast yours would have killed them, with the builds you both had. The items listed would have turned the duel or changed it the most. Ones that only keep you alive a second longer are left out.",
       },
       {
         title: "Next to top players",
-        body: "Each item you bought, against the minute top players of your hero buy it: early, on time, late or very late, and the items most of them buy that you never did. An item rushed ahead of its time (a counter) pushes back the ones after it; that delay is worked out from your soul income and not held against you.",
+        body: "When you bought each item, next to when top players of your hero buy it: early, on time, late or very late. You also see what most of them buy that you never did. If you rushed an item to answer someone, the ones after it come later. That delay isn't held against you.",
       },
       {
         title: "From the replay",
-        body: "When Valve kept the match's replay, Study the replay shows every hit of the last ten seconds before each death (who, with what, how much health was left) and every stun, sleep, silence or hold put on you, and for each of your abilities how many enemies a cast caught and held against what a cast of it usually catches. Casts are judged by what they did, not by how often you used them.",
+        body: "If Valve kept the replay, press Study the replay. You'll see every hit of the last ten seconds before each death (who, with what, how much health was left) and every stun, sleep, silence or hold on you. For your own abilities, you'll see how many enemies a cast caught and how many it usually catches. What counts is what a cast did, not how often you used it.",
       },
-      { title: "Why you die over many matches", body: "From the recent matches list: who kills you most, with what kind of damage, and the item that would have helped most often." },
-      { title: "Open the build", body: "Open final build in the builder loads a player's build of that match into the Build maker." },
+      { title: "Why you die over many matches", body: "From the list of your recent matches: who kills you most, with what kind of damage, and which item would have helped most often." },
+      { title: "Open the build", body: "Open final build in the builder loads a player's build from that match into the Build maker." },
     ],
   },
   {
     key: "setup",
     title: "Setup",
-    intro: "What the app needs from your computer and the game.",
+    intro: "What the app needs from your computer and from the game.",
     steps: [
       {
         title: "-condebug",
         body: (
           <>
-            In Steam, open Deadlock's Properties and add <code>-condebug</code> to Launch Options, then start the game again. The game then writes a console log
-            the app reads: the match you are in and the account you play on. Live match, Watch for my match and sharing your matches need it.
+            In Steam, open Deadlock's Properties, add <code>-condebug</code> to Launch Options and start the game again. The game then keeps a console log, and the app
+            reads two things from it: the match you're in and the account you play on. Live, Watch for my match and sharing your matches need it.
           </>
         ),
       },
       {
         title: "Settings",
-        body: "Everything you set once is on the Settings screen, kept on this computer: the language, your Steam account ID (the short number or the long 7656… one; with -condebug the app offers the one the game is signed in to), the Draft screen's rank, the Master builder's role and damage, and what runs in the background. To look at someone else's matches, type their ID on Match analysis: your own stays as it is.",
+        body: "Everything you set once is on the Settings screen and stays on this computer: the language, your Steam account ID, the look of the app, the Master builder's role and damage and what runs in the background. Both the short ID and the long 7656… one work, and with -condebug the app offers the one you're signed in to. To look at someone else's matches, type their ID on Match analysis. Yours stays as it is.",
       },
       {
         title: "Share my finished matches",
-        body: "In Settings. When a match ends, the app asks deadlock-api for it, which keeps the match and, when Valve kept one, its replay, so it can be studied. Matches you opened in the game are offered too, with where Valve serves them. Only these numbers are sent; untick it to stop.",
+        body: "You'll find it in Settings. When a match ends, the app asks deadlock-api for it. The service then keeps the match, and its replay if Valve has one, so it can be studied. Matches you open in the game are offered too, with where Valve serves them. Only these numbers are sent. Untick it to stop.",
       },
-      { title: "Updates", body: "The app updates itself and says what is new. The round arrow at the top right (Update data) fetches the latest heroes and items after a patch." },
+      { title: "Updates", body: "The app updates itself and tells you what's new. After a patch, the round arrow at the top right (Update data) gets the latest heroes and items." },
     ],
   },
 ];
 
-/** The guide in Turkish, written plainly; translated where shown. */
+/** The guide in Turkish. Its labels are the ones on the screens (locales/tr.ts). */
 const TOPICS_TR: Topic[] = [
   {
     key: "start",
     title: "Başlarken",
-    intro: "Deadlock BCMA, oyunun kendi sayılarından ve en iyi oyuncuların aldıklarından build çıkarır ve maçlarını inceler. Ana ekranlar üstteki menüde (Ctrl K ile her ekranı ya da heroyu bulabilirsin):",
+    intro: "Deadlock BCMA, oyunun kendi sayılarından ve en iyi oyuncuların aldıklarından build çıkarır, maçlarından ders çıkarmana yardım eder. Ana ekranlar üstteki menüde. Ctrl K ile istediğin ekrana ya da heroya atlayabilirsin.",
     steps: [
-      { title: "Build kur", body: "Eşya eşya bir build kur ve verdiği her sayıyı gör: hasar, sağlık, dirençler, bir hedefe karşı savaş, yeteneklerin hangi sırayla yükseltileceği." },
-      { title: "Build önerici", body: "Build'i uygulama kursun: en iyi oyuncuların popüler build'i ya da senin verdiğin rakip takıma göre maç için build kuran Usta build." },
-      { title: "Kahraman seçimi", body: "Kahraman seçerken: hangi kahraman rakiplere karşı ve takımınla iyi gider, rakip büyük ihtimalle neyi yasaklar." },
-      { title: "Hero sıralaması", body: "Seçtiğin rütbelerde her hero: ne kadar kazanıyor, ne sıklıkla seçiliyor ve yasaklanıyor, oyuncuları ortalama ne yapıyor." },
-      { title: "Oyunum", body: "Son 10 ya da 20 maçın birlikte okunur: tekrar eden dersler, dakikalarının nereye gittiği, nerede öldüğün, eşyalarının ne zaman geldiği ve sana uyan herolar." },
-      { title: "Maç analizi", body: "Herhangi bir maçı numarasıyla aç ya da Steam hesabınla son maçlarına bak: maç nasıl geçti, neden öldün, build'de ne eksikti." },
+      { title: "Build kur", body: "Eşya eşya bir build kur ve ne yaptığını gör: hasar, sağlık, dirençler, bir hedefe karşı savaş ve yetenekleri hangi sırayla yükselteceğin." },
+      { title: "Build önerici", body: "Build'i uygulama kursun. İster en iyi oyuncuların popüler build'ini al, ister Usta build'e rakiplerini söyle, o maça göre bir build çıksın." },
+      { title: "Hero seçimi", body: "Herolar seçilirken bak: kim rakiplere karşı iyi, kim takımına uyuyor, rakip büyük ihtimalle kimi banlar." },
+      { title: "Hero sıralaması", body: "Seçtiğin rütbelerde her hero ne durumda: ne kadar kazanıyor, ne sıklıkla seçiliyor ve banlanıyor, oyuncuları ortalama ne yapıyor." },
+      { title: "Oyunum", body: "Son 10 ya da 20 maçına birlikte bakılır: sürekli tekrar eden hataların, dakikalarının nereye gittiği, nerede öldüğün, eşyalarının ne zaman geldiği ve sana uyan herolar." },
+      { title: "Maç analizi", body: "İstediğin maçı numarasıyla, kendi son maçlarını Steam hesabınla aç. Maç nasıl geçti, neden öldün, build'de ne eksikti, hepsi orada." },
       {
-        title: "İlk yapılacak ayar",
+        title: "İlk yapacağın ayar",
         body: (
           <>
-            Steam'de Deadlock'un başlatma seçeneklerine <code>-condebug</code> ekle (Özellikler, Başlatma Seçenekleri). Uygulama böylece oynadığın maçı oyunun konsol
-            kaydından okur, hesabını kendisi bulur ve maç başlarken senin maçına göre build kurabilir. Gerisi için <b>Kurulum</b> bölümüne bak.
+            Steam'de Deadlock'un başlatma seçeneklerine <code>-condebug</code> ekle (Özellikler, Başlatma Seçenekleri). Böylece uygulama hangi maçta olduğunu oyunun
+            konsol kaydından anlar, hesabını kendisi bulur ve maç başlarken sana build hazırlar. Gerisi <b>Kurulum</b> bölümünde.
           </>
         ),
       },
-      { title: "Bu rehberi tekrar aç", body: "Sağ üstteki ? rehberi bulunduğun ekranda her zaman açar." },
+      { title: "Bu rehberi tekrar aç", body: "Sağ üstteki ? rehberi bulunduğun ekranın bölümünde açar." },
     ],
   },
   {
     key: "build",
     title: "Build kur",
-    intro: "Senin build'in ve oyunun sayıları, onun için hesaplanmış hali.",
+    intro: "Senin build'in, bütün sayıları hesaplanmış hâlde.",
     steps: [
-      { title: "Kahraman seç, ruhu ayarla", body: "Değiştirmek için sol üstteki kahramana tıkla. Ruh, seviyeyi ve yetenek puanlarını belirler. Boş bırakırsan eşyaların fiyatına göre ayarlanır." },
+      { title: "Hero seç, ruhu ayarla", body: "Heroyu değiştirmek için sol üstte ona tıkla. Seviyen ve yetenek puanların ruha göre belirlenir. Ruhu boş bırakırsan eşyalarının fiyatına göre ayarlanır." },
       {
         title: "Eşya al",
-        body: "Almak için mağazada bir eşyaya tıkla, satmak için tekrar tıkla. Arama, eşyayı adına, değerine ya da ne yaptığına göre bulur. Üstteki çubuk build'i sırayla gösterir: orada bir eşyanın bazen çalışan etkilerini açabilir, aktarılabilen bir eşyayı bir yeteneğe koyabilir, eşyaların yerini değiştirebilir ya da onları kaldırabilirsin.",
+        body: "Dükkânda bir eşyaya tıklarsan alırsın, tekrar tıklarsan satarsın. İsimle, değerle ya da eşyanın yaptığı işle arayabilirsin. Üstteki çubuk build'ini sırayla gösterir. Orada bazen çalışan etkileri açabilir, aktarılan bir eşyayı bir yeteneğe koyabilir, eşyaların yerini değiştirebilir ya da çıkarabilirsin.",
       },
       {
         title: "Sağdaki sekmeler",
         body: (
           <>
-            <b>Değerler</b>: her değer ve nereden geldiği, alınmaya değer sonraki eşya ve yeteneklerinin yükseltme sırası. <b>Kombo</b>: yetenekleri, ateşi, yakın
-            dövüşü ve eşyaları sıraya koy, ayarladığın hedefe adım adım ne yaptıklarını gör. <b>Diğer</b>: build'in ormanı ne kadar hızlı kestiği ve Unstable Rift.{" "}
-            <b>Karşılaştır</b>: bu build'i kayıtlı bir build ya da bir arkadaşının build koduyla karşılaştır.
+            <b>Değerler</b>: her değer ve nereden geldiği, alınmaya değer sıradaki eşya ve yeteneklerinin yükseltme sırası. <b>Kombo</b>: yetenekleri, ateşi, yakın dövüşü ve
+            eşyaları sıraya diz, bir hedefe adım adım ne yaptıklarını gör. <b>Diğer</b>: build'in kampları ne kadar hızlı kestiği ve yarık (Unstable Rift). <b>Karşılaştır</b>:
+            build'in, kayıtlı bir build'in ya da arkadaşınınkinin yanında.
           </>
         ),
       },
-      { title: "Al, yükselt ya da sat", body: "Değerler sekmesinin altında, öneri kutusu hangi alımın, yükseltmenin ya da değişimin savaşına en çok kattığını söyler. Tahmin değil, ölçüm." },
-      { title: "Kaydet ve paylaş", body: "Build'leri adıyla kaydet ya da build kodunu (BCMA1.…) kopyalayıp gönder. Çubuğa bir kod yapıştırınca o build açılır." },
+      { title: "Al, yükselt ya da sat", body: "Değerler sekmesinin altındaki öneri kutusu, savaşta sana en çok hangi alımın, yükseltmenin ya da değişimin yarayacağını söyler. Tahmin etmez, ölçer." },
+      { title: "Kaydet ve paylaş", body: "Build'i bir isimle kaydet ya da kodunu (BCMA1.…) kopyalayıp arkadaşına gönder. Bir kodu açmak için çubuğa yapıştırman yeter. Resim, build'in sohbete yapıştırabileceğin bir görüntüsünü çıkarır." },
     ],
   },
   {
     key: "generator",
     title: "Build önerici",
-    intro: "Senin için kurulan build'ler: popüler olan ya da maça göre kurulan.",
+    intro: "Senin için kurulan build'ler: popüler olan ya da maçına göre hazırlanan.",
     steps: [
-      { title: "Popüler", body: "O kahramanı oynayan en iyi oyuncuların aşama aşama aldıkları, ne sıklıkla aldıkları ve bununla ne sıklıkla kazandıkları. Ana build, neredeyse hepsinin aldığı eşyalar." },
+      { title: "Popüler", body: "O heroyu oynayan en iyi oyuncular her aşamada ne alıyor, ne sıklıkla alıyor ve onunla ne kadar kazanıyor. Ana build, neredeyse hepsinin aldığı eşyalar." },
       {
         title: "Usta build",
-        body: "Rakip takımı gir (biliyorsan kendi takımını ve lane'indekileri de). Uygulama aşama aşama kurar: en iyi oyuncuların aldıkları, her eşyanın senin savaşına kattığı ve rakip takıma neye cevap verdiği.",
+        body: "Rakip takımı gir. Biliyorsan kendi takımını ve lane'inde kimlerin olduğunu da ekle. Uygulama build'i aşama aşama kurarken üç şeye bakar: en iyi oyuncular ne alıyor, eşya senin savaşına ne katıyor, rakip takıma ne cevap veriyor.",
       },
       {
         title: "Rol ve hasar",
-        body: "Rol: taşıyıcı, tempo, destek ya da ön saf (otomatik, takımlara göre birini seçer). Hasar: silah, büyü, karma ya da yakın dövüş (otomatik, en iyi oyuncuların oynadığına uyar). Büyü seçersen, silah kahramanı olsa bile build büyü hasarına göre kurulur.",
+        body: "Rolün carry, tempo, destek ya da ön saf olabilir. Otomatikte bırakırsan takımlara göre seçilir. Hasarın silah, büyü, karma ya da yakın dövüş olabilir. Otomatikte, en iyi oyuncular heroyu nasıl oynuyorsa öyle gider. Silah herosunda büyü seçersen yine de büyü build'i çıkar.",
       },
       {
-        title: "Altın KARŞI eşyalar",
-        body: "KARŞI yazan eşyalar rakip takım için var: iyileşenlere iyileştirme azaltma, sersemletmelere cevap, silahlara mermi direnci. Aşamalarının sonunda gelirler.",
+        title: "Rakibe karşı eşyalar",
+        body: "“Rakibe karşı” etiketi olan eşyalar rakip takım yüzünden orada: iyileşenlere karşı iyileşme azaltma, sersemletmelerine bir cevap, silahlarına karşı mermi direnci. Aşamalarının sonunda gelirler.",
       },
       {
         title: "Neden başka bir şey değil?",
-        body: "Her aşamanın altında alınmayan en iyi eşyalar ve nedeni: neye kaybettikleri; popülerlik, sana kattıkları, rakip takıma cevapları ya da fiyat yüzünden.",
+        body: "Her aşamanın altında almadığın en iyi eşyaları ve nedenini görürsün: daha az oyuncu alıyordur, sana daha az katıyordur, rakibe daha zayıf bir cevaptır ya da çok pahalıdır.",
       },
       {
         title: "Canlı maçın",
-        body: "-condebug ayarlıysa Canlı maçımı yükle, oynadığın maçtan iki takımı doldurur, maç başladıktan yaklaşık bir dakika sonra. Maçımı takip et, ekran açıkken bunu her maçta kendisi yapar. Lobi listesi her oyuncunun rütbesini, kahramandaki sonucunu ve grubunu gösterir.",
+        body: "-condebug açıksa Canlı maçımı yükle, maç başladıktan yaklaşık bir dakika sonra iki takımı da doldurur. Maçımı takip et, ekran açık kaldıkça bunu her maçta kendiliğinden yapar. Lobi listesinde herkesin rütbesini, o herodaki geçmişini ve kiminle girdiğini görürsün.",
       },
       {
-        title: "Eşyalar nasıl ölçülür",
-        body: "Eşyalar bir takım savaşında ölçülür: alana vuran yetenekler vurdukları her düşman için sayılır (maç tekrarlarından ölçüldü), sersemletmeler de düşmanın karşılık veremediği süre kadar.",
+        title: "Eşyalar nasıl ölçülüyor?",
+        body: "Bir takım savaşında. Alana vuran bir yetenek, genelde vurduğu her düşman için ayrıca sayılır. Bu sayılar maç tekrarlarından gelir. Sersemletme de düşmanın karşılık veremediği süre kadar sayılır.",
       },
     ],
   },
   {
     key: "draft",
-    title: "Kahraman seçimi",
-    intro: "Seçim sürerken hangi kahramanı alacağın.",
+    title: "Hero seçimi",
+    intro: "Seçim sürerken kimi alacağın.",
     steps: [
-      { title: "Seçimleri gir", body: "Rakip seçimlerini ve takımının seçimlerini geldikçe ekle, yasakları da. -condebug ayarlıysa Canlı maçımı yükle bunları oyundan doldurur." },
-      { title: "Rütbeleri seç", body: "Kazanma oranları, üstte seçtiğin rütbelerde son 30 günde oynanan herkesin maçlarından gelir. Kendi maçlarına gerek yok." },
-      { title: "Listeyi oku", body: "Kahramanlar rakip seçimlere karşı ve lane'inde ne kadar iyi gittiklerine göre sıralanır. Her satır neyi saydığını ve arkasında kaç maç olduğunu söyler." },
-      { title: "Seçilen herolarla uyum", body: "Tablo, eklediğin her hero için diğer her heronun onunla birlikte (takım arkadaşı) ya da ona karşı (rakip) nasıl gittiğini gösterir. Yeşil ve kırmızı, heroların kendi gücüyle açıklanmayan farkı gösterir." },
-      { title: "Kendi sonucun", body: "Steam hesap numaran, her kahramandaki kendi sonucunu da sıralamaya ekler. İstersen." },
-      { title: "Sonra build", body: "Seçtiğin kahraman için seçim ekranından Usta build'i aç: takımlar da gelir." },
+      { title: "Seçimleri gir", body: "Rakibin ve takımının seçimlerini geldikçe ekle, banları da. -condebug açıksa Canlı maçımı yükle bunları oyundan doldurur." },
+      { title: "Rütbeleri seç", body: "Kazanma oranları, üstte seçtiğin rütbelerde son 30 günde oynanan bütün maçlardan gelir. Kendi maçların olmasa da çalışır." },
+      { title: "Listeyi oku", body: "Herolar, rakip seçimlere karşı ve lane'inde ne kadar iyi gittiklerine göre sıralanır. Her satırda neyin sayıldığı ve arkasında kaç maç olduğu yazar." },
+      { title: "Eklediğin herolarla uyum", body: "Tablo, eklediğin her heronun yanında (senin takımında) ya da karşısında (rakip takımda) diğer heroların nasıl gittiğini gösterir. Yeşil ve kırmızı, heroların kendi gücü çıkarıldıktan sonra kalan farktır." },
+      { title: "Kendi sonuçların", body: "Steam hesap numaranı eklersen her herodaki kendi sonuçların da hesaba girer. Eklemesen de olur." },
+      { title: "Sonra build", body: "Heronu buldun mu? Usta build'i buradan aç, iki takım da seninle gelir." },
     ],
   },
   {
     key: "live",
     title: "Canlı",
-    intro: "Maçın başlarken, kendiliğinden takip edilir.",
+    intro: "Maçın başlar başlamaz kendiliğinden bulunur.",
     steps: [
-      { title: "Kendiliğinden", body: "-condebug açıkken uygulama maçın başladığını oyunun konsol kaydından okur ve bu ekranı açar. Bir şeye tıklamana gerek yok." },
-      { title: "Lobi", body: "İki takım oyuncu oyuncu: hero, rütbe, o herodaki sonuçlar, en çok oynadığı herolar, seriler ve kimlerin büyük ihtimalle birlikte girdiği. Maç başında maçın yayınından bir kez okunur; Valve bir maçı yayınlamazsa takımlar okunamaz." },
-      { title: "Lane'in", body: "Herona karşı lane'indeki her rakibin nasıl gittiği, ne zaman en güçlü oldukları ve onlara karşı ne alındığı. Build'imi planla, Usta build'i iki takımla açar." },
+      { title: "Tıklaman gerekmez", body: "-condebug açıksa uygulama maçın başladığını oyunun konsol kaydından görür ve bu ekranı açar." },
+      { title: "Lobi", body: "İki takım, oyuncu oyuncu: hero, rütbe, o herodaki geçmişi, en çok oynadığı herolar, serileri ve kimlerin büyük ihtimalle birlikte girdiği. Maçın başında bir kez, maçın yayınından okunur. Valve maçı yayınlamıyorsa takımlar okunamaz." },
+      { title: "Heron için not", body: "Oynadığın herodaki son maçların: kaçını kazandın, sürekli tekrar eden hatan ne (bu sefer dikkat edersin) ve eşyaların genelde ne zaman geliyor." },
+      { title: "Lane'in", body: "Heron lane'indeki her rakibe karşı nasıl gidiyor, onlar en çok ne zaman güçlü ve onlara karşı ne alınıyor. Build'imi planla, Usta build'i iki takımla birlikte açar." },
     ],
   },
   {
     key: "heroes",
     title: "Hero sıralaması",
-    intro: "Seçtiğin rütbelerde her hero, son 30 günün maçlarından.",
+    intro: "Seçtiğin rütbelerde her hero ne durumda, son 30 günün maçlarına göre.",
     steps: [
-      { title: "Rütbeleri seç", body: "Kahraman seçimi ekranıyla aynı aralık: birinde değiştirince öbüründe de değişir." },
-      { title: "Seviyeler", body: "Her hero ortalama bir heroyla karşılaştırılır. S ve A belirgin şekilde daha çok, C ve D belirgin şekilde daha az kazanır. Az oynanan bir hero %50'ye doğru çekilir, şanslı birkaç maçla tepeye çıkmasın diye." },
-      { title: "Hero sayfası", body: "Bir heroya tıkla: değerleri, karşısında güçlü ve zayıf olduğu herolar, en iyi takım arkadaşları ve popüler build'i. Build'ini oradan açabilirsin." },
-      { title: "Eşyalar", body: "Eşyalar sekmesi dükkânı aynı rütbelerde sıralar, bütün herolar ya da tek bir hero için: kazanma oranı, ne kadar alındığı ve ne zaman. Eşyalar kendi fiyatındakilerle karşılaştırılır, çünkü pahalıları zaten önde olanlar alır." },
+      { title: "Rütbeleri seç", body: "Hero seçimi ekranındaki aralığın aynısı. Birinde değiştirirsen öbüründe de değişir." },
+      { title: "Sıralama", body: "Her hero ortalama heroyla karşılaştırılır. S ve A belirgin şekilde daha çok, C ve D daha az kazanır. Az oynanan bir hero %50'ye doğru çekilir, yoksa birkaç şanslı maçla en üste çıkabilir." },
+      { title: "Hero sayfası", body: "Bir heroya tıkla: sayıları, kime karşı güçlü, kime karşı zayıf olduğu, en iyi takım arkadaşları ve popüler build'i. Build'i oradan açabilirsin." },
+      { title: "Eşyalar", body: "Eşyalar sekmesi dükkânı aynı rütbelerde sıralar, ister bütün herolar için ister biri için: kazanma oranı, ne kadar alındığı ve ne zaman alındığı. Her eşya kendi fiyatındakilerle karşılaştırılır, çünkü pahalıları zaten önde olanlar alır." },
+      { title: "Herolarım ve Yama etkisi", body: "Herolarım, kendi sayılarını rütbendeki ortalama oyuncununkilerin yanına koyar. Yama etkisi, son yamadan sonra hangi hero ve eşyaların daha çok kazandığını ya da seçildiğini gösterir." },
     ],
   },
   {
     key: "mygame",
     title: "Oyunum",
-    intro: "Kendi maçlarının senin hakkında söyledikleri, birlikte okunmuş hâlde.",
+    intro: "Kendi maçların senin hakkında ne söylüyor?",
     steps: [
-      { title: "Hesabın", body: "Steam hesap numaranı bir kez gir; ekran son 10 ya da 20 maçını okur. Daha önce okunan maçlar bu bilgisayarda kalır, ikinci sefer hızlıdır." },
-      { title: "Dersler", body: "Birden fazla maçta sana puan kaybettiren şeyler, en sık olandan başlayarak; yeni maçlarında daha az çıkıp çıkmadıkları da. Görmek için çıktığı bir maçı aç." },
-      { title: "Zaman", body: "Dakika dakika zamanın nereye gidiyor: kahramanlarla savaş, askerler ve yapılar, orman kampları, yol, üs, bekleme ve ölü geçen süre; yakın zamandaki birkaç en üst rütbe maçının bütün oyuncularının yanında. En büyük farklar önce söylenir." },
-      { title: "Ölümler", body: "Maçlardaki bütün ölümlerin, üssün altta olacak şekilde tek haritada: ne zaman, nerede, hangi tarafta ve nasıl. Neden ölüyorum? her ölümü bir düello olarak inceler." },
-      { title: "Eşyalar", body: "En az iki kez oynadığın her kahraman için: her eşyayı genelde hangi dakikada aldığın, o kahramanın en iyi oyuncularına göre; ve çoğunun aldığı ama senin almadığın eşyalar. Önce başka bir şey almaktan gelen gecikme ayrıca söylenir." },
-      { title: "Herolar", body: "Rütbendeki ortalama oyuncudan daha iyi ve daha kötü oynadığın kahramanlar, nedenleri, ve en iyilerin gibi oynanan, denemeye değer kahramanlar." },
-      { title: "Gelişim", body: "Son yarım yılda her kahramanda ruh, ölüm, KDA ve son vuruş; yeni maçlarının eskilerinden açıkça iyi olup olmadığı." },
+      { title: "Hesabın", body: "Steam hesap numaranı bir kez yaz, ekran son 10 ya da 20 maçına baksın. Maçlar bu bilgisayarda kalır, bir dahaki sefere hızlı açılır." },
+      { title: "Tek hero", body: "Solda bir hero seçersen dersler, zaman, ölümler ve eşyalar sadece o herodaki maçlarına bakar." },
+      { title: "Kiminle kıyaslandığın", body: "En iyi oyuncular, kendi rütben, bir üst rütbe ya da istediğin başka bir rütbe. Senden biraz yukarıdakiler, önce kapatabileceğin farkları gösterir." },
+      { title: "Dersler", body: "Birden fazla maçta sana puan kaybettiren hatalar, en sık olandan başlayarak. Azalıp azalmadıkları da yazar. Kendin görmek için o maçlardan birini aç." },
+      { title: "Zaman", body: "Dakika dakika zamanın nereye gidiyor: hero savaşları, askerler ve yapılar, kamplar, yol, üs, bekleme ve ölü geçen süre. Alttaki satır kıyaslandığın oyuncular. En büyük farklar en başta." },
+      { title: "Ölümler", body: "Bütün ölümlerin tek haritada, üssün altta: ne zaman, nerede ve nasıl. Neden ölüyorum? her birine bir düello gibi bakar." },
+      { title: "Eşyalar", body: "En az iki kez oynadığın her hero için: her eşyayı genelde ne zaman aldığın, kıyaslandığın oyuncuların ne zaman aldığı ve çoğunun aldığı ama senin almadığın eşyalar. Bir eşya, önce başka bir şey aldığın için geç geldiyse bunu da söyler." },
+      { title: "Herolar", body: "Rütbendeki ortalama oyuncuya göre hangi heroda daha iyi, hangisinde daha kötüsün ve neden. Bir de en iyi heroların gibi oynandığı için denemeye değer birkaç hero." },
+      { title: "Gelişim", body: "Son altı ayda her heroda ruh, ölüm, KDA ve son vuruş. Yeni maçların eskilerden gerçekten daha iyi mi, onu da söyler." },
+      { title: "Oturumlar", body: "Bir oturuşun ilk maçında ve beşincisinde, galibiyetten ve mağlubiyetten sonra, sabah ve gece nasıl oynuyorsun." },
     ],
   },
   {
     key: "match",
     title: "Maç analizi",
-    intro: "Bir maçta ne oldu ve neyi farklı yapmalısın.",
+    intro: "Maçta ne oldu, bir dahakine neyi farklı yaparsın?",
     steps: [
-      { title: "Maç aç", body: "Bir maç numarası yaz ya da son maçların için Steam hesap numaranı. Açılan maçlar bu bilgisayarda kalır." },
-      { title: "Kısaca maç", body: "Önce hikâye: lane'ler, ruh farkı, maçın döndüğü an, kim taşıdı. Sonra her oyuncu: build zamanlaması, katılınan ve kaçırılan takım savaşları, harita oyunu, yapılar, unvanlar." },
+      { title: "Maç aç", body: "Bir maç numarası ya da son maçların için Steam hesap numaranı yaz. Açtığın maç bu bilgisayarda kalır." },
+      { title: "Maç biter bitmez", body: "Maçın bitince küçük bir kart nasıl geçtiğini, sana en çok ne puan kaybettirdiğini ve aynı şeyin önceki maçlarında da olup olmadığını gösterir. Ayarlar'dan kapatabilirsin." },
+      { title: "Kısaca maç", body: "Önce hikâyesi: lane'ler, ruh farkı, maçın döndüğü an ve kimin taşıdığı. Sonra her oyuncu: build zamanlaması, girdiği ve kaçırdığı takım savaşları, harita oyunu, yapılar ve unvanlar." },
       {
         title: "Ölümler",
-        body: "Her ölüm, etrafta kimin olduğu ve nerede olduğu. Yalnız yakalandı: takım savaşı dışında, yakında takım arkadaşı yok. Lane'de sayıca az: kendi lane'inde yenen gank, senin hatan değil.",
+        body: "Her ölüm, nerede olduğu ve etrafta kimlerin olduğu. Yalnız yakalandı: takım savaşı dışındaydın ve yakında takım arkadaşın yoktu. Lane'de sayıca az: kendi lane'inde gank yedin, bu senin hatan değil.",
       },
       {
         title: "Neden öldün?",
-        body: "Her ölüm bir düello: öldürenin bütün gücü seni ne kadar hızlı öldürür, seninki onu ne kadar hızlı öldürürdü, o anki build'lerle. Listelenen eşyalar düelloyu çevirirdi ya da en çok değiştirirdi. Seni sadece bir saniye daha uzun yaşatanlar listelenmez.",
+        body: "Her ölüme bir düello gibi bakılır: o anki build'lerinizle, seni öldüren her şeyini dökerse sen ne kadar dayanırsın, sen dökersen o ne kadar dayanır. Listedeki eşyalar düelloyu çevirirdi ya da en çok değiştirirdi. Seni sadece bir saniye daha yaşatanlar listeye girmez.",
       },
       {
-        title: "En iyi oyunculara karşı",
-        body: "Aldığın her eşya, o kahramanı oynayan en iyi oyuncuların aldığı dakikaya göre: erken, zamanında, geç ya da çok geç. Ayrıca çoğunun aldığı ama senin hiç almadığın eşyalar. Zamanından önce alınan bir eşya (bir karşı eşya) arkasından gelenleri geciktirir. Bu gecikme ruh gelirinden hesaplanır ve sana yazılmaz.",
+        title: "En iyi oyuncularla kıyas",
+        body: "Her eşyayı ne zaman aldığın, heronun en iyi oyuncularının aldığı zamanın yanında: erken, zamanında, geç ya da çok geç. Çoğunun aldığı ama senin hiç almadığın eşyalar da orada. Birine cevap vermek için bir eşyayı öne aldıysan arkasındakiler gecikir. O gecikme sana yazılmaz.",
       },
       {
         title: "Tekrardan",
-        body: "Valve maçın tekrarını sakladıysa Tekrarı incele her ölümden önceki son on saniyedeki her vuruşu gösterir (kim, neyle, ne kadar sağlık kaldı), sana yapılan her sersemletme, uyutma, susturma ya da tutmayı da. Her yeteneğin bir kullanımda kaç düşman yakaladığını ve tuttuğunu, o yeteneğin genelde yakaladığıyla karşılaştırır. Kullanımlar ne yaptıklarına göre değerlendirilir, ne sıklıkla kullandığına göre değil.",
+        body: "Valve tekrarı sakladıysa Tekrarı incele'ye bas. Her ölümden önceki son on saniyede yediğin her vuruşu (kim, neyle, ne kadar sağlığın kalmıştı) ve sana gelen her sersemletme, uyutma, susturma ya da tutmayı görürsün. Kendi yeteneklerin için de bir kullanımın kaç düşman yakaladığını ve genelde kaç yakaladığını. Önemli olan ne sıklıkla kullandığın değil, kullanınca ne yaptığın.",
       },
-      { title: "Birçok maçta neden ölüyorsun", body: "Son maçlar listesinden: seni en çok kim öldürüyor, ne tür hasarla ve en sık hangi eşya işe yarardı." },
-      { title: "Build'i aç", body: "Son build'i build kurucuda aç, o maçtaki bir oyuncunun build'ini Build kur ekranına yükler." },
+      { title: "Birçok maçta neden ölüyorsun", body: "Son maçlarının listesinden açılır: seni en çok kim öldürüyor, ne tür hasarla ve en sık hangi eşya işine yarardı." },
+      { title: "Build'i aç", body: "Maç sonu build'ini Build kur'da aç, bir oyuncunun o maçtaki build'ini Build kur ekranına getirir." },
     ],
   },
   {
@@ -360,20 +372,20 @@ const TOPICS_TR: Topic[] = [
         title: "-condebug",
         body: (
           <>
-            Steam'de Deadlock'un Özellikler'ini aç ve Başlatma Seçenekleri'ne <code>-condebug</code> ekle, sonra oyunu yeniden aç. Oyun böylece uygulamanın okuduğu bir
-            konsol kaydı yazar: içinde olduğun maç ve oynadığın hesap. Canlı maç, Maçımı takip et ve maçlarını paylaşmak buna ihtiyaç duyar.
+            Steam'de Deadlock'un Özellikler'ini aç, Başlatma Seçenekleri'ne <code>-condebug</code> ekle ve oyunu yeniden başlat. Oyun böylece bir konsol kaydı tutar.
+            Uygulama oradan iki şey okur: hangi maçta olduğun ve hangi hesapla oynadığın. Canlı ekranı, Maçımı takip et ve maç paylaşımı buna ihtiyaç duyar.
           </>
         ),
       },
       {
         title: "Ayarlar",
-        body: "Bir kez ayarladığın her şey Ayarlar ekranında, bu bilgisayarda saklanır: dil, Steam hesap numaran (kısa numara ya da 7656… ile başlayan uzun numara; -condebug varsa uygulama oyunda açık olan hesabı önerir), Kahraman seçimi ekranının rütbesi, Usta build'in rolü ve hasarı, arka planda çalışanlar. Başka birinin maçlarına bakmak için onun numarasını Maç analizi ekranına yaz: seninki olduğu gibi kalır.",
+        body: "Bir kez ayarladığın her şey Ayarlar ekranında ve bu bilgisayarda kalır: dil, Steam hesap numaran, uygulamanın görünüşü, Usta build'in rolü ve hasarı, arka planda çalışanlar. Kısa numara da olur, 7656 ile başlayan uzunu da. -condebug açıksa uygulama oyunda açık olan hesabı önerir. Başka birinin maçlarına bakmak için onun numarasını Maç analizi'ne yaz, seninki olduğu gibi kalır.",
       },
       {
         title: "Biten maçlarımı paylaş",
-        body: "Ayarlar'da. Bir maç bitince uygulama bunu deadlock-api'ye bildirir. Servis maçı ve, Valve sakladıysa, tekrarını saklar, böylece incelenebilir. Oyunda açtığın maçlar da, Valve'ın onları sunduğu yerle birlikte bildirilir. Sadece bu numaralar gönderilir; durdurmak için işareti kaldır.",
+        body: "Ayarlar'da bulursun. Maçın bitince uygulama onu deadlock-api'den ister. Servis de maçı ve Valve'da varsa tekrarını saklar, böylece incelenebilir. Oyunda açtığın maçlar da Valve'ın onları sunduğu yerle birlikte iletilir. Sadece bu numaralar gönderilir. Durdurmak için işareti kaldır.",
       },
-      { title: "Güncellemeler", body: "Uygulama kendini günceller ve neyin yeni olduğunu söyler. Sağ üstteki yuvarlak ok (Veriyi güncelle), bir yamadan sonra en yeni kahramanları ve eşyaları indirir." },
+      { title: "Güncellemeler", body: "Uygulama kendini günceller ve yenilikleri söyler. Yama gelince sağ üstteki yuvarlak ok (Veriyi güncelle) en yeni heroları ve eşyaları indirir." },
     ],
   },
 ];

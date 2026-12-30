@@ -15,8 +15,7 @@ import MatchNotes from "./MatchNotes";
 import { allTags, useMatchNotes } from "../matchNotes";
 import { accountFrom, readSetting, SETTINGS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
-import { dateTime, date, t, tn } from "../i18n";
-import { LOCALE } from "../i18n";
+import { LOCALE, date, dateTime, listed, percent, t, tn } from "../i18n";
 
 interface Props {
   /** Opens a build from the match in the builder. */
@@ -105,6 +104,7 @@ const METRICS: Metric[] = [
 
 const SPLIT_COLORS = ["#e2574c", "#f2b84b", "#26a69a", "#6b6f7a", "#2b2b2b"];
 const signed = (v: number) => `${v > 0 ? "+" : ""}${fmt(v, 0)}`;
+const inOrder = (taken: { time: number; name: string }[]) => listed(taken.map((o) => `${o.name} (${clock(o.time)})`));
 
 /** Buttons that jump to the headings of whatever the match screen is showing. */
 function JumpBar({ watch }: { watch: string }) {
@@ -373,11 +373,11 @@ function PlayerDetail({
         </div>
         <div title={t("{a} of {b} shots at heroes hit", { a: fmt(player.hero_hits, 0), b: fmt(player.hero_shots, 0) })}>
           <span>{t("Accuracy vs heroes")}</span>
-          <b>{accuracy === null ? "–" : `${fmt(accuracy, 1)}%`}</b>
+          <b>{accuracy === null ? "–" : percent(fmt(accuracy, 1))}</b>
         </div>
         <div title={t("{a} of {b} hits were headshots", { a: fmt(player.hero_headshots, 0), b: fmt(player.hero_hits, 0) })}>
           <span>{t("Headshot share")}</span>
-          <b>{headshots === null ? "–" : `${fmt(headshots, 1)}%`}</b>
+          <b>{headshots === null ? "–" : percent(fmt(headshots, 1))}</b>
         </div>
         <div>
           <span>{t("Last hits / denies")}</span>
@@ -419,7 +419,7 @@ function PlayerDetail({
         <h3>{t("Macro habits")}</h3>
         <div className="tiles">
           <div
-            title={t("Lane {n}, against {who}", { n: player.lane, who: player.lane_opponents.map((o) => names.get(o) ?? "?").join(t(" and ")) || t("nobody") })}
+            title={t("Lane {n}, against {who}", { n: player.lane, who: listed(player.lane_opponents.map((o) => names.get(o) ?? "?")) || t("nobody") })}
           >
             <span>{t("Souls at {time} vs lane opponent", { time: clock(player.lane_time) })}</span>
             <b>
@@ -435,7 +435,7 @@ function PlayerDetail({
           </div>
           <div title={t("{a} of {b} troopers that could have been last hit", { a: player.trooper_last_hits, b: player.possible_last_hits })}>
             <span>{t("Trooper last hits taken")}</span>
-            <b>{fmt(player.last_hit_pct, 0)}%</b>
+            <b>{percent(fmt(player.last_hit_pct, 0))}</b>
           </div>
           <div title={t("Souls they sat on instead of spending, on average over the match")}>
             <span>{t("Average unspent souls")}</span>
@@ -448,7 +448,7 @@ function PlayerDetail({
           <div>
             <span>{t("Time dead")}</span>
             <b>
-              {clock(player.dead_seconds)} <small>{fmt((player.dead_seconds / Math.max(report.duration_s, 1)) * 100, 1)}%</small>
+              {clock(player.dead_seconds)} <small>{percent(fmt((player.dead_seconds / Math.max(report.duration_s, 1)) * 100, 1))}</small>
             </b>
           </div>
           <div>
@@ -510,7 +510,7 @@ function PlayerDetail({
           {player.time_split.map((part, i) => (
             <span key={part.name}>
               <i style={{ background: SPLIT_COLORS[i] }} />
-              {part.name} {clock(part.amount)} ({fmt((part.amount / Math.max(report.duration_s, 1)) * 100, 0)}%)
+              {part.name} {clock(part.amount)} ({percent(fmt((part.amount / Math.max(report.duration_s, 1)) * 100, 0))})
             </span>
           ))}
         </div>
@@ -535,7 +535,7 @@ function PlayerDetail({
               {
                 who:
                   player.lane_opponents.length > 0
-                    ? ` ${t("(lane {n} against {who})", { n: player.lane, who: player.lane_opponents.map((slot) => names.get(slot) ?? "?").join(t(" and ")) })}`
+                    ? ` ${t("(lane {n} against {who})", { n: player.lane, who: listed(player.lane_opponents.map((slot) => names.get(slot) ?? "?")) })}`
                     : "",
               },
             )}
@@ -635,7 +635,7 @@ function PlayerDetail({
                     <b>{a.item}</b>
                     <small>{t("{n} souls", { n: fmt(a.cost) })}</small>
                     <small>{a.effect}</small>
-                    <span>{a.item === row.item ? t("Bought on time: {note}.", { note: a.note }) : `${a.note.charAt(0).toLocaleUpperCase(LOCALE)}${a.note.slice(1)}.`}</span>
+                    <span>{a.item === row.item ? t("Had it come on time: {note}.", { note: a.note }) : `${a.note.charAt(0).toLocaleUpperCase(LOCALE)}${a.note.slice(1)}.`}</span>
                   </span>
                 ))}
                 {row.spent_on.length > 0 && <span>{t("Meanwhile the souls went to {items}.", { items: row.spent_on.join(", ") })}</span>}
@@ -766,7 +766,7 @@ function PlayerDetail({
                         t("skirmish")
                       )}
                     </td>
-                    <td className="left wide">{d.cost.length > 0 ? <b className="timing-bad">{d.cost.join(t(" and "))}</b> : "–"}</td>
+                    <td className="left wide">{d.cost.length > 0 ? <b className="timing-bad">{listed(d.cost)}</b> : "–"}</td>
                   </tr>
                 ))}
             </tbody>
@@ -1189,7 +1189,7 @@ function Report({
             <table key={team} className="match-table">
               <thead>
                 <tr>
-                  <th className="left" style={{ color: TEAM_COLOR[team] }}>
+                  <th className="left name" style={{ color: TEAM_COLOR[team] }}>
                     {TEAM_NAME[team]} {report.winning_team === team ? `· ${t("Victory")}` : ""}
                   </th>
                   <th>{t("K / D / A")}</th>
@@ -1350,7 +1350,7 @@ function Report({
                         <span style={{ color: TEAM_COLOR[p.team] }}>{p.hero_name}</span>
                       </td>
                       <td className={p.lane_souls_diff < 0 ? "off" : "match"}>{signed(p.lane_souls_diff)}</td>
-                      <td>{fmt(p.last_hit_pct, 0)}%</td>
+                      <td>{percent(fmt(p.last_hit_pct, 0))}</td>
                       <td>{fmt(p.avg_unspent_souls, 0)}</td>
                       <td>{clock(p.dead_seconds)}</td>
                       <td>{fmt(p.souls_lost_on_death, 0)}</td>
@@ -1384,14 +1384,14 @@ function Report({
                 <tr>
                   <th className="left narrow">{t("Time")}</th>
                   <th className="left narrow">{t("Length")}</th>
-                  <th className="left" style={{ color: TEAM_COLOR[0] }}>
+                  <th className="left name" style={{ color: TEAM_COLOR[0] }}>
                     {TEAM_NAME[0]}
                   </th>
                   <th className="narrow">{t("Players")}</th>
                   <th className="narrow">{t("Kills")}</th>
                   <th title={t("Souls of the players on each side as the fight started, in thousands")}>{t("Souls there")}</th>
                   <th className="left">{t("First to die")}</th>
-                  <th className="left" style={{ color: TEAM_COLOR[1] }}>
+                  <th className="left name" style={{ color: TEAM_COLOR[1] }}>
                     {TEAM_NAME[1]}
                   </th>
                   <th className="left">{t("Objectives")}</th>
@@ -1433,7 +1433,7 @@ function Report({
                       </b>
                     </td>
                     <td>
-                      {fmt((f.souls[0] ?? 0) / 1000, 0)}k v {fmt((f.souls[1] ?? 0) / 1000, 0)}k
+                      {t("{a}k v {b}k", { a: fmt((f.souls[0] ?? 0) / 1000, 0), b: fmt((f.souls[1] ?? 0) / 1000, 0) })}
                     </td>
                     <td className="left">
                       {f.kills[0] ? (
@@ -1508,7 +1508,7 @@ function Report({
                       {b.sides.some((side) => side.present.length === 0) && <small className="late-tag quiet">{t("uncontested")}</small>}
                     </strong>
                     <span>
-                      {t("Walkers {w1} v {w2}, souls {s1}k v {s2}k when it fell.", {
+                      {t("When it fell, walkers stood {w1} v {w2} and souls {s1}k v {s2}k.", {
                         w1: b.walkers[0],
                         w2: b.walkers[1],
                         s1: fmt((b.team_souls[0] ?? 0) / 1000, 0),
@@ -1521,19 +1521,18 @@ function Report({
                         <FightTeam side={b.sides[team]} players={bySlot} />
                         <small>
                           {t("{n} at the pit", { n: b.sides[team].present.length })}
-                          {b.sides[team].deaths.length > 0 ? `, ${t("{n} died", { n: b.sides[team].deaths.length })}` : ""}
+                          {b.sides[team].deaths.length > 0 ? `, ${t("{n} died there", { n: b.sides[team].deaths.length })}` : ""}
                           {b.sides[team].absent.length > 0 ? `, ${t("{n} elsewhere", { n: b.sides[team].absent.length })}` : ""}
-                          {b.sides[team].dead.length > 0 ? `, ${t("{n} dead", { n: b.sides[team].dead.length })}` : ""}
+                          {b.sides[team].dead.length > 0 ? `, ${t("{n} already dead", { n: b.sides[team].dead.length })}` : ""}
                         </small>
                       </span>
                     ))}
                     <span>
-                      {t("In the next {time}, {team} {what}. Kills {a} to {b}, soul lead {lead}.", {
-                        time: clock(b.window_s),
-                        team: TEAM_NAME[own],
-                        what: `${
-                          paid ? t("took {list}", { list: b.taken.map((o) => `${o.name} (${clock(o.time)})`).join(", ") }) : t("took no objective")
-                        }${b.lost.length > 0 ? ` ${t("and lost {list}", { list: b.lost.map((o) => `${o.name} (${clock(o.time)})`).join(", ") })}` : ""}`,
+                      {paid
+                        ? t("While it lasted (to {time}), {team} took {list}.", { time: clock(b.time + b.window_s), team: TEAM_NAME[own], list: inOrder(b.taken) })
+                        : t("While it lasted (to {time}), {team} took no objective.", { time: clock(b.time + b.window_s), team: TEAM_NAME[own] })}{" "}
+                      {b.lost.length > 0 && t("It lost {list}.", { list: inOrder(b.lost) })}{" "}
+                      {t("Kills {a} to {b}, soul lead {lead}.", {
                         a: b.kills[own],
                         b: b.kills[other],
                         lead: `${b.lead_change >= 0 ? "+" : "−"}${fmt(Math.abs(b.lead_change), 0)}`,
@@ -1558,16 +1557,22 @@ function Report({
                   return (
                     <div key={d.time + "-" + d.slot} className={"insight " + (d.caught ? "bad" : "")}>
                       <strong>
-                        {clock(d.time)} · <span style={{ color: TEAM_COLOR[p?.team ?? 0] }}>{names.get(d.slot)}</span> {t("killed by {hero}", { hero: names.get(d.killer) ?? "?" })}
+                        {clock(d.time)} · <span style={{ color: TEAM_COLOR[p?.team ?? 0] }}>{names.get(d.slot)}</span> {t("died to {hero}", { hero: names.get(d.killer) ?? "?" })}
                         {d.caught && <small className="late-tag">{t("caught")}</small>}
                       </strong>
                       <span>
-                        {tn(d.enemies, "{n} enemy against {m}", "{n} enemies against {m}", { m: d.allies + 1 })};{" "}
-                        {d.nearest_ally_m !== null ? t("nearest teammate {n} m away", { n: fmt(d.nearest_ally_m, 0) }) : t("no teammate alive")};{" "}
-                        {d.depth_m >= 0 ? t("{n} m into the enemy's side", { n: fmt(d.depth_m, 0) }) : t("{n} m on the own side", { n: fmt(-d.depth_m, 0) })}.
+                        {d.enemies === 0
+                          ? d.allies > 0
+                            ? t("{m} of them, with no enemy close by.", { m: d.allies + 1 })
+                            : t("Alone, with no enemy close by either.")
+                          : d.allies > 0
+                            ? tn(d.enemies, "{m} of them against one enemy.", "{m} of them against {n} enemies.", { m: d.allies + 1 })
+                            : tn(d.enemies, "Alone against one enemy.", "Alone against {n} enemies.")}{" "}
+                        {d.nearest_ally_m !== null ? t("The nearest teammate was {n} m away.", { n: fmt(d.nearest_ally_m, 0) }) : t("No teammate was alive.")}{" "}
+                        {d.depth_m >= 0 ? t("It happened {n} m past the middle, on the enemy's side.", { n: fmt(d.depth_m, 0) }) : t("It happened {n} m from the middle, on their own side.", { n: fmt(-d.depth_m, 0) })}
                       </span>
                       <span>
-                        {t("{team} went into {what} without {hero}.", { team: TEAM_NAME[p?.team ?? 0], what: d.cost.join(t(" and ")), hero: names.get(d.slot) ?? "?" })}
+                        {t("{team} went into {what} without {hero}.", { team: TEAM_NAME[p?.team ?? 0], what: listed(d.cost), hero: names.get(d.slot) ?? "?" })}
                       </span>
                     </div>
                   );
@@ -1619,7 +1624,7 @@ function Report({
                         {e.takers.length === 0 && e.players !== null && <span className="muted">{t("no player nearby, troopers finished it")}</span>}
                       </td>
                       <td title={t("How much of all the damage it took over the match came from players. The rest was troopers")}>
-                        {e.players !== null ? t("{n}% by players", { n: fmt(e.players, 0) }) : ""}
+                        {e.players !== null ? t("{n}% of the damage by players", { n: fmt(e.players, 0) }) : ""}
                       </td>
                     </tr>
                   ))}
@@ -1877,7 +1882,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
                 {tagFilter && (
                   <small className="muted">
                     {t("{n} matches, {w} won", { n: shownHistory.length, w: shownHistory.filter((h) => h.won).length })}
-                    {shownHistory.length > 0 && ` (${Math.round((shownHistory.filter((h) => h.won).length / shownHistory.length) * 100)}%)`}
+                    {shownHistory.length > 0 && ` (${percent(Math.round((shownHistory.filter((h) => h.won).length / shownHistory.length) * 100))})`}
                   </small>
                 )}
               </div>

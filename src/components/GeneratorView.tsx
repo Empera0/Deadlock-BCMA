@@ -7,7 +7,7 @@ import { readSetting, SETTINGS, useSetting } from "../settings";
 import SuggestPanel from "./SuggestPanel";
 import ErrorNote from "./ErrorNote";
 import RankRange from "./RankRange";
-import { LOCALE, t } from "../i18n";
+import { LOCALE, percent, t, tn } from "../i18n";
 import { startsLike } from "../engineText";
 
 interface Props {
@@ -57,7 +57,7 @@ function Tile({ item, picked, onClick }: { item: PopularItem; picked?: boolean; 
       {item.active && <em>{t("Active")}</em>}
       <span>{item.name}</span>
       <small>
-        {fmt(item.kept_pct, 0)}% · {minute(item.buy_minute)}
+        {percent(fmt(item.kept_pct, 0))} · {minute(item.buy_minute)}
       </small>
     </button>
   );
@@ -173,16 +173,24 @@ function MiniItem({ item, cost }: { item: { name: string; icon: string; category
 }
 
 /** Why the suggested item beats the one bought, in a few words each. */
+/** How top players do with an item next to everything else they buy there. `named`: a sentence before this one has
+ *  already said who "they" are. */
+function winsWith(pp: number, named: boolean): string[] {
+  const n = Math.round(Math.abs(pp));
+  if (Math.abs(pp) < 1) return [];
+  const points = tn(n, "{n} point", "{n} points");
+  if (named) return [t(pp > 0 ? "They win {points} more often with it than with other items" : "They win {points} less often with it than with other items", { points })];
+  return [
+    t(pp > 0 ? "The few top players who buy it here win {points} more often with it than with other items" : "The few top players who buy it here win {points} less often with it than with other items", {
+      points,
+    }),
+  ];
+}
+
 function whyOut(j: JudgedItem): string[] {
   return [
     j.popular_pct >= 0.5 ? t("{n}% of top players buy it at this point", { n: fmt(j.popular_pct, 0) }) : t("Top players rarely buy it at this point"),
-    ...(Math.abs(j.win_pp) >= 1
-      ? [
-          t(j.win_pp > 0 ? "top players who buy it here win {n} points more often than with other items" : "top players who buy it here win {n} points less often than with other items", {
-            n: fmt(Math.abs(j.win_pp), 0),
-          }),
-        ]
-      : []),
+    ...winsWith(j.win_pp, true),
     ...j.notes.filter((n) => startsLike(n, "Your team has it") || startsLike(n, "Works within") || startsLike(n, "Harder")),
   ];
 }
@@ -190,16 +198,15 @@ function whyOut(j: JudgedItem): string[] {
 function whyIn(x: MasterItem, style: string): string[] {
   return [
     ...(x.popular_pct >= 0.5 ? [t("{n}% of top players buy it here", { n: fmt(x.popular_pct, 0) })] : []),
-    ...(Math.abs(x.win_pp) >= 1
-      ? [
-          t(x.win_pp > 0 ? "they win {n} points more often with it than with other items" : "they win {n} points less often with it than with other items", {
-            n: fmt(Math.abs(x.win_pp), 0),
-          }),
-        ]
-      : []),
-    ...(x.engine_pct >= 1 ? [t("+{n}% to your {style} damage", { n: fmt(x.engine_pct, 0), style: t(style) })] : []),
-    ...x.jobs.map((j) => j.toLocaleLowerCase(LOCALE)),
+    ...winsWith(x.win_pp, x.popular_pct >= 0.5),
+    ...(x.engine_pct >= 1 ? [t("Adds +{n}% to your {style} damage", { n: fmt(x.engine_pct, 0), style: t(style) })] : []),
+    ...(x.jobs.length > 0 ? [itsJob(x.jobs)] : []),
   ];
+}
+
+/** What an item does against the enemy team: "Its job: cut their healing". */
+function itsJob(jobs: string[]): string {
+  return t("Its job: {jobs}", { jobs: jobs.map((j) => j.toLocaleLowerCase(LOCALE)).join(", ") });
 }
 
 /** The player's purchases in the match set against the master build, phase by phase: what to buy instead of what. */
@@ -248,10 +255,10 @@ function MatchComparison({ master, preset }: { master: MasterBuild; preset: Matc
                 <MiniItem item={sw.in} cost={sw.in.cost} />
                 <span className="swap-why">
                   <span className="out">
-                    {sw.out.name}: {whyOut(sw.out).join("; ")}.
+                    {sw.out.name}: {whyOut(sw.out).join(". ")}.
                   </span>
                   <span className="in">
-                    {sw.in.name}: {whyIn(sw.in, master.style).join("; ") || t("fits the build better")}.
+                    {sw.in.name}: {whyIn(sw.in, master.style).join(". ") || t("It fits the build better")}.
                   </span>
                 </span>
               </div>
@@ -666,7 +673,7 @@ function MasterPanel({
                         <img src={x.icon} alt="" loading="lazy" />
                         <div>
                           <b>
-                            {x.name}
+                            {x.name}{" "}
                             {x.counter && (
                               <em className="counter-tag" title={t("Bought to answer the enemy team")}>
                                 {t("Counter")}
@@ -685,7 +692,7 @@ function MasterPanel({
                             {x.popular_pct >= 0.5 && <i className="why-pop">{t("{n}% of top players", { n: fmt(x.popular_pct, 0) })}</i>}
                             {Math.abs(x.win_pp) >= 1 && (
                               <i className={x.win_pp > 0 ? "why-win" : "why-lose"} title={t("When top players buy it at this point, they win {n}% of those matches", { n: fmt(x.win_pct, 0) })}>
-                                {t("{sign}{n} pts wins", { sign: x.win_pp > 0 ? "+" : "−", n: fmt(Math.abs(x.win_pp), 0) })}
+                                {t("win rate {sign}{n}", { sign: x.win_pp > 0 ? "+" : "−", n: fmt(Math.abs(x.win_pp), 0) })}
                               </i>
                             )}
                             {x.engine_pct >= 1 && <i className="why-engine">{t("+{n}% {style}", { n: fmt(x.engine_pct, 0), style: t(report.master.style) })}</i>}
@@ -728,13 +735,13 @@ function MasterPanel({
                               </span>
                             </td>
                             <td>{fmt(c.score, 2)}</td>
-                            <td>{fmt(c.popular_pct, 0)}%</td>
-                            <td>{c.win_pct > 0 ? `${fmt(c.win_pct, 0)}% (${c.win_pp >= 0 ? "+" : "−"}${fmt(Math.abs(c.win_pp), 1)})` : "–"}</td>
-                            <td>+{fmt(c.engine_pct, 0)}%</td>
-                            <td>{fmt(c.counter_pct, 0)}%</td>
+                            <td>{percent(fmt(c.popular_pct, 0))}</td>
+                            <td>{c.win_pct > 0 ? `${percent(fmt(c.win_pct, 0))} (${c.win_pp >= 0 ? "+" : "−"}${fmt(Math.abs(c.win_pp), 1)})` : "–"}</td>
+                            <td>{percent(`+${fmt(c.engine_pct, 0)}`)}</td>
+                            <td>{percent(fmt(c.counter_pct, 0))}</td>
                             <td className="left other-what">
-                              <span className={"verdict" + (c.left_out ? " hard" : "")}>{c.verdict}.</span>
-                              {c.jobs.length > 0 && <small>{t("Good against: {jobs}", { jobs: c.jobs.map((j) => j.toLocaleLowerCase(LOCALE)).join(", ") })}</small>}
+                              <span className="verdict">{c.verdict}.</span>
+                              {c.jobs.length > 0 && <small>{itsJob(c.jobs)}</small>}
                             </td>
                           </tr>
                         ))}
@@ -852,7 +859,7 @@ function MasterPanel({
                         </span>
                       </td>
                       <td>
-                        {fmt(Math.abs(p.weapon_pct), 0)}% / {fmt(Math.abs(100 - p.weapon_pct), 0)}%
+                        {percent(fmt(Math.abs(p.weapon_pct), 0))} / {percent(fmt(Math.abs(100 - p.weapon_pct), 0))}
                       </td>
                       <td className="left">{p.heals.join(", ") || "–"}</td>
                       <td className="left">{[...p.mobility, ...p.flying].join(", ") || "–"}</td>

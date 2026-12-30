@@ -42,7 +42,7 @@ export function MatchDuels({ report }: { report: MatchReport }) {
                 <tr>
                   <th className="left">{t("Attacker ↓ · Target →")}</th>
                   {targets.map((target) => (
-                    <th key={target.slot} title={target.player_name}>
+                    <th key={target.slot} className="name" title={target.player_name}>
                       <img src={target.hero_icon} alt="" loading="lazy" />
                       <br />
                       {target.hero_name}
@@ -303,7 +303,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
     { label: t("Roamed in the laning phase, but no enemy died there"), games: rows.filter((r) => r.roams > r.roams_paid), total: (r: MatchSummary) => r.roams - r.roams_paid },
     { label: t("Went to neutral camps after a clearly won fight the team took nothing from"), games: rows.filter((r) => r.wins_farmed > 0), total: (r: MatchSummary) => r.wins_farmed },
     ...needs.map((need) => ({
-      label: t("{need}: bought 10 minutes or more late, or never", { need }),
+      label: t("Came 10 minutes late or more, or never ({need})", { need }),
       games: rows.filter((r) => r.late_needs.includes(need)),
       total: () => 1,
     })),
@@ -356,7 +356,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
         <div>
           <span>{t("Wins")}</span>
           <b>
-            {wins} / {rows.length} <small>{fmt((wins / rows.length) * 100, 0)}%</small>
+            {wins} / {rows.length} <small>{percent(fmt((wins / rows.length) * 100, 0))}</small>
           </b>
         </div>
         <div>
@@ -375,7 +375,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
         </div>
         <div>
           <span>{t("Team fights joined")}</span>
-          <b>{fmt(fightShare, 0)}%</b>
+          <b>{percent(fmt(fightShare, 0))}</b>
         </div>
         <div>
           <span>{t("Late-game fights skipped per match")}</span>
@@ -395,7 +395,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
         </div>
         <div title={t("How well the builds answered the enemies: resists, resist reduction, healing reduction and answers to abilities, and whether they came in time")}>
           <span>{t("Items against the enemy")}</span>
-          <b>{answered.length > 0 ? `${fmt(average(answered), 0)}%` : "–"}</b>
+          <b>{answered.length > 0 ? percent(fmt(average(answered), 0)) : "–"}</b>
         </div>
         <div>
           <span>{t("Roles played")}</span>
@@ -446,7 +446,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
         <div className="group">
           <h3>{t("Where the points go missing")}</h3>
           <div className="muted">{t("Points left on the table in each part of the score, on average, the most first.")}</div>
-          {parts.map((p) => (
+          {parts.filter((p) => p.lost >= 0.05).map((p) => (
             <div key={p.label} className="source" title={t("{a} of {b} points on average", { a: fmt(p.points, 1), b: fmt(p.max, 1) })}>
               <div className="source-head">
                 <span>{p.label}</span>
@@ -487,7 +487,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
 
       <div className="group">
         <h3>{t("Matches")}</h3>
-        <table className="match-table compare macro">
+        <table className="match-table compare macro by-match">
           <thead>
             <tr>
               <th className="left">{t("Match")}</th>
@@ -551,7 +551,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
                   {r.caught_deaths} / {r.costly_deaths}
                 </td>
                 <td className={r.mid_boss_alive > r.mid_boss_present ? "off" : ""}>{r.mid_boss_alive > 0 ? `${r.mid_boss_present}/${r.mid_boss_alive}` : "–"}</td>
-                <td title={r.late_needs.join("\n")}>{r.counter_score !== null ? `${fmt(r.counter_score, 0)}%` : "–"}</td>
+                <td title={r.late_needs.join("\n")}>{r.counter_score !== null ? percent(fmt(r.counter_score, 0)) : "–"}</td>
                 <td>{fmt(r.avg_unspent_souls, 0)}</td>
                 <td>{r.enabled_total > 0 ? `+${fmt(r.enabled_total, 0)}` : "–"}</td>
               </tr>
@@ -651,7 +651,7 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
                         {fmt(p.lane_souls_diff, 0)}
                       </td>
                       <td className={mark.lastHits(p)}>
-                        {l.trooper_last_hits}/{l.possible_last_hits} <small>{fmt((l.trooper_last_hits / Math.max(l.possible_last_hits, 1)) * 100, 0)}%</small>
+                        {l.trooper_last_hits}/{l.possible_last_hits} <small>{percent(fmt((l.trooper_last_hits / Math.max(l.possible_last_hits, 1)) * 100, 0))}</small>
                       </td>
                       <td className={mark.denies(p)}>
                         {l.denies} <small>+{fmt(l.deny_souls, 0)}</small>
@@ -664,7 +664,7 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
                       </td>
                       <td className={mark.dealt(p)}>{fmt(p.lane_damage_dealt, 0)}</td>
                       <td className={mark.taken(p)}>{fmt(p.lane_damage_taken, 0)}</td>
-                      <td>{fmt(l.accuracy_pct, 0)}%</td>
+                      <td>{percent(fmt(l.accuracy_pct, 0))}</td>
                       <td className={mark.guardian(p)}>{fmt(l.guardian_damage, 0)}</td>
                       <td>
                         {l.camp_kills} <small>+{fmt(l.camp_souls, 0)}</small>

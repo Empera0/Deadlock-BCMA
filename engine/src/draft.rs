@@ -239,13 +239,13 @@ fn team_notes(data: &GameData, allies: &[u64]) -> Vec<String> {
     let count = |t: &str| types.iter().filter(|x| **x == t).count();
     let mut notes = vec![];
     if types.len() >= 3 && count("brawler") == 0 {
-        notes.push("No brawler yet: a frontline hero would give the team someone to start and hold fights.".to_string());
+        notes.push("No brawler yet. A frontline hero gives the team someone to start and hold fights.".to_string());
     }
     if types.len() >= 3 && count("mystic") * 2 > types.len() {
-        notes.push("Most of the team deals spirit damage: enemies can answer it all with spirit resist, so a gun hero spreads the damage.".to_string());
+        notes.push("Most of the team deals spirit damage, so enemies can answer it all with spirit resist. A gun hero would spread it out.".to_string());
     }
     if types.len() >= 3 && count("marksman") + count("assassin") == types.len() {
-        notes.push("The whole team relies on the gun: bullet resist and fire-rate slows answer all of it, so a spirit hero spreads the damage.".to_string());
+        notes.push("The whole team relies on the gun, so bullet resist and fire-rate slows answer all of it. A spirit hero would spread it out.".to_string());
     }
     notes
 }

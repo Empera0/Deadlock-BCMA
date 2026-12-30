@@ -44,9 +44,9 @@ const HANDLE_INDEX: u64 = 0x3FFF;
 
 /// Unpacks a zstd-compressed answer.
 pub fn decompress(bytes: &[u8]) -> Result<String, String> {
-    let mut decoder = ruzstd::decoding::StreamingDecoder::new(bytes).map_err(|e| format!("The replay data could not be unpacked: {e}"))?;
+    let mut decoder = ruzstd::decoding::StreamingDecoder::new(bytes).map_err(|e| format!("The replay data couldn't be unpacked: {e}"))?;
     let mut out = String::new();
-    decoder.read_to_string(&mut out).map_err(|e| format!("The replay data could not be unpacked: {e}"))?;
+    decoder.read_to_string(&mut out).map_err(|e| format!("The replay data couldn't be unpacked: {e}"))?;
     Ok(out)
 }
 
@@ -155,7 +155,7 @@ pub fn study(data: &GameData, json: &str, slot: u32, hits: &str, notes: &str, ki
     let players = list(info, "players");
     let player = players.iter().find(|p| int(p, "player_slot") == slot).ok_or("No such player in the match")?;
     let hero_of_slot = |p: &Value| p.get("hero_id").and_then(Value::as_u64).and_then(|id| data.heroes.iter().find(|h| h.id == id));
-    let me = hero_of_slot(player).ok_or("The player's hero is not in the data")?;
+    let me = hero_of_slot(player).ok_or("The player's hero isn't in the data")?;
 
     // The replay's ticks on the match clock, from the kills against the deaths the metadata records.
     let mut death_times: Vec<f64> = players.iter().flat_map(|p| list(p, "death_details")).filter_map(|d| d.get("game_time_s").and_then(Value::as_f64)).collect();
@@ -201,7 +201,7 @@ pub fn study(data: &GameData, json: &str, slot: u32, hits: &str, notes: &str, ki
     }
     let hero_of: BTreeMap<u64, u64> = votes.iter().filter_map(|(e, v)| v.iter().max_by_key(|x| x.1).map(|x| (*e, *x.0))).collect();
     let hero_name = |e: u64| hero_of.get(&e).and_then(|id| data.heroes.iter().find(|h| h.id == *id)).map(|h| h.name.clone()).unwrap_or_else(|| "?".into());
-    let my_ent = hero_of.iter().find(|(_, h)| **h == me.id).map(|(e, _)| *e).ok_or("The player is not in the replay's damage")?;
+    let my_ent = hero_of.iter().find(|(_, h)| **h == me.id).map(|(e, _)| *e).ok_or("The player isn't in the replay's damage")?;
 
     // Damage the data does not name is the gun or melee: per hero, the most used unknown source is the gun, the next
     // melee; one used by several heroes (the zipline) is something else.
@@ -322,7 +322,7 @@ pub fn study(data: &GameData, json: &str, slot: u32, hits: &str, notes: &str, ki
             continue;
         }
         let n = casts.len() as f64;
-        let held: f64 = casts
+        let held_by_cast: Vec<f64> = casts
             .iter()
             .map(|c| {
                 let mut v: Vec<u64> =
@@ -331,8 +331,8 @@ pub fn study(data: &GameData, json: &str, slot: u32, hits: &str, notes: &str, ki
                 v.dedup();
                 v.len() as f64
             })
-            .sum::<f64>()
-            / n;
+            .collect();
+        let held = held_by_cast.iter().sum::<f64>() / n;
         // What a cast catches on average at the build of its time.
         let usual: Vec<f64> = casts
             .iter()
@@ -346,12 +346,17 @@ pub fn study(data: &GameData, json: &str, slot: u32, hits: &str, notes: &str, ki
         let usual = (!usual.is_empty()).then(|| usual.iter().sum::<f64>() / usual.len() as f64);
         let per_cast = casts.iter().map(|c| c.2.len() as f64).sum::<f64>() / n;
         let verdict = match usual {
-            Some(u) if per_cast >= u + USUAL_BAND => format!("Caught {per_cast:.1} enemies a cast, more than the {u:.1} a cast of it usually catches at your build."),
-            Some(u) if per_cast <= u - USUAL_BAND => format!("Caught {per_cast:.1} enemies a cast, fewer than the {u:.1} a cast of it usually catches at your build: aim it where they group up."),
-            Some(u) => format!("Caught {per_cast:.1} enemies a cast, about the {u:.1} a cast of it usually catches."),
+            Some(u) if per_cast >= u + USUAL_BAND => format!("Caught {per_cast:.1} enemies a cast, more than the {u:.1} it usually catches at your build."),
+            Some(u) if per_cast <= u - USUAL_BAND => format!("Caught {per_cast:.1} enemies a cast, fewer than the {u:.1} it usually catches at your build. Aim it where they group up."),
+            Some(u) => format!("Caught {per_cast:.1} enemies a cast, about what it usually catches ({u:.1})."),
             None => format!("Single-target: {per_cast:.1} enemies a cast."),
         };
-        let verdict = if held > 0.0 { format!("{verdict} It held {held:.1} enemies a cast.") } else { verdict };
+        let holding = held_by_cast.iter().filter(|h| **h > 0.0).count();
+        let verdict = match holding {
+            0 => verdict,
+            _ if holding == casts.len() => format!("{verdict} Every cast held someone."),
+            _ => format!("{verdict} {holding} of {} casts held someone.", casts.len()),
+        };
         cards.push(AbilityCard {
             ability: a.name.clone(),
             icon: a.icon.clone(),

@@ -154,7 +154,7 @@ const PLAYSTYLES: [(&str, &str, &str, &[Window], bool); 5] = [
     (
         "frontline",
         "Frontline",
-        "Kit damage and effective health in balance: the product of the two is what is maximized",
+        "Ability damage and effective health in balance: it goes for the highest product of the two",
         &[Window::Hybrid],
         true,
     ),
@@ -641,7 +641,7 @@ pub fn suggest(data: &GameData, b: &BuildInput, styles: &[String], stage_souls: 
     let budget = b.souls.filter(|s| *s > 0).unwrap_or(DEFAULT_BUDGET);
     start.souls = Some(budget);
     let all: Vec<Window> = WINDOWS.iter().map(|w| w.0).collect();
-    let bare = measure(data, &start, &all).ok_or("The hero could not be computed")?;
+    let bare = measure(data, &start, &all).ok_or("The hero couldn't be computed")?;
     let stages = stage_souls.unwrap_or(DEFAULT_STAGES);
 
     let chosen: Vec<&(&str, &str, &str, &[Window], bool)> = PLAYSTYLES.iter().filter(|p| styles.is_empty() || styles.iter().any(|s| s == p.0)).collect();
@@ -657,7 +657,7 @@ pub fn suggest(data: &GameData, b: &BuildInput, styles: &[String], stage_souls: 
         handles.into_iter().filter_map(|h| h.join().ok().flatten()).collect()
     });
     if builds.len() != chosen.len() {
-        return Err("A build could not be computed".into());
+        return Err("A build couldn't be computed".into());
     }
 
     // How much of the hybrid rotation is abilities: what is left once the shooting in it is taken out.

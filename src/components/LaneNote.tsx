@@ -22,7 +22,7 @@ export function LaneEnemies({ enemies }: { enemies: LaneEnemy[] }) {
             <span>
               {e.lane.rate !== null ? (
                 <span title={t("{n} matches · {p} pts beyond expected", { n: fmt(e.lane.matches), p: signed(e.lane.points) })}>
-                  {t("You win the lane {n}", { n: percent(fmt(e.lane.rate, 0)) })}
+                  {t("You win the lane {n} of the time", { n: percent(fmt(e.lane.rate, 0)) })}
                 </span>
               ) : (
                 <span className="muted">{t("They've rarely met in lane")}</span>

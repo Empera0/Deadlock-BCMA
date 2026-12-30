@@ -37,9 +37,9 @@ fn unpack(body: &[u8]) -> Result<Vec<u8>, String> {
         ruzstd::decoding::StreamingDecoder::new(body)
             .map_err(|e| e.to_string())?
             .read_to_end(&mut out)
-            .map_err(|e| format!("The match file could not be unpacked: {e}"))?;
+            .map_err(|e| format!("The match file couldn't be unpacked: {e}"))?;
     } else {
-        bzip2_rs::DecoderReader::new(body).read_to_end(&mut out).map_err(|e| format!("The match file could not be unpacked: {e}"))?;
+        bzip2_rs::DecoderReader::new(body).read_to_end(&mut out).map_err(|e| format!("The match file couldn't be unpacked: {e}"))?;
     }
     Ok(out)
 }
@@ -47,11 +47,11 @@ fn unpack(body: &[u8]) -> Result<Vec<u8>, String> {
 /// The match's metadata, as the statistics service's `/v1/matches/{id}/metadata` JSON, from a cache file or from
 /// the file Valve serves.
 pub fn metadata_json(file: &[u8]) -> Result<String, String> {
-    let start = body_start(file).ok_or("The match file is not in a known format.")?;
+    let start = body_start(file).ok_or("The match file isn't in a known format.")?;
     let bytes = unpack(&file[start..])?;
-    let meta = proto::CMsgMatchMetaData::decode(bytes.as_slice()).map_err(|e| format!("The match file could not be read: {e}"))?;
+    let meta = proto::CMsgMatchMetaData::decode(bytes.as_slice()).map_err(|e| format!("The match file couldn't be read: {e}"))?;
     let details = meta.match_details.unwrap_or_default();
-    let contents = proto::CMsgMatchMetaDataContents::decode(details.as_slice()).map_err(|e| format!("The match file could not be read: {e}"))?;
+    let contents = proto::CMsgMatchMetaDataContents::decode(details.as_slice()).map_err(|e| format!("The match file couldn't be read: {e}"))?;
     // Straight from the messages, as the service does: unset fields as null, enums as numbers, floats as floats.
     serde_json::to_string(&contents).map_err(|e| e.to_string())
 }

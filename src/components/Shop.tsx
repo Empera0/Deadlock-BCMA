@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Category, CATEGORY_LABEL, fmt, Item } from "../api";
-import { t } from "../i18n";
+import { t, withUnit } from "../i18n";
 
 interface Props {
   items: Item[];
@@ -47,9 +47,7 @@ function Tooltip({ item, x, y }: { item: Item; x: number; y: number }) {
               <div key={p.key} className="tooltip-row">
                 <span>{p.label}</span>
                 <span>
-                  {p.value > 0 && p.modifier ? "+" : ""}
-                  {fmt(p.value)}
-                  {p.postfix}
+                  {withUnit(`${p.value > 0 && p.modifier ? "+" : ""}${fmt(p.value)}`, p.postfix)}
                   {p.scale && p.scale.coef !== 0 ? ` (${t("×{n} scaling", { n: fmt(p.scale.coef) })})` : ""}
                 </span>
               </div>

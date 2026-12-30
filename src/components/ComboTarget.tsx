@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, Build, Combo, ComboResult, EMPTY_MAP, fmt, Hero, Item, Zone } from "../api";
 import HeroPicker from "./HeroPicker";
 import Shop from "./Shop";
-import { t } from "../i18n";
+import { percent, t } from "../i18n";
 
 interface Props {
   heroes: Hero[];
@@ -139,11 +139,11 @@ export default function ComboTarget({ heroes, items, combo, result, onChange }: 
             </div>
             <div>
               <span>{t("Bullet resist")}</span>
-              <b>{fmt(target.bullet_resist, 1)}%</b>
+              <b>{percent(fmt(target.bullet_resist, 1))}</b>
             </div>
             <div>
               <span>{t("Spirit resist")}</span>
-              <b>{fmt(target.spirit_resist, 1)}%</b>
+              <b>{percent(fmt(target.spirit_resist, 1))}</b>
             </div>
           </div>
           {target.notes.map((note) => (

@@ -53,8 +53,9 @@ function compile(en: string, tr: string): Rule {
     const name = /^\{(\w+)\}$/.exec(part)?.[1];
     if (name) {
       names.push(name);
-      // A part never runs over the end of a sentence.
-      pattern += /^n\d*$/.test(name) ? `(${NUMBER})` : at === parts.length - 2 && parts[at + 1] === "" ? "((?:(?!\\. ).)+?)(?<!\\.)" : "((?:(?!\\. ).)+?)";
+      // A part never runs over the end of a sentence, and only `why` holds several clauses.
+      const inside = name === "why" ? "((?:(?!\\. ).)+?)" : "((?:(?!\\. |; ).)+?)";
+      pattern += /^n\d*$/.test(name) ? `(${NUMBER})` : at === parts.length - 2 && parts[at + 1] === "" ? inside + "(?<!\\.)" : inside;
     } else {
       pattern += escape(part);
       weight += part.length;
@@ -72,8 +73,37 @@ function firstWord(s: string): string {
   return /^\S+/.exec(s)?.[0] ?? "";
 }
 
+const DIGITS = /\d+(?:\.\d+)?/g;
+
+/** A game text without its numbers. A balance patch changes those, not the words. */
+const shape = (s: string) => s.replace(DIGITS, "#").replace(/ (?=[.,](?: |$))/g, "");
+
+/** The game's texts by their shape, each with the numbers it was put into Turkish with. */
+const shapes = new Map<string, [string, string]>();
+
+/** The Turkish of a game text whose numbers have changed since. */
+function reshaped(s: string): string | undefined {
+  if (!TEXT || s.length < 6 || !/[\d.,]/.test(s)) return undefined;
+  const [was, tr] = shapes.get(shape(s)) ?? [];
+  if (was === undefined || tr === undefined) return undefined;
+  const numbers = (text: string): string[] => text.match(DIGITS) ?? [];
+  const [now, written] = [numbers(s), numbers(tr)];
+  const to = new Map<string, string>();
+  for (const [i, n] of numbers(was).entries()) {
+    // One number that became two, or one the Turkish writes in another way: which goes where is a guess.
+    if (to.has(n) ? to.get(n) !== now[i] : n !== now[i] && !written.includes(n)) return undefined;
+    to.set(n, now[i]);
+  }
+  return tr.replace(DIGITS, (n) => to.get(n) ?? n);
+}
+
 function build() {
-  if (TEXT) for (const [en, tr] of Object.entries(GAME as Record<string, string>)) exact.set(en, tr);
+  if (TEXT) {
+    for (const [en, tr] of Object.entries(GAME as Record<string, string>)) {
+      exact.set(en, tr);
+      if (/[\d.,]/.test(en)) shapes.set(shape(en), [en, tr]);
+    }
+  }
   for (const [en, tr] of SENTENCES) {
     if (!en.includes("{")) {
       if (TEXT) exact.set(en, tr);
@@ -119,46 +149,94 @@ function part(s: string, depth: number): string {
   if (seconds) return `${number(seconds[1])} sn`;
   const template = match(s, depth + 1);
   if (template !== null) return template;
-  for (const sep of [", ", " and ", " or ", " + ", "; "]) {
-    if (!s.includes(sep)) continue;
-    const pieces = s.split(sep);
+  // "Lady Geist (Bullet Resist Shredder)": a hero and what it brings.
+  const held = byName.size ? /^([^()]+) \((.+)\)$/.exec(s) : null;
+  if (held && byName.has(held[1]) && closed(held[2])) return `${byName.get(held[1])} (${part(held[2], depth + 1)})`;
+  for (const sep of ["; ", ", ", " and ", " or ", " + "]) {
+    const pieces = cut(s, sep);
+    if (pieces.length < 2) continue;
     const done = pieces.map((p) => part(p, depth + 1));
-    if (done.some((d, i) => d !== pieces[i])) return done.join(TEXT && sep === " and " ? " ve " : TEXT && sep === " or " ? " veya " : sep);
+    const word = TEXT ? JOINERS[sep] : undefined;
+    // Two names side by side stay as they are, but not the word between them.
+    if (done.some((d, i) => d !== pieces[i]) || (word && pieces.every((p) => /^["A-Z]/.test(p)))) return done.join(word ?? sep);
   }
   return text(s, depth + 1, false);
 }
 
+const JOINERS: Record<string, string> = { " and ": " ve ", " or ": " ya da " };
+
+/** Names with a separator inside ("Slice and Dice"): a list is not cut there. */
+const JOINED = (NAME_ROWS as [string, string, string][]).map((r) => r[1]).filter((n) => / and | or |, /.test(n));
+
+/** The pieces of a list, cut at the separators that stand outside of names and parentheses. */
+function cut(s: string, sep: string): string[] {
+  const names = JOINED.filter((n) => n.includes(sep) && s.includes(n));
+  const out: string[] = [];
+  let from = 0;
+  let depth = 0;
+  for (let i = 0; i < s.length; i++) {
+    const name = names.find((n) => s.startsWith(n, i));
+    if (name) i += name.length - 1;
+    else if (s[i] === "(") depth++;
+    else if (s[i] === ")") depth--;
+    else if (depth === 0 && s.startsWith(sep, i)) {
+      out.push(s.slice(from, i));
+      from = i + sep.length;
+      i = from - 1;
+    }
+  }
+  out.push(s.slice(from));
+  return out;
+}
+
+/** Whether every parenthesis in a text is closed in it. */
+function closed(s: string): boolean {
+  let depth = 0;
+  for (const c of s) {
+    if (c === "(") depth++;
+    else if (c === ")" && --depth < 0) return false;
+  }
+  return depth === 0;
+}
+
 function apply(rule: Rule, m: RegExpExecArray, depth: number): string {
-  return rule.tr.replace(PART, (all, name: string, ending?: string) => {
+  const filled = rule.tr.replace(PART, (all, name: string, ending?: string) => {
     const at = rule.names.indexOf(name);
     if (at < 0) return all;
     const value = m[at + 1];
     const done = /^n\d*$/.test(name) ? number(value) : part(value, depth);
     return ending ? withEnding(done, ending) : done;
   });
+  // The sign goes before the Turkish percent sign: "-%8".
+  return TEXT ? filled.replace(/%([−+-])(?=\d)/g, "$1%") : filled;
 }
 
-/** A template written with a capital first letter also covers the text that starts small, and the other way round. */
+/** The sentence or template that covers a text whole. One written with a capital first letter also covers the text
+ *  that starts small, and the other way round; those that start with a part are tried last, as they fit the most. */
 function match(s: string, depth: number): string | null {
-  const found = exactly(s, depth);
-  if (found !== null) return found;
+  return known(s, depth) ?? recased(s, depth) ?? first(open, s, depth);
+}
+
+function known(s: string, depth: number): string | null {
+  return exact.get(s) ?? reshaped(s) ?? first(byWord.get(firstWord(s)) ?? [], s, depth);
+}
+
+function recased(s: string, depth: number): string | null {
   // Only for sentences: a single word may be a key ("weapon", "spirit") that must stay as it is.
   if (!s.includes(" ")) return null;
-  const first = s.charAt(0);
-  const swapped = first === first.toLowerCase() ? first.toUpperCase() : first.toLowerCase();
-  if (swapped === first) return null;
-  const other = exactly(swapped + s.slice(1), depth);
+  const letter = s.charAt(0);
+  const swapped = letter === letter.toLowerCase() ? letter.toUpperCase() : letter.toLowerCase();
+  if (swapped === letter) return null;
+  const other = known(swapped + s.slice(1), depth);
   if (other === null) return null;
   const head = other.charAt(0);
   return (swapped === swapped.toUpperCase() ? head.toLocaleLowerCase("tr") : head.toLocaleUpperCase("tr")) + other.slice(1);
 }
 
-function exactly(s: string, depth: number): string | null {
-  const known = exact.get(s);
-  if (known !== undefined) return known;
-  for (const rule of [...(byWord.get(firstWord(s)) ?? []), ...open]) {
+function first(rules: Rule[], s: string, depth: number): string | null {
+  for (const rule of rules) {
     const m = rule.re.exec(s);
-    if (m) return apply(rule, m, depth);
+    if (m && m.slice(1).every(closed)) return apply(rule, m, depth);
   }
   return null;
 }
@@ -203,7 +281,7 @@ function note(s: string) {
   if (/[A-Z\s]/.test(s) && /[a-z]{2}/.test(s)) missed.set(s, (missed.get(s) ?? 0) + 1);
 }
 
-const STAT = /([A-Za-z][A-Za-z'’. ]*?) (×?[−+-]?\d[\d,]*(?:\.\d+)?(?:%|s|m)?(?: scaling|\/stack| \/ meter)?)(?=, | [A-Z]|$)/g;
+const STAT = /([A-Za-z][A-Za-z'’. ]*?) (×?[−+-]?\d+(?:,\d{3})*(?:\.\d+)?(?:%|s|m)?(?: scaling|\/stack| \/ meter)?)(?=, | [A-Z]|$)/g;
 
 /** Game values listed the way the engine writes ability upgrades and their numbers: "Damage +40, Cooldown −2s".
  *  The labels are the game's own, put into Turkish one by one. */
@@ -218,7 +296,10 @@ function statList(s: string): string | null {
     const label = exact.get(m[1]) ?? WORDS[m[1]];
     if (label !== undefined) changed = true;
     const value = m[2]
-      .replace(/[−+-]?\d[\d,]*(?:\.\d+)?/, number)
+      .replace(/[−+-]?\d+(?:,\d{3})*(?:\.\d+)?/, number)
+      .replace(/([\d.,]+)%/, "%$1")
+      .replace(/(\d)s$/, "$1 sn")
+      .replace(/(\d)m$/, "$1 m")
       .replace(/ scaling$/, " ölçekleme")
       .replace(/\/stack$/, "/yığın")
       .replace(/ \/ meter$/, " / metre");
@@ -228,8 +309,21 @@ function statList(s: string): string | null {
   return changed && last === s.length ? out : null;
 }
 
-/** Fields that hold names and keys rather than sentences: left as they are. */
+/** Fields that hold keys and names rather than sentences: left as they are. */
 const KEEP = new Set(["hero", "item", "class_name", "icon", "hero_icon", "key", "purchases", "active", "owned", "imbues", "player_name", "build", "image", "path", "url"]);
+
+/** A field of KEEP. `item` and `hero` hold the game's name in some answers instead of the class name, and a match's
+ *  purchases are items with a name of their own rather than a list of class names. */
+function kept(k: string, x: unknown): unknown {
+  if (typeof x === "string") return k === "item" || k === "hero" ? (byName.get(x) ?? x) : x;
+  return Array.isArray(x) && x.length > 0 && typeof x[0] === "object" ? deep(x) : x;
+}
+
+/** A field of nothing but a number ("19,758", "100%"), as Turkish writes it. */
+function figure(s: string): string | null {
+  const m = TEXT ? /^(\d{1,3}(?:,\d{3})*(?:\.\d+)?)(%?)$/.exec(s) : null;
+  return m && (m[2] ? "%" : "") + number(m[1]);
+}
 
 /** The engine's answer in the app's language: every text in it, at any depth. */
 export function translateDeep<T>(value: T): T {
@@ -246,7 +340,7 @@ function deep(v: unknown): unknown {
     const defined = typeof (v as { class_name?: unknown }).class_name === "string" ? (v as { class_name: string }).class_name : null;
     for (const [k, x] of Object.entries(v)) {
       if (defined !== null && k === "name") out[k] = byClass.get(defined) ?? x;
-      else out[k] = KEEP.has(k) ? x : deep(x);
+      else out[k] = KEEP.has(k) ? kept(k, x) : k === "value" && typeof x === "string" ? (figure(x) ?? text(x)) : deep(x);
     }
     return out;
   }

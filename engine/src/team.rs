@@ -501,7 +501,7 @@ impl TeamEffects {
                 .iter()
                 .map(|p| if p.3 < 1.0 { format!("{} ({}, {:.0}% of the time)", p.1, p.2.join(", "), p.3 * 100.0) } else { format!("{} ({})", p.1, p.2.join(", ")) })
                 .collect();
-            why.push(format!("{} already {}", names.join(" and "), effect.verb()));
+            why.push(format!("{} already {}", crate::matches::listed(&names), effect.verb()));
         }
         (factor.max(0.3), (!why.is_empty()).then(|| format!("Your team has it: {}", why.join("; "))))
     }

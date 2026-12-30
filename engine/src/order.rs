@@ -95,7 +95,7 @@ pub fn ability_order(data: &GameData, b: &BuildInput) -> Result<AbilityOrder, St
     let mut trial = b.clone();
     trial.souls = Some(b.souls.unwrap_or(30_000).max(1));
     trial.ability_tiers = tiers.clone();
-    let mut now = sustained(data, &trial).ok_or("The build could not be measured")?.max(1.0);
+    let mut now = sustained(data, &trial).ok_or("The build couldn't be measured")?.max(1.0);
     let sheet = calc::compute(data, &trial).map_err(|e| e.to_string())?;
     let mut steps = vec![];
     let mut spent = 0;
@@ -170,7 +170,7 @@ pub fn ability_order(data: &GameData, b: &BuildInput) -> Result<AbilityOrder, St
     Ok(AbilityOrder {
         steps,
         note: format!(
-            "Measured on a {SUSTAINED_S:.0}-second fight with this build: every ability as often as its cooldown allows and {SHOOTING_S:.0} seconds of shooting. Upgrades that change no damage (stuns, slows, range) come last, cheapest first: weigh them by hand."
+            "Measured over a {SUSTAINED_S:.0}-second fight with this build: every ability whenever it's off cooldown, plus {SHOOTING_S:.0} seconds of shooting. Upgrades that don't change damage (stuns, slows, range) come last, cheapest first. Judge those yourself."
         ),
     })
 }

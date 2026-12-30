@@ -3,7 +3,7 @@ import { Build, fmt, Group, Hero, Ranked, ScaledProp, Sheet, Stat } from "../api
 import InvestBars from "./InvestBars";
 import Advisor from "./Advisor";
 import AbilityOrderPanel from "./AbilityOrderPanel";
-import { t } from "../i18n";
+import { percent, t, withUnit } from "../i18n";
 
 interface Props {
   heroes: Hero[];
@@ -48,8 +48,7 @@ function StatRow({ stat }: { stat: Stat }) {
           {stat.label}
         </span>
         <b>
-          {fmt(stat.value)}
-          <small>{stat.unit}</small>
+          {withUnit(fmt(stat.value), stat.unit)}
         </b>
       </button>
       {open && (
@@ -59,8 +58,7 @@ function StatRow({ stat }: { stat: Stat }) {
             <div key={i} className="term">
               <span>{term.label}</span>
               <span>
-                {fmt(term.value, 3)}
-                {term.unit}
+                {withUnit(fmt(term.value, 3), term.unit)}
               </span>
             </div>
           ))}
@@ -76,8 +74,7 @@ function PropRow({ prop }: { prop: ScaledProp }) {
       <span>{prop.label}</span>
       <span>
         <b>
-          {fmt(prop.value)}
-          {prop.unit}
+          {withUnit(fmt(prop.value), prop.unit)}
         </b>
         {prop.vs_target !== null && <small> → {t("vs target {n}", { n: fmt(prop.vs_target) })}</small>}
         {prop.formula.includes("×") && <code>{prop.formula}</code>}
@@ -125,12 +122,12 @@ export default function StatsPanel(p: Props) {
                   onChange={(v) => p.onChange({ target: { ...build.target, health: v } })}
                 />
                 <NumberField
-                  label={t("Bullet resist %")}
+                  label={t("Bullet resist (%)")}
                   value={build.target.bullet_resist}
                   onChange={(v) => p.onChange({ target: { ...build.target, bullet_resist: v } })}
                 />
                 <NumberField
-                  label={t("Spirit resist %")}
+                  label={t("Spirit resist (%)")}
                   value={build.target.spirit_resist}
                   onChange={(v) => p.onChange({ target: { ...build.target, spirit_resist: v } })}
                 />
@@ -243,7 +240,7 @@ export default function StatsPanel(p: Props) {
             <span>{r.name}</span>
             <span className="muted">{fmt(r.paid)}</span>
             <span>
-              +{fmt(r.delta)} <small>({fmt(r.delta_pct, 1)}%)</small>
+              +{fmt(r.delta)} <small>({percent(fmt(r.delta_pct, 1))})</small>
             </span>
             <b title={t("Gain per 1,000 souls")}>{fmt(r.per_1k)}/1k</b>
           </button>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, Build, fmt, OrderReport, Sheet } from "../api";
 import ErrorNote from "./ErrorNote";
-import { t } from "../i18n";
+import { percent, t } from "../i18n";
 
 const ROMAN = ["", "I", "II", "III"];
 
@@ -52,7 +52,7 @@ export default function AbilityOrderPanel({ build, sheet, onTiers }: { build: Bu
                     {s.ability} {ROMAN[s.tier]}
                     <small className="muted">
                       {t("Lv {n}", { n: s.level })}
-                      {s.gain_pct >= 0.1 ? ` · +${fmt(s.gain_pct, 1)}%` : ` · ${t("no damage")}`}
+                      {s.gain_pct >= 0.1 ? ` · ${percent(`+${fmt(s.gain_pct, 1)}`)}` : ` · ${t("no damage")}`}
                     </small>
                   </span>
                 </button>

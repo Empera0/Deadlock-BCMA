@@ -237,7 +237,7 @@ pub fn compare(data: &GameData, stats: &[ItemStat], purchases: &[Purchase], dura
             format!("{:.0} min earlier than top players", -off)
         };
         let latest = big.iter().filter(|i| i.minutes_off - i.shift_min >= 3.0).max_by(|a, b| (a.minutes_off - a.shift_min).total_cmp(&(b.minutes_off - b.shift_min)));
-        let worst = latest.map(|i| format!(" The latest was {} at {}, against {} for them.", i.name, clock(i.bought_at), clock(i.median_s))).unwrap_or_default();
+        let worst = latest.map(|i| format!(" The latest was {} at {}, while they have it at {}.", i.name, clock(i.bought_at), clock(i.median_s))).unwrap_or_default();
         // What buying ahead of time cost the rest: the item that moved the most purchases back.
         let mut movers: Vec<(&str, usize)> = vec![];
         for i in items.iter().filter(|i| i.shift_min >= 1.0) {
@@ -251,12 +251,12 @@ pub fn compare(data: &GameData, stats: &[ItemStat], purchases: &[Purchase], dura
         movers.sort_by(|a, b| b.1.cmp(&a.1));
         let moved = movers
             .first()
-            .map(|(name, n)| format!(" {name}, bought ahead of when top players buy it, pushed back {n} item{} after it; that is taken out.", if *n == 1 { "" } else { "s" }))
+            .map(|(name, n)| format!(" {name} came earlier than top players buy it and pushed back {n} item{} after it, so that delay is left out.", if *n == 1 { "" } else { "s" }))
             .unwrap_or_default();
-        format!("Once the items you bought ahead of time are taken out, your items of {BIG_ITEM} souls and up came {when} on average.{worst}{moved}")
+        format!("Leaving out what you bought ahead of time, your items of {BIG_ITEM} souls and up came {when} on average.{worst}{moved}")
     };
     if let Some(m) = missing.first() {
-        summary += &format!(" Most top players buy {} by {}; you never did.", m.name, clock(m.median_s));
+        summary += &format!(" Most top players have {} by {}, and you never bought it.", m.name, clock(m.median_s));
     }
     TimingReport { items, missing, summary }
 }

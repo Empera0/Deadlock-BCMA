@@ -71,7 +71,7 @@ function FitTable({ fits, byId, placed, onAdd }: { fits: DraftFocus[]; byId: Map
                     className={c && c.points >= FIT_PP ? "good" : c && c.points <= -FIT_PP ? "bad" : "muted"}
                     title={c?.rate != null ? t("{n} matches · {p} pts beyond expected", { n: fmt(c.matches), p: signed(c.points, 1) }) : undefined}
                   >
-                    {c === null ? "" : c.rate === null ? "–" : `${fmt(c.rate, 0)}%`}
+                    {c === null ? "" : c.rate === null ? "–" : percent(fmt(c.rate, 0))}
                   </td>
                 ))}
                 <td className={r.total >= FIT_PP ? "good" : r.total <= -FIT_PP ? "bad" : "muted"}>

@@ -146,9 +146,9 @@ pub fn farm(data: &GameData, b: &BuildInput, minute: f64) -> Result<FarmReport, 
         large * v("BonusSoulsPct") / 100.0 * 60.0 / v("AbilityCooldown").max(1.0)
     });
     let mut notes = vec![format!(
-        "Assumes {}s of walking between camps, medium camps of two medium haunts and a small one, and large camps of a large haunt with two medium ones.",
+        "Counts {}s of walking between camps. A medium camp is two medium haunts and a small one, a large camp one large haunt and two medium ones.",
         TRAVEL_SECONDS
     )];
-    notes.push(format!("Respawn times: small {}s, medium {}s, large {}s, so one camp alone cannot be farmed back to back.", CAMPS[0].respawn, CAMPS[1].respawn, CAMPS[2].respawn));
+    notes.push(format!("Respawn times: small {}s, medium {}s, large {}s, so you can't farm one camp back to back.", CAMPS[0].respawn, CAMPS[1].respawn, CAMPS[2].respawn));
     Ok(FarmReport { minute, gun_dps: npc.gun_dps, camps, cultist_per_minute: cultist.unwrap_or(0.0), notes })
 }

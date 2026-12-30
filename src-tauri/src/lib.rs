@@ -397,7 +397,7 @@ async fn draft_picks(
         let read = |endpoint: &str, query: &str| analytics_over(&cache, endpoint, &upto(query), badge, DRAFT_DAYS);
         let account = match account_id.as_deref().map(str::trim).filter(|s| !s.is_empty()) {
             Some(text) => {
-                let id: u64 = text.parse().map_err(|_| "Enter a Steam account ID (numbers only)".to_string())?;
+                let id: u64 = text.parse().map_err(|_| "Type a Steam account ID (digits only)".to_string())?;
                 Some(if id > STEAM_ID64_BASE { id - STEAM_ID64_BASE } else { id })
             }
             None => None,
@@ -548,7 +548,7 @@ async fn meta_shift(app: AppHandle, state: State<'_, AppState>, patch: Option<u6
         let after_from = chosen.day + 86_400;
         let after_to = (after_from + META_DAYS * 86_400).min(next).min(now);
         if after_to <= after_from {
-            return Err("The patch is too recent: there is not a full day of matches after it yet.".into());
+            return Err("The patch is too new. There isn't a full day of matches after it yet.".into());
         }
         let read = |endpoint: &str, from: u64, to: u64| analytics_between(&app, endpoint, badge, max_badge, from, to, now);
         let heroes_before: Vec<engine::tiers::HeroRow> = parse(&read("hero-stats", before_from, chosen.day)?)?;
@@ -963,7 +963,7 @@ async fn death_analysis(app: AppHandle, state: State<'_, AppState>, match_id: u6
 
 /// A Steam account ID as typed: the long SteamID64 or the short account ID.
 fn steam_account(text: &str) -> Result<u64, String> {
-    let id: u64 = text.trim().parse().map_err(|_| "Enter a Steam account ID (numbers only)".to_string())?;
+    let id: u64 = text.trim().parse().map_err(|_| "Type a Steam account ID (digits only)".to_string())?;
     Ok(if id > STEAM_ID64_BASE { id - STEAM_ID64_BASE } else { id })
 }
 
@@ -1077,7 +1077,7 @@ fn demo_answer(dir: &std::path::Path, match_id: u64, name: &str, query: &str) ->
     let body = serde_json::json!({ "match_id": match_id, "query": query, "format": "ndjson" }).to_string();
     let submitted = match ureq::post(&format!("{MATCH_API}/matches/demo/query")).set("content-type", "application/json").timeout(Duration::from_secs(60)).send_string(&body) {
         Ok(resp) => resp.into_string().map_err(|e| format!("Download failed: {e}"))?,
-        Err(ureq::Error::Status(404, _)) => return Err("This match has no replay: Valve keeps the replays of only some matches.".into()),
+        Err(ureq::Error::Status(404, _)) => return Err("This match has no replay. Valve keeps the replays of only some matches.".into()),
         Err(ureq::Error::Status(429, _)) => return Err("The replay service is rate limiting requests. Try again in a moment.".into()),
         Err(e) => return Err(format!("Download failed: {e}")),
     };
@@ -1089,7 +1089,7 @@ fn demo_answer(dir: &std::path::Path, match_id: u64, name: &str, query: &str) ->
             .map_err(|e| format!("The statistics service answered in an unexpected form: {e}"))?;
         match state.get("status").and_then(serde_json::Value::as_str) {
             Some("done") => break state.get("result_url").and_then(serde_json::Value::as_str).ok_or("The replay query finished without a result.")?.to_string(),
-            Some("failed") | Some("error") => return Err(format!("The replay could not be read: {}", state.get("error").map(|e| e.to_string()).unwrap_or_default())),
+            Some("failed") | Some("error") => return Err(format!("The replay couldn't be read: {}", state.get("error").map(|e| e.to_string()).unwrap_or_default())),
             _ if started.elapsed() > DEMO_WAIT => return Err("The replay took too long to read. Try again in a few minutes.".into()),
             _ => std::thread::sleep(DEMO_POLL),
         }
@@ -1199,7 +1199,7 @@ struct Shared {
 #[tauri::command]
 async fn share_match(app: AppHandle, match_id: u64) -> Result<Shared, String> {
     let url = format!("{MATCH_API}/matches/{match_id}/salts");
-    let salts = tauri::async_runtime::spawn_blocking(move || get(&url, "The match is not known yet.")).await.map_err(|e| e.to_string())??;
+    let salts = tauri::async_runtime::spawn_blocking(move || get(&url, "The match isn't known yet.")).await.map_err(|e| e.to_string())??;
     let v: serde_json::Value = serde_json::from_str(&salts).map_err(|e| format!("The statistics service answered in an unexpected form: {e}"))?;
     let has = |key: &str| v.get(key).and_then(serde_json::Value::as_u64).is_some();
     let shared = Shared { match_id, metadata: has("metadata_salt"), replay: has("replay_salt") };
@@ -1364,7 +1364,7 @@ async fn match_teams(match_id: u64, account_id: String) -> Result<matches::LiveM
         {
             Ok(resp) => resp,
             Err(ureq::Error::Status(429, _)) => return Err("The spectating service is busy (it takes a few matches an hour). Trying again shortly.".to_string()),
-            Err(ureq::Error::Status(code, r)) => return Err(format!("The spectating service could not watch the match ({code}): {}", r.into_string().unwrap_or_default())),
+            Err(ureq::Error::Status(code, r)) => return Err(format!("The spectating service couldn't watch the match ({code}): {}", r.into_string().unwrap_or_default())),
             Err(e) => return Err(format!("Download failed: {e}")),
         };
         // Server-sent events: read until every player is in or the stream ends.
@@ -1385,7 +1385,7 @@ async fn match_teams(match_id: u64, account_id: String) -> Result<matches::LiveM
         matches::parse_live_query(&text, match_id, account).map_err(|e| {
             // Valve's relay sometimes never broadcasts a match: say so plainly rather than pass on the relay's words.
             if e.to_lowercase().contains("broadcast") {
-                format!("Match {match_id} was found, but Valve is not broadcasting it, so its teams cannot be read. Try again in a few minutes, or enter the teams by hand.")
+                format!("Match {match_id} was found, but Valve isn't broadcasting it, so its teams can't be read. Try again in a few minutes, or enter the teams by hand.")
             } else {
                 e
             }
@@ -1933,7 +1933,7 @@ fn build_path(app: &AppHandle, name: &str) -> Result<PathBuf, String> {
         .filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '-' | '_'))
         .collect();
     if clean.is_empty() {
-        return Err("Enter a valid build name".into());
+        return Err("Type a valid build name".into());
     }
     Ok(builds_dir(app)?.join(format!("{clean}.json")))
 }
@@ -2022,9 +2022,9 @@ async fn import_backup(app: AppHandle, content: String) -> Result<Restored, Stri
     let builds_dir = builds_dir(&app)?;
     let matches_dir = data_dir(&app)?.join("matches");
     tauri::async_runtime::spawn_blocking(move || {
-        let backup: Backup = serde_json::from_str(&content).map_err(|_| "This is not a Deadlock BCMA backup file.".to_string())?;
+        let backup: Backup = serde_json::from_str(&content).map_err(|_| "This isn't a Deadlock BCMA backup file.".to_string())?;
         if backup.app != BACKUP_APP {
-            return Err("This is not a Deadlock BCMA backup file.".to_string());
+            return Err("This isn't a Deadlock BCMA backup file.".to_string());
         }
         // Names and match ids become file names: only plain ones are written.
         let plain = |s: &str| !s.is_empty() && !s.contains(['/', '\\', ':']) && !s.starts_with('.');

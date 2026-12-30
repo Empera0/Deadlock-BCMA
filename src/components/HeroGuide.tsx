@@ -3,7 +3,7 @@ import { api, Build, EMPTY_MAP, fmt, Hero, MasterItem, MasterReport, OrderReport
 import { readSetting, SETTINGS } from "../settings";
 import ErrorNote from "./ErrorNote";
 import PowerCurve from "./PowerCurve";
-import { percent, t } from "../i18n";
+import { percent, t, withUnit } from "../i18n";
 
 function ItemRow({ items }: { items: MasterItem[] }) {
   return (
@@ -133,7 +133,7 @@ export default function HeroGuide({ hero, situational }: { hero: Hero; situation
           <ul>
             {changes.map((c) => (
               <li key={c.kind + c.class_name}>
-                <b>{c.name}</b>: {c.values.map((v) => `${v.label} ${v.from === null ? "–" : fmt(v.from, 2)} → ${v.to === null ? "–" : fmt(v.to, 2)}${v.postfix}`).join(", ") || (c.status === "added" ? t("new") : t("removed"))}
+                <b>{c.name}</b>: {c.values.map((v) => `${v.label} ${v.from === null ? "–" : fmt(v.from, 2)} → ${v.to === null ? "–" : withUnit(fmt(v.to, 2), v.postfix)}`).join(", ") || (c.status === "added" ? t("new") : t("removed"))}
               </li>
             ))}
           </ul>
