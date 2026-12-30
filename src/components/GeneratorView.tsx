@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, Build, EMPTY_MAP, fmt, Hero, JudgedItem, LiveMatch, MasterBuild, MasterItem, MasterReport, MatchPreset, PopularItem, PopularReport } from "../api";
 import PowerCurve from "./PowerCurve";
 import LobbyScout from "./LobbyScout";
+import { clock } from "./MatchCharts";
 import { CONDEBUG_HELP, findLiveMatch, savedAccount } from "../live";
 import { readSetting, SETTINGS, useSetting } from "../settings";
 import SuggestPanel from "./SuggestPanel";
@@ -43,7 +44,7 @@ const PHASE_TIERS = [
   [3, 3, 3, 3],
 ];
 
-const minute = (m: number) => `${Math.floor(m)}:${String(Math.round((m % 1) * 60)).padStart(2, "0")}`;
+const minute = (m: number) => clock(m * 60);
 
 /** A small item tile with its numbers underneath. */
 function Tile({ item, picked, onClick }: { item: PopularItem; picked?: boolean; onClick?: () => void }) {

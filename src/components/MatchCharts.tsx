@@ -2,7 +2,11 @@ import { useState } from "react";
 import { fmt } from "../api";
 import { percent, t } from "../i18n";
 
-export const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
+/** Seconds as "8:05". Rounded before they are split, so 539.6 is 9:00 and never 8:60. */
+export const clock = (seconds: number) => {
+  const s = Math.round(seconds);
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+};
 
 export interface Series {
   key: string | number;
