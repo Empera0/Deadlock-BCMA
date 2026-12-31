@@ -2,6 +2,30 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.14.0] – 2026-12-31
+
+Uygulama artık sekiz dil konuşuyor, seninkini de kurulumda seçiyorsun.
+
+### Eklenenler
+
+1. **Altı yeni dil.** İngilizce ve Türkçenin yanına Almanca, İspanyolca, Fransızca, Brezilya Portekizcesi, Rusça ve Basitleştirilmiş Çince geldi.
+2. **Kurulum önce dili soruyor.** İngilizce seçili geliyor. Dili istediğin zaman Ayarlar'dan değiştirebilirsin, Dil bölümü artık en üstte. Uygulama kendini güncellerken bir şey sormuyor.
+3. Hero sıralamasını artık şifacılara göre de süzebiliyorsun.
+
+### Değişenler
+
+1. Hero, eşya ve yetenek adlarını sekiz dilden istediğinde görebilirsin. Uygulamanın dili başka olsa da olur.
+2. Arama, hero ve eşyaları İngilizce adıyla da buluyor. Türkçe harfleri yazmasan da olur: "iyilestirme" yazınca İyileştirme Ayini çıkıyor.
+3. Yetenek metinleri hangi fare tuşuna basacağını söylüyor (M1, M2 ya da M3). Eskiden orası boş kalıyordu.
+4. Bir yeteneğin sayısını başka bir şey de değiştiriyorsa ipucu bunu düz bir cümleyle söylüyor. Eskiden orada bir iç kod görünüyordu.
+
+### Düzeltilenler
+
+1. Bazı cümleler bozuktu, bazı metinler de İngilizce kalmıştı: popüler build'deki eşya adları, yetenek etkileri ve birkaç yer daha.
+2. Bazı çubuklar görünmüyordu: Maç analizinde bir oyuncunun hasarının nereden geldiği, Oyunum'da her herodaki ortalama puanın.
+3. Oyunum'daki maç listesinde unvanlar yandaki sütunun üstüne binebiliyordu.
+4. "Sinner's Sacrifice" bazı yerlerde küçük harfle yazılıyordu.
+
 ## [0.13.0] – 2026-12-31
 
 Uygulama artık insan gibi konuşuyor, Oyunum da tek bir heroya bakabiliyor.

@@ -2,6 +2,30 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.14.0] – 2026-12-31
+
+The app speaks eight languages now, and you pick yours in the setup.
+
+### Added
+
+1. **Six new languages.** German, Spanish, French, Brazilian Portuguese, Russian and Simplified Chinese join English and Turkish. The screens, the lessons, the build reasons and the ability texts are all in your language.
+2. **The setup asks for your language first.** It starts on English. You can change it any time in Settings, where Language is now at the top. When the app updates itself, it doesn't ask.
+3. You can filter Hero tiers by healers.
+
+### Changed
+
+1. Hero, item and ability names can be in any of the eight languages, whatever language the app is in.
+2. Search also finds a hero or an item by its English name, and you can leave out the accents.
+3. Ability texts say which mouse button to press (M1, M2 or M3). That part used to be missing.
+4. When something else changes an ability's number too, the hint says so in plain words. It used to show an internal code.
+
+### Fixed
+
+1. In Turkish, some sentences were broken and some texts were still in English: item names in the popular build, ability effects and a few others.
+2. Some bars were invisible: a player's damage by source in Match analysis, and your average score on each hero in My game.
+3. In Turkish, a player's titles could run over the next column in My game's list of matches.
+4. "Sinner's Sacrifice" lost its capital letters in some texts.
+
 ## [0.13.0] – 2026-12-31
 
 The app talks like a person now, and My game can look at a single hero.
@@ -811,6 +835,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.14.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.0...v0.12.1
