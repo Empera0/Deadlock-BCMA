@@ -45,9 +45,17 @@
         "uninstallerIcon": "icons/icon.ico",
         "installMode": "currentUser",
         "languages": [
-          "English"
+          "English",
+          "German",
+          "Spanish",
+          "French",
+          "PortugueseBR",
+          "Turkish",
+          "Russian",
+          "SimpChinese"
         ],
-        "displayLanguageSelector": false
+        "displayLanguageSelector": true,
+        "installerHooks": "./installer/language.nsh"
       }
     }
   },

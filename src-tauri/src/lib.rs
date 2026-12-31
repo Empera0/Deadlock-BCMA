@@ -8,6 +8,8 @@ use std::{
 };
 use tauri::{AppHandle, Manager, State};
 
+mod language;
+
 const SNAPSHOT: &str = include_str!("../data/snapshot.json");
 const API: &str = "https://api.deadlock-api.com/v1/assets";
 const MATCH_API: &str = "https://api.deadlock-api.com/v1";
@@ -2060,6 +2062,7 @@ pub fn run() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            language::setup_language,
             session_report,
             hero_fits,
             growth,
