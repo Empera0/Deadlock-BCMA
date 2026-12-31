@@ -1424,7 +1424,7 @@ export const TR: Record<string, string> = {
   "There's no order from top players on this hero yet.": "Bu heroda en iyi oyuncuların sırası henüz belli değil.",
   "Match picture copied. Paste it into any chat": "Maç resmi kopyalandı. İstediğin sohbete yapıştır",
   "Match picture saved": "Maç resmi kaydedildi",
-  "Copy {hero}'s match as a picture: the result, numbers, items and the three lessons": "{hero} maçını resim olarak kopyala: sonuç, değerler, eşyalar ve üç ders",
+  "Copy {hero}'s match as a picture: the result, numbers, items and lessons": "{hero} maçını resim olarak kopyala: sonuç, değerler, eşyalar ve dersler",
   "{n} of 12 · score {s}": "12 kişide {n}. · puan {s}",
   "Add a tag…": "Etiket ekle…",
   "Note ✓": "Not ✓",

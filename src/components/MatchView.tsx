@@ -194,7 +194,7 @@ function MatchPicture({ report, slot }: { report: MatchReport; slot: number }) {
   };
   return (
     <span className="match-picture">
-      <button className="ghost small" onClick={copy} title={t("Copy {hero}'s match as a picture: the result, numbers, items and the three lessons", { hero })}>
+      <button className="ghost small" onClick={copy} title={t("Copy {hero}'s match as a picture: the result, numbers, items and lessons", { hero })}>
         {t("Picture")}
       </button>
       {note && <small className="muted">{note}</small>}

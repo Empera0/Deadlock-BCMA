@@ -31,7 +31,7 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, max: n
 }
 
 /** A player's match as a picture to paste anywhere: the result, the hero, K/D/A, souls, place, titles, the items
- *  kept at the end and the three lessons. */
+ *  kept at the end and the lessons. */
 export async function matchCard(report: MatchReport, slot: number): Promise<Blob> {
   const p = report.players.find((x) => x.slot === slot);
   if (!p) throw new Error(t("Pick a player in the overview."));

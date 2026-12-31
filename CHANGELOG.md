@@ -2,6 +2,34 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.13.0] – 2026-12-31
+
+The app talks like a person now, and My game can look at a single hero.
+
+### Added
+
+1. **One hero at a time.** Pick a hero in My game and your lessons, time, deaths, items and matches are all from that hero.
+2. **Compare with your own rank.** Time and Items can put you next to your own rank, one rank up or any other rank, not just the top players.
+3. **What cost you the most.** The card you get after a match names your costliest mistake and says how often it came up in the matches before.
+4. **Your own note when a match starts.** The Live screen shows how your last matches on the hero went, the mistake that keeps coming back and when your items usually come. It only looks at matches you've already played.
+
+### Changed
+
+1. **Every text is rewritten.** The screens, lessons, match stories, build reasons and the guide use short, everyday sentences, in English and in Turkish.
+2. **Lanes have names.** They're West, Middle and East everywhere. The same lane could be "lane 4" in one line and "lane 3" in the next.
+3. "Why not something else?" in the Master builder says what kept an item out instead of listing its numbers.
+4. Damage is listed under the ability's own name, and ability upgrades are described in the game's own words.
+5. Tables show their explanations in full, and they don't run into each other in a narrow window anymore.
+
+### Fixed
+
+1. The melee of about 13 heroes and the guns of Rem and Deadman Danny counted as spirit damage. What you died to and the advice on resists could be wrong because of it.
+2. In a narrow window, Settings and Match analysis could fall off the menu.
+3. Some times read "8:60".
+4. The Heroes page of My game got stuck at +50% when you were far ahead of your rank's average.
+5. The Master builder could say an item goes on top of a part you'd already used up.
+6. A match had a section button with nothing on it, and said "three lessons" when there were two.
+
 ## [0.12.2] – 2026-12-30
 
 ### Changed
@@ -783,6 +811,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.13.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.1...v0.12.2
 [0.12.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.11.2...v0.12.0

@@ -2,6 +2,34 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.13.0] – 2026-12-31
+
+Uygulama artık insan gibi konuşuyor, Oyunum da tek bir heroya bakabiliyor.
+
+### Eklenenler
+
+1. **Tek hero.** Oyunum'da bir hero seçince dersler, zaman, ölümler, eşyalar ve maçlar sadece o herodan geliyor.
+2. **Kendi rütbenle kıyas.** Zaman ve Eşyalar'da kendini sadece en iyi oyuncularla değil, kendi rütbenle, bir üstüyle ya da istediğin başka bir rütbeyle kıyaslayabiliyorsun.
+3. **Sana en çok puan kaybettiren.** Maçtan sonra çıkan kart sana en pahalıya mal olan hatayı ve önceki maçlarının kaçında aynı hatayı yaptığını söylüyor.
+4. **Maç başlarken kendi notun.** Canlı ekranı o herodaki son maçlarının nasıl geçtiğini, tekrar eden hatanı ve eşyalarının genelde ne zaman geldiğini gösteriyor. Sadece daha önce oynadığın maçlara bakıyor.
+
+### Değişenler
+
+1. **Bütün metinler baştan yazıldı.** Ekranlar, dersler, maç özetleri, build gerekçeleri ve rehber artık kısa, gündelik cümlelerle anlatıyor. Hem Türkçede hem İngilizcede.
+2. **Lane'lerin artık adı var.** Her yerde Batı, Orta ve Doğu diye geçiyorlar. Eskiden aynı lane bir satırda "lane 4", ötekinde "lane 3" olabiliyordu.
+3. Usta build'deki "Neden başka bir şey değil?" artık sayıları sıralamıyor, eşyanın neden alınmadığını söylüyor.
+4. Hasar, yeteneğin kendi adıyla yazıyor. Yetenek yükseltmeleri de oyunun kendi sözleriyle anlatılıyor.
+5. Tablolardaki açıklamalar artık yarıda kesilmiyor, dar pencerede tablolar üst üste binmiyor.
+
+### Düzeltilenler
+
+1. 13 kadar heronun yakın dövüşü ile Rem'in ve Deadman Danny'nin silahı büyü hasarı sayılıyordu. Bu yüzden seni neyin öldürdüğü ve direnç önerileri yanlış çıkabiliyordu.
+2. Dar pencerede Ayarlar ve Maç analizi menüden düşebiliyordu.
+3. Bazı süreler "8:60" diye yazıyordu.
+4. Oyunum'un Herolar sayfası, rütbenin ortalamasını çok geçtiğinde +%50'de takılıp kalıyordu.
+5. Usta build, bir eşyanın çoktan kullandığın bir parçanın üstüne geldiğini söyleyebiliyordu.
+6. Maçta üstünde hiçbir şey yazmayan bir bölüm düğmesi vardı, iki ders varken de "üç ders" yazıyordu.
+
 ## [0.12.2] – 2026-12-30
 
 ### Değişenler
