@@ -302,7 +302,16 @@ fn scaled(p: &Prop, c: &Ctx) -> ScaledProp {
                 format!("{} + {} × {} heavy melee", fmt(p.value), fmt(s.coef), fmt(c.heavy_melee)),
             ),
             ScaleKind::Unsupported => {
-                note = Some(format!("Scaling not computed yet ({} × {})", fmt(s.coef), s.stat));
+                // A size or a duration gets its bonus below.
+                if p.grows.is_empty() {
+                    let left_out = match s.stat.as_str() {
+                        "ETechCooldown" => "Cooldown reduction changes this too, but that isn't counted here.",
+                        "EHealingOutput" => "A healing bonus raises this too, but that isn't counted here.",
+                        "EWeaponPower" => "It multiplies your bullet damage. The combo counts that, this number doesn't.",
+                        _ => "The game adds more to this, but that isn't counted here.",
+                    };
+                    note = Some(left_out.into());
+                }
                 (p.value, fmt(p.value))
             }
         },

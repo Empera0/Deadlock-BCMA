@@ -32,24 +32,47 @@ fn f(v: &Value, key: &str) -> f64 {
 /// Game units per meter.
 pub const UNITS_PER_METER: f64 = 39.37;
 
-/// Removes HTML tags and collapses whitespace, also the space a tag leaves before a full stop or a comma and the
-/// parentheses that only held an icon.
+/// The mouse button a picture in the game's texts stands for, as players write it: the one shape of the mouse in full
+/// color. None for its other pictures, which only go with the word behind them.
+fn mouse_button(svg: &str) -> Option<&'static str> {
+    let shape = svg.split("<path d=\"").skip(1).find(|p| p.contains("fill=\"black\"") && !p.contains("fill-opacity"))?;
+    [("M59 ", "M1"), ("M69 ", "M2"), ("M63.6125 ", "M3")].iter().find(|(start, _)| shape.starts_with(start)).map(|(_, name)| *name)
+}
+
+/// Removes HTML tags and collapses whitespace. A tag leaves a space, but none before a mark that ends the words in it.
+/// Parentheses that only stood around a picture go too, and a mouse button gets its name.
 fn plain(html: &str) -> String {
+    let mut parts = html.split("<svg");
+    let mut html = parts.next().unwrap_or_default().to_string();
+    for part in parts {
+        let (svg, rest) = part.split_once("</svg>").unwrap_or((part, ""));
+        html += &format!("<b>{}</b>{rest}", mouse_button(svg).unwrap_or_default());
+    }
     let mut out = String::new();
     let mut depth = 0u32;
+    let mut after_tag = false;
     for c in html.chars() {
         match c {
-            '<' => {
-                depth += 1;
-                out.push(' ');
+            '<' => depth += 1,
+            '>' => {
+                depth = depth.saturating_sub(1);
+                after_tag = true;
             }
-            '>' => depth = depth.saturating_sub(1),
-            _ if depth == 0 => out.push(c),
+            _ if depth == 0 => {
+                if after_tag && !c.is_whitespace() && !".,:;!?)".contains(c) {
+                    out.push(' ');
+                }
+                after_tag = false;
+                out.push(c);
+            }
             _ => {}
         }
     }
-    let text = out.replace("&amp;", "&").split_whitespace().collect::<Vec<_>>().join(" ") + " ";
-    text.replace(" ( )", "").replace(" . ", ". ").replace(" , ", ", ").trim_end().to_string()
+    // No space before a colon, except the hard one French has there.
+    let text = out.replace("&amp;", "&").replace("\n:", ":").replace(" :", ":");
+    let text = text.split_whitespace().collect::<Vec<_>>().join(" ") + " ";
+    let marks = [("( ", "("), (" )", ")"), (" ()", ""), (" . ", ". "), (" , ", ", ")];
+    marks.iter().fold(text, |text, (from, to)| text.replace(from, to)).trim_end().to_string()
 }
 
 /// The game's own words for what each tier of an ability adds: "+1 Charge · +1m Radius". Tiers that only raise
@@ -58,7 +81,7 @@ fn upgrade_texts(item: &Value, tiers: usize) -> Vec<String> {
     (1..=tiers)
         .map(|n| {
             let html = item.get("description").and_then(|d| d.get(format!("t{n}_desc"))).and_then(Value::as_str).unwrap_or_default();
-            let lines = html.split("<br>").map(|line| whole_numbers(plain(line).trim_end_matches('.')));
+            let lines = html.split("<br>").map(|line| whole_numbers(plain(line).trim_end_matches(['.', '&', ' '])));
             lines.filter(|line| !line.is_empty()).collect::<Vec<_>>().join(" · ")
         })
         .collect()
@@ -146,7 +169,7 @@ fn prop(key: &str, p: &Value) -> (Prop, bool) {
     (
         Prop {
             key: key.to_string(),
-            label: text(p, "label"),
+            label: text(p, "label").replace("&amp;", "&"),
             value,
             postfix: text(p, "postfix"),
             section: text(p, "tooltip_section"),
@@ -471,4 +494,25 @@ fn readable(class_name: &str) -> String {
         })
         .collect::<Vec<_>>()
         .join(" ")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The game's picture of a mouse: its body and buttons faded, and the button that is meant in full color.
+    fn mouse(button: &str) -> String {
+        let faded: String = ["M106 74.5", "M58 22.9204", "M69 12.9755", "M59 12.5478"].iter().map(|d| format!("<path d=\"{d}\" fill=\"black\" fill-opacity=\"0.6\"/>\n")).collect();
+        format!("<svg width=\"128\" height=\"128\" fill=\"none\">\n{faded}<path d=\"{button}\" fill=\"black\"/>\n</svg>")
+    }
+
+    #[test]
+    fn a_picture_of_a_mouse_button_becomes_its_name() {
+        let text = format!("Damages nearby enemies. <br>After casting, press {}\nor Ability 3 to erupt the wall early.", mouse("M59 12.5478C44"));
+        assert_eq!(plain(&text), "Damages nearby enemies. After casting, press M1 or Ability 3 to erupt the wall early.");
+        assert_eq!(plain(&format!("Hold {} to slow time.", mouse("M69 12.9755C84"))), "Hold M2 to slow time.");
+        assert_eq!(plain(&format!("<span class=\"highlight\">{}\n</span>: Bring nearby allies with you.", mouse("M63.6125 17.2C60"))), "M3: Bring nearby allies with you.");
+        // Its other pictures only go with the word behind them.
+        assert_eq!(plain("Deals ( <svg><path d=\"M59 1\" fill=\"#C8B4FF\"/></svg> ) <b>Spirit Damage</b> ."), "Deals Spirit Damage.");
+    }
 }

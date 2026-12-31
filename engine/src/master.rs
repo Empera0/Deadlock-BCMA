@@ -30,13 +30,12 @@ const PHASES: [(&str, &str, u32, u32, &str, [u8; 4]); 4] = [
     ("late", "All boons", 25_000, 40_000, "late", [3, 3, 3, 3]),
 ];
 
-/// The roles a player can take: key, name, what it means, and the weight of (popularity, own numbers, the enemy
-/// team).
-const FOCUS: [(&str, &str, &str, [f64; 3]); 4] = [
-    ("carry", "Carry", "Your own damage first: bigger items that scale into the late game", [0.50, 0.30, 0.20]),
-    ("tempo", "Tempo", "Power early in the mid game to fight and take objectives before their carries come online", [0.50, 0.25, 0.25]),
-    ("support", "Support", "Items that answer their team and help yours", [0.40, 0.15, 0.45]),
-    ("frontline", "Frontline", "Staying alive at the front while your carries deal the damage", [0.50, 0.30, 0.20]),
+/// The roles a player can take: key, name, and the weight of (popularity, own numbers, the enemy team).
+const FOCUS: [(&str, &str, [f64; 3]); 4] = [
+    ("carry", "Carry", [0.50, 0.30, 0.20]),
+    ("tempo", "Tempo", [0.50, 0.25, 0.25]),
+    ("support", "Support", [0.40, 0.15, 0.45]),
+    ("frontline", "Frontline", [0.50, 0.30, 0.20]),
 ];
 
 /// A stun of this long counts as a full answer to the enemy team: a stunned enemy deals no damage meanwhile, and
@@ -315,7 +314,6 @@ pub struct MasterBuild {
     /// The role it was built for, and the engine playstyle.
     pub focus: String,
     pub focus_name: String,
-    pub focus_goal: String,
     pub style: String,
     pub phases: Vec<MasterPhase>,
     pub items: Vec<MasterItem>,
@@ -398,7 +396,7 @@ fn verdict(c: &Considered, items: &[MasterItem], phase: usize, parts: &Parts, le
     let mut said: Vec<String> = reasons.into_iter().take(2).map(|r| r.1).collect();
     // A job an item bought by then already does.
     if let Some((job, by)) = c.jobs.iter().find_map(|j| items.iter().find(|x| x.phase <= phase && !x.sold && x.jobs.contains(j)).map(|x| (j, x))) {
-        said.push(format!("{} already does this job: {}", by.name, job.to_lowercase()));
+        said.push(format!("{} already does this job: {job}", by.name));
     }
     if c.score >= bar.score && parts.rank(c.score, c.paid) < parts.rank(bar.score, bar.paid) {
         said.insert(0, format!("This one scores {:.2} to its {:.2}, but costs {} souls to its {}, so you get less for your souls", c.score, bar.score, n(c.paid as f64), n(bar.paid as f64)));
@@ -424,10 +422,6 @@ fn verdict(c: &Considered, items: &[MasterItem], phase: usize, parts: &Parts, le
         return format!("It scores {:.2}, above {}'s {:.2}, but by the end of the phase only {} souls were left and it costs {}", c.score, bar.name, bar.score, n(left as f64), n(c.paid as f64));
     }
     format!("On its own it scores {:.2}, above {}'s {:.2}, but next to the other items bought here it adds less", c.score, bar.name, bar.score)
-}
-
-pub fn focuses() -> Vec<(String, String, String)> {
-    FOCUS.iter().map(|f| (f.0.into(), f.1.into(), f.2.into())).collect()
 }
 
 /// Share of the hero's matches in which top players bought the item between the two net worths.
@@ -518,7 +512,7 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
         key => key,
     };
     let focus = FOCUS.iter().find(|f| f.0 == focus_key).unwrap_or(&FOCUS[0]);
-    let [w_pop, w_engine, w_counter] = focus.3;
+    let [w_pop, w_engine, w_counter] = focus.2;
 
     // The damage: what was asked, or what the hero's top players build.
     let gun_share = popular::gun_pct(data, input.own_build).map(|g| g / 100.0).unwrap_or_else(|| {
@@ -955,7 +949,6 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
         hero_name: hero.name.clone(),
         focus: focus.0.into(),
         focus_name: focus.1.into(),
-        focus_goal: focus.2.into(),
         style,
         phases,
         items,

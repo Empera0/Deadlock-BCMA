@@ -984,12 +984,12 @@ fn the_lobby_is_scouted_from_the_services_answers() {
     assert_eq!(s.len(), 3);
     assert_eq!((s[0].rank.as_str(), s[0].hero_matches, s[0].matches, s[0].streak), ("Ascendant 5", 80, 100, 4));
     assert!((s[0].hero_kda.0 - 5.0).abs() < 1e-9);
-    assert!(s[0].tags.iter().any(|t| t.contains("main")) && s[0].tags.iter().any(|t| t.contains("4 wins")));
+    assert!(s[0].tags.iter().any(|t| t.warn && t.text.contains("main")) && s[0].tags.iter().any(|t| t.warn && t.text.contains("4 wins")));
     // Friends on the same team are a party, on the other team not.
     assert_eq!(s[0].party, vec!["Mate".to_string()]);
     assert_eq!(s[1].party, vec!["Me".to_string()]);
     assert!(s[2].party.is_empty());
-    assert!(s[2].tags.iter().any(|t| t.starts_with("New on this hero")));
+    assert!(s[2].tags.iter().any(|t| !t.warn && t.text.starts_with("New on this hero")));
     assert_eq!(s[2].rank, "Unranked");
     assert_eq!(s[0].most_played[0].1, 80);
 }

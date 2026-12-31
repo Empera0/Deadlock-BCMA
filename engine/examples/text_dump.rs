@@ -1,13 +1,15 @@
 //! Writes what the engine says about matches, as the app receives it, to one JSON file per match: the match
 //! analysis, every player's death study, and for each player's final build the stats, the combo, the advisor, the
 //! ability order and the farm report. `builds.json` holds a generated build for every hero against six others,
-//! for every role and kind of damage, on the statistics the tests use. The texts in them are what a translation has
-//! to cover: `cargo run --release -p engine --example text_dump -- <out dir> <match metadata json>...`
+//! for every role and kind of damage, on the statistics the tests use. `kits.json` holds what the stats and the combo
+//! say about every ability and every item. The texts in them are what a translation has to cover:
+//! `cargo run --release -p engine --example text_dump -- <out dir> <match metadata json>...`
 
 use engine::master::{self, MasterInput};
 use engine::popular::{self, Ally, Enemy, ItemStat, Matchup};
 use engine::{advisor, build::BuildInput, calc, combo, data::GameData, deaths, farm, matches, order, replay, suggest};
 use serde_json::{json, Value};
+use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 
@@ -85,6 +87,58 @@ fn main() {
     }
     std::fs::write(format!("{out}/trend.json"), serde_json::to_string(&deaths::trend(&analyses)).unwrap()).unwrap();
     std::fs::write(format!("{out}/builds.json"), serde_json::to_string(&generated(&data)).unwrap()).unwrap();
+    std::fs::write(format!("{out}/kits.json"), serde_json::to_string(&kits(&data)).unwrap()).unwrap();
+}
+
+/// The texts of an answer under their fields' names, each once: two that differ in their numbers count as the same.
+fn texts(v: &Value, field: &str, out: &mut BTreeMap<String, Value>) {
+    match v {
+        Value::String(s) => {
+            let mut shape = format!("{field}: ");
+            for c in s.chars() {
+                match c {
+                    '0'..='9' if shape.ends_with('#') => {}
+                    '0'..='9' => shape.push('#'),
+                    c => shape.push(c),
+                }
+            }
+            out.entry(shape).or_insert_with(|| json!({ field: s }));
+        }
+        Value::Array(list) => list.iter().for_each(|x| texts(x, field, out)),
+        Value::Object(map) => map.iter().for_each(|(k, x)| texts(x, k, out)),
+        _ => {}
+    }
+}
+
+/// What the stats and the combo say with every hero's abilities, bare and fully upgraded, every item and every
+/// condition: what comes up in a match is only a part of it.
+fn kits(data: &GameData) -> Vec<Value> {
+    let items: Vec<String> = data.items.iter().filter(|i| i.cost > 0).map(|i| i.class_name.clone()).collect();
+    let found = each(&data.heroes, |at, hero| {
+        let mut out = BTreeMap::new();
+        for (i, group) in items.chunks(10).enumerate() {
+            let b = BuildInput { hero: hero.class_name.clone(), purchases: group.to_vec(), active: group.to_vec(), ability_tiers: vec![if i % 2 == 0 { 3 } else { 0 }; 4], souls: Some(40_000), ..Default::default() };
+            let enemy = json!({ "hero": data.heroes[(at + i + 1) % data.heroes.len()].class_name, "purchases": group, "active": group, "souls": 40_000 });
+            let run = |actions: Value| -> Option<combo::ComboResult> {
+                let input = json!({ "actions": actions, "headshot_rate": 20, "own_health": 50, "enemy": enemy, "zone": { "rift": true, "minute": 25, "own_souls": 30_000, "enemy_souls": 36_000, "enemy_walker": true, "own_walker": true } });
+                combo::simulate(data, &b, &serde_json::from_value(input).unwrap()).ok()
+            };
+            let Some(bare) = run(json!([])) else { continue };
+            let mut actions: Vec<Value> = bare.usable_items.iter().filter(|u| u.condition).map(|u| json!({ "kind": "condition", "item": u.item, "count": 3 })).collect();
+            actions.extend([json!({ "kind": "shoot", "seconds": 4 }), json!({ "kind": "melee", "heavy": true }), json!({ "kind": "parry" })]);
+            actions.extend((0..4).map(|i| json!({ "kind": "ability", "index": i })));
+            actions.extend(bare.usable_items.iter().filter(|u| !u.condition).map(|u| json!({ "kind": "item", "item": u.item })));
+            actions.extend(bare.enemy_items.iter().map(|u| json!({ "kind": "enemy_item", "item": u.item })));
+            actions.extend((0..4).map(|i| json!({ "kind": "ability", "index": i })));
+            texts(&json!({ "sheet": calc::compute(data, &b).ok(), "bare": bare, "combo": run(json!(actions)) }), "", &mut out);
+        }
+        out
+    });
+    let mut all = BTreeMap::new();
+    for (shape, text) in found.into_iter().flatten() {
+        all.entry(shape).or_insert(text);
+    }
+    all.into_values().collect()
 }
 
 /// A generated build for every hero. The statistics are those of one hero, so the builds mean nothing: what counts is

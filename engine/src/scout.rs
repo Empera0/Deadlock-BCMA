@@ -46,7 +46,15 @@ pub struct Scout {
     /// Teammates on Steam friends lists with this player: likely queued together.
     pub party: Vec<String>,
     /// Short notes: main, new on the hero, a streak, a party.
-    pub tags: Vec<String>,
+    pub tags: Vec<Tag>,
+}
+
+/// A note about a player.
+#[derive(Debug, Clone, Serialize)]
+pub struct Tag {
+    pub text: String,
+    /// Something to be wary of. A new hero and a losing streak are only worth knowing.
+    pub warn: bool,
 }
 
 fn rank_name(badge: u32) -> String {
@@ -112,23 +120,25 @@ pub fn scout(data: &GameData, players: &[LivePlayer], hero_stats: &str, ranks: &
                 .collect();
             let hero_win_pct = (hero_wins as f64 + PRIOR * 0.5) / (hero_matches as f64 + PRIOR) * 100.0;
             let mut tags = vec![];
+            let mut tag = |text: String, warn: bool| tags.push(Tag { text, warn });
             if matches > 0 && hero_matches as f64 >= MAIN_SHARE * matches as f64 && hero_matches >= 20 {
-                tags.push(format!("{} main: {:.0}% of their matches", hero_name(p.hero), hero_matches as f64 / matches as f64 * 100.0));
+                tag(format!("{} main: {:.0}% of their matches", hero_name(p.hero), hero_matches as f64 / matches as f64 * 100.0), true);
             }
             if hero_matches < NEW_ON_HERO {
-                tags.push(match hero_matches {
+                let text = match hero_matches {
                     0 => "First match on this hero".to_string(),
                     1 => "New on this hero: one match".to_string(),
                     _ => format!("New on this hero: {hero_matches} matches"),
-                });
+                };
+                tag(text, false);
             }
             if streak >= STREAK {
-                tags.push(format!("{streak} wins in a row"));
+                tag(format!("{streak} wins in a row"), true);
             } else if streak <= -STREAK {
-                tags.push(format!("{} losses in a row", -streak));
+                tag(format!("{} losses in a row", -streak), false);
             }
             if !party.is_empty() {
-                tags.push(format!("Likely queued with {}", party.join(", ")));
+                tag(format!("Likely queued with {}", party.join(", ")), true);
             }
             Scout {
                 account_id: p.account_id,

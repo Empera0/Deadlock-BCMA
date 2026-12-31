@@ -619,6 +619,10 @@ impl Plan {
                     n(*dps),
                     n(*seconds)
                 ),
+                // Stacks that do nothing but count up to the next hit.
+                Passive::StackingBuff { per_stack, proc_every, proc_raw, .. } if per_stack.is_empty() => {
+                    format!("Passive: {} spirit damage every {} stacks", n(*proc_raw), n(*proc_every))
+                }
                 Passive::StackingBuff { per_stack, max_stacks, seconds, per_headshot, proc_every, proc_raw, .. } => {
                     let proc = if *proc_every > 0.0 && *proc_raw > 0.0 {
                         format!("; every {} stacks gained deal {} spirit damage", n(*proc_every), n(*proc_raw))
@@ -1575,7 +1579,7 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
         "ability_priest_weaponswap" => {
             let stakes = hit_override.unwrap_or(v("StakeCount"));
             plan.parts = vec![
-                hits("Stake", Kind::Bullet, v("Damage"), stakes, 0.0, 1.0),
+                hits("Stakes", Kind::Bullet, v("Damage"), stakes, 0.0, 1.0),
                 instant("Blessed final stake", Kind::Pure, v("BonusDamage")),
             ];
         }
