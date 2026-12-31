@@ -126,16 +126,15 @@ function JumpBar({ watch }: { watch: string }) {
   );
 }
 
-/** Clicks the match screen handles in one place: a heading shows or hides its explanation, a table row its full text. */
+/** The lane a player played, by where it runs on the map. */
+const laneOf = (p: MatchPlayer) => (p.lane_name ? t("{name} lane", { name: p.lane_name }) : t("Lane"));
+
+/** Clicks the match screen handles in one place: a heading shows or hides its explanation. */
 function toggleDetails(e: MouseEvent<HTMLElement>) {
   const target = e.target as HTMLElement;
   if (target.closest("button, a, input, select")) return;
   const heading = target.closest(".group > h3");
-  if (heading?.nextElementSibling?.classList.contains("muted")) {
-    heading.parentElement?.classList.toggle("help-open");
-    return;
-  }
-  target.closest(".match-table.timing tbody tr")?.classList.toggle("open");
+  if (heading?.nextElementSibling?.classList.contains("muted")) heading.parentElement?.classList.toggle("help-open");
 }
 
 /** The biggest things a player could have done better, three at most, each with the points of the score it cost. */
@@ -418,7 +417,7 @@ function PlayerDetail({
         <h3>{t("Macro habits")}</h3>
         <div className="tiles">
           <div
-            title={t("Lane {n}, against {who}", { n: player.lane, who: listed(player.lane_opponents.map((o) => names.get(o) ?? "?")) || t("nobody") })}
+            title={t("{lane}, against {who}", { lane: laneOf(player), who: listed(player.lane_opponents.map((o) => names.get(o) ?? "?")) || t("nobody") })}
           >
             <span>{t("Souls at {time} vs lane opponent", { time: clock(player.lane_time) })}</span>
             <b>
@@ -534,7 +533,7 @@ function PlayerDetail({
               {
                 who:
                   player.lane_opponents.length > 0
-                    ? ` ${t("(lane {n} against {who})", { n: player.lane, who: listed(player.lane_opponents.map((slot) => names.get(slot) ?? "?")) })}`
+                    ? ` ${t("({lane}, against {who})", { lane: laneOf(player), who: listed(player.lane_opponents.map((slot) => names.get(slot) ?? "?")) })}`
                     : "",
               },
             )}
@@ -560,7 +559,7 @@ function PlayerDetail({
                     </span>
                   </td>
                   <td className="left">{r.lane ? t("Lane") : t("Enemy team")}</td>
-                  <td className="left">{r.effect}</td>
+                  <td className="left short">{r.effect}</td>
                   <td className="left wide muted">{r.text}</td>
                 </tr>
               ))}
@@ -1055,7 +1054,7 @@ function Report({
         time: o.destroyed_at as number,
         // The marker takes the color of the team that destroyed it.
         color: TEAM_COLOR[1 - o.team],
-        label: `${TEAM_NAME[1 - o.team]} ${o.lane ? t("destroyed {team}'s {name} (lane {n})", { team: TEAM_NAME[o.team], name: o.name, n: o.lane }) : t("destroyed {team}'s {name}", { team: TEAM_NAME[o.team], name: o.name })}`,
+        label: `${TEAM_NAME[1 - o.team]} ${o.lane ? t("destroyed {team}'s {name} in the {lane} lane", { team: TEAM_NAME[o.team], name: o.name, lane: o.lane }) : t("destroyed {team}'s {name}", { team: TEAM_NAME[o.team], name: o.name })}`,
       })),
     ...report.mid_boss.map((b) => ({ time: b.time, color: "#e0e0e0", label: b.stolen ? t("Mid boss killed by {a}, {b} stole the rejuvenator", { a: TEAM_NAME[b.team_killed], b: TEAM_NAME[b.team_claimed] }) : t("Mid boss killed, {team} took the rejuvenator", { team: TEAM_NAME[b.team_claimed] }) })),
   ];
@@ -1283,7 +1282,6 @@ function Report({
                   <div key={lane.lane} className="lane-card">
                     <div className="lane-head">
                       <b>{lane.name}</b>
-                      <small>{t("lane {n}", { n: lane.lane })}</small>
                       <span style={lane.winner !== null ? { color: TEAM_COLOR[lane.winner] } : undefined}>
                         {lane.winner !== null ? t("{team} won", { team: TEAM_NAME[lane.winner] }) : t("even")}
                       </span>
@@ -1593,7 +1591,7 @@ function Report({
                       time: o.destroyed_at as number,
                       team: 1 - o.team,
                       text: o.lane
-                        ? t("destroyed {team}'s {name} (lane {n})", { team: TEAM_NAME[o.team], name: o.name, n: o.lane })
+                        ? t("destroyed {team}'s {name} in the {lane} lane", { team: TEAM_NAME[o.team], name: o.name, lane: o.lane })
                         : t("destroyed {team}'s {name}", { team: TEAM_NAME[o.team], name: o.name }),
                       takers: o.takers,
                       players: o.player_damage + o.trooper_damage > 0 ? (o.player_damage / (o.player_damage + o.trooper_damage)) * 100 : null,

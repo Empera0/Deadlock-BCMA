@@ -162,7 +162,8 @@ pub struct Objective {
     /// The team that owned (and lost) it.
     pub team: u32,
     pub name: String,
-    pub lane: Option<u32>,
+    /// The lane it stands in: West, Middle or East.
+    pub lane: Option<String>,
     /// `None` when it survived the match.
     pub destroyed_at: Option<u32>,
     /// Enemy players who were at it in its last seconds: the ones who took it.
@@ -536,6 +537,8 @@ pub struct PlayerReport {
     /// The lane the player played (read from where they stood early on, not from the assignment), and the
     /// enemies who played the same lane.
     pub lane: u32,
+    /// Where that lane runs: West, Middle or East. Empty when the match doesn't say.
+    pub lane_name: String,
     pub lane_opponents: Vec<u32>,
     /// The laning phase, read from the snapshot at `lane_time` seconds.
     pub lane_time: u32,
@@ -641,15 +644,25 @@ const MACRO_STATS: [(u64, &str); 16] = [
 ];
 
 /// Name and lane of an objective id.
-fn objective(id: u64) -> (&'static str, Option<u32>) {
+fn objective(id: u64) -> (&'static str, Option<&'static str>) {
     match id {
         0 => ("Patron (final form)", None),
-        1..=4 => ("Guardian", Some(id as u32)),
-        5..=8 => ("Walker", Some(id as u32 - 4)),
+        1..=4 => ("Guardian", Some(lane_name(id))),
+        5..=8 => ("Walker", Some(lane_name(id - 4))),
         9 => ("Patron", None),
         10 | 11 => ("Shrine", None),
-        12..=15 => ("Base guardians", Some(id as u32 - 11)),
+        12..=15 => ("Base guardians", Some(lane_name(id - 11))),
         _ => ("Objective", None),
+    }
+}
+
+/// Where a lane runs on the minimap, by the number of its guardians. The numbers players are assigned to a lane by
+/// are others, so a lane goes by this name wherever the player reads about it.
+fn lane_name(id: u64) -> &'static str {
+    match OBJECTIVE_SPOTS.iter().find(|s| s.0 == 0 && s.1 == id).map(|s| s.2) {
+        Some(left) if left < 0.33 => "West",
+        Some(left) if left > 0.66 => "East",
+        _ => "Middle",
     }
 }
 
@@ -1889,8 +1902,8 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
                 let Some((needed, top, amount, share)) = found else { continue };
                 let own = first(p, &|i| gives_resist(i, !bullet) || (bullet && fire_rate_slow_of(i) > 0.0));
                 let base = format!(
-                    "In lane {}, {} had dealt {} {word} damage to {} by {}. Of everything the lane opponents dealt, {}% was {word} damage.",
-                    p.lane,
+                    "In the {}lane, {} had dealt {} {word} damage to {} by {}. Of everything the lane opponents dealt, {}% was {word} damage.",
+                    if p.lane_name.is_empty() { String::new() } else { format!("{} ", p.lane_name) },
                     name_of(top),
                     n(amount),
                     p.hero_name,
@@ -2009,15 +2022,10 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
             match own {
                 Some(own) => {
                     let tone = if own.0 + SPIKE_EARLY_S <= typical { "good" } else if own.0 >= typical + SPIKE_LATE_S { "bad" } else { "info" };
-                    let against = match own.0.cmp(&typical) {
-                        std::cmp::Ordering::Less => format!("{} before", clock(typical - own.0)),
-                        std::cmp::Ordering::Equal => "right at".to_string(),
-                        std::cmp::Ordering::Greater => format!("{} after", clock(own.0 - typical)),
-                    };
-                    let text = format!("Got there with {} at {}, {against} the match's median of {}.", own.1, clock(own.0), clock(typical));
+                    let text = format!("Got there with {} at {}. The typical player in this match got there at {}.", own.1, clock(own.0), clock(typical));
                     add(tone, need, None, Some(own), text);
                 }
-                None => add("bad", need, None, None, format!("Never got there. The match's median was {}.", clock(typical))),
+                None => add("bad", need, None, None, format!("Never got there. The typical player in this match got there at {}.", clock(typical))),
             }
         }
         // --- What would have answered the needs that were met late or never ---
@@ -2663,6 +2671,7 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
                 .map(|s| bridge_id.and_then(|id| list(s, "custom_user_stats").iter().find(|c| int(c, "id") == id).map(|c| num(c, "value"))).unwrap_or(0.0))
                 .collect(),
             lane: int(p, "assigned_lane"),
+            lane_name: String::new(),
             lane_opponents: vec![],
             lane_time: int(&lane_sample, "time_stamp_s"),
             lane_souls: num(&lane_sample, "net_worth"),
@@ -2764,16 +2773,16 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
             Fall { team, id, spot, takers }
         })
         .collect();
-    let describe = |team: u32, id: u64| {
+    let describe = |id: u64| {
         let (name, lane) = objective(id);
-        format!("the enemy's {name}{}", lane.map(|l| format!(" (lane {l})")).unwrap_or_default()).replacen(&team.to_string(), &team.to_string(), 0)
+        format!("the enemy's {name}{}", lane.map(|l| format!(" ({l} lane)")).unwrap_or_default())
     };
     let credited: Vec<(u32, u32, String)> = list(info, "objectives")
         .iter()
         .zip(&falls)
         .filter(|(o, _)| int(o, "destroyed_time_s") > 0)
-        .flat_map(|(o, fall)| fall.takers.iter().map(move |slot| (int(o, "destroyed_time_s"), *slot, fall.team, fall.id)))
-        .map(|(time, slot, team, id)| (time, slot, describe(team, id)))
+        .flat_map(|(o, fall)| fall.takers.iter().map(move |slot| (int(o, "destroyed_time_s"), *slot, fall.id)))
+        .map(|(time, slot, id)| (time, slot, describe(id)))
         .collect();
     for p in &mut players {
         p.objectives_taken = credited
@@ -2969,11 +2978,6 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
     let lines: Vec<(u64, Vec<(f64, f64)>)> = (1..=4u64)
         .filter_map(|id| Some((id, vec![spot(0, id + 4)?, spot(0, id)?, spot(1, id)?, spot(1, id + 4)?])))
         .collect();
-    let line_name = |id: u64| match OBJECTIVE_SPOTS.iter().find(|s| s.0 == 0 && s.1 == id).map(|s| s.2) {
-        Some(left) if left < 0.33 => "West",
-        Some(left) if left > 0.66 => "East",
-        _ => "Middle",
-    };
     // The lane a player really played: the line they stood closest to in the first minutes. Players swap lanes
     // at the start often enough that the assigned lane cannot be taken at its word.
     let played: Vec<(u32, u64)> = players
@@ -3001,6 +3005,7 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
         let line = played.iter().find(|x| x.0 == p.slot).and_then(|x| lane_lines.iter().find(|l| l.1 == x.1));
         if let Some(line) = line {
             p.lane = line.0;
+            p.lane_name = lane_name(line.1).to_string();
         }
     }
     // Lane opponents: the enemies who played the same lane.
@@ -3091,7 +3096,7 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
                     start,
                     seconds: end - start + 1,
                     lane: lane_lines.iter().find(|l| l.1 == line).map(|l| l.0).unwrap_or(0),
-                    name: line_name(line).to_string(),
+                    name: lane_name(line).to_string(),
                     enemy_deaths: died_there.len() as u32,
                     kills: p.kills_at.iter().filter(|k| k.time >= start && k.time <= end + 8).count() as u32,
                     died: p.deaths_at.iter().any(|d| d.time >= start && d.time <= end + 8),
@@ -3125,7 +3130,7 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
                 .collect();
             let (a, b) = (sides[0].souls, sides[1].souls);
             let winner = if (a - b).abs() / a.max(b).max(1.0) * 100.0 < LANE_WON_PCT { None } else { Some((b > a) as u32) };
-            LaneReport { lane: *lane, name: line_name(*line).to_string(), sides, winner }
+            LaneReport { lane: *lane, name: lane_name(*line).to_string(), sides, winner }
         })
         .collect();
 
@@ -3217,7 +3222,7 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
             Objective {
                 team: int(o, "team"),
                 name: name.to_string(),
-                lane,
+                lane: lane.map(String::from),
                 destroyed_at: (destroyed > 0).then_some(destroyed),
                 takers: fall.map(|f| f.takers.clone()).unwrap_or_default(),
                 player_damage: num(o, "player_damage"),

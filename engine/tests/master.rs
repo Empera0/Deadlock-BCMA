@@ -60,6 +60,10 @@ fn the_master_build_fills_every_phase_within_its_souls() {
         assert!(build.items.iter().any(|x| x.phase == i), "nothing bought in {}", phase.title);
     }
     assert!(build.purchases.len() <= 12 + 4);
+    // An item is on top of another exactly when that one lowers its price; a part used up by another item does not.
+    for x in &build.items {
+        assert_eq!(x.upgrades.is_some(), x.paid < x.cost, "{} on {:?}, {} of {}", x.name, x.upgrades, x.paid, x.cost);
+    }
     // What the player bought in a match is judged in the phase of their net worth then.
     for j in &build.judged {
         println!("JUDGED {} phase {} pop {:.1}% jobs {:?} notes {:?} in master {}", j.name, j.phase, j.popular_pct, j.jobs, j.notes, j.in_master);

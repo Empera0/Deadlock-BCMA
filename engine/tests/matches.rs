@@ -439,7 +439,7 @@ fn fallen_objectives_are_credited_to_the_players_who_were_there() {
             o.destroyed_at.unwrap() % 60,
             o.team,
             o.name,
-            o.lane.map(|l| format!(" lane {l}")).unwrap_or_default(),
+            o.lane.as_ref().map(|l| format!(" ({l} lane)")).unwrap_or_default(),
             if o.takers.is_empty() { "nobody near (troopers)".to_string() } else { o.takers.iter().map(|s| name(*s)).collect::<Vec<_>>().join(", ") }
         );
     }
@@ -731,6 +731,8 @@ fn the_laning_phase_is_read_lane_by_lane() {
             );
         }
         println!("   won by {:?}", l.winner);
+        // Its players know it by the same name.
+        assert!(l.sides.iter().flat_map(|s| &s.players).all(|slot| report.players.iter().any(|p| p.slot == *slot && p.lane_name == l.name)));
         // A kill for one side is a death for the other.
         for team in 0..2 {
             let deaths: u32 = l.sides[1 - team].players.iter().map(|s| report.players.iter().find(|p| p.slot == *s).unwrap().lane_deaths_to).sum();

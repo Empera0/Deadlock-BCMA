@@ -1807,11 +1807,6 @@ small.warn {
   color: #e0736f;
 }
 
-.match-table.timing td.wide {
-  white-space: normal;
-  line-height: 1.35;
-}
-
 .insight .advice {
   display: flex;
   align-items: center;
@@ -2257,30 +2252,23 @@ header,
   background: var(--hover);
 }
 
-/* Long text in a table stays on one line until its row is clicked. */
+/* The short columns stay on one line, and a sentence gets the room that is left and wraps in it. */
 .match-table.timing {
   table-layout: auto;
 }
 
-.match-table.timing tbody tr {
-  cursor: pointer;
-}
-
-.match-table.timing td.wide {
-  max-width: 0;
-  width: 46%;
+.match-table.timing td {
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
-.match-table.timing tr.open td.wide {
+.match-table.timing td.short,
+.match-table.timing td.wide {
   white-space: normal;
   line-height: 1.4;
 }
 
-.match-table.timing td {
-  white-space: nowrap;
+.match-table.timing td.wide {
+  width: 46%;
 }
 
 .insight {
@@ -3048,6 +3036,10 @@ header.settings {
   overflow-y: auto;
   padding: 10px 16px 30px;
   max-width: 1200px;
+}
+
+.gen-body > .group + button {
+  margin-top: 12px;
 }
 
 .gen-body > .panel {
@@ -6042,6 +6034,7 @@ main.arena > .side {
 .buildbar .chips {
   display: flex;
   flex-wrap: nowrap;
+  align-items: flex-start;
   gap: 8px;
   overflow-x: auto;
   padding: 6px 2px 2px;

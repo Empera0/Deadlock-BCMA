@@ -12,7 +12,7 @@
 //! The role decides how much each of the three counts: a carry builds for its own numbers, a tempo player for
 //! power early in the mid game, a support for the team, a frontliner for staying alive.
 
-use crate::build::BuildInput;
+use crate::build::{resolve, BuildInput};
 use crate::calc;
 use crate::data::{GameData, Item};
 use crate::matches::{n, TEAM_ITEMS};
@@ -464,6 +464,12 @@ fn phase_of(net_worth: u32) -> usize {
     PHASES.iter().position(|p| net_worth < p.3).unwrap_or(PHASES.len() - 1)
 }
 
+/// The item in the build that this one is bought on top of. A part that already went into another item is gone.
+fn built_on(data: &GameData, b: &BuildInput, item: &Item) -> Option<String> {
+    let owned = resolve(data, b).owned;
+    item.components.iter().find(|c| owned.iter().any(|o| &o.class_name == *c)).cloned()
+}
+
 fn hero_name(data: &GameData, id: u64) -> String {
     data.heroes.iter().find(|h| h.id == id).map(|h| h.name.clone()).unwrap_or_default()
 }
@@ -484,10 +490,10 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
         .map(|s| (hero_name(data, s.0), s.1))
         .collect();
     if let [(name, pp)] = late_allies.as_slice() {
-        notes.push(format!("{name} wins {pp:.0} points more of the long matches than of the short ones, so {name} is your team's late game"));
+        notes.push(format!("{name} wins more in long matches (+{pp:.0} points), so {name} is your team's late game"));
     } else if !late_allies.is_empty() {
         let who: Vec<String> = late_allies.iter().map(|(name, pp)| format!("{name} (+{pp:.0} points)")).collect();
-        notes.push(format!("{} win more of the long matches than of the short ones, so they're your team's late game", crate::matches::listed(&who)));
+        notes.push(format!("{} win more in long matches, so they're your team's late game", crate::matches::listed(&who)));
     }
     let late_enemies: Vec<String> = m
         .enemies
@@ -652,7 +658,7 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
             let item = data.item(class).ok_or("Unknown item")?;
             let pop = popular(item);
             let ctr = (scored.1 / counter_top).min(1.0);
-            let upgrades = item.components.iter().find(|c| b.purchases.contains(c)).cloned();
+            let upgrades = built_on(data, &b, item);
             if let Some(x) = upgrades.as_ref().and_then(|c| items.iter_mut().chain(phase_counters.iter_mut()).find(|x| &x.item == c)) {
                 x.upgraded = true;
             }
@@ -808,7 +814,7 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
                 .max_by(|a, b| a.0.total_cmp(&b.0));
             if let Some((_, (score, pop, jobs, why, gain, ctr), g)) = best {
                 let item = data.item(&g.item).ok_or("Unknown item")?;
-                let upgrades = item.components.iter().find(|c| b.purchases.contains(c)).cloned();
+                let upgrades = built_on(data, &b, item);
                 if let Some(x) = upgrades.as_ref().and_then(|c| items.iter_mut().find(|x| &x.item == c)) {
                     x.upgraded = true;
                 }

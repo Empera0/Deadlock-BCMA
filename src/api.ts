@@ -859,6 +859,8 @@ export interface MatchPlayer {
   /** Deaths outside a team fight that left the team short for a fight or a mid boss. */
   costly_deaths: number;
   lane: number;
+  /** Where the lane runs: West, Middle or East. Empty when the match doesn't say. */
+  lane_name: string;
   lane_opponents: number[];
   lane_time: number;
   lane_souls: number;
@@ -909,7 +911,8 @@ export interface MatchReport {
   objectives: {
     team: number;
     name: string;
-    lane: number | null;
+    /** The lane it stands in: West, Middle or East. */
+    lane: string | null;
     destroyed_at: number | null;
     /** Enemy players who were at it when it fell. */
     takers: number[];
