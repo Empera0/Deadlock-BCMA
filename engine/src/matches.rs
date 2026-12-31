@@ -699,6 +699,34 @@ pub(crate) fn listed(words: &[String]) -> String {
     }
 }
 
+/// What a team took, the way one says it: "a Walker and 2 Shrines".
+fn haul(taken: &[String]) -> String {
+    let mut counted: Vec<(&str, usize)> = vec![];
+    for name in taken {
+        match counted.iter_mut().find(|c| c.0 == name) {
+            Some(c) => c.1 += 1,
+            None => counted.push((name, 1)),
+        }
+    }
+    // The Patron falls twice, and the second time ends the match.
+    if counted.iter().any(|c| c.0 == "Patron (final form)") {
+        counted.retain(|c| c.0 != "Patron");
+    }
+    let said: Vec<String> = counted
+        .into_iter()
+        .map(|c| match c {
+            ("Patron", _) => "the Patron's first form".to_string(),
+            ("Patron (final form)", _) => "the Patron".to_string(),
+            ("Base guardians", 1) => "a set of base guardians".to_string(),
+            ("Base guardians", many) => format!("{many} sets of base guardians"),
+            ("Objective", _) => "another objective".to_string(),
+            (name, 1) => format!("a {name}"),
+            (name, many) => format!("{many} {name}s"),
+        })
+        .collect();
+    listed(&said)
+}
+
 /// Tells the match in a few sentences.
 #[allow(clippy::too_many_arguments)]
 fn story(
@@ -785,7 +813,7 @@ fn story(
     let boss_turn = mid_boss.iter().filter(|b| b.team_claimed as usize == won).map(|b| (swing(b.time, b.time), b)).max_by(|a, b| a.0.total_cmp(&b.0));
     // What the winner made of it.
     let after = |moved: f64, taken: &[String]| -> String {
-        let took = if taken.is_empty() { String::new() } else { format!(" and took {}", listed(taken)) };
+        let took = if taken.is_empty() { String::new() } else { format!(" and took {}", haul(taken)) };
         format!("Over the next three minutes they made {} more souls than the other team{took}.", n(moved))
     };
     match (fight_turn, boss_turn) {

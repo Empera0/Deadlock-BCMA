@@ -848,6 +848,10 @@ fn the_match_is_told_in_a_few_sentences() {
         println!();
         let titles: Vec<&str> = report.story.iter().map(|l| l.title.as_str()).collect();
         assert!(titles.contains(&"Laning phase") && titles.contains(&"Soul lead") && titles.contains(&"Carried by"));
+        // What the winners took after the turning point is counted, not read out name by name.
+        let swing = report.story.iter().find(|l| l.title == "Biggest swing").unwrap();
+        assert!(!swing.text.contains("Base guardians"), "{}", swing.text);
+        assert_eq!(swing.text.ends_with(" and took 2 sets of base guardians and a Shrine."), report.match_id == 112469626, "{}", swing.text);
     }
     // In the long match Seven led the winning side.
     let report = matches::parse(&d, LONG).unwrap();

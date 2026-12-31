@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, fmt, HABIT_GRID, HABIT_KINDS, INCOME_KINDS, Habits, MatchPlayer, MatchReport, MatchReview, PhaseHabits, VersusAverage, signed } from "../api";
 import { clock } from "./MatchCharts";
-import { LOCALE, percent, t } from "../i18n";
+import { LOCALE, listed, percent, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
@@ -251,7 +251,7 @@ function LaneHealth({ review, report }: { review: MatchReview; report: MatchRepo
 
 function LaneCard({ review, report, player }: { review: MatchReview; report: MatchReport; player: MatchPlayer }) {
   const lane = review.lane;
-  const names = lane.opponents.map((o) => report.players.find((p) => p.slot === o)?.hero_name ?? "?").join(", ");
+  const names = listed(lane.opponents.map((o) => report.players.find((p) => p.slot === o)?.hero_name ?? "?"));
   if (lane.opponents.length === 0) return <p className="muted">{t("This player had no lane opponent we could find.")}</p>;
   const turn = lane.turn;
   return (

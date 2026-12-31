@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fmt, MatchPlayer, MatchReport, MatchSample, signed } from "../api";
 import { clock, LineChart } from "./MatchCharts";
 import { engineText } from "../engineText";
-import { LOCALE, percent, t } from "../i18n";
+import { LOCALE, listed, percent, t } from "../i18n";
 
 interface Metric {
   key: string;
@@ -104,11 +104,12 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
   const behind = lead >= 0 ? b : a;
   const sign = lead >= 0 ? 1 : -1;
   const reasons = (who: number) =>
-    gaps
-      .filter((g) => g.gap * sign * who > 0.3)
-      .slice(0, 4)
-      .map((g) => `${g.label.toLocaleLowerCase(LOCALE)} (+${fmt(Math.abs(g.gap), 1)})`)
-      .join(", ");
+    listed(
+      gaps
+        .filter((g) => g.gap * sign * who > 0.3)
+        .slice(0, 4)
+        .map((g) => `${g.label.toLocaleLowerCase(LOCALE)} (+${fmt(Math.abs(g.gap), 1)})`),
+    );
 
   const side = (p: MatchPlayer, color: string) => (
     <div className="versus-head" style={{ borderColor: color }}>

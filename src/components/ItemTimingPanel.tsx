@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { api, fmt, ItemTimingReport, signed } from "../api";
 import { clock } from "./MatchCharts";
 import ErrorNote from "./ErrorNote";
-import { t } from "../i18n";
+import { listed, t } from "../i18n";
 
 const TONE: Record<string, string> = { early: "good", "on time": "good", late: "info", "very late": "bad" };
 
@@ -62,7 +62,7 @@ export default function ItemTimingPanel({ matchId, slot, hero }: { matchId: numb
                     {Math.abs(i.minutes_off) < 0.5 ? "–" : t("{n} min", { n: signed(i.minutes_off) })} · {t(i.tone)}
                     {i.shift_min >= 0.5 && (
                       <small className="muted shifted" title={t("Souls that went to items you bought earlier than top players do, at what you were earning then")}>
-                        {t("{n} min of it because {items} came first", { n: fmt(i.shift_min, 1), items: i.shifted_by.join(", ") })}
+                        {t("{n} min of it because {items} came first", { n: fmt(i.shift_min, 1), items: listed(i.shifted_by) })}
                       </small>
                     )}
                   </td>

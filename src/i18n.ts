@@ -96,6 +96,14 @@ export function listed(names: string[]): string {
   return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")}${t(" and ")}${names[names.length - 1]}`;
 }
 
+/** Every name once, with how often it came up: "Walker ×2", "Shrine". */
+export function counted(names: string[]): string[] {
+  return [...new Set(names)].map((name) => {
+    const times = names.filter((x) => x === name).length;
+    return times > 1 ? `${name} ×${times}` : name;
+  });
+}
+
 /** A date as the language writes it. */
 export function date(unixSeconds: number): string {
   return new Date(unixSeconds * 1000).toLocaleDateString(LOCALE);

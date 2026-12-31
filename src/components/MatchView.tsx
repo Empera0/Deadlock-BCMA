@@ -15,7 +15,7 @@ import MatchNotes from "./MatchNotes";
 import { allTags, useMatchNotes } from "../matchNotes";
 import { accountFrom, readSetting, SETTINGS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
-import { LOCALE, date, dateTime, listed, percent, t, tn } from "../i18n";
+import { LOCALE, counted, date, dateTime, listed, percent, t, tn } from "../i18n";
 
 interface Props {
   /** Opens a build from the match in the builder. */
@@ -103,7 +103,8 @@ const METRICS: Metric[] = [
 ];
 
 const SPLIT_COLORS = ["#e2574c", "#f2b84b", "#26a69a", "#6b6f7a", "#2b2b2b"];
-const inOrder = (taken: { time: number; name: string }[]) => listed(taken.map((o) => `${o.name} (${clock(o.time)})`));
+const inOrder = (taken: { time: number; name: string }[]) =>
+  listed([...new Set(taken.map((o) => o.name))].map((name) => `${name} (${taken.filter((o) => o.name === name).map((o) => clock(o.time)).join(", ")})`));
 
 /** Buttons that jump to the headings of whatever the match screen is showing. */
 function JumpBar({ watch }: { watch: string }) {
@@ -306,8 +307,8 @@ function PlayerDetail({
           <Titles player={player} />
           <small>
             {t("Scored most from {best}. Lost most in {worst}.", {
-              best: player.strengths.map((x) => `${x.name} (${fmt(x.amount, 1)})`).join(", "),
-              worst: player.gaps.map((x) => `${x.name} (−${fmt(x.amount, 1)})`).join(", "),
+              best: listed(player.strengths.map((x) => `${x.name} (${fmt(x.amount, 1)})`)),
+              worst: listed(player.gaps.map((x) => `${x.name} (−${fmt(x.amount, 1)})`)),
             })}
           </small>
         </div>
@@ -636,7 +637,7 @@ function PlayerDetail({
                     <span>{a.item === row.item ? t("Had it come on time: {note}.", { note: a.note }) : `${a.note.charAt(0).toLocaleUpperCase(LOCALE)}${a.note.slice(1)}.`}</span>
                   </span>
                 ))}
-                {row.spent_on.length > 0 && <span>{t("Meanwhile the souls went to {items}.", { items: row.spent_on.join(", ") })}</span>}
+                {row.spent_on.length > 0 && <span>{t("Meanwhile the souls went to {items}.", { items: listed(row.spent_on) })}</span>}
               </div>
             ))}
         </div>
@@ -1245,7 +1246,10 @@ function Report({
                         <strong style={{ color: TEAM_COLOR[p?.team ?? 0] }}>{p?.hero_name}</strong>
                       </span>
                       <small>
-                        {title.what} · {title.value}
+                        {title.what}
+                        {/* The number never stands alone on its line. */}
+                        {"\u00a0·\u00a0"}
+                        {title.value}
                       </small>
                     </div>
                   ));
@@ -1261,8 +1265,8 @@ function Report({
                     </strong>
                     <span>
                       {t("Scored most from {best}. Lost most in {worst}.", {
-                        best: p.strengths.map((x) => `${x.name} (${fmt(x.amount, 1)})`).join(", "),
-                        worst: p.gaps.map((x) => `${x.name} (−${fmt(x.amount, 1)})`).join(", "),
+                        best: listed(p.strengths.map((x) => `${x.name} (${fmt(x.amount, 1)})`)),
+                        worst: listed(p.gaps.map((x) => `${x.name} (−${fmt(x.amount, 1)})`)),
                       })}
                     </span>
                   </div>
@@ -1445,17 +1449,19 @@ function Report({
                       <FightTeam side={f.sides[1]} players={bySlot} />
                     </td>
                     <td className="left">
-                      {f.objectives.map(([team, name], i) => (
-                        <span key={i} style={{ color: TEAM_COLOR[team] }}>
-                          {name}
-                          {i < f.objectives.length - 1 ? ", " : ""}
-                        </span>
-                      ))}
+                      {[0, 1]
+                        .flatMap((team) => counted(f.objectives.filter((o) => o[0] === team).map((o) => o[1])).map((name) => ({ team, name })))
+                        .map(({ team, name }, i) => (
+                          <span key={i} style={{ color: TEAM_COLOR[team] }}>
+                            {i > 0 && ", "}
+                            {name}
+                          </span>
+                        ))}
                     </td>
                     <td className="left">
                       {f.follow && f.winner !== null ? (
                         f.follow.taken.length > 0 || f.follow.boss ? (
-                          <span style={{ color: TEAM_COLOR[f.winner] }}>{[...f.follow.taken, ...(f.follow.boss ? [t("Mid boss")] : [])].join(", ")}</span>
+                          <span style={{ color: TEAM_COLOR[f.winner] }}>{[...counted(f.follow.taken), ...(f.follow.boss ? [t("Mid boss")] : [])].join(", ")}</span>
                         ) : (
                           <span className="fight-team">
                             <b className="warn">{t("nothing")}</b>

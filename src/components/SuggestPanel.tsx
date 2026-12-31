@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, Build, fmt, Hero, Suggestions } from "../api";
 import ErrorNote from "./ErrorNote";
-import { t } from "../i18n";
+import { listed, t } from "../i18n";
 
 interface Props {
   hero: Hero;
@@ -120,7 +120,7 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
                         ? t("items {a}–{b}", { a: fmt(stage.min_cost), b: fmt(stage.max_cost) })
                         : t("items up to {n}", { n: fmt(stage.max_cost) })}
                     </small>
-                    {stage.sold.length > 0 && <small className="warn">{t("sell {items}", { items: stage.sold.join(", ") })}</small>}
+                    {stage.sold.length > 0 && <small className="warn">{t("sell {items}", { items: listed(stage.sold) })}</small>}
                   </div>
                   <div className="suggested-items">
                     {b.items

@@ -8,7 +8,7 @@ import { readSetting, SETTINGS, useSetting } from "../settings";
 import SuggestPanel from "./SuggestPanel";
 import ErrorNote from "./ErrorNote";
 import RankRange from "./RankRange";
-import { LOCALE, percent, t, tn } from "../i18n";
+import { LOCALE, listed, percent, t, tn } from "../i18n";
 import { startsLike } from "../engineText";
 
 interface Props {
@@ -639,7 +639,7 @@ function MasterPanel({
                 <div className="master-phase-head">
                   <b>{phase.title}</b>
                   <small>{t("{from}–{to} souls", { from: fmt(phase.souls_from), to: fmt(phase.souls_to) })}</small>
-                  {phase.sold.length > 0 && <small className="muted">{t("sells {items}", { items: phase.sold.join(", ") })}</small>}
+                  {phase.sold.length > 0 && <small className="muted">{t("sells {items}", { items: listed(phase.sold) })}</small>}
                   {enemies.length > 0 && (
                     <span className="fight-row" title={t("Try this build in the combo against the enemy's usual build at the same souls")}>
                       <small className="muted">{t("fight")}</small>
@@ -831,7 +831,7 @@ function MasterPanel({
             <p className="muted">
               {t("From their abilities and what they've built in {rank} lobbies over the last {days} days.", { rank: report.rank, days: report.days })}
               {report.plan.own_escape.length > 0 &&
-                ` ${t("You can already get out of trouble with {abilities} on {hero}, so answers to crowd control count for less.", { hero: me.name, abilities: report.plan.own_escape.join(", ") })}`}
+                ` ${t("You can already get out of trouble with {abilities} on {hero}, so answers to crowd control count for less.", { hero: me.name, abilities: listed(report.plan.own_escape) })}`}
             </p>
             <table className="match-table compare enemy-table">
               <thead>
