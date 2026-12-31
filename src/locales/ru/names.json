@@ -1,0 +1,2377 @@
+[
+  [
+    "upgrade_close_range",
+    "Close Quarters",
+    "Ближняя дистанция"
+  ],
+  [
+    "upgrade_clip_size",
+    "Extended Magazine",
+    "Увеличенный магазин"
+  ],
+  [
+    "upgrade_extra_charge",
+    "Extra Charge",
+    "Добавочные заряды"
+  ],
+  [
+    "upgrade_health",
+    "Extra Health",
+    "Добавочное здоровье"
+  ],
+  [
+    "upgrade_endurance",
+    "Extra Regen",
+    "Добавочное восстановление"
+  ],
+  [
+    "upgrade_improved_spirit",
+    "Extra Spirit",
+    "Добавочный спиритизм"
+  ],
+  [
+    "upgrade_improved_stamina",
+    "Extra Stamina",
+    "Добавочная выносливость"
+  ],
+  [
+    "upgrade_goose_egg",
+    "Golden Goose Egg",
+    "Золотое гусиное яйцо"
+  ],
+  [
+    "upgrade_grit",
+    "Grit",
+    "Крепость"
+  ],
+  [
+    "upgrade_headshot_booster",
+    "Headshot Booster",
+    "Усилитель выстрелов в голову"
+  ],
+  [
+    "upgrade_health_stimpak",
+    "Healing Rite",
+    "Обряд лечения"
+  ],
+  [
+    "upgrade_high_velocity_mag",
+    "High-Velocity Rounds",
+    "Скоростные патроны"
+  ],
+  [
+    "upgrade_lifestrike_gauntlets",
+    "Melee Lifesteal",
+    "Ударная кража здоровья"
+  ],
+  [
+    "upgrade_non_player_bonus",
+    "Monster Rounds",
+    "Чудовищные патроны"
+  ],
+  [
+    "upgrade_magic_burst",
+    "Mystic Burst",
+    "Мистический импульс"
+  ],
+  [
+    "upgrade_magic_reach",
+    "Mystic Expansion",
+    "Мистическое расширение"
+  ],
+  [
+    "upgrade_mystic_regeneration",
+    "Mystic Regeneration",
+    "Мистическое восстановление"
+  ],
+  [
+    "upgrade_rapid_rounds",
+    "Rapid Rounds",
+    "Спешная стрельба"
+  ],
+  [
+    "upgrade_melee_rebuttal",
+    "Rebuttal",
+    "Отпор"
+  ],
+  [
+    "upgrade_medic_bullets",
+    "Restorative Shot",
+    "Живительный выстрел"
+  ],
+  [
+    "upgrade_withering_whip",
+    "Rusted Barrel",
+    "Ржавый ствол"
+  ],
+  [
+    "upgrade_acolytes_glove",
+    "Spirit Strike",
+    "Спиритический удар"
+  ],
+  [
+    "upgrade_sprint_booster",
+    "Sprint Boots",
+    "Беговые ботинки"
+  ],
+  [
+    "upgrade_active_reload",
+    "Active Reload",
+    "Активная перезарядка"
+  ],
+  [
+    "upgrade_arcane_surge",
+    "Arcane Surge",
+    "Колдовской порыв"
+  ],
+  [
+    "upgrade_regenerating_bullet_shield",
+    "Battle Vest",
+    "Боевой жилет"
+  ],
+  [
+    "upgrade_vampire",
+    "Bullet Lifesteal",
+    "Пулевая кража здоровья"
+  ],
+  [
+    "upgrade_bullet_resist_shredder",
+    "Bullet Resist Shredder",
+    "Измельчитель пулестойкости"
+  ],
+  [
+    "upgrade_cold_front",
+    "Cold Front",
+    "Холодный фронт"
+  ],
+  [
+    "upgrade_magic_tempo",
+    "Compress Cooldown",
+    "Сжатая перезарядка умения"
+  ],
+  [
+    "upgrade_debuff_reducer",
+    "Debuff Reducer",
+    "Уменьшитель эффектов"
+  ],
+  [
+    "upgrade_arcane_extension",
+    "Duration Extender",
+    "Увеличитель длительности"
+  ],
+  [
+    "upgrade_magic_shield",
+    "Enchanter's Emblem",
+    "Эмблема заклинателя"
+  ],
+  [
+    "upgrade_cardio_calibrator",
+    "Enduring Speed",
+    "Скоростная стойкость"
+  ],
+  [
+    "upgrade_fleetfoot_boots",
+    "Fleetfoot",
+    "Проворная поступь"
+  ],
+  [
+    "upgrade_guardian_ward",
+    "Guardian Ward",
+    "Заслон стража"
+  ],
+  [
+    "upgrade_healbane",
+    "Healbane",
+    "Гроза целителей"
+  ],
+  [
+    "upgrade_healing_booster",
+    "Healing Booster",
+    "Усилитель лечения"
+  ],
+  [
+    "upgrade_soaring_spirit",
+    "Improved Spirit",
+    "Улучшенный спиритизм"
+  ],
+  [
+    "upgrade_intensifying_clip",
+    "Intensifying Magazine",
+    "Усиливающий магазин"
+  ],
+  [
+    "upgrade_kinetic_sash",
+    "Kinetic Dash",
+    "Кинетический рывок"
+  ],
+  [
+    "upgrade_long_range",
+    "Long Range",
+    "Дальняя дистанция"
+  ],
+  [
+    "upgrade_melee_charge",
+    "Melee Charge",
+    "Удар с зарядом"
+  ],
+  [
+    "upgrade_crackshot",
+    "Mystic Shot",
+    "Мистический выстрел"
+  ],
+  [
+    "upgrade_magic_slow",
+    "Mystic Slow",
+    "Мистическое замедление"
+  ],
+  [
+    "upgrade_magic_vulnerability",
+    "Mystic Vulnerability",
+    "Мистическая уязвимость"
+  ],
+  [
+    "upgrade_pristine_emblem",
+    "Opening Rounds",
+    "Вскрывающие патроны"
+  ],
+  [
+    "upgrade_quick_silver",
+    "Quicksilver Reload",
+    "Ртутная перезарядка"
+  ],
+  [
+    "upgrade_vex_barrier",
+    "Reactive Barrier",
+    "Барьерная реакция"
+  ],
+  [
+    "upgrade_rechargingbullets",
+    "Recharging Rush",
+    "Прилив зарядов"
+  ],
+  [
+    "upgrade_restorative_locket",
+    "Restorative Locket",
+    "Живительный медальон"
+  ],
+  [
+    "upgrade_return_fire",
+    "Return Fire",
+    "Обратный огонь"
+  ],
+  [
+    "upgrade_slowing_bullets",
+    "Slowing Bullets",
+    "Замедляющие пули"
+  ],
+  [
+    "upgrade_containment",
+    "Slowing Hex",
+    "Замедляющие чары"
+  ],
+  [
+    "upgrade_health_stealing_magic",
+    "Spirit Lifesteal",
+    "Спиритическая кража здоровья"
+  ],
+  [
+    "upgrade_spirit_sap",
+    "Spirit Sap",
+    "Спиритическое истощение"
+  ],
+  [
+    "upgrade_spirit_bubble",
+    "Spirit Shielding",
+    "Спиритическая защита"
+  ],
+  [
+    "upgrade_tech_defense_shredders",
+    "Spirit Shredder",
+    "Душегубные пули"
+  ],
+  [
+    "upgrade_split_shot",
+    "Split Shot",
+    "Веерный выстрел"
+  ],
+  [
+    "upgrade_weapon_backstabber",
+    "Stalker",
+    "Преследователь"
+  ],
+  [
+    "upgrade_suppressor",
+    "Suppressor",
+    "Подавитель"
+  ],
+  [
+    "upgrade_blitz_bullets",
+    "Swift Striker",
+    "Быстрый стрелок"
+  ],
+  [
+    "upgrade_titan_round",
+    "Titanic Magazine",
+    "Титанический магазин"
+  ],
+  [
+    "upgrade_trophy_collector",
+    "Trophy Collector",
+    "Собиратель трофеев"
+  ],
+  [
+    "upgrade_headshot_booster2",
+    "Weakening Headshot",
+    "Ослабляющий выстрел в голову"
+  ],
+  [
+    "upgrade_weapon_shielding",
+    "Weapon Shielding",
+    "Оружейная защита"
+  ],
+  [
+    "upgrade_thermal_detonator",
+    "Alchemical Fire",
+    "Алхимический огонь"
+  ],
+  [
+    "upgrade_bulletshredimbue",
+    "Ballistic Enchantment",
+    "Баллистические чары"
+  ],
+  [
+    "upgrade_berserker",
+    "Berserker",
+    "Берсерк"
+  ],
+  [
+    "upgrade_blood_tribute",
+    "Blood Tribute",
+    "Кровавая дань"
+  ],
+  [
+    "upgrade_improved_bullet_armor",
+    "Bullet Resilience",
+    "Пулевая стойкость"
+  ],
+  [
+    "upgrade_burst_fire",
+    "Burst Fire",
+    "Шквальный огонь"
+  ],
+  [
+    "upgrade_counterspell",
+    "Counterspell",
+    "Контрчары"
+  ],
+  [
+    "upgrade_non_player_bonus_sacrifice",
+    "Cultist Sacrifice",
+    "Жертвенный ритуал"
+  ],
+  [
+    "upgrade_rupture",
+    "Decay",
+    "Разложение"
+  ],
+  [
+    "upgrade_greater_withering_whip",
+    "Disarming Hex",
+    "Чары обезоруживания"
+  ],
+  [
+    "upgrade_reduce_debuff_duration",
+    "Dispel Magic",
+    "Развеивание магии"
+  ],
+  [
+    "upgrade_reinforcing_casings",
+    "Escalating Resilience",
+    "Растущая стойкость"
+  ],
+  [
+    "upgrade_express_shot",
+    "Express Shot",
+    "Экспресс-выстрел"
+  ],
+  [
+    "upgrade_chonky",
+    "Fortitude",
+    "Выдержка"
+  ],
+  [
+    "upgrade_fury_trance",
+    "Fury Trance",
+    "Яростный экстаз"
+  ],
+  [
+    "upgrade_tech_range",
+    "Greater Expansion",
+    "Усиленное расширение"
+  ],
+  [
+    "upgrade_headhunter",
+    "Headhunter",
+    "Охотник за головами"
+  ],
+  [
+    "upgrade_health_nova",
+    "Healing Nova",
+    "Вспышка исцеления"
+  ],
+  [
+    "upgrade_dps_aura",
+    "Heroic Aura",
+    "Героическая аура"
+  ],
+  [
+    "upgrade_hollow_point_rounds",
+    "Hollow Point",
+    "Разрывник"
+  ],
+  [
+    "upgrade_bullet_armor_reduction_aura",
+    "Hunter's Aura",
+    "Аура охотника"
+  ],
+  [
+    "upgrade_target_stun",
+    "Knockdown",
+    "Нокдаун"
+  ],
+  [
+    "upgrade_boxing_glove",
+    "Lifestrike",
+    "Витальный удар"
+  ],
+  [
+    "upgrade_rocket_booster",
+    "Majestic Leap",
+    "Грациозный скачок"
+  ],
+  [
+    "upgrade_metal_skin",
+    "Metal Skin",
+    "Металлическая кожа"
+  ],
+  [
+    "upgrade_close_quarter_combat",
+    "Point Blank",
+    "Стрельба в упор"
+  ],
+  [
+    "upgrade_resonant_healing",
+    "Radiant Regeneration",
+    "Сияющее восстановление"
+  ],
+  [
+    "upgrade_rapid_recharge",
+    "Rapid Recharge",
+    "Спешные заряды"
+  ],
+  [
+    "upgrade_rescue_beam",
+    "Rescue Beam",
+    "Спасательный луч"
+  ],
+  [
+    "upgrade_cloaking_device_active",
+    "Shadow Weave",
+    "Сплетение теней"
+  ],
+  [
+    "upgrade_sharpshooter",
+    "Sharpshooter",
+    "Прицельная стрельба"
+  ],
+  [
+    "upgrade_targeted_silence",
+    "Silence Wave",
+    "Волна безмолвия"
+  ],
+  [
+    "upgrade_spellslinger_headshots",
+    "Spirit Rend",
+    "Спиритический разрыв"
+  ],
+  [
+    "upgrade_tech_purge",
+    "Spirit Resilience",
+    "Спиритическая стойкость"
+  ],
+  [
+    "upgrade_spirit_snatch",
+    "Spirit Snatch",
+    "Похищение спиритизма"
+  ],
+  [
+    "upgrade_superior_stamina",
+    "Stamina Mastery",
+    "Превосходная выносливость"
+  ],
+  [
+    "upgrade_cooldown_reduction",
+    "Superior Cooldown",
+    "Превосходная перезарядка умений"
+  ],
+  [
+    "upgrade_imbued_duration_extender",
+    "Superior Duration",
+    "Превосходная длительность"
+  ],
+  [
+    "upgrade_magic_storm",
+    "Surge of Power",
+    "Прилив мощи"
+  ],
+  [
+    "upgrade_magic_shock",
+    "Tankbuster",
+    "Гроза танков"
+  ],
+  [
+    "upgrade_chain_lightning",
+    "Tesla Bullets",
+    "Тесла-пули"
+  ],
+  [
+    "upgrade_tech_damage_pulse",
+    "Torment Pulse",
+    "Терзающий пульс"
+  ],
+  [
+    "upgrade_toxic_bullets",
+    "Toxic Bullets",
+    "Токсичные пули"
+  ],
+  [
+    "upgrade_veil_walker",
+    "Veil Walker",
+    "Незримый покров"
+  ],
+  [
+    "upgrade_warp_stone",
+    "Warp Stone",
+    "Камень переноса"
+  ],
+  [
+    "upgrade_weighted_shots",
+    "Weighted Shots",
+    "Утяжелённые выстрелы"
+  ],
+  [
+    "upgrade_arctic_blast",
+    "Arctic Blast",
+    "Арктический взрыв"
+  ],
+  [
+    "upgrade_aprounds",
+    "Armor Piercer",
+    "Бронебой"
+  ],
+  [
+    "upgrade_boundless_spirit",
+    "Boundless Spirit",
+    "Безграничный спиритизм"
+  ],
+  [
+    "upgrade_capacitor",
+    "Capacitor",
+    "Конденсатор"
+  ],
+  [
+    "upgrade_cheat_death",
+    "Cheat Death",
+    "Обман смерти"
+  ],
+  [
+    "upgrade_colossus",
+    "Colossus",
+    "Колосс"
+  ],
+  [
+    "upgrade_banshee_slugs",
+    "Crippling Headshot",
+    "Калечащий выстрел в голову"
+  ],
+  [
+    "upgrade_crushing_fists",
+    "Crushing Fists",
+    "Сокрушительные кулаки"
+  ],
+  [
+    "upgrade_glitch",
+    "Cursed Relic",
+    "Проклятая реликвия"
+  ],
+  [
+    "upgrade_divine_barrier",
+    "Divine Barrier",
+    "Божественный барьер"
+  ],
+  [
+    "upgrade_diviners_kevlar",
+    "Diviner's Kevlar",
+    "Доспех прорицателя"
+  ],
+  [
+    "upgrade_ability_power_shard",
+    "Echo Shard",
+    "Осколок эха"
+  ],
+  [
+    "upgrade_escalating_exposure",
+    "Escalating Exposure",
+    "Растущее воздействие"
+  ],
+  [
+    "upgrade_self_bubble",
+    "Ethereal Shift",
+    "Развоплощение"
+  ],
+  [
+    "upgrade_focus_lens",
+    "Focus Lens",
+    "Фокусная линза"
+  ],
+  [
+    "upgrade_fervor",
+    "Frenzy",
+    "Ярость"
+  ],
+  [
+    "upgrade_glass_cannon",
+    "Glass Cannon",
+    "Стеклянная пушка"
+  ],
+  [
+    "upgrade_healbuff",
+    "Healing Tempo",
+    "Целебный темп"
+  ],
+  [
+    "upgrade_auto_cleanse",
+    "Indomitable",
+    "Непреклонность"
+  ],
+  [
+    "upgrade_infuser",
+    "Infuser",
+    "Насытитель"
+  ],
+  [
+    "upgrade_inhibitor",
+    "Inhibitor",
+    "Ограничитель"
+  ],
+  [
+    "upgrade_juggernaut",
+    "Juggernaut",
+    "Громила"
+  ],
+  [
+    "upgrade_damage_recycler",
+    "Leech",
+    "Кровопийца"
+  ],
+  [
+    "upgrade_ultimate_burst",
+    "Lightning Scroll",
+    "Свиток молнии"
+  ],
+  [
+    "upgrade_critshot",
+    "Lucky Shot",
+    "Удачный выстрел"
+  ],
+  [
+    "upgrade_magic_carpet",
+    "Magic Carpet",
+    "Ковёр-самолёт"
+  ],
+  [
+    "upgrade_ethereal_bullets",
+    "Mercurial Magnum",
+    "Ртутный Магнум"
+  ],
+  [
+    "upgrade_mystic_reverb",
+    "Mystic Reverb",
+    "Мистический отзвук"
+  ],
+  [
+    "upgrade_phantom_strike",
+    "Phantom Strike",
+    "Фантомный удар"
+  ],
+  [
+    "upgrade_deflecting_armor",
+    "Plated Armor",
+    "Латная броня"
+  ],
+  [
+    "upgrade_ability_refresher",
+    "Refresher",
+    "Обновитель"
+  ],
+  [
+    "upgrade_ricochet",
+    "Ricochet",
+    "Рикошет"
+  ],
+  [
+    "upgrade_discord",
+    "Scourge",
+    "Кара"
+  ],
+  [
+    "upgrade_proc_silence",
+    "Silencer",
+    "Глушитель"
+  ],
+  [
+    "upgrade_siphon_bullets",
+    "Siphon Bullets",
+    "Вытягивающие пули"
+  ],
+  [
+    "upgrade_spellbreaker",
+    "Spellbreaker",
+    "Разрушитель чар"
+  ],
+  [
+    "upgrade_enchanted_holsters",
+    "Spellslinger",
+    "Метатель чар"
+  ],
+  [
+    "upgrade_spirit_burn",
+    "Spirit Burn",
+    "Спиритический ожог"
+  ],
+  [
+    "upgrade_tech_overflow",
+    "Spiritual Overflow",
+    "Спиритическое переполнение"
+  ],
+  [
+    "upgrade_transcendent_cooldown",
+    "Transcendent Cooldown",
+    "Трансцендентная перезарядка"
+  ],
+  [
+    "upgrade_unstoppable",
+    "Unstoppable",
+    "Неудержимость"
+  ],
+  [
+    "upgrade_surging_power",
+    "Vampiric Burst",
+    "Порыв вампиризма"
+  ],
+  [
+    "upgrade_aoe_root",
+    "Vortex Web",
+    "Паутинный вихрь"
+  ],
+  [
+    "upgrade_absorbing_armor",
+    "Witchmail",
+    "Ведьмовской доспех"
+  ],
+  [
+    "upgrade_celestial_guidance",
+    "Celestial Blessing",
+    "Небесное благословение"
+  ],
+  [
+    "upgrade_cloak_of_opportunity",
+    "Cloak of Opportunity",
+    "Плащ возможностей"
+  ],
+  [
+    "upgrade_electric_slippers",
+    "Electric Slippers",
+    "Электротапки"
+  ],
+  [
+    "upgrade_eternal_gift",
+    "Eternal Gift",
+    "Вечный дар"
+  ],
+  [
+    "upgrade_shivas_bracelet",
+    "Frostbite Charm",
+    "Морозящий амулет"
+  ],
+  [
+    "upgrade_eldritch_shot",
+    "Haunting Shot",
+    "Терзающий выстрел"
+  ],
+  [
+    "upgrade_infinite_rounds",
+    "Infinite Rounds",
+    "Бесконечные патроны"
+  ],
+  [
+    "upgrade_patrons_blessing",
+    "Mystic Conduit",
+    "Мистическая связь"
+  ],
+  [
+    "upgrade_mystical_piano",
+    "Mystical Piano",
+    "Мистическое фортепиано"
+  ],
+  [
+    "upgrade_nullification_aura",
+    "Nullification Burst",
+    "Обнуляющий импульс"
+  ],
+  [
+    "upgrade_omnicharge_pendant",
+    "Omnicharge Signet",
+    "Всезарядная печать"
+  ],
+  [
+    "upgrade_prism_blast",
+    "Prism Blast",
+    "Призматический взрыв"
+  ],
+  [
+    "upgrade_runed_gauntlets",
+    "Runed Gauntlets",
+    "Рунные рукавицы"
+  ],
+  [
+    "upgrade_icarus_wings",
+    "Seraphim Wings",
+    "Крылья серафима"
+  ],
+  [
+    "upgrade_shadow_strike",
+    "Shadow Strike",
+    "Теневой удар"
+  ],
+  [
+    "upgrade_shrink_ray",
+    "Shrink Ray",
+    "Луч уменьшения"
+  ],
+  [
+    "upgrade_unstable_concoction",
+    "Unstable Concoction",
+    "Нестабильный отвар"
+  ],
+  [
+    "hero_atlas",
+    "Abrams",
+    "Абрамс"
+  ],
+  [
+    "citadel_ability_bull_heal",
+    "Siphon Life",
+    "Переливание жизни"
+  ],
+  [
+    "citadel_ability_bull_charge",
+    "Shoulder Charge",
+    "Плечом вперёд"
+  ],
+  [
+    "citadel_ability_passive_beefy",
+    "Infernal Resilience",
+    "Адская устойчивость"
+  ],
+  [
+    "citadel_ability_bull_leap",
+    "Seismic Impact",
+    "Сейсмический удар"
+  ],
+  [
+    "hero_fencer",
+    "Apollo",
+    "Аполлон"
+  ],
+  [
+    "ability_fencer_throwblade",
+    "Disengaging Sigil",
+    "Высвобождающий сигил"
+  ],
+  [
+    "ability_fencer_riposte",
+    "Riposte",
+    "Рипост"
+  ],
+  [
+    "ability_fencer_lunge",
+    "Flawless Advance",
+    "Безупречное наступление"
+  ],
+  [
+    "ability_fencer_ultimate",
+    "Itani Lo Sahn",
+    "Itani Lo Sahn"
+  ],
+  [
+    "hero_baba",
+    "Baba",
+    "Буся"
+  ],
+  [
+    "ability_baba_bubbling_brew",
+    "Threadsap",
+    "Истощающая нить"
+  ],
+  [
+    "ability_baba_bench_run",
+    "Granny Long Legs",
+    "Длинноногая бабуся"
+  ],
+  [
+    "ability_baba_hexing_brew",
+    "Baba's Brew",
+    "Бусин отвар"
+  ],
+  [
+    "ability_baba_ultimate_2",
+    "Feed The Birds",
+    "Птичий корм"
+  ],
+  [
+    "hero_bebop",
+    "Bebop",
+    "Бибоп"
+  ],
+  [
+    "citadel_ability_uppercut",
+    "Exploding Uppercut",
+    "Взрывной апперкот"
+  ],
+  [
+    "citadel_ability_sticky_bomb",
+    "Sticky Bomb",
+    "Бомба-липучка"
+  ],
+  [
+    "citadel_ability_hook",
+    "Grapple Arm",
+    "Рука-захват"
+  ],
+  [
+    "citadel_ability_bebop_laser_beam",
+    "Hyper Beam",
+    "Гиперлуч"
+  ],
+  [
+    "hero_punkgoat",
+    "Billy",
+    "Билли"
+  ],
+  [
+    "ability_punkgoat_ult",
+    "Bashdown",
+    "Разгром"
+  ],
+  [
+    "ability_punkgoat_goatflip",
+    "Rising Ram",
+    "Рогатый таран"
+  ],
+  [
+    "ability_punkgoat_blasted",
+    "Blasted",
+    "В стельку"
+  ],
+  [
+    "ability_punkgoat_tether",
+    "Chain Gang",
+    "Цепная банда"
+  ],
+  [
+    "hero_nano",
+    "Calico",
+    "Калико"
+  ],
+  [
+    "ability_nano_clustergrenade",
+    "Gloom Bombs",
+    "Бомбы мрака"
+  ],
+  [
+    "ability_nano_dash",
+    "Leaping Slash",
+    "Рассекающий рывок"
+  ],
+  [
+    "ability_nano_catform",
+    "Ava",
+    "Ава"
+  ],
+  [
+    "ability_nano_shadow_pulse",
+    "Return to Shadows",
+    "Возвращение в тени"
+  ],
+  [
+    "hero_unicorn",
+    "Celeste",
+    "Селеста"
+  ],
+  [
+    "ability_unicorn_radiantblast",
+    "Light Eater",
+    "Дыхание светом"
+  ],
+  [
+    "ability_unicorn_prismaticguard",
+    "Dazzling Trick",
+    "Ослепительный трюк"
+  ],
+  [
+    "ability_unicorn_luminousstrike",
+    "Radiant Daggers",
+    "Лучезарные кинжалы"
+  ],
+  [
+    "ability_unicorn_dazzlingorb",
+    "Shining Wonder",
+    "Сияющее чудо"
+  ],
+  [
+    "hero_deadpack",
+    "Deadman Danny",
+    "Дохлый Дэнни"
+  ],
+  [
+    "ability_deadpack_chargeblast",
+    "Strix Salvo",
+    "Стригийский залп"
+  ],
+  [
+    "ability_deadpack_rocketeer",
+    "Chimera Mk1",
+    "Химера М1"
+  ],
+  [
+    "ability_deadpack_flamethrower",
+    "Jettison Fuel",
+    "Сброс топлива"
+  ],
+  [
+    "ability_deadpack_ultimate",
+    "Close The Deal",
+    "Закрыть сделку"
+  ],
+  [
+    "hero_drifter",
+    "Drifter",
+    "Скиталец"
+  ],
+  [
+    "drifter_blood_blast",
+    "Rend",
+    "Раздирание"
+  ],
+  [
+    "drifter_shadow_mark",
+    "Stalker's Mark",
+    "Метка преследователя"
+  ],
+  [
+    "ability_drifter_hunger",
+    "Bloodscent",
+    "Запах крови"
+  ],
+  [
+    "drifter_darkness",
+    "Eternal Night",
+    "Вечная ночь"
+  ],
+  [
+    "hero_dynamo",
+    "Dynamo",
+    "Динамо"
+  ],
+  [
+    "citadel_ability_stomp",
+    "Kinetic Pulse",
+    "Кинетический импульс"
+  ],
+  [
+    "citadel_ability_void_sphere",
+    "Quantum Entanglement",
+    "Квантовое запутывание"
+  ],
+  [
+    "citadel_ability_nikuman",
+    "Rejuvenating Aurora",
+    "Восстановительное сияние"
+  ],
+  [
+    "citadel_ability_self_vacuum",
+    "Singularity",
+    "Сингулярность"
+  ],
+  [
+    "hero_necro",
+    "Graves",
+    "Грейвс"
+  ],
+  [
+    "ability_necro_hauntingskull",
+    "Jar of Dead",
+    "Банка мёртвых"
+  ],
+  [
+    "ability_necro_zombiewall",
+    "Grasping Hands",
+    "Хватка смерти"
+  ],
+  [
+    "ability_necro_fear",
+    "Essence Theft",
+    "Хищение эссенции"
+  ],
+  [
+    "ability_necro_gravestone",
+    "Borrowed Decree",
+    "Загробный договор"
+  ],
+  [
+    "hero_orion",
+    "Grey Talon",
+    "Серый Коготь"
+  ],
+  [
+    "ability_charged_shot",
+    "Charged Shot",
+    "Заряженный выстрел"
+  ],
+  [
+    "ability_power_jump",
+    "Rain of Arrows",
+    "Дождь из стрел"
+  ],
+  [
+    "ability_immobilize_trap",
+    "Spirit Snare",
+    "Спиритическая ловушка"
+  ],
+  [
+    "ability_guided_arrow",
+    "Guided Owl",
+    "Управляемая сова"
+  ],
+  [
+    "hero_haze",
+    "Haze",
+    "Пелена"
+  ],
+  [
+    "ability_sleep_dagger",
+    "Sleep Dagger",
+    "Усыпляющий кинжал"
+  ],
+  [
+    "ability_smoke_bomb",
+    "Smoke Bomb",
+    "Дымовая шашка"
+  ],
+  [
+    "ability_stacking_damage",
+    "Fixation",
+    "Пристальный взгляд"
+  ],
+  [
+    "ability_bullet_flurry",
+    "Bullet Dance",
+    "Танец пуль"
+  ],
+  [
+    "hero_astro",
+    "Holliday",
+    "Холлидей"
+  ],
+  [
+    "ability_explosive_barrel",
+    "Powder Keg",
+    "Пороховая бочка"
+  ],
+  [
+    "ability_bounce_pad",
+    "Bounce Pad",
+    "Трамплин"
+  ],
+  [
+    "ability_crackshot",
+    "Crackshot",
+    "Меткий глаз"
+  ],
+  [
+    "ability_gravity_lasso",
+    "Spirit Lasso",
+    "Спиритическое лассо"
+  ],
+  [
+    "hero_inferno",
+    "Infernus",
+    "Инфернус"
+  ],
+  [
+    "ability_incendiary_projectile",
+    "Napalm",
+    "Напалм"
+  ],
+  [
+    "ability_flame_dash",
+    "Flame Dash",
+    "Пламенный рывок"
+  ],
+  [
+    "ability_afterburn",
+    "Afterburn",
+    "Тление"
+  ],
+  [
+    "ability_fire_bomb",
+    "Concussive Combustion",
+    "Сотрясающий взрыв"
+  ],
+  [
+    "hero_tengu",
+    "Ivy",
+    "Плющик"
+  ],
+  [
+    "citadel_ability_tengu_urn",
+    "Entangling Thorns",
+    "Опутывающие терния"
+  ],
+  [
+    "citadel_ability_tangotether",
+    "Kudzu Connection",
+    "Кудзу-связь"
+  ],
+  [
+    "citadel_ability_tengu_stone_form",
+    "Stone Form",
+    "Каменный облик"
+  ],
+  [
+    "citadel_ability_tengu_airlift",
+    "Air Drop",
+    "Поддержка с воздуха"
+  ],
+  [
+    "hero_kelvin",
+    "Kelvin",
+    "Кельвин"
+  ],
+  [
+    "ability_ice_grenade",
+    "Frost Grenade",
+    "Леденящая граната"
+  ],
+  [
+    "ability_icepath",
+    "Ice Path",
+    "Ледяная дорожка"
+  ],
+  [
+    "ability_icebeam",
+    "Arctic Beam",
+    "Арктический луч"
+  ],
+  [
+    "ability_ice_dome",
+    "Frozen Shelter",
+    "Ледяное укрытие"
+  ],
+  [
+    "hero_ghost",
+    "Lady Geist",
+    "Леди Гайст"
+  ],
+  [
+    "ability_blood_bomb",
+    "Essence Bomb",
+    "Бомба квинтэссенции"
+  ],
+  [
+    "ability_life_drain",
+    "Life Drain",
+    "Высасывание жизни"
+  ],
+  [
+    "ability_blood_shards",
+    "Malice",
+    "Порча"
+  ],
+  [
+    "ability_health_swap",
+    "Soul Exchange",
+    "Обмен душами"
+  ],
+  [
+    "hero_lash",
+    "Lash",
+    "Хлыст"
+  ],
+  [
+    "citadel_ability_lash_down_strike",
+    "Ground Strike",
+    "Удар по земле"
+  ],
+  [
+    "citadel_ability_lash",
+    "Grapple",
+    "Сцепка"
+  ],
+  [
+    "ability_lash_flog",
+    "Flog",
+    "Порка"
+  ],
+  [
+    "citadel_ability_lash_ultimate",
+    "Death Slam",
+    "Смертельный бросок"
+  ],
+  [
+    "hero_forge",
+    "McGinnis",
+    "Макгиннис"
+  ],
+  [
+    "citadel_ability_shieldedsentry",
+    "Mini Turret",
+    "Мини-турель"
+  ],
+  [
+    "citadel_ability_mobile_resupply",
+    "Medicinal Specter",
+    "Лечебный призрак"
+  ],
+  [
+    "citadel_ability_fissure_wall",
+    "Spectral Wall",
+    "Призрачная стена"
+  ],
+  [
+    "citadel_ability_rocket_barrage",
+    "Heavy Barrage",
+    "Тяжёлый обстрел"
+  ],
+  [
+    "hero_vampirebat",
+    "Mina",
+    "Мина"
+  ],
+  [
+    "ability_vampirebat_steallife",
+    "Rake",
+    "Загребание"
+  ],
+  [
+    "ability_vampirebat_batblink",
+    "Sanguine Retreat",
+    "Багровое отступление"
+  ],
+  [
+    "ability_vampirebat_lovebites",
+    "Love Bites",
+    "Любовные укусы"
+  ],
+  [
+    "ability_vampirebat_batswarm",
+    "Nox Nostra",
+    "Владыка ночи"
+  ],
+  [
+    "hero_mirage",
+    "Mirage",
+    "Мираж"
+  ],
+  [
+    "mirage_fire_beetles",
+    "Fire Scarabs",
+    "Огненные скарабеи"
+  ],
+  [
+    "mirage_tornado",
+    "Dust Devil",
+    "Пылевой дьявол"
+  ],
+  [
+    "mirage_sand_phantom",
+    "Djinn's Mark",
+    "Метка джинна"
+  ],
+  [
+    "mirage_teleport",
+    "Traveler",
+    "Путник"
+  ],
+  [
+    "hero_krill",
+    "Mo & Krill",
+    "Мо и Мелкий"
+  ],
+  [
+    "ability_intimidate",
+    "Scorn",
+    "Презрение"
+  ],
+  [
+    "ability_burrow",
+    "Burrow",
+    "Зарывание"
+  ],
+  [
+    "ability_throw_sand",
+    "Sand Blast",
+    "Песочная волна"
+  ],
+  [
+    "ability_ult_combo",
+    "Combo",
+    "Комбо"
+  ],
+  [
+    "hero_nurse",
+    "Nurse Harrow",
+    "Сестра Хэрроу"
+  ],
+  [
+    "ability_nurse_leech_therapy",
+    "Leech Therapy",
+    "Гирудотерапия"
+  ],
+  [
+    "ability_nurse_adrenaline_rush",
+    "Wretched Vapors",
+    "Гнусные пары"
+  ],
+  [
+    "ability_nurse_healing_needles",
+    "Healing Needles",
+    "Лечебные иглы"
+  ],
+  [
+    "ability_nurse_fear",
+    "Lurking Terrors",
+    "Затаённые ужасы"
+  ],
+  [
+    "hero_bookworm",
+    "Paige",
+    "Пейдж"
+  ],
+  [
+    "ability_bookworm_dragonfire",
+    "Bookwyrm",
+    "Книжный змей"
+  ],
+  [
+    "ability_bookworm_knightbarrier",
+    "Plot Armor",
+    "Сюжетная броня"
+  ],
+  [
+    "ability_bookworm_aoemagic",
+    "Captivating Read",
+    "Пленяющее чтиво"
+  ],
+  [
+    "ability_bookworm_knightcharge",
+    "Rallying Charge",
+    "Единящее наступление"
+  ],
+  [
+    "hero_chrono",
+    "Paradox",
+    "Парадокс"
+  ],
+  [
+    "citadel_ability_chrono_pulse_grenade",
+    "Pulse Grenade",
+    "Пульсирующая граната"
+  ],
+  [
+    "citadel_ability_chrono_time_wall",
+    "Time Wall",
+    "Стена времени"
+  ],
+  [
+    "citadel_ability_chrono_kinetic_carbine",
+    "Kinetic Carbine",
+    "Кинетический карабин"
+  ],
+  [
+    "citadel_ability_chrono_swap",
+    "Paradoxical Swap",
+    "Парадоксальная перестановка"
+  ],
+  [
+    "hero_synth",
+    "Pocket",
+    "Карман"
+  ],
+  [
+    "synth_barrage",
+    "Barrage",
+    "Шквал"
+  ],
+  [
+    "synth_plasma_flux",
+    "Flying Cloak",
+    "Летающий плащ"
+  ],
+  [
+    "synth_pulse",
+    "Enchanter's Satchel",
+    "Чемодан заклинателя"
+  ],
+  [
+    "synth_affliction",
+    "Affliction",
+    "Недуг"
+  ],
+  [
+    "hero_ratking",
+    "Rat King",
+    "Крысиный король"
+  ],
+  [
+    "ability_ratking_scrap_grenade",
+    "Scrap Grenade",
+    "Хлам-граната"
+  ],
+  [
+    "ability_ratking_ratnibble",
+    "Rat Swarm",
+    "Крысиная стая"
+  ],
+  [
+    "ability_ratking_ratarmor",
+    "Royal Pestments",
+    "Крысолевская мантия"
+  ],
+  [
+    "ability_ratking_standard_bearer",
+    "Rule, Ratannia!",
+    "Правь, Крысания!"
+  ],
+  [
+    "hero_familiar",
+    "Rem",
+    "Дрём"
+  ],
+  [
+    "ability_familiar_ability02",
+    "Pillow Toss",
+    "Бой подушками"
+  ],
+  [
+    "ability_familiar_attach",
+    "Tag Along",
+    "Приятная компания"
+  ],
+  [
+    "ability_familiar_helpinghands",
+    "Lil Helpers",
+    "Маленькие помощники"
+  ],
+  [
+    "ability_familiar_ability01",
+    "Naptime",
+    "Тихий час"
+  ],
+  [
+    "hero_gigawatt",
+    "Seven",
+    "Семь"
+  ],
+  [
+    "citadel_ability_lightning_ball",
+    "Lightning Ball",
+    "Шаровая молния"
+  ],
+  [
+    "citadel_ability_static_charge",
+    "Static Charge",
+    "Статический заряд"
+  ],
+  [
+    "ability_power_surge",
+    "Power Surge",
+    "Скачок напряжения"
+  ],
+  [
+    "citadel_ability_storm_cloud",
+    "Storm Cloud",
+    "Грозовое облако"
+  ],
+  [
+    "hero_shiv",
+    "Shiv",
+    "Заточка"
+  ],
+  [
+    "citadel_ability_shiv_dagger",
+    "Serrated Knives",
+    "Зазубренные ножи"
+  ],
+  [
+    "citadel_ability_shiv_dash",
+    "Slice and Dice",
+    "Режущий рывок"
+  ],
+  [
+    "citadel_ability_shiv_defer_damage",
+    "Bloodletting",
+    "Кровопускание"
+  ],
+  [
+    "citadel_ability_shiv_killing_blow",
+    "Killing Blow",
+    "Добивающий удар"
+  ],
+  [
+    "hero_werewolf",
+    "Silver",
+    "Сильвер"
+  ],
+  [
+    "ability_werewolf_unloadgun",
+    "Slam Fire",
+    "Скоростной огонь"
+  ],
+  [
+    "ability_werewolf_kickflip",
+    "Boot Kick",
+    "Пинок"
+  ],
+  [
+    "ability_werewolf_netshot",
+    "Entangling Bola",
+    "Опутывающая бола"
+  ],
+  [
+    "ability_werewolf_transformation",
+    "Lycan Curse",
+    "Ликантропия"
+  ],
+  [
+    "hero_magician",
+    "Sinclair",
+    "Синклер"
+  ],
+  [
+    "ability_magician_magicbolt",
+    "Vexing Bolt",
+    "Досаждающий заряд"
+  ],
+  [
+    "ability_magician_cloneturret",
+    "Spectral Assistant",
+    "Призрачный помощник"
+  ],
+  [
+    "ability_magician_animalhexarea",
+    "Rabbit Hex",
+    "Кроличий сглаз"
+  ],
+  [
+    "ability_magician_copyult",
+    "Audience Participation",
+    "Участие аудитории"
+  ],
+  [
+    "hero_chessmaster",
+    "Solomon",
+    "Соломон"
+  ],
+  [
+    "ability_chessmaster_throwbishop",
+    "Setup Bishop",
+    "Поставить слона"
+  ],
+  [
+    "ability_chessmaster_knightbuff",
+    "Kingside Knight",
+    "Королевский конь"
+  ],
+  [
+    "ability_chessmaster_forkpiece",
+    "Rook Battery",
+    "Ладейная батарея"
+  ],
+  [
+    "ability_chessmaster_queen",
+    "Develop Queen",
+    "Развить ферзя"
+  ],
+  [
+    "hero_doorman",
+    "The Doorman",
+    "Швейцар"
+  ],
+  [
+    "ability_doorman_bomb",
+    "Call Bell",
+    "Звонок для вызова"
+  ],
+  [
+    "ability_doorman_doorway",
+    "Doorway",
+    "Дверной портал"
+  ],
+  [
+    "ability_doorman_luggage_cart",
+    "Luggage Cart",
+    "Багажная тележка"
+  ],
+  [
+    "ability_doorman_hotel",
+    "Hotel Guest",
+    "Постоялец отеля"
+  ],
+  [
+    "hero_priest",
+    "Venator",
+    "Венатор"
+  ],
+  [
+    "ability_priest_flashbang",
+    "Consecrating Grenade",
+    "Освящающая граната"
+  ],
+  [
+    "ability_priest_knockback",
+    "Gutshot",
+    "Разрывной выстрел"
+  ],
+  [
+    "ability_priest_beartrap",
+    "Hex-Lined Snap Trap",
+    "Заколдованный капкан"
+  ],
+  [
+    "ability_priest_weaponswap",
+    "Ira Domini",
+    "Гнев Божий"
+  ],
+  [
+    "hero_frank",
+    "Victor",
+    "Виктор"
+  ],
+  [
+    "ability_frank_shocktarget2",
+    "Pain Battery",
+    "Батарея боли"
+  ],
+  [
+    "ability_frank_selfzap",
+    "Jumpstart",
+    "Прикуривание"
+  ],
+  [
+    "ability_frank_painaura",
+    "Aura of Suffering",
+    "Аура страдания"
+  ],
+  [
+    "ability_frank_revive",
+    "Shocking Reanimation",
+    "Шоковая реанимация"
+  ],
+  [
+    "hero_hornet",
+    "Vindicta",
+    "Виндикта"
+  ],
+  [
+    "citadel_ability_hornet_chain",
+    "Stake",
+    "Кол"
+  ],
+  [
+    "citadel_ability_hornet_leap",
+    "Flight",
+    "Полёт"
+  ],
+  [
+    "citadel_ability_hornet_sting",
+    "Crow Familiar",
+    "Ворон-фамильяр"
+  ],
+  [
+    "citadel_ability_hornet_snipe",
+    "Assassinate",
+    "Контрольный выстрел"
+  ],
+  [
+    "hero_artist",
+    "Violet",
+    "Виолетта"
+  ],
+  [
+    "ability_artist_homingbrush",
+    "Living Ink",
+    "Живая тушь"
+  ],
+  [
+    "ability_artist_rollingprojectile",
+    "Flow State",
+    "В потоке"
+  ],
+  [
+    "ability_artist_tether",
+    "Still Life",
+    "Портрет с натуры"
+  ],
+  [
+    "ability_artist_bamboogrove",
+    "Abstract Landscape",
+    "Абстрактный пейзаж"
+  ],
+  [
+    "hero_viscous",
+    "Viscous",
+    "Вязкус"
+  ],
+  [
+    "viscous_goo_grenade",
+    "Splatter",
+    "Брызги"
+  ],
+  [
+    "viscous_restorative_goo",
+    "The Cube",
+    "Куб"
+  ],
+  [
+    "viscous_telepunch",
+    "Puddle Punch",
+    "Удар из лужи"
+  ],
+  [
+    "viscous_goo_bowling_ball",
+    "Goo Ball",
+    "Шар из слизи"
+  ],
+  [
+    "hero_viper",
+    "Vyper",
+    "Гадюка"
+  ],
+  [
+    "ability_viper_debuffdagger",
+    "Screwjab Dagger",
+    "Вертящийся кинжал"
+  ],
+  [
+    "ability_viper_venom",
+    "Lethal Venom",
+    "Смертельный яд"
+  ],
+  [
+    "ability_viper_snakedash",
+    "Slither",
+    "Ползание"
+  ],
+  [
+    "ability_viper_petrifybola",
+    "Petrifying Bola",
+    "Бола окаменения"
+  ],
+  [
+    "hero_warden",
+    "Warden",
+    "Дозорный"
+  ],
+  [
+    "ability_warden_crowd_control",
+    "Alchemical Flask",
+    "Алхимическая колба"
+  ],
+  [
+    "ability_warden_high_alert",
+    "Willpower",
+    "Сила воли"
+  ],
+  [
+    "ability_warden_lock_down",
+    "Binding Word",
+    "Сковывающее слово"
+  ],
+  [
+    "ability_warden_riot_protocol",
+    "Last Stand",
+    "Последний бой"
+  ],
+  [
+    "hero_wraith",
+    "Wraith",
+    "Тень"
+  ],
+  [
+    "citadel_ability_card_toss",
+    "Card Trick",
+    "Карточный трюк"
+  ],
+  [
+    "citadel_ability_projectmind",
+    "Project Mind",
+    "Проекция разума"
+  ],
+  [
+    "citadel_ability_wraith_rapidfire",
+    "Full Auto",
+    "Сверхбыстрая стрельба"
+  ],
+  [
+    "citadel_ability_psychic_lift",
+    "Telekinesis",
+    "Телекинез"
+  ],
+  [
+    "hero_yamato",
+    "Yamato",
+    "Ямато"
+  ],
+  [
+    "citadel_ability_power_slash",
+    "Power Slash",
+    "Мощное рассечение"
+  ],
+  [
+    "citadel_ability_flying_strike",
+    "Flying Slash",
+    "Рассечение в полёте"
+  ],
+  [
+    "citadel_ability_healing_slash",
+    "Crimson Slash",
+    "Багровое рассечение"
+  ],
+  [
+    "citadel_ability_infinity_slash",
+    "Shadow Transformation",
+    "Превращение в тень"
+  ],
+  [
+    "ability_bebop_stickybomb2",
+    "Sticky Bomb",
+    "Бомба-липучка"
+  ],
+  [
+    "ability_chessmaster_forkpiece_trigger",
+    "Rook Battery",
+    "Ладейная батарея"
+  ],
+  [
+    "ability_chessmaster_queen_trigger",
+    "Develop Queen",
+    "Развить ферзя"
+  ],
+  [
+    "ability_chessmaster_throwbishop_trigger",
+    "Setup Bishop",
+    "Поставить слона"
+  ],
+  [
+    "ability_digger_entertunnel",
+    "Digging...",
+    "Рою..."
+  ],
+  [
+    "ability_doorman_doorway_close",
+    "Close Doors",
+    "Закрыть двери"
+  ],
+  [
+    "ability_empowerbullet",
+    "Sleight of Hand",
+    "Ловкость рук"
+  ],
+  [
+    "ability_familiar_attach_trigger",
+    "Hop To Ally",
+    "Перепрыгнуть к союзнику"
+  ],
+  [
+    "ability_golden_idol",
+    "Soul Urn",
+    "Урна душ"
+  ],
+  [
+    "ability_gunslinger_demon_carbine",
+    "Hellfire Salvo",
+    "Залп адского огня"
+  ],
+  [
+    "ability_gunslinger_salvo",
+    "Demontrigger Blitz",
+    "Демонический залп"
+  ],
+  [
+    "ability_gunslinger_spreadingfire",
+    "Flame Imp",
+    "Огненный бес"
+  ],
+  [
+    "ability_ice_dome_trigger",
+    "Frozen Shelter",
+    "Ледяное укрытие"
+  ],
+  [
+    "ability_magician_animalcurse",
+    "Rabbit Hex",
+    "Кроличий сглаз"
+  ],
+  [
+    "ability_magician_bigbolt",
+    "Grand Finale!",
+    "Гранд-финал!"
+  ],
+  [
+    "ability_magician_cloneturret_trigger",
+    "Spectral Assistant",
+    "Призрачный помощник"
+  ],
+  [
+    "ability_magician_escape",
+    "Escape Artist",
+    "Эскаполог"
+  ],
+  [
+    "ability_magician_shadowclone",
+    "The Great Homunculus!",
+    "Великий гомункул!"
+  ],
+  [
+    "ability_magician_stage",
+    "Captive Audience",
+    "Невольный зритель"
+  ],
+  [
+    "ability_nano_pounce",
+    "Pounce",
+    "Наскок"
+  ],
+  [
+    "ability_nano_proximity_ritual",
+    "Nekomata Ward",
+    "Страж-нэкомата"
+  ],
+  [
+    "ability_nano_shadow_step",
+    "Queen of Shadows",
+    "Королева теней"
+  ],
+  [
+    "ability_necro_coffin",
+    "Back Off!",
+    "Сгинь!"
+  ],
+  [
+    "ability_necro_haunt",
+    "Haunting Spectres",
+    "Призрачное сопровождение"
+  ],
+  [
+    "ability_necro_killsummon",
+    "Borrow Life",
+    "Заимствование жизни"
+  ],
+  [
+    "ability_necro_wither",
+    "Wither & Die",
+    "Зачахни и умри"
+  ],
+  [
+    "ability_perched_predator",
+    "Sekhmet's Spirit",
+    "Дух Сехмета"
+  ],
+  [
+    "ability_priest_antispiritvest",
+    "Blessed Tac-Vest",
+    "Благословенный жилет"
+  ],
+  [
+    "ability_priest_selfheal",
+    "Potent Vapors",
+    "Сильнодействующий ладан"
+  ],
+  [
+    "ability_priest_silencebomb",
+    "Choking Incense",
+    "Удушающий ладан"
+  ],
+  [
+    "ability_priest_smokegrenade",
+    "Teargas Grenade",
+    "Слезоточивая граната"
+  ],
+  [
+    "ability_priest_stackingdefense",
+    "Grit",
+    "Выдержка"
+  ],
+  [
+    "ability_ratking_entertunnel",
+    "Squeezing In...",
+    "Протискивание..."
+  ],
+  [
+    "ability_scrap_blast",
+    "Bio Blast",
+    "Биовзрыв"
+  ],
+  [
+    "ability_skyrunner_flakshot",
+    "Flakshot",
+    "Зенитный огонь"
+  ],
+  [
+    "ability_skyrunner_swingline",
+    "Lifethread",
+    "Нить жизни"
+  ],
+  [
+    "ability_swan_acrobat",
+    "Acrobat",
+    "Акробатика"
+  ],
+  [
+    "ability_swan_leap",
+    "Jeté",
+    "Жете"
+  ],
+  [
+    "ability_trapper_fear",
+    "Spectral Silk",
+    "Призрачный шёлк"
+  ],
+  [
+    "ability_trapper_poisonjar",
+    "Bottled Phantasmicide",
+    "Фантазмицид в банке"
+  ],
+  [
+    "ability_trapper_spidershield",
+    "Pest Barrier",
+    "Вредительный барьер"
+  ],
+  [
+    "ability_trapper_spiderwave",
+    "Crawling Plague",
+    "Ползучая чума"
+  ],
+  [
+    "ability_trapper_webwall",
+    "Silktrap",
+    "Шёлковая ловушка"
+  ],
+  [
+    "ability_viper_hookdagger",
+    "Hook Blade",
+    "Крюк-лезвие"
+  ],
+  [
+    "ability_viper_ult",
+    "Petrify",
+    "Окаменение"
+  ],
+  [
+    "ability_werewolf_cripplingslash",
+    "Tail Whack",
+    "Удар хвостом"
+  ],
+  [
+    "ability_werewolf_frenzy",
+    "Go For The Throat",
+    "Зубами в горло"
+  ],
+  [
+    "ability_werewolf_leap",
+    "Crushing Leap",
+    "Сокрушительный прыжок"
+  ],
+  [
+    "ability_werewolf_maulingleap",
+    "Mauling Leap",
+    "Калечащий прыжок"
+  ],
+  [
+    "ability_werewolf_onthehunt",
+    "On The Hunt",
+    "Охота"
+  ],
+  [
+    "ability_werewolf_transformation_trigger",
+    "End the Curse",
+    "Снять проклятие"
+  ],
+  [
+    "ability_wrecker_salvage",
+    "Consume",
+    "Поглощение"
+  ],
+  [
+    "ability_wrecker_teleport",
+    "Astral Walk",
+    "Астральная прогулка"
+  ],
+  [
+    "ability_wrecker_ultimate",
+    "Magnetic Flux",
+    "Магнитный поток"
+  ],
+  [
+    "ability_wrecking_ball",
+    "Wrecking Ball",
+    "Разрушительный шар"
+  ],
+  [
+    "citadel_ability_dash",
+    "Dash",
+    "Рывок"
+  ],
+  [
+    "citadel_ability_jump",
+    "Jump",
+    "Прыжок"
+  ],
+  [
+    "citadel_ability_jump_ratking",
+    "Jump",
+    "Прыжок"
+  ],
+  [
+    "citadel_ability_magewalk",
+    "Misdirection",
+    "Дезориентация"
+  ],
+  [
+    "citadel_ability_mantle",
+    "Mantle",
+    "Преодоление препятствия"
+  ],
+  [
+    "citadel_ability_melee_parry",
+    "Parry",
+    "Парирование"
+  ],
+  [
+    "citadel_ability_slide",
+    "Slide",
+    "Скольжение"
+  ],
+  [
+    "citadel_ability_static_charge_v2",
+    "Static Charge",
+    "Статический заряд"
+  ],
+  [
+    "citadel_ability_wrecker_bouldergrenade",
+    "Wrecking Ball",
+    "Разрушительный шар"
+  ],
+  [
+    "citadel_ability_wrecker_garbage_suck",
+    "Overload",
+    "Перегрузка"
+  ],
+  [
+    "citadel_ability_zip_line",
+    "Knocked off Zipline",
+    "Падение с зиплайна"
+  ],
+  [
+    "drifter_shadow_mark_teleport",
+    "Ambush",
+    "Засада"
+  ],
+  [
+    "gunslinger_demonMark",
+    "Infernal Brand",
+    "Адское клеймо"
+  ],
+  [
+    "operative_blindside",
+    "Blindside",
+    "Удар исподтишка"
+  ],
+  [
+    "operative_revelation",
+    "Revelation",
+    "Откровение"
+  ],
+  [
+    "operative_umbrella_maneuver",
+    "Umbrella Maneuver",
+    "Манёвр с зонтом"
+  ],
+  [
+    "rank1",
+    "Initiate",
+    "Послушник"
+  ],
+  [
+    "rank2",
+    "Seeker",
+    "Искатель"
+  ],
+  [
+    "rank3",
+    "Acolyte",
+    "Аколит"
+  ],
+  [
+    "rank4",
+    "Sentinel",
+    "Страж"
+  ],
+  [
+    "rank5",
+    "Mystic",
+    "Мистик"
+  ],
+  [
+    "rank6",
+    "Ritualist",
+    "Ритуалист"
+  ],
+  [
+    "rank7",
+    "Emissary",
+    "Эмиссар"
+  ],
+  [
+    "rank8",
+    "Oracle",
+    "Оракул"
+  ],
+  [
+    "rank9",
+    "Phantom",
+    "Фантом"
+  ],
+  [
+    "rank10",
+    "Ascendant",
+    "Владыка"
+  ],
+  [
+    "rank11",
+    "Eternus",
+    "Этернус"
+  ]
+]

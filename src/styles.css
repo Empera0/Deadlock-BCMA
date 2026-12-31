@@ -609,7 +609,7 @@ button.small {
 
 .source-bar div {
   height: 100%;
-  background: var(--cat);
+  background: var(--cat, var(--accent));
 }
 
 .event {
@@ -1656,6 +1656,11 @@ small.player-name {
   white-space: nowrap;
 }
 
+/* What is next to the hero's picture. The titles go on in the next line rather than over the next column. */
+.match-table.macro.by-match .hero-cell {
+  max-width: calc(100% - 32px);
+}
+
 .match-table.macro.by-match .titles {
   max-width: 220px;
 }
@@ -1702,6 +1707,15 @@ small.warn {
 
 .match-table.duels td.left {
   text-align: left;
+}
+
+/* Room for a hero's name next to the icon. */
+.match-table.duels th:first-child {
+  width: 17%;
+}
+
+.match-table.duels tr.totals td.left {
+  white-space: normal;
 }
 
 .match-table.duels tr.totals td {
@@ -2317,6 +2331,10 @@ header,
   width: 22%;
 }
 
+.match-table.macro:not(.by-match) th:first-child {
+  width: 9%;
+}
+
 /* ---- Lanes */
 .lanes {
   display: grid;
@@ -2324,7 +2342,12 @@ header,
   gap: 8px;
 }
 
+/* Both sides of a lane share its columns, which are as wide as the words in them. */
 .lane-card {
+  display: grid;
+  grid-template-columns: 62px 48px 56px auto 1fr auto;
+  column-gap: 8px;
+  align-content: start;
   padding: 6px 8px;
   background: var(--panel);
   border: 1px solid var(--border);
@@ -2333,6 +2356,7 @@ header,
 
 .lane-head {
   display: flex;
+  grid-column: 1 / -1;
   align-items: baseline;
   gap: 8px;
   margin-bottom: 4px;
@@ -2345,9 +2369,9 @@ header,
 
 .lane-side {
   display: grid;
-  grid-template-columns: 62px 48px 56px 30px 1fr auto;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   align-items: center;
-  gap: 8px;
   padding: 2px 0 2px 6px;
   border-left: 2px solid transparent;
   opacity: 0.75;
@@ -2357,14 +2381,24 @@ header,
   opacity: 1;
 }
 
+.lane-side > span:not(:last-child) {
+  white-space: nowrap;
+}
+
 .lane-side .fight-team img {
   cursor: pointer;
 }
 
-/* The time column of the team fights also carries the late and even tags. */
+/* The time column of the team fights also carries the late and even tags: the second on a line of its own where the
+   words are long. */
 .match-table.fights th.narrow:first-child,
 .match-table.fights td.narrow:first-child {
   width: 132px;
+  white-space: normal;
+}
+
+.match-table.fights .late-tag {
+  display: inline-block;
   white-space: nowrap;
 }
 
@@ -2419,12 +2453,17 @@ header,
     padding-right: 3px;
   }
 
-  .match-table.macro.by-match td {
-    word-spacing: -1px;
+  .match-table.macro.by-match td:not(.left) {
+    word-spacing: -2px;
   }
 
   .match-table.macro.by-match .titles {
     max-width: 130px;
+  }
+
+  .match-table.macro.by-match .titles,
+  .match-table.macro.by-match .title {
+    white-space: normal;
   }
 
   .match-table.lane-table th,
@@ -3132,6 +3171,11 @@ header.settings {
   line-height: 1.1;
   background: var(--panel);
   opacity: 0.7;
+}
+
+.enemy-cell span {
+  max-width: 100%;
+  white-space: normal;
 }
 
 .enemy-cell img {
@@ -4420,6 +4464,11 @@ header.settings {
   width: 42%;
 }
 
+/* A long name goes on beside its icon. */
+.considered .match-table td.left:first-child {
+  white-space: normal;
+}
+
 .considered .other-what {
   max-width: none;
 }
@@ -4948,7 +4997,10 @@ header.settings {
    Every color, corner and spacing the screens use comes from these tokens. A theme sets them on the root
    (data-theme), and the density (data-density) sets the spacing. Obsidian is the default. */
 :root {
-  --font: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font: "Inter Variable", "Inter", "Segoe UI Variable Text", "Segoe UI", "Microsoft YaHei UI", system-ui, sans-serif;
+  /* The shop's narrow and slab letters, each followed by one that has Cyrillic. */
+  --condensed: "Barlow Condensed", "Sofia Sans Condensed", var(--font);
+  --slab: "Zilla Slab", "Roboto Slab", "Microsoft YaHei UI", serif;
   --mono: ui-monospace, "Cascadia Mono", "Cascadia Code", Consolas, "SF Mono", monospace;
   --r-xs: 0px;
   --r-sm: 0px;
@@ -6310,7 +6362,7 @@ main.arena > .shop.store {
 }
 .store .shop-head .tab,
 .store .shop-head .tab.on {
-  font-family: "Barlow Condensed", var(--font);
+  font-family: var(--condensed);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.12em;
@@ -6357,7 +6409,7 @@ main.arena > .shop.store {
   grid-area: auto !important;
 }
 .store-results-title {
-  font: 700 15px "Zilla Slab", serif;
+  font: 700 15px var(--slab);
   text-transform: uppercase;
   letter-spacing: 0.06em;
   margin: 4px 0 18px;
@@ -6519,7 +6571,7 @@ main.arena > .shop.store {
   font-size: 0.72em;
 }
 .store-tier-head b {
-  font: 700 17px "Zilla Slab", serif;
+  font: 700 17px var(--slab);
   text-transform: uppercase;
   letter-spacing: 0.02em;
   color: var(--st-ink);
@@ -6530,7 +6582,7 @@ main.arena > .shop.store {
   margin-bottom: -8px;
 }
 .store-tier-head em {
-  font: italic 700 15px "Barlow Condensed", sans-serif;
+  font: italic 700 15px var(--condensed);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #d0884a;
@@ -6580,7 +6632,7 @@ main.arena > .shop.store {
   place-items: center;
   min-height: 34px;
   padding: 2px 3px 3px;
-  font: 700 13px/1.02 "Barlow Condensed", var(--font);
+  font: 700 13px/1.02 var(--condensed);
   text-align: center;
 }
 .store-name:has(> *) {
@@ -6607,7 +6659,7 @@ main.arena > .shop.store {
   bottom: 2px;
   transform: translateX(-50%);
   padding: 0 6px;
-  font: 700 10px/14px "Barlow Condensed", sans-serif;
+  font: 700 10px/14px var(--condensed);
   font-style: normal;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -6691,7 +6743,7 @@ main.arena > .shop.store {
   width: var(--card);
 }
 .store-name {
-  font-size: clamp(10.5px, calc(var(--card) * 0.172), 15px);
+  font-size: min(clamp(10.5px, calc(var(--card) * 0.172), 15px), calc((var(--card) - 6px) / var(--word, 1)));
   min-height: calc(var(--card) * 0.45);
 }
 .store-results .store-items {
@@ -7028,6 +7080,9 @@ option:checked {
   display: flex;
   align-items: center;
   gap: 6px;
+}
+.my-heroes th {
+  white-space: normal;
 }
 .my-heroes td small {
   display: block;

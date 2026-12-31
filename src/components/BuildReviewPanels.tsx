@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, fmt, ItemPayoff, OrderCompare } from "../api";
 import { clock } from "./MatchCharts";
-import { t } from "../i18n";
+import { SPACE, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
 /** Reads once per match and player. */
@@ -129,7 +129,8 @@ export function OrderComparePanel({ matchId, slot }: { matchId: number; slot: nu
                       n: c.shared,
                       m: fmt(c.top_matches),
                       w: fmt(c.top_win_pct, 1),
-                    })}{" "}
+                    })}
+                {SPACE}
                 {c.first_max_top !== null &&
                   c.first_max_mine !== c.first_max_top &&
                   (c.first_max_mine !== null

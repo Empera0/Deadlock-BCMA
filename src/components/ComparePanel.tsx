@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { api, Build, fmt, Hero, Item, PowerPoint, Sheet, Stat, signed } from "../api";
+import { api, Build, fmt, Hero, Item, PowerPoint, Sheet, Stat, signed, thousands } from "../api";
 import { readShareCode } from "../share";
 import ErrorNote from "./ErrorNote";
 import { t, withUnit } from "../i18n";
@@ -44,7 +44,7 @@ function TwoLines({ title, a, b, souls }: { title: string; a: number[]; b: numbe
           .filter((s) => s <= end)
           .map((s) => (
             <text key={s} x={x(s)} y={H - 5} textAnchor="middle" className="tick">
-              {s / 1000}k
+              {thousands(s, 0)}
             </text>
           ))}
         <path d={path(a)} fill="none" stroke="var(--accent)" strokeWidth={2} />
@@ -185,7 +185,7 @@ export default function ComparePanel({ heroes, items, build, sheet }: { heroes: 
                 <tr>
                   <th className="left">{t("Stat")}</th>
                   <th>{t("This")}</th>
-                  <th>{t("Other")}</th>
+                  <th>{t("The other")}</th>
                   <th>{t("Other − this")}</th>
                 </tr>
               </thead>

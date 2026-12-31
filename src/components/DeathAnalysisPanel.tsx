@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, DeathAnalysis, DeathFix, DeathTrend, fmt } from "../api";
 import { clock } from "./MatchCharts";
 import ErrorNote from "./ErrorNote";
-import { percent, t, tn } from "../i18n";
+import { COLON, COMMA, SPACE, bracketed, percent, t, tn } from "../i18n";
 
 const pct = (v: number) => percent(fmt(v * 100, 0));
 
@@ -87,8 +87,8 @@ export default function DeathAnalysisPanel({ matchId, slot, hero }: { matchId: n
           <div className="death-cols">
             <div>
               <h4>
-                {t("Damage taken {from}–{to}", { from: clock(d.window_from), to: clock(d.window_to) })}{" "}
-                <small className="muted">({t("{n} gun", { n: pct(d.bullet_share) })})</small>
+                {t("Damage taken {from}–{to}", { from: clock(d.window_from), to: clock(d.window_to) })}
+                <small className="muted">{bracketed(t("{n} gun", { n: pct(d.bullet_share) }))}</small>
               </h4>
               <table className="match-table">
                 <tbody>
@@ -104,7 +104,8 @@ export default function DeathAnalysisPanel({ matchId, slot, hero }: { matchId: n
             <div>
               <h4>{t("If the killer goes all in")}</h4>
               <div className="muted">
-                <b>{t("The duel:")}</b>{" "}
+                <b>{t("The duel:")}</b>
+                {SPACE}
                 {t("{hero} kills you in {a}. You kill {hero} in {b}.", { hero: d.killer_hero, a: secs(d.their_time_to_kill), b: secs(d.my_time_to_kill) })}
               </div>
               <div className="muted">
@@ -114,10 +115,13 @@ export default function DeathAnalysisPanel({ matchId, slot, hero }: { matchId: n
                 )}
               </div>
               <div className="muted">
-                <b>{t("You:")}</b> {d.my_items.join(", ") || t("no items")}
+                <b>{t("You:")}</b>
+                {SPACE}
+                {d.my_items.join(COMMA) || t("no items")}
               </div>
               <div className="muted">
-                <b>{d.killer_hero}:</b> {d.killer_items.join(", ") || t("no items")}
+                <b>{d.killer_hero + COLON}</b>
+                {d.killer_items.join(COMMA) || t("no items")}
               </div>
             </div>
           </div>

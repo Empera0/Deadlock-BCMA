@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
-import { api, Build, EMPTY_MAP, fmt, MasterBuild, PowerPoint } from "../api";
+import { api, Build, EMPTY_MAP, fmt, MasterBuild, PowerPoint, thousands } from "../api";
 import ErrorNote from "./ErrorNote";
-import { t } from "../i18n";
+import { COMMA, bracketed, t } from "../i18n";
 
 /** Ability upgrade tiers the master builder assumes in each phase. */
 const PHASE_TIERS = [
@@ -107,7 +107,7 @@ function Chart({
           .filter((s) => s <= maxSouls)
           .map((s) => (
             <text key={s} x={x(s)} y={H - 6} textAnchor="middle" className="tick">
-              {s / 1000}k
+              {thousands(s, 0)}
             </text>
           ))}
         <path d={path} fill="none" stroke={color} strokeWidth={2} strokeLinejoin="round" />
@@ -176,12 +176,12 @@ export default function PowerCurve({ master }: { master: MasterBuild }) {
           <>
             <b>{t("{n} souls", { n: fmt(h.souls) })}</b> · {t("{n} fight damage", { n: fmt(h.fight_damage, 0) })} ·{" "}
             {t("{n} effective health", { n: fmt(h.effective_health, 0) })}
-            {h.bought.length > 0 && <span className="muted"> · {t("bought: {items}", { items: h.bought.join(", ") })}</span>}
+            {h.bought.length > 0 && <span className="muted"> · {t("bought: {items}", { items: h.bought.join(COMMA) })}</span>}
           </>
         ) : (
           <span className="muted">
             {spikes.length
-              ? t("Spikes at {list}", { list: spikes.map((s) => `${fmt(s.souls)} (${s.bought.join(", ") || t("level")})`).join(" · ") })
+              ? t("Spikes at {list}", { list: spikes.map((s) => fmt(s.souls) + bracketed(s.bought.join(COMMA) || t("level"))).join(" · ") })
               : t("No step stands out, the build grows evenly.")}
           </span>
         )}

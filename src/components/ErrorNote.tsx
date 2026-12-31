@@ -38,7 +38,7 @@ export function explain(error: unknown): Explained {
     return { title: t("The game's console log was not found"), hint: t("Add -condebug to Deadlock's launch options in Steam and start the game again (see Settings)."), raw };
   }
   // The app's own messages are already written for players: keep them as the title.
-  if (raw.length > 0 && raw.length <= 160 && /^[A-ZÇĞİÖŞÜ]/.test(raw) && !has(/panicked|unwrap|\bat src\//)) {
+  if (raw.length > 0 && raw.length <= 160 && /^[A-Z]/.test(english) && !has(/panicked|unwrap|\bat src\//)) {
     return { title: raw, hint: "", raw: "" };
   }
   return { title: t("Something went wrong"), hint: t("Try again. If it keeps happening, the details below help find the cause."), raw };

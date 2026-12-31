@@ -1,6 +1,7 @@
 # Refreshes the measurements the engine reads, once a month and on demand: the game data snapshot, the gun share of
 # each hero's damage (300 recent high-rank matches) and the enemies each ability hits in team fights (150 match
-# replays), and the game's Turkish texts. The result is opened as a pull request to look over and merge, never pushed straight to main.
+# replays), and the game's own texts in the app's languages. The result is opened as a pull request to look over and
+# merge, never pushed straight to main.
 name: Monthly data
 
 on:
@@ -29,11 +30,25 @@ jobs:
       - name: Game data snapshot
         run: |
           mkdir -p raw
-          for f in heroes items client-versions; do curl -sf --max-time 180 -o raw/$f.json "https://api.deadlock-api.com/v1/assets/$f"; done
+          for f in heroes items ranks client-versions; do curl -sf --max-time 180 -o raw/$f.json "https://api.deadlock-api.com/v1/assets/$f"; done
           cargo run --release -p engine --example snapshot -- raw src-tauri/data/snapshot.json
-          mkdir -p raw-tr
-          for f in heroes items; do curl -sf --max-time 180 -o raw-tr/$f.json "https://api.deadlock-api.com/v1/assets/$f?language=turkish"; done
-          cargo run --release -p engine --example game_text -- raw raw-tr src/locales/game-tr.json src/locales/names-tr.json
+
+      # Each folder of src/locales by the name the game has for its language. Spanish lacks some texts that the Latin
+      # American one has.
+      - name: The game's own texts in the app's languages
+        run: |
+          for l in turkish russian schinese brazilian german french spanish latam; do
+            mkdir -p raw/$l
+            for f in heroes items ranks; do curl -sf --max-time 180 -o raw/$l/$f.json "https://api.deadlock-api.com/v1/assets/$f?language=$l"; done
+          done
+          text() { cargo run --release -p engine --example game_text -- raw "raw/$1" "src/locales/$2" ${3:+"raw/$3"}; }
+          text turkish tr
+          text russian ru
+          text schinese zh
+          text brazilian pt
+          text german de
+          text french fr
+          text spanish es latam
 
       - name: Gun share of each hero's damage
         run: cargo run --release -p engine --example damage_split -- measure/damage 300
@@ -81,8 +96,8 @@ jobs:
             src-tauri/data/snapshot.json
             engine/data/gun-share.json
             engine/data/area-density.json
-            src/locales/game-tr.json
-            src/locales/names-tr.json
+            src/locales/*/game.json
+            src/locales/*/names.json
           commit-message: "Monthly data: game snapshot, gun shares and area densities"
           title: ${{ steps.said.outputs.title }}
           body: |
@@ -91,8 +106,8 @@ jobs:
             - `src-tauri/data/snapshot.json`: heroes and items of the current game version.
             - `engine/data/gun-share.json`: the gun share of each hero's damage, from 300 recent high-rank matches.
             - `engine/data/area-density.json`: the enemies each ability hits in team fights, from 150 match replays.
-            - `src/locales/game-tr.json`: the game's own Turkish for item and ability texts.
-            - `src/locales/names-tr.json`: the game's Turkish names of heroes, items and abilities.
+            - `src/locales/*/game.json`: the game's own item and ability texts in the app's languages.
+            - `src/locales/*/names.json`: the game's names of heroes, items and abilities in them.
 
             ${{ steps.said.outputs.text }}
 

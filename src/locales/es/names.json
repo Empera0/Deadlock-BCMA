@@ -1,0 +1,2377 @@
+[
+  [
+    "upgrade_close_range",
+    "Close Quarters",
+    "A Bocajarro"
+  ],
+  [
+    "upgrade_clip_size",
+    "Extended Magazine",
+    "Cargador Ampliado"
+  ],
+  [
+    "upgrade_extra_charge",
+    "Extra Charge",
+    "Carga Adicional"
+  ],
+  [
+    "upgrade_health",
+    "Extra Health",
+    "Vida Adicional"
+  ],
+  [
+    "upgrade_endurance",
+    "Extra Regen",
+    "Regeneración Adicional"
+  ],
+  [
+    "upgrade_improved_spirit",
+    "Extra Spirit",
+    "Espíritu Adicional"
+  ],
+  [
+    "upgrade_improved_stamina",
+    "Extra Stamina",
+    "Aguante Adicional"
+  ],
+  [
+    "upgrade_goose_egg",
+    "Golden Goose Egg",
+    "Huevo de Oro"
+  ],
+  [
+    "upgrade_grit",
+    "Grit",
+    "Templanza"
+  ],
+  [
+    "upgrade_headshot_booster",
+    "Headshot Booster",
+    "Revientacráneos"
+  ],
+  [
+    "upgrade_health_stimpak",
+    "Healing Rite",
+    "Rito Curativo"
+  ],
+  [
+    "upgrade_high_velocity_mag",
+    "High-Velocity Rounds",
+    "Cartuchos de Alta Velocidad"
+  ],
+  [
+    "upgrade_lifestrike_gauntlets",
+    "Melee Lifesteal",
+    "Robo de Vida Cuerpo a Cuerpo"
+  ],
+  [
+    "upgrade_non_player_bonus",
+    "Monster Rounds",
+    "Cartuchos Monstruosos"
+  ],
+  [
+    "upgrade_magic_burst",
+    "Mystic Burst",
+    "Explosión Mística"
+  ],
+  [
+    "upgrade_magic_reach",
+    "Mystic Expansion",
+    "Expansión Mística"
+  ],
+  [
+    "upgrade_mystic_regeneration",
+    "Mystic Regeneration",
+    "Regeneración Mística"
+  ],
+  [
+    "upgrade_rapid_rounds",
+    "Rapid Rounds",
+    "Cartuchos Rápidos"
+  ],
+  [
+    "upgrade_melee_rebuttal",
+    "Rebuttal",
+    "Refutación"
+  ],
+  [
+    "upgrade_medic_bullets",
+    "Restorative Shot",
+    "Disparo Reparador"
+  ],
+  [
+    "upgrade_withering_whip",
+    "Rusted Barrel",
+    "Cañón Oxidado"
+  ],
+  [
+    "upgrade_acolytes_glove",
+    "Spirit Strike",
+    "Golpe Espiritual"
+  ],
+  [
+    "upgrade_sprint_booster",
+    "Sprint Boots",
+    "Botas de Esprintar"
+  ],
+  [
+    "upgrade_active_reload",
+    "Active Reload",
+    "Recarga Activa"
+  ],
+  [
+    "upgrade_arcane_surge",
+    "Arcane Surge",
+    "Subidón Arcano"
+  ],
+  [
+    "upgrade_regenerating_bullet_shield",
+    "Battle Vest",
+    "Chaleco de Batalla"
+  ],
+  [
+    "upgrade_vampire",
+    "Bullet Lifesteal",
+    "Robo de Vida Balístico"
+  ],
+  [
+    "upgrade_bullet_resist_shredder",
+    "Bullet Resist Shredder",
+    "Destructor de Resistencia a Balas"
+  ],
+  [
+    "upgrade_cold_front",
+    "Cold Front",
+    "Frente Frío"
+  ],
+  [
+    "upgrade_magic_tempo",
+    "Compress Cooldown",
+    "Compresión de Recarga"
+  ],
+  [
+    "upgrade_debuff_reducer",
+    "Debuff Reducer",
+    "Reductor de Desventajas"
+  ],
+  [
+    "upgrade_arcane_extension",
+    "Duration Extender",
+    "Ampliador de Duración"
+  ],
+  [
+    "upgrade_magic_shield",
+    "Enchanter's Emblem",
+    "Emblema del Hechicero"
+  ],
+  [
+    "upgrade_cardio_calibrator",
+    "Enduring Speed",
+    "Velocidad Persistente"
+  ],
+  [
+    "upgrade_fleetfoot_boots",
+    "Fleetfoot",
+    "Pies Ligeros"
+  ],
+  [
+    "upgrade_guardian_ward",
+    "Guardian Ward",
+    "Guardián Centinela"
+  ],
+  [
+    "upgrade_healbane",
+    "Healbane",
+    "Maleficio Anticuración"
+  ],
+  [
+    "upgrade_healing_booster",
+    "Healing Booster",
+    "Potenciador de Curación"
+  ],
+  [
+    "upgrade_soaring_spirit",
+    "Improved Spirit",
+    "Espíritu Mejorado"
+  ],
+  [
+    "upgrade_intensifying_clip",
+    "Intensifying Magazine",
+    "Cargador Progresivo"
+  ],
+  [
+    "upgrade_kinetic_sash",
+    "Kinetic Dash",
+    "Impulso Cinético"
+  ],
+  [
+    "upgrade_long_range",
+    "Long Range",
+    "Largo Alcance"
+  ],
+  [
+    "upgrade_melee_charge",
+    "Melee Charge",
+    "Carga Cuerpo a Cuerpo"
+  ],
+  [
+    "upgrade_crackshot",
+    "Mystic Shot",
+    "Disparo Místico"
+  ],
+  [
+    "upgrade_magic_slow",
+    "Mystic Slow",
+    "Ralentización Mística"
+  ],
+  [
+    "upgrade_magic_vulnerability",
+    "Mystic Vulnerability",
+    "Vulnerabilidad Mística"
+  ],
+  [
+    "upgrade_pristine_emblem",
+    "Opening Rounds",
+    "Cartuchos Irruptores"
+  ],
+  [
+    "upgrade_quick_silver",
+    "Quicksilver Reload",
+    "Recarga Repentina"
+  ],
+  [
+    "upgrade_vex_barrier",
+    "Reactive Barrier",
+    "Barrera Reactiva"
+  ],
+  [
+    "upgrade_rechargingbullets",
+    "Recharging Rush",
+    "Aceleración de Recarga"
+  ],
+  [
+    "upgrade_restorative_locket",
+    "Restorative Locket",
+    "Amuleto Reparador"
+  ],
+  [
+    "upgrade_return_fire",
+    "Return Fire",
+    "Fuego Devuelto"
+  ],
+  [
+    "upgrade_slowing_bullets",
+    "Slowing Bullets",
+    "Balas Ralentizantes"
+  ],
+  [
+    "upgrade_containment",
+    "Slowing Hex",
+    "Hechizo Ralentizante"
+  ],
+  [
+    "upgrade_health_stealing_magic",
+    "Spirit Lifesteal",
+    "Robo de Vida Espiritual"
+  ],
+  [
+    "upgrade_spirit_sap",
+    "Spirit Sap",
+    "Savia Espiritual"
+  ],
+  [
+    "upgrade_spirit_bubble",
+    "Spirit Shielding",
+    "Protección Espiritual"
+  ],
+  [
+    "upgrade_tech_defense_shredders",
+    "Spirit Shredder",
+    "Destructor Espiritual"
+  ],
+  [
+    "upgrade_split_shot",
+    "Split Shot",
+    "Disparo Dividido"
+  ],
+  [
+    "upgrade_weapon_backstabber",
+    "Stalker",
+    "Acechador"
+  ],
+  [
+    "upgrade_suppressor",
+    "Suppressor",
+    "Supresor"
+  ],
+  [
+    "upgrade_blitz_bullets",
+    "Swift Striker",
+    "Ataque Veloz"
+  ],
+  [
+    "upgrade_titan_round",
+    "Titanic Magazine",
+    "Cargador Monumental"
+  ],
+  [
+    "upgrade_trophy_collector",
+    "Trophy Collector",
+    "Coleccionista de Trofeos"
+  ],
+  [
+    "upgrade_headshot_booster2",
+    "Weakening Headshot",
+    "Disparo Debilitante a la Cabeza"
+  ],
+  [
+    "upgrade_weapon_shielding",
+    "Weapon Shielding",
+    "Protección Balística"
+  ],
+  [
+    "upgrade_thermal_detonator",
+    "Alchemical Fire",
+    "Fuego Alquímico"
+  ],
+  [
+    "upgrade_bulletshredimbue",
+    "Ballistic Enchantment",
+    "Encantamiento Balístico"
+  ],
+  [
+    "upgrade_berserker",
+    "Berserker",
+    "Berserker"
+  ],
+  [
+    "upgrade_blood_tribute",
+    "Blood Tribute",
+    "Tributo de Sangre"
+  ],
+  [
+    "upgrade_improved_bullet_armor",
+    "Bullet Resilience",
+    "Resiliencia Balística"
+  ],
+  [
+    "upgrade_burst_fire",
+    "Burst Fire",
+    "Fuego a Discreción"
+  ],
+  [
+    "upgrade_counterspell",
+    "Counterspell",
+    "Contrahechizo"
+  ],
+  [
+    "upgrade_non_player_bonus_sacrifice",
+    "Cultist Sacrifice",
+    "Sacrificio Sectario"
+  ],
+  [
+    "upgrade_rupture",
+    "Decay",
+    "Declive"
+  ],
+  [
+    "upgrade_greater_withering_whip",
+    "Disarming Hex",
+    "Maldición Desarmante"
+  ],
+  [
+    "upgrade_reduce_debuff_duration",
+    "Dispel Magic",
+    "Disipador de Magia"
+  ],
+  [
+    "upgrade_reinforcing_casings",
+    "Escalating Resilience",
+    "Resiliencia Creciente"
+  ],
+  [
+    "upgrade_express_shot",
+    "Express Shot",
+    "Disparo Exprés"
+  ],
+  [
+    "upgrade_chonky",
+    "Fortitude",
+    "Fortaleza"
+  ],
+  [
+    "upgrade_fury_trance",
+    "Fury Trance",
+    "Trance de Furia"
+  ],
+  [
+    "upgrade_tech_range",
+    "Greater Expansion",
+    "Expansión Superior"
+  ],
+  [
+    "upgrade_headhunter",
+    "Headhunter",
+    "Cazacabezas"
+  ],
+  [
+    "upgrade_health_nova",
+    "Healing Nova",
+    "Nova Curativa"
+  ],
+  [
+    "upgrade_dps_aura",
+    "Heroic Aura",
+    "Aura Heroica"
+  ],
+  [
+    "upgrade_hollow_point_rounds",
+    "Hollow Point",
+    "Punta Hueca"
+  ],
+  [
+    "upgrade_bullet_armor_reduction_aura",
+    "Hunter's Aura",
+    "Aura de Cazador"
+  ],
+  [
+    "upgrade_target_stun",
+    "Knockdown",
+    "Derribo"
+  ],
+  [
+    "upgrade_boxing_glove",
+    "Lifestrike",
+    "Golpe Vital"
+  ],
+  [
+    "upgrade_rocket_booster",
+    "Majestic Leap",
+    "Salto Majestuoso"
+  ],
+  [
+    "upgrade_metal_skin",
+    "Metal Skin",
+    "Piel de Metal"
+  ],
+  [
+    "upgrade_close_quarter_combat",
+    "Point Blank",
+    "A Quemarropa"
+  ],
+  [
+    "upgrade_resonant_healing",
+    "Radiant Regeneration",
+    "Regeneración Radiante"
+  ],
+  [
+    "upgrade_rapid_recharge",
+    "Rapid Recharge",
+    "Recarga Rápida"
+  ],
+  [
+    "upgrade_rescue_beam",
+    "Rescue Beam",
+    "Rayo de Rescate"
+  ],
+  [
+    "upgrade_cloaking_device_active",
+    "Shadow Weave",
+    "Tejido de Sombras"
+  ],
+  [
+    "upgrade_sharpshooter",
+    "Sharpshooter",
+    "Tiro Certero"
+  ],
+  [
+    "upgrade_targeted_silence",
+    "Silence Wave",
+    "Ola de Silencio"
+  ],
+  [
+    "upgrade_spellslinger_headshots",
+    "Spirit Rend",
+    "Desgarro Espiritual"
+  ],
+  [
+    "upgrade_tech_purge",
+    "Spirit Resilience",
+    "Resiliencia Espiritual"
+  ],
+  [
+    "upgrade_spirit_snatch",
+    "Spirit Snatch",
+    "Robo de Espíritu"
+  ],
+  [
+    "upgrade_superior_stamina",
+    "Stamina Mastery",
+    "Maestría en Aguante"
+  ],
+  [
+    "upgrade_cooldown_reduction",
+    "Superior Cooldown",
+    "Tiempo de Recarga Superior"
+  ],
+  [
+    "upgrade_imbued_duration_extender",
+    "Superior Duration",
+    "Duración Superior"
+  ],
+  [
+    "upgrade_magic_storm",
+    "Surge of Power",
+    "Subidón de Poder"
+  ],
+  [
+    "upgrade_magic_shock",
+    "Tankbuster",
+    "Revientatanques"
+  ],
+  [
+    "upgrade_chain_lightning",
+    "Tesla Bullets",
+    "Balas de Tesla"
+  ],
+  [
+    "upgrade_tech_damage_pulse",
+    "Torment Pulse",
+    "Pulsación de Tormento"
+  ],
+  [
+    "upgrade_toxic_bullets",
+    "Toxic Bullets",
+    "Balas Tóxicas"
+  ],
+  [
+    "upgrade_veil_walker",
+    "Veil Walker",
+    "Caminante del Velo"
+  ],
+  [
+    "upgrade_warp_stone",
+    "Warp Stone",
+    "Piedra de Teletransporte"
+  ],
+  [
+    "upgrade_weighted_shots",
+    "Weighted Shots",
+    "Balas Lastradas"
+  ],
+  [
+    "upgrade_arctic_blast",
+    "Arctic Blast",
+    "Explosión Ártica"
+  ],
+  [
+    "upgrade_aprounds",
+    "Armor Piercer",
+    "Perforador de Armadura"
+  ],
+  [
+    "upgrade_boundless_spirit",
+    "Boundless Spirit",
+    "Espíritu Ilimitado"
+  ],
+  [
+    "upgrade_capacitor",
+    "Capacitor",
+    "Condensador"
+  ],
+  [
+    "upgrade_cheat_death",
+    "Cheat Death",
+    "Burlar a la Muerte"
+  ],
+  [
+    "upgrade_colossus",
+    "Colossus",
+    "Coloso"
+  ],
+  [
+    "upgrade_banshee_slugs",
+    "Crippling Headshot",
+    "Disparo Paralizante a la Cabeza"
+  ],
+  [
+    "upgrade_crushing_fists",
+    "Crushing Fists",
+    "Puños Aplastantes"
+  ],
+  [
+    "upgrade_glitch",
+    "Cursed Relic",
+    "Reliquia Maldita"
+  ],
+  [
+    "upgrade_divine_barrier",
+    "Divine Barrier",
+    "Barrera Divina"
+  ],
+  [
+    "upgrade_diviners_kevlar",
+    "Diviner's Kevlar",
+    "Protección de Vidente"
+  ],
+  [
+    "upgrade_ability_power_shard",
+    "Echo Shard",
+    "Esquirla Reverberante"
+  ],
+  [
+    "upgrade_escalating_exposure",
+    "Escalating Exposure",
+    "Exposición Creciente"
+  ],
+  [
+    "upgrade_self_bubble",
+    "Ethereal Shift",
+    "Transformación Etérea"
+  ],
+  [
+    "upgrade_focus_lens",
+    "Focus Lens",
+    "Lente de Enfoque"
+  ],
+  [
+    "upgrade_fervor",
+    "Frenzy",
+    "Frenesí"
+  ],
+  [
+    "upgrade_glass_cannon",
+    "Glass Cannon",
+    "Cañón de Cristal"
+  ],
+  [
+    "upgrade_healbuff",
+    "Healing Tempo",
+    "Tempo Curativo"
+  ],
+  [
+    "upgrade_auto_cleanse",
+    "Indomitable",
+    "Indomable"
+  ],
+  [
+    "upgrade_infuser",
+    "Infuser",
+    "Infusor"
+  ],
+  [
+    "upgrade_inhibitor",
+    "Inhibitor",
+    "Inhibidor"
+  ],
+  [
+    "upgrade_juggernaut",
+    "Juggernaut",
+    "Gigante"
+  ],
+  [
+    "upgrade_damage_recycler",
+    "Leech",
+    "Sanguijuela"
+  ],
+  [
+    "upgrade_ultimate_burst",
+    "Lightning Scroll",
+    "Pergamino de Tormenta"
+  ],
+  [
+    "upgrade_critshot",
+    "Lucky Shot",
+    "Chiripa"
+  ],
+  [
+    "upgrade_magic_carpet",
+    "Magic Carpet",
+    "Alfombra Mágica"
+  ],
+  [
+    "upgrade_ethereal_bullets",
+    "Mercurial Magnum",
+    "Magnum Mercurial"
+  ],
+  [
+    "upgrade_mystic_reverb",
+    "Mystic Reverb",
+    "Reverberación Mística"
+  ],
+  [
+    "upgrade_phantom_strike",
+    "Phantom Strike",
+    "Golpe Fantasmal"
+  ],
+  [
+    "upgrade_deflecting_armor",
+    "Plated Armor",
+    "Coraza Reforzada"
+  ],
+  [
+    "upgrade_ability_refresher",
+    "Refresher",
+    "Restaurador"
+  ],
+  [
+    "upgrade_ricochet",
+    "Ricochet",
+    "Rebote"
+  ],
+  [
+    "upgrade_discord",
+    "Scourge",
+    "Azote"
+  ],
+  [
+    "upgrade_proc_silence",
+    "Silencer",
+    "Silenciador"
+  ],
+  [
+    "upgrade_siphon_bullets",
+    "Siphon Bullets",
+    "Balas Drenantes"
+  ],
+  [
+    "upgrade_spellbreaker",
+    "Spellbreaker",
+    "Rompehechizos"
+  ],
+  [
+    "upgrade_enchanted_holsters",
+    "Spellslinger",
+    "Lanzahechizos"
+  ],
+  [
+    "upgrade_spirit_burn",
+    "Spirit Burn",
+    "Quemadura Espiritual"
+  ],
+  [
+    "upgrade_tech_overflow",
+    "Spiritual Overflow",
+    "Desbordamiento Espiritual"
+  ],
+  [
+    "upgrade_transcendent_cooldown",
+    "Transcendent Cooldown",
+    "Tiempo de Recarga Trascendente"
+  ],
+  [
+    "upgrade_unstoppable",
+    "Unstoppable",
+    "Imparable"
+  ],
+  [
+    "upgrade_surging_power",
+    "Vampiric Burst",
+    "Ráfaga Vampírica"
+  ],
+  [
+    "upgrade_aoe_root",
+    "Vortex Web",
+    "Red de Vórtices"
+  ],
+  [
+    "upgrade_absorbing_armor",
+    "Witchmail",
+    "Cota de Bruja"
+  ],
+  [
+    "upgrade_celestial_guidance",
+    "Celestial Blessing",
+    "Bendición Celestial"
+  ],
+  [
+    "upgrade_cloak_of_opportunity",
+    "Cloak of Opportunity",
+    "Capa de Oportunidad"
+  ],
+  [
+    "upgrade_electric_slippers",
+    "Electric Slippers",
+    "Zapatillas Eléctricas"
+  ],
+  [
+    "upgrade_eternal_gift",
+    "Eternal Gift",
+    "Regalo Eterno"
+  ],
+  [
+    "upgrade_shivas_bracelet",
+    "Frostbite Charm",
+    "Amuleto de Congelación"
+  ],
+  [
+    "upgrade_eldritch_shot",
+    "Haunting Shot",
+    "Disparo Aterrador"
+  ],
+  [
+    "upgrade_infinite_rounds",
+    "Infinite Rounds",
+    "Cartuchos Infinitos"
+  ],
+  [
+    "upgrade_patrons_blessing",
+    "Mystic Conduit",
+    "Conducto Místico"
+  ],
+  [
+    "upgrade_mystical_piano",
+    "Mystical Piano",
+    "Piano Místico"
+  ],
+  [
+    "upgrade_nullification_aura",
+    "Nullification Burst",
+    "Ráfaga de Anulación"
+  ],
+  [
+    "upgrade_omnicharge_pendant",
+    "Omnicharge Signet",
+    "Sello de Omnicarga"
+  ],
+  [
+    "upgrade_prism_blast",
+    "Prism Blast",
+    "Explosión Prismática"
+  ],
+  [
+    "upgrade_runed_gauntlets",
+    "Runed Gauntlets",
+    "Guanteletes Rúnicos"
+  ],
+  [
+    "upgrade_icarus_wings",
+    "Seraphim Wings",
+    "Alas de Serafín"
+  ],
+  [
+    "upgrade_shadow_strike",
+    "Shadow Strike",
+    "Golpe Sombrío"
+  ],
+  [
+    "upgrade_shrink_ray",
+    "Shrink Ray",
+    "Rayo Encogedor"
+  ],
+  [
+    "upgrade_unstable_concoction",
+    "Unstable Concoction",
+    "Mezcla Inestable"
+  ],
+  [
+    "hero_atlas",
+    "Abrams",
+    "Abrams"
+  ],
+  [
+    "citadel_ability_bull_heal",
+    "Siphon Life",
+    "Extracción de Vida"
+  ],
+  [
+    "citadel_ability_bull_charge",
+    "Shoulder Charge",
+    "Embestida de Hombro"
+  ],
+  [
+    "citadel_ability_passive_beefy",
+    "Infernal Resilience",
+    "Resiliencia Infernal"
+  ],
+  [
+    "citadel_ability_bull_leap",
+    "Seismic Impact",
+    "Impacto Sísmico"
+  ],
+  [
+    "hero_fencer",
+    "Apollo",
+    "Apolo"
+  ],
+  [
+    "ability_fencer_throwblade",
+    "Disengaging Sigil",
+    "Emblema Evasivo"
+  ],
+  [
+    "ability_fencer_riposte",
+    "Riposte",
+    "Contrataque"
+  ],
+  [
+    "ability_fencer_lunge",
+    "Flawless Advance",
+    "Avance Impecable"
+  ],
+  [
+    "ability_fencer_ultimate",
+    "Itani Lo Sahn",
+    "Itani Lo Sahn"
+  ],
+  [
+    "hero_baba",
+    "Baba",
+    "Yagá"
+  ],
+  [
+    "ability_baba_bubbling_brew",
+    "Threadsap",
+    "Hilo Drenante"
+  ],
+  [
+    "ability_baba_bench_run",
+    "Granny Long Legs",
+    "Abuelita Patas Largas"
+  ],
+  [
+    "ability_baba_hexing_brew",
+    "Baba's Brew",
+    "Brebaje de Yagá"
+  ],
+  [
+    "ability_baba_ultimate_2",
+    "Feed The Birds",
+    "Alimentar a las Aves"
+  ],
+  [
+    "hero_bebop",
+    "Bebop",
+    "Bebop"
+  ],
+  [
+    "citadel_ability_uppercut",
+    "Exploding Uppercut",
+    "Gancho Explosivo"
+  ],
+  [
+    "citadel_ability_sticky_bomb",
+    "Sticky Bomb",
+    "Bomba Lapa"
+  ],
+  [
+    "citadel_ability_hook",
+    "Grapple Arm",
+    "Brazo Mecánico"
+  ],
+  [
+    "citadel_ability_bebop_laser_beam",
+    "Hyper Beam",
+    "Hiperrayo"
+  ],
+  [
+    "hero_punkgoat",
+    "Billy",
+    "Billy"
+  ],
+  [
+    "ability_punkgoat_ult",
+    "Bashdown",
+    "Batazo"
+  ],
+  [
+    "ability_punkgoat_goatflip",
+    "Rising Ram",
+    "Embestida Ascendente"
+  ],
+  [
+    "ability_punkgoat_blasted",
+    "Blasted",
+    "Botellazo"
+  ],
+  [
+    "ability_punkgoat_tether",
+    "Chain Gang",
+    "Pandilla Encadenada"
+  ],
+  [
+    "hero_nano",
+    "Calico",
+    "Calico"
+  ],
+  [
+    "ability_nano_clustergrenade",
+    "Gloom Bombs",
+    "Bombas Sombrías"
+  ],
+  [
+    "ability_nano_dash",
+    "Leaping Slash",
+    "Salto Cortante"
+  ],
+  [
+    "ability_nano_catform",
+    "Ava",
+    "Ava"
+  ],
+  [
+    "ability_nano_shadow_pulse",
+    "Return to Shadows",
+    "Regresar a las Sombras"
+  ],
+  [
+    "hero_unicorn",
+    "Celeste",
+    "Celeste"
+  ],
+  [
+    "ability_unicorn_radiantblast",
+    "Light Eater",
+    "Devoradora de Luz"
+  ],
+  [
+    "ability_unicorn_prismaticguard",
+    "Dazzling Trick",
+    "Truco Deslumbrante"
+  ],
+  [
+    "ability_unicorn_luminousstrike",
+    "Radiant Daggers",
+    "Dagas Radiantes"
+  ],
+  [
+    "ability_unicorn_dazzlingorb",
+    "Shining Wonder",
+    "Maravilla Resplandeciente"
+  ],
+  [
+    "hero_deadpack",
+    "Deadman Danny",
+    "Danny Difunto"
+  ],
+  [
+    "ability_deadpack_chargeblast",
+    "Strix Salvo",
+    "Andanada de Strix"
+  ],
+  [
+    "ability_deadpack_rocketeer",
+    "Chimera Mk1",
+    "Quimera Mk1"
+  ],
+  [
+    "ability_deadpack_flamethrower",
+    "Jettison Fuel",
+    "Vaciado de Combustible"
+  ],
+  [
+    "ability_deadpack_ultimate",
+    "Close The Deal",
+    "Cerrar el Trato"
+  ],
+  [
+    "hero_drifter",
+    "Drifter",
+    "Vagabundo"
+  ],
+  [
+    "drifter_blood_blast",
+    "Rend",
+    "Desgarrar"
+  ],
+  [
+    "drifter_shadow_mark",
+    "Stalker's Mark",
+    "Marca del Acechador"
+  ],
+  [
+    "ability_drifter_hunger",
+    "Bloodscent",
+    "Esencia de Sangre"
+  ],
+  [
+    "drifter_darkness",
+    "Eternal Night",
+    "Noche Eterna"
+  ],
+  [
+    "hero_dynamo",
+    "Dynamo",
+    "Dínamo"
+  ],
+  [
+    "citadel_ability_stomp",
+    "Kinetic Pulse",
+    "Pulsación Cinética"
+  ],
+  [
+    "citadel_ability_void_sphere",
+    "Quantum Entanglement",
+    "Entrelazamiento Cuántico"
+  ],
+  [
+    "citadel_ability_nikuman",
+    "Rejuvenating Aurora",
+    "Aurora Rejuvenecedora"
+  ],
+  [
+    "citadel_ability_self_vacuum",
+    "Singularity",
+    "Singularidad"
+  ],
+  [
+    "hero_necro",
+    "Graves",
+    "Graves"
+  ],
+  [
+    "ability_necro_hauntingskull",
+    "Jar of Dead",
+    "Tarro de los Muertos"
+  ],
+  [
+    "ability_necro_zombiewall",
+    "Grasping Hands",
+    "Manos Agarradoras"
+  ],
+  [
+    "ability_necro_fear",
+    "Essence Theft",
+    "Robo de Esencia"
+  ],
+  [
+    "ability_necro_gravestone",
+    "Borrowed Decree",
+    "Decreto Prestado"
+  ],
+  [
+    "hero_orion",
+    "Grey Talon",
+    "Garra Gris"
+  ],
+  [
+    "ability_charged_shot",
+    "Charged Shot",
+    "Disparo Potenciado"
+  ],
+  [
+    "ability_power_jump",
+    "Rain of Arrows",
+    "Lluvia de Flechas"
+  ],
+  [
+    "ability_immobilize_trap",
+    "Spirit Snare",
+    "Trampa Espiritual"
+  ],
+  [
+    "ability_guided_arrow",
+    "Guided Owl",
+    "Búho Guiado"
+  ],
+  [
+    "hero_haze",
+    "Haze",
+    "Bruma"
+  ],
+  [
+    "ability_sleep_dagger",
+    "Sleep Dagger",
+    "Daga Adormecedora"
+  ],
+  [
+    "ability_smoke_bomb",
+    "Smoke Bomb",
+    "Bomba de Humo"
+  ],
+  [
+    "ability_stacking_damage",
+    "Fixation",
+    "Obsesión"
+  ],
+  [
+    "ability_bullet_flurry",
+    "Bullet Dance",
+    "Baile de Balas"
+  ],
+  [
+    "hero_astro",
+    "Holliday",
+    "Holliday"
+  ],
+  [
+    "ability_explosive_barrel",
+    "Powder Keg",
+    "Barril de Pólvora"
+  ],
+  [
+    "ability_bounce_pad",
+    "Bounce Pad",
+    "Plataforma de Rebote"
+  ],
+  [
+    "ability_crackshot",
+    "Crackshot",
+    "Disparo Preciso"
+  ],
+  [
+    "ability_gravity_lasso",
+    "Spirit Lasso",
+    "Lazo Espiritual"
+  ],
+  [
+    "hero_inferno",
+    "Infernus",
+    "Infernus"
+  ],
+  [
+    "ability_incendiary_projectile",
+    "Napalm",
+    "Napalm"
+  ],
+  [
+    "ability_flame_dash",
+    "Flame Dash",
+    "Impulso Llameante"
+  ],
+  [
+    "ability_afterburn",
+    "Afterburn",
+    "Poscombustión"
+  ],
+  [
+    "ability_fire_bomb",
+    "Concussive Combustion",
+    "Combustión Conmocionadora"
+  ],
+  [
+    "hero_tengu",
+    "Ivy",
+    "Hiedra"
+  ],
+  [
+    "citadel_ability_tengu_urn",
+    "Entangling Thorns",
+    "Espinas Enredadoras"
+  ],
+  [
+    "citadel_ability_tangotether",
+    "Kudzu Connection",
+    "Conexión Kudzu"
+  ],
+  [
+    "citadel_ability_tengu_stone_form",
+    "Stone Form",
+    "Forma Pétrea"
+  ],
+  [
+    "citadel_ability_tengu_airlift",
+    "Air Drop",
+    "Transporte Aéreo"
+  ],
+  [
+    "hero_kelvin",
+    "Kelvin",
+    "Kelvin"
+  ],
+  [
+    "ability_ice_grenade",
+    "Frost Grenade",
+    "Granada de Escarcha"
+  ],
+  [
+    "ability_icepath",
+    "Ice Path",
+    "Senda Helada"
+  ],
+  [
+    "ability_icebeam",
+    "Arctic Beam",
+    "Rayo Ártico"
+  ],
+  [
+    "ability_ice_dome",
+    "Frozen Shelter",
+    "Refugio Congelado"
+  ],
+  [
+    "hero_ghost",
+    "Lady Geist",
+    "Lady Geist"
+  ],
+  [
+    "ability_blood_bomb",
+    "Essence Bomb",
+    "Bomba de Esencia"
+  ],
+  [
+    "ability_life_drain",
+    "Life Drain",
+    "Succión Vital"
+  ],
+  [
+    "ability_blood_shards",
+    "Malice",
+    "Malicia"
+  ],
+  [
+    "ability_health_swap",
+    "Soul Exchange",
+    "Intercambio de Almas"
+  ],
+  [
+    "hero_lash",
+    "Lash",
+    "Lash"
+  ],
+  [
+    "citadel_ability_lash_down_strike",
+    "Ground Strike",
+    "Ataque Terrestre"
+  ],
+  [
+    "citadel_ability_lash",
+    "Grapple",
+    "Pértiga"
+  ],
+  [
+    "ability_lash_flog",
+    "Flog",
+    "Azotar"
+  ],
+  [
+    "citadel_ability_lash_ultimate",
+    "Death Slam",
+    "Trompazo Mortal"
+  ],
+  [
+    "hero_forge",
+    "McGinnis",
+    "McGinnis"
+  ],
+  [
+    "citadel_ability_shieldedsentry",
+    "Mini Turret",
+    "Minitorreta"
+  ],
+  [
+    "citadel_ability_mobile_resupply",
+    "Medicinal Specter",
+    "Espectro Medicinal"
+  ],
+  [
+    "citadel_ability_fissure_wall",
+    "Spectral Wall",
+    "Muro Espectral"
+  ],
+  [
+    "citadel_ability_rocket_barrage",
+    "Heavy Barrage",
+    "Bombardeo Intenso"
+  ],
+  [
+    "hero_vampirebat",
+    "Mina",
+    "Mina"
+  ],
+  [
+    "ability_vampirebat_steallife",
+    "Rake",
+    "Rasgar"
+  ],
+  [
+    "ability_vampirebat_batblink",
+    "Sanguine Retreat",
+    "Retirada Sanguínea"
+  ],
+  [
+    "ability_vampirebat_lovebites",
+    "Love Bites",
+    "Mordeduras Cariñosas"
+  ],
+  [
+    "ability_vampirebat_batswarm",
+    "Nox Nostra",
+    "Nox Nostra"
+  ],
+  [
+    "hero_mirage",
+    "Mirage",
+    "Espejismo"
+  ],
+  [
+    "mirage_fire_beetles",
+    "Fire Scarabs",
+    "Escarabajos de Fuego"
+  ],
+  [
+    "mirage_tornado",
+    "Dust Devil",
+    "Torbellino"
+  ],
+  [
+    "mirage_sand_phantom",
+    "Djinn's Mark",
+    "Marca del Genio"
+  ],
+  [
+    "mirage_teleport",
+    "Traveler",
+    "Viajero"
+  ],
+  [
+    "hero_krill",
+    "Mo & Krill",
+    "Mo y Krill"
+  ],
+  [
+    "ability_intimidate",
+    "Scorn",
+    "Desdén"
+  ],
+  [
+    "ability_burrow",
+    "Burrow",
+    "Excavar"
+  ],
+  [
+    "ability_throw_sand",
+    "Sand Blast",
+    "Explosión de Arena"
+  ],
+  [
+    "ability_ult_combo",
+    "Combo",
+    "Combo"
+  ],
+  [
+    "hero_nurse",
+    "Nurse Harrow",
+    "Enfermera Harrow"
+  ],
+  [
+    "ability_nurse_leech_therapy",
+    "Leech Therapy",
+    "Terapia de Sanguijuelas"
+  ],
+  [
+    "ability_nurse_adrenaline_rush",
+    "Wretched Vapors",
+    "Vapores Repugnantes"
+  ],
+  [
+    "ability_nurse_healing_needles",
+    "Healing Needles",
+    "Agujas Curativas"
+  ],
+  [
+    "ability_nurse_fear",
+    "Lurking Terrors",
+    "Terrores Ocultos"
+  ],
+  [
+    "hero_bookworm",
+    "Paige",
+    "Paige"
+  ],
+  [
+    "ability_bookworm_dragonfire",
+    "Bookwyrm",
+    "Dragón Erudito"
+  ],
+  [
+    "ability_bookworm_knightbarrier",
+    "Plot Armor",
+    "Coraza Narrativa"
+  ],
+  [
+    "ability_bookworm_aoemagic",
+    "Captivating Read",
+    "Lectura Cautivadora"
+  ],
+  [
+    "ability_bookworm_knightcharge",
+    "Rallying Charge",
+    "Carga Victoriosa"
+  ],
+  [
+    "hero_chrono",
+    "Paradox",
+    "Paradoja"
+  ],
+  [
+    "citadel_ability_chrono_pulse_grenade",
+    "Pulse Grenade",
+    "Granada de Pulsaciones"
+  ],
+  [
+    "citadel_ability_chrono_time_wall",
+    "Time Wall",
+    "Muro Temporal"
+  ],
+  [
+    "citadel_ability_chrono_kinetic_carbine",
+    "Kinetic Carbine",
+    "Carabina Cinética"
+  ],
+  [
+    "citadel_ability_chrono_swap",
+    "Paradoxical Swap",
+    "Intercambio Paradójico"
+  ],
+  [
+    "hero_synth",
+    "Pocket",
+    "Pocket"
+  ],
+  [
+    "synth_barrage",
+    "Barrage",
+    "Aluvión"
+  ],
+  [
+    "synth_plasma_flux",
+    "Flying Cloak",
+    "Capa Voladora"
+  ],
+  [
+    "synth_pulse",
+    "Enchanter's Satchel",
+    "Maleta Encantada"
+  ],
+  [
+    "synth_affliction",
+    "Affliction",
+    "Aflicción"
+  ],
+  [
+    "hero_ratking",
+    "Rat King",
+    "Rey Rata"
+  ],
+  [
+    "ability_ratking_scrap_grenade",
+    "Scrap Grenade",
+    "Granada de Chatarra"
+  ],
+  [
+    "ability_ratking_ratnibble",
+    "Rat Swarm",
+    "Plaga de Ratas"
+  ],
+  [
+    "ability_ratking_ratarmor",
+    "Royal Pestments",
+    "Pestes Reales"
+  ],
+  [
+    "ability_ratking_standard_bearer",
+    "Rule, Ratannia!",
+    "¡Por Ratannia!"
+  ],
+  [
+    "hero_familiar",
+    "Rem",
+    "Rem"
+  ],
+  [
+    "ability_familiar_ability02",
+    "Pillow Toss",
+    "Lanzamiento de Almohada"
+  ],
+  [
+    "ability_familiar_attach",
+    "Tag Along",
+    "Ir a Cuestas"
+  ],
+  [
+    "ability_familiar_helpinghands",
+    "Lil Helpers",
+    "Pequeños Ayudantes"
+  ],
+  [
+    "ability_familiar_ability01",
+    "Naptime",
+    "Hora de la Siesta"
+  ],
+  [
+    "hero_gigawatt",
+    "Seven",
+    "Siete"
+  ],
+  [
+    "citadel_ability_lightning_ball",
+    "Lightning Ball",
+    "Esfera Eléctrica"
+  ],
+  [
+    "citadel_ability_static_charge",
+    "Static Charge",
+    "Carga Estática"
+  ],
+  [
+    "ability_power_surge",
+    "Power Surge",
+    "Sobretensión"
+  ],
+  [
+    "citadel_ability_storm_cloud",
+    "Storm Cloud",
+    "Nube de Tormenta"
+  ],
+  [
+    "hero_shiv",
+    "Shiv",
+    "El Navajas"
+  ],
+  [
+    "citadel_ability_shiv_dagger",
+    "Serrated Knives",
+    "Cuchillos Dentados"
+  ],
+  [
+    "citadel_ability_shiv_dash",
+    "Slice and Dice",
+    "Cortar y Trocear"
+  ],
+  [
+    "citadel_ability_shiv_defer_damage",
+    "Bloodletting",
+    "Baño de Sangre"
+  ],
+  [
+    "citadel_ability_shiv_killing_blow",
+    "Killing Blow",
+    "Tajo Mortal"
+  ],
+  [
+    "hero_werewolf",
+    "Silver",
+    "Silver"
+  ],
+  [
+    "ability_werewolf_unloadgun",
+    "Slam Fire",
+    "Disparo Instantáneo"
+  ],
+  [
+    "ability_werewolf_kickflip",
+    "Boot Kick",
+    "Patadón"
+  ],
+  [
+    "ability_werewolf_netshot",
+    "Entangling Bola",
+    "Boleadora Enredadora"
+  ],
+  [
+    "ability_werewolf_transformation",
+    "Lycan Curse",
+    "Maldición Licántropa"
+  ],
+  [
+    "hero_magician",
+    "Sinclair",
+    "Sinclair"
+  ],
+  [
+    "ability_magician_magicbolt",
+    "Vexing Bolt",
+    "Rayo Persecutorio"
+  ],
+  [
+    "ability_magician_cloneturret",
+    "Spectral Assistant",
+    "Ayudante Espectral"
+  ],
+  [
+    "ability_magician_animalhexarea",
+    "Rabbit Hex",
+    "Hechizo del Conejo"
+  ],
+  [
+    "ability_magician_copyult",
+    "Audience Participation",
+    "Participación del Público"
+  ],
+  [
+    "hero_chessmaster",
+    "Solomon",
+    "Salomón"
+  ],
+  [
+    "ability_chessmaster_throwbishop",
+    "Setup Bishop",
+    "Colocación del Alfil"
+  ],
+  [
+    "ability_chessmaster_knightbuff",
+    "Kingside Knight",
+    "Caballo del Rey"
+  ],
+  [
+    "ability_chessmaster_forkpiece",
+    "Rook Battery",
+    "Batería de Torres"
+  ],
+  [
+    "ability_chessmaster_queen",
+    "Develop Queen",
+    "Reina en Desarrollo"
+  ],
+  [
+    "hero_doorman",
+    "The Doorman",
+    "El Portero"
+  ],
+  [
+    "ability_doorman_bomb",
+    "Call Bell",
+    "Campana"
+  ],
+  [
+    "ability_doorman_doorway",
+    "Doorway",
+    "Puerta de Entrada"
+  ],
+  [
+    "ability_doorman_luggage_cart",
+    "Luggage Cart",
+    "Carrito de Equipaje"
+  ],
+  [
+    "ability_doorman_hotel",
+    "Hotel Guest",
+    "Huésped del Hotel"
+  ],
+  [
+    "hero_priest",
+    "Venator",
+    "Venator"
+  ],
+  [
+    "ability_priest_flashbang",
+    "Consecrating Grenade",
+    "Granada Consagradora"
+  ],
+  [
+    "ability_priest_knockback",
+    "Gutshot",
+    "Disparo a Bocajarro"
+  ],
+  [
+    "ability_priest_beartrap",
+    "Hex-Lined Snap Trap",
+    "Trampa Sacra"
+  ],
+  [
+    "ability_priest_weaponswap",
+    "Ira Domini",
+    "Ira Domini"
+  ],
+  [
+    "hero_frank",
+    "Victor",
+    "Víctor"
+  ],
+  [
+    "ability_frank_shocktarget2",
+    "Pain Battery",
+    "Batería de Dolor"
+  ],
+  [
+    "ability_frank_selfzap",
+    "Jumpstart",
+    "Arranque Súbito"
+  ],
+  [
+    "ability_frank_painaura",
+    "Aura of Suffering",
+    "Aura de Sufrimiento"
+  ],
+  [
+    "ability_frank_revive",
+    "Shocking Reanimation",
+    "Reanimación Electrizante"
+  ],
+  [
+    "hero_hornet",
+    "Vindicta",
+    "Vindicta"
+  ],
+  [
+    "citadel_ability_hornet_chain",
+    "Stake",
+    "Estaca"
+  ],
+  [
+    "citadel_ability_hornet_leap",
+    "Flight",
+    "Vuelo"
+  ],
+  [
+    "citadel_ability_hornet_sting",
+    "Crow Familiar",
+    "Familiar Cuervo"
+  ],
+  [
+    "citadel_ability_hornet_snipe",
+    "Assassinate",
+    "Asesinar"
+  ],
+  [
+    "hero_artist",
+    "Violet",
+    "Violeta"
+  ],
+  [
+    "ability_artist_homingbrush",
+    "Living Ink",
+    "Tinta Viva"
+  ],
+  [
+    "ability_artist_rollingprojectile",
+    "Flow State",
+    "Estado de Flujo"
+  ],
+  [
+    "ability_artist_tether",
+    "Still Life",
+    "Naturaleza Muerta"
+  ],
+  [
+    "ability_artist_bamboogrove",
+    "Abstract Landscape",
+    "Paisaje Abstracto"
+  ],
+  [
+    "hero_viscous",
+    "Viscous",
+    "Viscoso"
+  ],
+  [
+    "viscous_goo_grenade",
+    "Splatter",
+    "Salpicar"
+  ],
+  [
+    "viscous_restorative_goo",
+    "The Cube",
+    "El Cubo"
+  ],
+  [
+    "viscous_telepunch",
+    "Puddle Punch",
+    "Puñetazo Viscoso"
+  ],
+  [
+    "viscous_goo_bowling_ball",
+    "Goo Ball",
+    "Bola Pegajosa"
+  ],
+  [
+    "hero_viper",
+    "Vyper",
+    "Víbora"
+  ],
+  [
+    "ability_viper_debuffdagger",
+    "Screwjab Dagger",
+    "Daga Aletargante"
+  ],
+  [
+    "ability_viper_venom",
+    "Lethal Venom",
+    "Veneno Letal"
+  ],
+  [
+    "ability_viper_snakedash",
+    "Slither",
+    "Serpenteo"
+  ],
+  [
+    "ability_viper_petrifybola",
+    "Petrifying Bola",
+    "Boleadora Petrificante"
+  ],
+  [
+    "hero_warden",
+    "Warden",
+    "Guardia"
+  ],
+  [
+    "ability_warden_crowd_control",
+    "Alchemical Flask",
+    "Frasco Alquímico"
+  ],
+  [
+    "ability_warden_high_alert",
+    "Willpower",
+    "Fuerza de Voluntad"
+  ],
+  [
+    "ability_warden_lock_down",
+    "Binding Word",
+    "Palabra Vinculante"
+  ],
+  [
+    "ability_warden_riot_protocol",
+    "Last Stand",
+    "Última Defensa"
+  ],
+  [
+    "hero_wraith",
+    "Wraith",
+    "Espectro"
+  ],
+  [
+    "citadel_ability_card_toss",
+    "Card Trick",
+    "Truco de Cartas"
+  ],
+  [
+    "citadel_ability_projectmind",
+    "Project Mind",
+    "Proyección Mental"
+  ],
+  [
+    "citadel_ability_wraith_rapidfire",
+    "Full Auto",
+    "Totalmente Automático"
+  ],
+  [
+    "citadel_ability_psychic_lift",
+    "Telekinesis",
+    "Telequinesis"
+  ],
+  [
+    "hero_yamato",
+    "Yamato",
+    "Yamato"
+  ],
+  [
+    "citadel_ability_power_slash",
+    "Power Slash",
+    "Corte Poderoso"
+  ],
+  [
+    "citadel_ability_flying_strike",
+    "Flying Slash",
+    "Corte Volador"
+  ],
+  [
+    "citadel_ability_healing_slash",
+    "Crimson Slash",
+    "Corte Carmesí"
+  ],
+  [
+    "citadel_ability_infinity_slash",
+    "Shadow Transformation",
+    "Transformación Sombría"
+  ],
+  [
+    "ability_bebop_stickybomb2",
+    "Sticky Bomb",
+    "Bomba Lapa"
+  ],
+  [
+    "ability_chessmaster_forkpiece_trigger",
+    "Rook Battery",
+    "Batería de Torres"
+  ],
+  [
+    "ability_chessmaster_queen_trigger",
+    "Develop Queen",
+    "Reina en Desarrollo"
+  ],
+  [
+    "ability_chessmaster_throwbishop_trigger",
+    "Setup Bishop",
+    "Colocación del Alfil"
+  ],
+  [
+    "ability_digger_entertunnel",
+    "Digging...",
+    "Excavando..."
+  ],
+  [
+    "ability_doorman_doorway_close",
+    "Close Doors",
+    "Cerrar Puertas"
+  ],
+  [
+    "ability_empowerbullet",
+    "Sleight of Hand",
+    "Juego de Manos"
+  ],
+  [
+    "ability_familiar_attach_trigger",
+    "Hop To Ally",
+    "Saltar a un aliado"
+  ],
+  [
+    "ability_golden_idol",
+    "Soul Urn",
+    "Urna de almas"
+  ],
+  [
+    "ability_gunslinger_demon_carbine",
+    "Hellfire Salvo",
+    "Salva Infernal"
+  ],
+  [
+    "ability_gunslinger_salvo",
+    "Demontrigger Blitz",
+    "Gatillo Demoníaco"
+  ],
+  [
+    "ability_gunslinger_spreadingfire",
+    "Flame Imp",
+    "Diablillo Flamígero"
+  ],
+  [
+    "ability_ice_dome_trigger",
+    "Frozen Shelter",
+    "Refugio Congelado"
+  ],
+  [
+    "ability_magician_animalcurse",
+    "Rabbit Hex",
+    "Hechizo del Conejo"
+  ],
+  [
+    "ability_magician_bigbolt",
+    "Grand Finale!",
+    "¡Gran Final!"
+  ],
+  [
+    "ability_magician_cloneturret_trigger",
+    "Spectral Assistant",
+    "Ayudante Espectral"
+  ],
+  [
+    "ability_magician_escape",
+    "Escape Artist",
+    "Escapista"
+  ],
+  [
+    "ability_magician_shadowclone",
+    "The Great Homunculus!",
+    "¡El Gran Homúnculo!"
+  ],
+  [
+    "ability_magician_stage",
+    "Captive Audience",
+    "Público Cautivo"
+  ],
+  [
+    "ability_nano_pounce",
+    "Pounce",
+    "Asalto"
+  ],
+  [
+    "ability_nano_proximity_ritual",
+    "Nekomata Ward",
+    "Guardián Nekomata"
+  ],
+  [
+    "ability_nano_shadow_step",
+    "Queen of Shadows",
+    "Reina de las Sombras"
+  ],
+  [
+    "ability_necro_coffin",
+    "Back Off!",
+    "¡Retrocede!"
+  ],
+  [
+    "ability_necro_haunt",
+    "Haunting Spectres",
+    "Espectros Aterradores"
+  ],
+  [
+    "ability_necro_killsummon",
+    "Borrow Life",
+    "Vida Prestada"
+  ],
+  [
+    "ability_necro_wither",
+    "Wither & Die",
+    "Marchitarse y Morir"
+  ],
+  [
+    "ability_perched_predator",
+    "Sekhmet's Spirit",
+    "Espíritu de Sekhmet"
+  ],
+  [
+    "ability_priest_antispiritvest",
+    "Blessed Tac-Vest",
+    "Chaleco Bendecido"
+  ],
+  [
+    "ability_priest_selfheal",
+    "Potent Vapors",
+    "Vapores Penetrantes"
+  ],
+  [
+    "ability_priest_silencebomb",
+    "Choking Incense",
+    "Incienso Asfixiante"
+  ],
+  [
+    "ability_priest_smokegrenade",
+    "Teargas Grenade",
+    "Granada Lacrimógena"
+  ],
+  [
+    "ability_priest_stackingdefense",
+    "Grit",
+    "Templanza"
+  ],
+  [
+    "ability_ratking_entertunnel",
+    "Squeezing In...",
+    "Colándose..."
+  ],
+  [
+    "ability_scrap_blast",
+    "Bio Blast",
+    "Explosión Biológica"
+  ],
+  [
+    "ability_skyrunner_flakshot",
+    "Flakshot",
+    "Disparo Antiaéreo"
+  ],
+  [
+    "ability_skyrunner_swingline",
+    "Lifethread",
+    "Hilo de Vida"
+  ],
+  [
+    "ability_swan_acrobat",
+    "Acrobat",
+    "Acróbata"
+  ],
+  [
+    "ability_swan_leap",
+    "Jeté",
+    "Jeté"
+  ],
+  [
+    "ability_trapper_fear",
+    "Spectral Silk",
+    "Seda Espectral"
+  ],
+  [
+    "ability_trapper_poisonjar",
+    "Bottled Phantasmicide",
+    "Botella de Fantasmicida"
+  ],
+  [
+    "ability_trapper_spidershield",
+    "Pest Barrier",
+    "Protección contra Plagas"
+  ],
+  [
+    "ability_trapper_spiderwave",
+    "Crawling Plague",
+    "Plaga Rastrera"
+  ],
+  [
+    "ability_trapper_webwall",
+    "Silktrap",
+    "Trampa de Seda"
+  ],
+  [
+    "ability_viper_hookdagger",
+    "Hook Blade",
+    "Cuchilla Bumerán"
+  ],
+  [
+    "ability_viper_ult",
+    "Petrify",
+    "Petrificar"
+  ],
+  [
+    "ability_werewolf_cripplingslash",
+    "Tail Whack",
+    "Coletazo"
+  ],
+  [
+    "ability_werewolf_frenzy",
+    "Go For The Throat",
+    "A por la Yugular"
+  ],
+  [
+    "ability_werewolf_leap",
+    "Crushing Leap",
+    "Salto Aplastante"
+  ],
+  [
+    "ability_werewolf_maulingleap",
+    "Mauling Leap",
+    "Salto Despedazador"
+  ],
+  [
+    "ability_werewolf_onthehunt",
+    "On The Hunt",
+    "A la Caza"
+  ],
+  [
+    "ability_werewolf_transformation_trigger",
+    "End the Curse",
+    "Finalizar Maldición"
+  ],
+  [
+    "ability_wrecker_salvage",
+    "Consume",
+    "Consumir"
+  ],
+  [
+    "ability_wrecker_teleport",
+    "Astral Walk",
+    "Viaje Astral"
+  ],
+  [
+    "ability_wrecker_ultimate",
+    "Magnetic Flux",
+    "Flujo Magnético"
+  ],
+  [
+    "ability_wrecking_ball",
+    "Wrecking Ball",
+    "Bola de Demolición"
+  ],
+  [
+    "citadel_ability_dash",
+    "Dash",
+    "Impulso"
+  ],
+  [
+    "citadel_ability_jump",
+    "Jump",
+    "Salto"
+  ],
+  [
+    "citadel_ability_jump_ratking",
+    "Jump",
+    "Saltar"
+  ],
+  [
+    "citadel_ability_magewalk",
+    "Misdirection",
+    "Desorientación"
+  ],
+  [
+    "citadel_ability_mantle",
+    "Mantle",
+    "Trepar"
+  ],
+  [
+    "citadel_ability_melee_parry",
+    "Parry",
+    "Contrataque"
+  ],
+  [
+    "citadel_ability_slide",
+    "Slide",
+    "Deslizarse"
+  ],
+  [
+    "citadel_ability_static_charge_v2",
+    "Static Charge",
+    "Carga Estática"
+  ],
+  [
+    "citadel_ability_wrecker_bouldergrenade",
+    "Wrecking Ball",
+    "Bola de Demolición"
+  ],
+  [
+    "citadel_ability_wrecker_garbage_suck",
+    "Overload",
+    "Sobrecarga"
+  ],
+  [
+    "citadel_ability_zip_line",
+    "Knocked off Zipline",
+    "Te caíste de la vía rápida"
+  ],
+  [
+    "drifter_shadow_mark_teleport",
+    "Ambush",
+    "Emboscada"
+  ],
+  [
+    "gunslinger_demonMark",
+    "Infernal Brand",
+    "Marca Infernal"
+  ],
+  [
+    "operative_blindside",
+    "Blindside",
+    "A Traición"
+  ],
+  [
+    "operative_revelation",
+    "Revelation",
+    "Revelación"
+  ],
+  [
+    "operative_umbrella_maneuver",
+    "Umbrella Maneuver",
+    "Maniobra de Paraguas"
+  ],
+  [
+    "rank1",
+    "Initiate",
+    "Iniciado"
+  ],
+  [
+    "rank2",
+    "Seeker",
+    "Aspirante"
+  ],
+  [
+    "rank3",
+    "Acolyte",
+    "Acólito"
+  ],
+  [
+    "rank4",
+    "Sentinel",
+    "Centinela"
+  ],
+  [
+    "rank5",
+    "Mystic",
+    "Místico"
+  ],
+  [
+    "rank6",
+    "Ritualist",
+    "Ritualista"
+  ],
+  [
+    "rank7",
+    "Emissary",
+    "Emisario"
+  ],
+  [
+    "rank8",
+    "Oracle",
+    "Oráculo"
+  ],
+  [
+    "rank9",
+    "Phantom",
+    "Fantasma"
+  ],
+  [
+    "rank10",
+    "Ascendant",
+    "Ascendente"
+  ],
+  [
+    "rank11",
+    "Eternus",
+    "Eterno"
+  ]
+]

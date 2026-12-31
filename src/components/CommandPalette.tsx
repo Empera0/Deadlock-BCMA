@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Hero } from "../api";
+import { englishName, named, searched } from "../engineText";
 import { t } from "../i18n";
 
 export interface Command {
@@ -24,10 +25,10 @@ export default function CommandPalette({ open, onClose, commands }: { open: bool
     }
   }, [open]);
   const shown = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase();
-    const list = q ? commands.filter((c) => c.label.toLocaleLowerCase().includes(q)) : commands;
-    // Matches at the start of a word first.
-    return [...list].sort((a, b) => Number(b.label.toLocaleLowerCase().startsWith(q)) - Number(a.label.toLocaleLowerCase().startsWith(q))).slice(0, 12);
+    const q = searched(query.trim());
+    const starts = (c: Command) => [c.label, englishName(c.label)].some((name) => searched(name).startsWith(q));
+    // Those that start with it first.
+    return commands.filter((c) => named(c.label, q)).sort((a, b) => Number(starts(b)) - Number(starts(a))).slice(0, 12);
   }, [query, commands]);
   if (!open) return null;
   const pick = (c: Command | undefined) => {

@@ -2,8 +2,9 @@ import { useEffect, useState } from "react";
 import { api, Build, EMPTY_MAP, fmt, Hero, MasterItem, MasterReport, OrderReport, PatchChange, PopularItem } from "../api";
 import { readSetting, SETTINGS } from "../settings";
 import ErrorNote from "./ErrorNote";
+import { focusName } from "./GeneratorView";
 import PowerCurve from "./PowerCurve";
-import { percent, t, withUnit } from "../i18n";
+import { COLON, COMMA, percent, t, withUnit } from "../i18n";
 
 function ItemRow({ items }: { items: MasterItem[] }) {
   return (
@@ -74,7 +75,7 @@ export default function HeroGuide({ hero, situational }: { hero: Hero; situation
     <div className="group hero-guide">
       <h3>
         {t("Guide")}{" "}
-        {report && <small className="muted">{t("{rank} lobbies · {focus}. Built without teams, the way the Master builder does it", { rank: report.rank, focus: master?.focus_name ?? "" })}</small>}
+        {report && <small className="muted">{t("{rank} lobbies · {focus}. Built without teams, the way the Master builder does it", { rank: report.rank, focus: focusName(report.master.focus) })}</small>}
       </h3>
       <ErrorNote error={error} />
       {!report && !error && <p className="muted">{t("Working…")}</p>}
@@ -90,7 +91,7 @@ export default function HeroGuide({ hero, situational }: { hero: Hero; situation
               </b>
               <div>
                 <ItemRow items={items} />
-                {phase.sold.length > 0 && <small className="muted">{t("Sold to make room: {items}", { items: phase.sold.join(", ") })}</small>}
+                {phase.sold.length > 0 && <small className="muted">{t("Sold to make room: {items}", { items: phase.sold.join(COMMA) })}</small>}
               </div>
             </div>
           ) : null;
@@ -133,7 +134,9 @@ export default function HeroGuide({ hero, situational }: { hero: Hero; situation
           <ul>
             {changes.map((c) => (
               <li key={c.kind + c.class_name}>
-                <b>{c.name}</b>: {c.values.map((v) => `${v.label} ${v.from === null ? "–" : fmt(v.from, 2)} → ${v.to === null ? "–" : withUnit(fmt(v.to, 2), v.postfix)}`).join(", ") || (c.status === "added" ? t("new") : t("removed"))}
+                <b>{c.name}</b>
+                {COLON}
+                {c.values.map((v) => `${v.label} ${v.from === null ? "–" : fmt(v.from, 2)} → ${v.to === null ? "–" : withUnit(fmt(v.to, 2), v.postfix)}`).join(COMMA) || (c.status === "added" ? t("new") : t("removed"))}
               </li>
             ))}
           </ul>

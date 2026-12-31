@@ -1,11 +1,12 @@
-// Lists the engine's sentences the Turkish templates do not cover yet, most common first: the engine's answers
-// are read from JSON files (`cargo run --release -p engine --example text_dump -- <dir> <match json>...` writes
-// them) and put through the same translation the app uses.
-// `node scripts/i18n-audit.mjs <answer json>... [--all]`
+// Lists the engine's sentences that no template covers yet, most common first: the engine's answers are read from
+// JSON files (`cargo run --release -p engine --example text_dump -- <dir> <match json>...` writes them) and put
+// through the same translation the app uses. The templates are the same in every language, so one says it for all.
+// `node scripts/i18n-audit.mjs <answer json>... [--all] [--language=tr]`
 import { readFileSync } from "node:fs";
 import { createServer } from "vite";
 
-globalThis.localStorage = { getItem: () => "tr", setItem: () => {} };
+const language = process.argv.find((a) => a.startsWith("--language="))?.split("=")[1] ?? "tr";
+globalThis.localStorage = { getItem: (key) => (key === "language" ? language : "en"), setItem: () => {} };
 const vite = await createServer({ server: { middlewareMode: true }, appType: "custom", logLevel: "error" });
 const { translateDeep, missed } = await vite.ssrLoadModule("/src/engineText.ts");
 
@@ -16,7 +17,7 @@ for (const f of files) {
   const v = translateDeep(JSON.parse(readFileSync(f, "utf8")));
   sample ??= v;
 }
-// Hero, item and ability names stay in English.
+// Hero, item and ability names stay in English here.
 const data = JSON.parse(readFileSync("src-tauri/data/snapshot.json", "utf8"));
 const names = new Set([...data.items.map((i) => i.name), ...data.heroes.flatMap((h) => [h.name, ...h.abilities.map((a) => a.name)])]);
 // The same sentence with other numbers is one template.

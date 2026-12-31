@@ -1,6 +1,7 @@
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Category, CATEGORY_LABEL, fmt, Item } from "../api";
-import { t, withUnit } from "../i18n";
+import { englishName, named, searched } from "../engineText";
+import { bracketed, t, withUnit } from "../i18n";
 
 interface Props {
   items: Item[];
@@ -9,6 +10,14 @@ interface Props {
   onToggle: (className: string) => void;
 }
 
+const canvas = document.createElement("canvas").getContext("2d")!;
+
+/** The width of a name's longest word, next to the size of its letters. One that is wider than its card gets smaller
+ *  letters (`.store-name`), so it isn't cut off. */
+function wordWidth(name: string): number {
+  canvas.font = `700 100px ${getComputedStyle(document.documentElement).getPropertyValue("--condensed")}`;
+  return Math.max(...name.split(/[\s\u00ad-]/).map((word) => canvas.measureText(word).width)) / 100;
+}
 
 /** Tooltip sections; translated where shown. */
 const SECTIONS: [string, string][] = [
@@ -48,7 +57,7 @@ function Tooltip({ item, x, y }: { item: Item; x: number; y: number }) {
                 <span>{p.label}</span>
                 <span>
                   {withUnit(`${p.value > 0 && p.modifier ? "+" : ""}${fmt(p.value)}`, p.postfix)}
-                  {p.scale && p.scale.coef !== 0 ? ` (${t("×{n} scaling", { n: fmt(p.scale.coef) })})` : ""}
+                  {p.scale && p.scale.coef !== 0 ? bracketed(t("×{n} scaling", { n: fmt(p.scale.coef) })) : ""}
                 </span>
               </div>
             ))}
@@ -64,20 +73,25 @@ export default function Shop({ items, owned, purchased, onToggle }: Props) {
   const [query, setQuery] = useState("");
   const [hover, setHover] = useState<{ item: Item; x: number; y: number } | null>(null);
 
+  // The letters are only as wide as measured once their font is there.
+  const [lettered, setLettered] = useState(false);
+  useEffect(() => void document.fonts.ready.then(() => setLettered(true)), []);
+  const words = useMemo(() => new Map(items.map((i) => [i.name, wordWidth(i.name)])), [items, lettered]);
+
   // What a search looks through: the name, the stat names and the tooltip text.
   const haystacks = useMemo(
     () =>
       new Map(
         items.map((i) => [
           i.class_name,
-          [i.name, ...i.props.map((p) => p.label), i.description ?? ""].join(" · ").toLowerCase(),
+          searched([i.name, englishName(i.name), ...i.props.map((p) => p.label), i.description ?? ""].join(" · ")),
         ]),
       ),
     [items],
   );
 
   const tiers = useMemo(() => {
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = searched(query).split(" ").filter(Boolean);
     const matches = (i: Item) => {
       const text = haystacks.get(i.class_name) ?? "";
       // The whole phrase, or failing that every word somewhere.
@@ -93,8 +107,8 @@ export default function Shop({ items, owned, purchased, onToggle }: Props) {
     // Items named like the search or granting that stat come first; the rest only mention it.
     const phrase = words.join(" ");
     const gives = (i: Item) =>
-      i.name.toLowerCase().includes(phrase) ||
-      i.props.some((p) => p.modifier && p.value > 0 && p.label.toLowerCase().includes(phrase));
+      named(i.name, phrase) ||
+      i.props.some((p) => p.modifier && p.value > 0 && searched(p.label).includes(phrase));
     return [
       { title: t("Named like it or gives it"), tiers: group(visible.filter(gives)) },
       { title: t("Mentions it"), tiers: group(visible.filter((i) => !gives(i))) },
@@ -123,7 +137,9 @@ export default function Shop({ items, owned, purchased, onToggle }: Props) {
           </i>
         )}
       </span>
-      <span className="store-name">{i.name}</span>
+      <span className="store-name" style={{ "--word": words.get(i.name) } as CSSProperties}>
+        {i.name}
+      </span>
     </button>
   );
   const panel = (tier: number, list: Item[]) => (

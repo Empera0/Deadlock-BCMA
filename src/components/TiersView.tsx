@@ -4,6 +4,7 @@ import HeroPage from "./HeroPage";
 import ItemTiers from "./ItemTiers";
 import MyHeroes from "./MyHeroes";
 import MetaShift from "./MetaShift";
+import { named } from "../engineText";
 import { percent, t } from "../i18n";
 import { SETTINGS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
@@ -20,7 +21,7 @@ const COLUMNS: [Key, string, string][] = [
   ["matches", "Matches", "Matches it was played in"],
 ];
 /** Hero types; translated where shown. */
-const TYPES = ["brawler", "marksman", "mystic", "assassin"];
+const TYPES = ["brawler", "marksman", "mystic", "assassin", "healer"];
 
 const kda = (h: HeroTier) => (h.kills + h.assists) / Math.max(h.deaths, 1);
 
@@ -58,7 +59,7 @@ export default function TiersView({ heroes, onBuild }: { heroes: Hero[]; onBuild
   const shown = useMemo(() => {
     const value = (h: HeroTier) => (sort === "kda" ? kda(h) : h[sort]);
     return (rows ?? [])
-      .filter((h) => (!type || h.hero_type === type) && (!query || h.name.toLowerCase().includes(query.toLowerCase())))
+      .filter((h) => (!type || h.hero_type === type) && (!query || named(h.name, query)))
       .sort((a, b) => value(b) - value(a));
   }, [rows, sort, type, query]);
   const total = rows ? Math.round(rows.reduce((n, h) => n + h.matches, 0) / 12) : 0;

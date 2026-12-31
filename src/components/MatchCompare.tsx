@@ -2,7 +2,7 @@ import { useState } from "react";
 import { fmt, MatchPlayer, MatchReport, MatchSample, signed } from "../api";
 import { clock, LineChart } from "./MatchCharts";
 import { engineText } from "../engineText";
-import { LOCALE, listed, percent, t } from "../i18n";
+import { COLON, bracketed, inside, listed, percent, t } from "../i18n";
 
 interface Metric {
   key: string;
@@ -108,7 +108,7 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
       gaps
         .filter((g) => g.gap * sign * who > 0.3)
         .slice(0, 4)
-        .map((g) => `${g.label.toLocaleLowerCase(LOCALE)} (+${fmt(Math.abs(g.gap), 1)})`),
+        .map((g) => inside(g.label) + bracketed(`+${fmt(Math.abs(g.gap), 1)}`)),
     );
 
   const side = (p: MatchPlayer, color: string) => (
@@ -117,7 +117,7 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
       <div>
         <strong style={{ color }}>
           {p.hero_name}{" "}
-          <small className="role-tag" title={t("Scored as {role} ({why})", { role: p.role.toLocaleLowerCase(LOCALE), why: p.role_why })}>
+          <small className="role-tag" title={t("Scored as {role} ({why})", { role: inside(p.role), why: p.role_why })}>
             {p.role}
           </small>
         </strong>
@@ -185,12 +185,12 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
           ...points.map((p) => ({
             label:
               Math.abs(p.maxA - p.maxB) < 0.05
-                ? `${p.label} (${t("max {n}", { n: fmt(p.maxA, 1) })})`
-                : `${p.label} (${t("max {n}", { n: `${fmt(p.maxA, 1)} / ${fmt(p.maxB, 1)}` })})`,
+                ? p.label + bracketed(t("max {n}", { n: fmt(p.maxA, 1) }))
+                : p.label + bracketed(t("max {n}", { n: `${fmt(p.maxA, 1)} / ${fmt(p.maxB, 1)}` })),
             a: p.a,
             b: p.b,
             format: (v: number) => fmt(v, 1),
-            note: `${a.hero_name}: ${fmt(p.valueA, 0)} · ${b.hero_name}: ${fmt(p.valueB, 0)}`,
+            note: `${a.hero_name}${COLON}${fmt(p.valueA, 0)} · ${b.hero_name}${COLON}${fmt(p.valueB, 0)}`,
           })),
         ]}
       />
@@ -234,7 +234,7 @@ export default function MatchCompare({ report, metrics, first, second }: Props) 
         rows={[
           { label: t("Souls"), a: a.net_worth, b: b.net_worth },
           { label: t("Souls per minute"), a: a.net_worth / minutes, b: b.net_worth / minutes },
-          ...union(a.souls, b.souls).map((name) => ({ label: t("From {source}", { source: name.toLocaleLowerCase(LOCALE) }), a: named(a.souls, name), b: named(b.souls, name) })),
+          ...union(a.souls, b.souls).map((name) => ({ label: t("From {source}", { source: inside(name) }), a: named(a.souls, name), b: named(b.souls, name) })),
           { label: t("Trooper damage"), a: a.creep_damage, b: b.creep_damage },
           { label: t("Neutral camp damage"), a: a.neutral_damage, b: b.neutral_damage },
         ]}

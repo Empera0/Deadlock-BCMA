@@ -3,7 +3,7 @@ import { Build, fmt, Group, Hero, Ranked, ScaledProp, Sheet, Stat } from "../api
 import InvestBars from "./InvestBars";
 import Advisor from "./Advisor";
 import AbilityOrderPanel from "./AbilityOrderPanel";
-import { percent, t, withUnit } from "../i18n";
+import { COMMA, percent, t, withUnit } from "../i18n";
 
 interface Props {
   heroes: Hero[];
@@ -152,7 +152,7 @@ export default function StatsPanel(p: Props) {
             <div className="ability-head">
               <img src={a.icon} alt="" />
               <strong>{a.name}</strong>
-              {a.imbued.length > 0 && <small>{t("imbued: {items}", { items: a.imbued.join(", ") })}</small>}
+              {a.imbued.length > 0 && <small>{t("imbued: {items}", { items: a.imbued.join(COMMA) })}</small>}
               {a.slot_class === "ability_magician_copyult" && (
                 <select
                   className="copy-ult"

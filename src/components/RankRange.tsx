@@ -1,3 +1,4 @@
+import { gameName } from "../engineText";
 import { t } from "../i18n";
 import { SETTINGS, tierFrom, tierTo, TIERS, useSetting } from "../settings";
 
@@ -33,7 +34,7 @@ export default function RankRange({
           <option value="0">{t("the lowest")}</option>
           {TIERS.map((name, i) => (
             <option key={name} value={tierFrom(i)}>
-              {name}
+              {gameName(name)}
             </option>
           ))}
         </select>
@@ -46,7 +47,7 @@ export default function RankRange({
             {TIERS.map((name, i) =>
               tierTo(i) >= low ? (
                 <option key={name} value={tierTo(i)}>
-                  {name}
+                  {gameName(name)}
                 </option>
               ) : null,
             )}

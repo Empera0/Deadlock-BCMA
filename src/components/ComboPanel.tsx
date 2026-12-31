@@ -1,6 +1,7 @@
 import { Action, Combo, ComboResult, fmt, Hero, Item, MapBuffs, Sheet, Statues } from "../api";
+import { engineWord } from "../engineText";
 import ComboTarget from "./ComboTarget";
-import { percent, t } from "../i18n";
+import { COMMA, percent, t } from "../i18n";
 
 interface Props {
   heroes: Hero[];
@@ -224,7 +225,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
                         update(i, { ...action, count: Math.min(info.max_count ?? 0, Math.max(0, Math.round(Number(e.target.value) || 0))) })
                       }
                     />
-                    {info.unit}
+                    {engineWord(info.unit)}
                   </label>
                 );
               })()}
@@ -370,7 +371,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
               <div key={i} className="event">
                 <span className="muted">{t("{n}s", { n: fmt(e.time, 2) })}</span>
                 <span>
-                  {e.source} <small>{e.detail}</small>
+                  {e.source} <small>{engineWord(e.detail)}</small>
                 </span>
                 <b className={e.heal !== null ? "heal" : ""}>
                   {e.heal !== null ? `+${fmt(e.heal, 0)}` : e.damage !== null ? fmt(e.damage, 0) : ""}
@@ -409,7 +410,7 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
             </div>
           ))}
           {result.unsupported.length > 0 && (
-            <div className="muted">{t("Not in the simulation yet: {items}", { items: result.unsupported.join(", ") })}</div>
+            <div className="muted">{t("Not in the simulation yet: {items}", { items: result.unsupported.join(COMMA) })}</div>
           )}
         </div>
       )}

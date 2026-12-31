@@ -24,7 +24,7 @@ import PatchNotes from "./components/PatchNotes";
 import ShareMatches from "./components/ShareMatches";
 import UpdateBanner from "./components/UpdateBanner";
 import WhatsNew from "./components/WhatsNew";
-import { date, t } from "./i18n";
+import { COMMA, date, t } from "./i18n";
 
 const STORAGE_KEY = "current-build";
 const COMBO_KEY = "current-combo";
@@ -135,7 +135,7 @@ export default function App() {
             setData(fresh);
             const known = new Set(d.heroes.map((h) => h.class_name));
             const added = fresh.heroes.filter((h) => !known.has(h.class_name)).map((h) => h.name);
-            if (added.length) setStatus(t("Game data updated. New hero: {names}", { names: added.join(", ") }));
+            if (added.length) setStatus(t("Game data updated. New hero: {names}", { names: added.join(COMMA) }));
             else if (fresh.client_version !== d.client_version) setStatus(t("Game data updated to version {v}", { v: fresh.client_version ?? "?" }));
           })
           .catch(() => {});

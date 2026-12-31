@@ -8,7 +8,7 @@ import { readSetting, SETTINGS, useSetting } from "../settings";
 import SuggestPanel from "./SuggestPanel";
 import ErrorNote from "./ErrorNote";
 import RankRange from "./RankRange";
-import { LOCALE, listed, percent, t, tn } from "../i18n";
+import { COLON, COMMA, LOCALE, STOP, between, bracketed, inside, listed, percent, t, tn } from "../i18n";
 import { startsLike } from "../engineText";
 
 interface Props {
@@ -144,6 +144,10 @@ export const FOCUSES: [string, string, string][] = [
   ["support", "Support", "Items that answer their team and help yours"],
   ["frontline", "Frontline", "You stay alive up front while your carries deal the damage"],
 ];
+/** What the role of this key is called on screen. */
+export const focusName = (key: string): string => t(FOCUSES.find((f) => f[0] === key)?.[1] ?? key);
+/** What it is about. */
+const focusGoal = (key: string): string => t(FOCUSES.find((f) => f[0] === key)?.[2] ?? "");
 /** The damage kinds; translated where shown. */
 export const DAMAGES: [string, string][] = [
   ["auto", "Auto"],
@@ -179,12 +183,16 @@ function MiniItem({ item, cost }: { item: { name: string; icon: string; category
 function winsWith(pp: number, named: boolean): string[] {
   const n = Math.round(Math.abs(pp));
   if (Math.abs(pp) < 1) return [];
-  const points = tn(n, "{n} point", "{n} points");
-  if (named) return [t(pp > 0 ? "They win {points} more often with it than with other items" : "They win {points} less often with it than with other items", { points })];
+  if (named)
+    return [
+      pp > 0
+        ? tn(n, "They win {n} point more often with it than with other items", "They win {n} points more often with it than with other items")
+        : tn(n, "They win {n} point less often with it than with other items", "They win {n} points less often with it than with other items"),
+    ];
   return [
-    t(pp > 0 ? "The few top players who buy it here win {points} more often with it than with other items" : "The few top players who buy it here win {points} less often with it than with other items", {
-      points,
-    }),
+    pp > 0
+      ? tn(n, "The few top players who buy it here win {n} point more often with it than with other items", "The few top players who buy it here win {n} points more often with it than with other items")
+      : tn(n, "The few top players who buy it here win {n} point less often with it than with other items", "The few top players who buy it here win {n} points less often with it than with other items"),
   ];
 }
 
@@ -207,7 +215,7 @@ function whyIn(x: MasterItem, style: string): string[] {
 
 /** What an item does against the enemy team: "Its job: cut their healing". */
 function itsJob(jobs: string[]): string {
-  return t("Its job: {jobs}", { jobs: jobs.map((j) => j.toLocaleLowerCase(LOCALE)).join(", ") });
+  return t("Its job: {jobs}", { jobs: jobs.map((j) => inside(j)).join(COMMA) });
 }
 
 /** The player's purchases in the match set against the master build, phase by phase: what to buy instead of what. */
@@ -256,17 +264,19 @@ function MatchComparison({ master, preset }: { master: MasterBuild; preset: Matc
                 <MiniItem item={sw.in} cost={sw.in.cost} />
                 <span className="swap-why">
                   <span className="out">
-                    {sw.out.name}: {whyOut(sw.out).join(". ")}.
+                    {sw.out.name + COLON}
+                    {whyOut(sw.out).join(STOP + between(" ")) + STOP}
                   </span>
                   <span className="in">
-                    {sw.in.name}: {whyIn(sw.in, master.style).join(". ") || t("It fits the build better")}.
+                    {sw.in.name + COLON}
+                    {(whyIn(sw.in, master.style).join(STOP + between(" ")) || t("It fits the build better")) + STOP}
                   </span>
                 </span>
               </div>
             ))}
             {add.length > 0 && (
               <div className="compare-line">
-                <small>{reached ? t("Also buy") : t("Next")}:</small>
+                <small>{(reached ? t("Also buy") : t("Next")) + COLON}</small>
                 {add.map((x) => (
                   <MiniItem key={x.item} item={x} cost={x.cost} />
                 ))}
@@ -624,14 +634,14 @@ function MasterPanel({
           {preset && report.master.hero === preset.hero && report.master.judged.length > 0 && <MatchComparison master={report.master} preset={preset} />}
           <div className="group master">
             <h3>
-              {t("{hero} as {role}", { hero: report.master.hero_name, role: report.master.focus_name })}{" "}
+              {t("{hero} as {role}", { hero: report.master.hero_name, role: focusName(report.master.focus) })}{" "}
               <small className="muted">
-                {report.master.focus_goal} · {t("{style} damage", { style: t(report.master.style) })}
+                {focusGoal(report.master.focus)} · {t("{style} damage", { style: t(report.master.style) })}
               </small>
             </h3>
             {report.master.notes.map((n) => (
               <p key={n} className="muted team-note">
-                {n}.
+                {n + STOP}
               </p>
             ))}
             {report.master.phases.map((phase, i) => (
@@ -737,11 +747,11 @@ function MasterPanel({
                             </td>
                             <td>{c.score.toLocaleString(LOCALE, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                             <td>{percent(fmt(c.popular_pct, 0))}</td>
-                            <td>{c.win_pct > 0 ? `${percent(fmt(c.win_pct, 0))} (${signed(c.win_pp, 1)})` : "–"}</td>
+                            <td>{c.win_pct > 0 ? percent(fmt(c.win_pct, 0)) + bracketed(signed(c.win_pp, 1)) : "–"}</td>
                             <td>{percent(signed(c.engine_pct))}</td>
                             <td>{percent(fmt(c.counter_pct, 0))}</td>
                             <td className="left other-what">
-                              <span className="verdict">{c.verdict}.</span>
+                              <span className="verdict">{c.verdict + STOP}</span>
                               {c.jobs.length > 0 && <small>{itsJob(c.jobs)}</small>}
                             </td>
                           </tr>
@@ -756,7 +766,7 @@ function MasterPanel({
               onClick={() =>
                 onUse(
                   report.master.purchases,
-                  t("Loaded the master build for {hero} as {role}", { hero: report.master.hero_name, role: report.master.focus_name }),
+                  t("Loaded the master build for {hero} as {role}", { hero: report.master.hero_name, role: focusName(report.master.focus) }),
                   report.master.imbues,
                   report.master.hero,
                 )
@@ -773,7 +783,7 @@ function MasterPanel({
             <h3>{t("One hero at a time")}</h3>
             {report.plan.team.map((line) => (
               <p key={line} className="muted team-note">
-                {line}.
+                {line + STOP}
               </p>
             ))}
             <table className="match-table compare hero-answers">
@@ -862,9 +872,9 @@ function MasterPanel({
                       <td>
                         {percent(fmt(Math.abs(p.weapon_pct), 0))} / {percent(fmt(Math.abs(100 - p.weapon_pct), 0))}
                       </td>
-                      <td className="left">{p.heals.join(", ") || "–"}</td>
-                      <td className="left">{[...p.mobility, ...p.flying].join(", ") || "–"}</td>
-                      <td className="left">{p.lockdown.join(", ") || "–"}</td>
+                      <td className="left">{p.heals.join(COMMA) || "–"}</td>
+                      <td className="left">{[...p.mobility, ...p.flying].join(COMMA) || "–"}</td>
+                      <td className="left">{p.lockdown.join(COMMA) || "–"}</td>
                     </tr>
                   );
                 })}
@@ -875,7 +885,7 @@ function MasterPanel({
           {report.plan.roles.map((role) => (
             <div key={role.key} className="group">
               <h3>{role.title}</h3>
-              <p className="role-need">{role.need}.</p>
+              <p className="role-need">{role.need + STOP}</p>
               <div className="counter-row">
                 {role.items.map((a) => (
                   <div key={a.item} className={"counter-card " + a.category} title={a.description}>

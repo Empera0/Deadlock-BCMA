@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, fmt, Mastery, MyHeroes as Report, Versus, signed } from "../api";
-import { percent, t } from "../i18n";
+import { gameName } from "../engineText";
+import { SPACE, percent, t } from "../i18n";
 import { SETTINGS, TIERS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
 
@@ -18,13 +19,13 @@ const COLUMNS: [Key, string, "higher" | "lower", number][] = [
 /** A rank badge's name: the tier's name and its subrank. */
 export function rankName(badge: number): string {
   const tier = TIERS[Math.floor(badge / 10) - 1];
-  return tier ? `${tier} ${badge % 10}` : "";
+  return tier ? `${gameName(tier)} ${badge % 10}` : "";
 }
 
 /** The ranks an average comes from, by name: one tier, or a span of badges. */
 export function rankSpan(min: number, max: number | null): string {
   return max !== null && Math.floor(min / 10) === Math.floor(max / 10)
-    ? (TIERS[Math.floor(min / 10) - 1] ?? "")
+    ? gameName(TIERS[Math.floor(min / 10) - 1] ?? "")
     : `${rankName(min) || t("the lowest")} – ${max ? rankName(max) : t("the highest")}`;
 }
 
@@ -78,7 +79,8 @@ export default function MyHeroes({ badge, maxBadge, onOpen }: { badge: number; m
           <p className="muted">
             {report.badge >= 10
               ? t("Your rank is {rank}. Each hero is next to the average {tier} player on it over the last 30 days. Your numbers come from all your matches on the hero.", { rank: rankName(report.badge), tier: range(report) })
-              : t("You have no rank yet, so each hero is next to the average player of the ranks chosen above ({tier}) over the last 30 days. Your numbers come from all your matches on the hero.", { tier: range(report) })}{" "}
+              : t("You have no rank yet, so each hero is next to the average player of the ranks chosen above ({tier}) over the last 30 days. Your numbers come from all your matches on the hero.", { tier: range(report) })}
+            {SPACE}
             {t("Green is better than the average, red is worse. The small number is the difference per match.")}
           </p>
           {report.heroes.length === 0 && <p className="muted">{t("No matches found for this account.")}</p>}

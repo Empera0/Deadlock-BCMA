@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, fmt, PatchChange, PatchNotes as Notes, PatchValue, signed } from "../api";
-import { date, percent, t, tn, withUnit } from "../i18n";
+import { COLON, SPACE, date, percent, t, tn, withUnit } from "../i18n";
 import { SETTINGS, useSetting } from "../settings";
 
 const SEEN_KEY = "patch-seen";
@@ -39,7 +39,8 @@ function Entry({ c, mine }: { c: PatchChange; mine: boolean }) {
         <ul>
           {c.values.map((v) => (
             <li key={v.label}>
-              {v.label}: <Change v={v} />
+              {v.label + COLON}
+              <Change v={v} />
             </li>
           ))}
         </ul>
@@ -132,10 +133,11 @@ export default function PatchNotes({ dataAt }: { dataAt: number }) {
             <div key={c.kind + c.class_name} className="patch-alert-row">
               <img src={c.icon} alt="" />
               <span>
-                <b>{c.owner ? `${c.owner}: ${c.name}` : c.name}</b>
+                <b>{c.owner ? c.owner + COLON + c.name : c.name}</b>
                 {c.values[0] && (
                   <small>
-                    {c.values[0].label}: <Change v={c.values[0]} />
+                    {c.values[0].label + COLON}
+                    <Change v={c.values[0]} />
                   </small>
                 )}
                 {c.status !== "changed" && <small>{c.status === "added" ? t("new") : t("removed")}</small>}
@@ -163,7 +165,8 @@ export default function PatchNotes({ dataAt }: { dataAt: number }) {
             </div>
             <div className="whats-new-body">
               <p className="muted">
-                {tn(notes.changes.length, "{n} thing changed in the game's own numbers.", "{n} things changed in the game's own numbers.")}{" "}
+                {tn(notes.changes.length, "{n} thing changed in the game's own numbers.", "{n} things changed in the game's own numbers.")}
+                {SPACE}
                 {mine > 0 && tn(mine, "{n} of them is in your saved builds.", "{n} of them are in your saved builds.")}
               </p>
               {groups.map((g) => (

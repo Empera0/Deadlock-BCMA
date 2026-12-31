@@ -46,6 +46,3 @@ export function withEnding(number: string, ending: string): string {
   };
   return forms[ending] === undefined ? number : `${number}'${forms[ending]}`;
 }
-
-/** A template's part with an ending asked for: "{n'sinde}", or a plain "{n}". */
-export const PART = /\{(\w+)(?:'(\p{L}+))?\}/gu;

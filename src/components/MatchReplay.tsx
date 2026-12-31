@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MatchReport } from "../api";
 import { clock } from "./MatchCharts";
-import { t } from "../i18n";
+import { bracketed, t } from "../i18n";
 
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
 const SIZE = 1000;
@@ -125,7 +125,7 @@ export default function MatchReplay({ report, focus }: { report: MatchReport; fo
               <g key={f.slot} transform={`translate(${now.x} ${now.y})`} onClick={() => setFollow(big ? null : f.slot)} style={{ cursor: "pointer" }}>
                 <title>
                   {p.hero_name}
-                  {p.player_name ? ` (${p.player_name})` : ""} · {t("{n}% health", { n: now.hp })}
+                  {p.player_name ? bracketed(p.player_name) : ""} · {t("{n}% health", { n: now.hp })}
                 </title>
                 <clipPath id={`replay-clip-${f.slot}`}>
                   <circle r={r - 3} />

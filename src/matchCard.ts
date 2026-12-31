@@ -1,7 +1,7 @@
 import { fmt, MatchReport } from "./api";
 import { image, rounded } from "./buildCard";
 import { clock } from "./components/MatchCharts";
-import { date, t } from "./i18n";
+import { LOCALE, date, t } from "./i18n";
 
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
 const COLORS: Record<string, string> = { weapon: "#d3842f", vitality: "#6ba337", spirit: "#9a5fd4" };
@@ -14,20 +14,17 @@ function fit(ctx: CanvasRenderingContext2D, text: string, width: number): string
   return s + "…";
 }
 
-/** Words wrapped to lines of a width; at most `max` lines. */
+/** Text wrapped to lines of a width; at most `max` lines. A line ends at a space or, in Chinese, after any character
+ *  with the marks that belong to it. */
 function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, max: number): string[] {
-  const lines: string[] = [];
-  let line = "";
-  for (const word of text.split(" ")) {
-    const next = line ? `${line} ${word}` : word;
-    if (ctx.measureText(next).width > width && line) {
-      lines.push(line);
-      line = word;
-    } else line = next;
+  const lines: string[] = [""];
+  for (const piece of text.match(/[（“《]?[\u4e00-\u9fff][，。、；：！？）”》]* *|[^ \u4e00-\u9fff]+ */g) ?? []) {
+    const line = lines[lines.length - 1];
+    if (line && ctx.measureText((line + piece).trimEnd()).width > width) lines.push(piece);
+    else lines[lines.length - 1] = line + piece;
   }
-  if (line) lines.push(line);
-  if (lines.length > max) return [...lines.slice(0, max - 1), fit(ctx, lines.slice(max - 1).join(" "), width)];
-  return lines;
+  if (lines.length > max) lines.splice(max - 1, lines.length, fit(ctx, lines.slice(max - 1).join(""), width));
+  return lines.map((line) => line.trimEnd());
 }
 
 /** A player's match as a picture to paste anywhere: the result, the hero, K/D/A, souls, place, titles, the items
@@ -106,7 +103,9 @@ export async function matchCard(report: MatchReport, slot: number): Promise<Blob
     ctx.fill();
     ctx.fillStyle = "#9a978f";
     ctx.font = `500 15px ${font}`;
-    ctx.fillText(fit(ctx, label, 150), x + 14, 232);
+    // A label too long for its box gets smaller letters.
+    ctx.font = `500 ${Math.min(15, (15 * 150) / ctx.measureText(label).width)}px ${font}`;
+    ctx.fillText(label, x + 14, 232);
     ctx.fillStyle = "#f2efe9";
     ctx.font = `700 26px ${font}`;
     ctx.fillText(fit(ctx, value, 150), x + 14, 266);
@@ -132,7 +131,7 @@ export async function matchCard(report: MatchReport, slot: number): Promise<Blob
   if (titles) {
     ctx.fillStyle = "#e6cf9c";
     ctx.font = `700 17px ${font}`;
-    ctx.fillText(fit(ctx, titles.toLocaleUpperCase(), W - 96), 48, 400);
+    ctx.fillText(fit(ctx, titles.toLocaleUpperCase(LOCALE), W - 96), 48, 400);
   }
 
   // The lessons.

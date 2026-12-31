@@ -10,6 +10,10 @@
 </p>
 
 <p align="center">
+  English · Deutsch · Español · Français · Português (Brasil) · Türkçe · Русский · 简体中文
+</p>
+
+<p align="center">
   <a href="https://github.com/Empera0/Deadlock-BCMA/releases/latest"><b>Download for Windows</b></a>
 </p>
 
@@ -19,7 +23,8 @@
 
 1. Download `Deadlock.BCMA_x.y.z_x64-setup.exe` from the [latest release](https://github.com/Empera0/Deadlock-BCMA/releases/latest).
 2. Run it. If Windows says it protected your PC, that's only because the installer isn't signed with a paid certificate. Click **More info → Run anyway**.
-3. Leave the desktop shortcut ticked and finish. The app opens on its own.
+3. Pick your language. It starts on English, and you can change it later in Settings.
+4. Leave the desktop shortcut ticked and finish. The app opens on its own.
 
 The app updates itself. When there's a new version, an **Update** button shows up at the top right.
 
@@ -96,5 +101,7 @@ Rust engine (`engine/`), Tauri 2 shell (`src-tauri/`), React + TypeScript UI (`s
 npm install
 npm run tauri dev
 ```
+
+The texts are written in English in the code, and each language has a folder in `src/locales/`. `node scripts/i18n-check.mjs` says what a language is missing.
 
 Pushing a `v*` tag builds, signs and publishes a release through GitHub Actions. See the [changelog](CHANGELOG.md) for what changed in each version.

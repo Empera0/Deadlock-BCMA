@@ -1,10 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, fmt, Hero, LiveMatch, Scout } from "../api";
 import ErrorNote from "./ErrorNote";
-import { percent, t, tn } from "../i18n";
-
-/** Tags that are only worth knowing, not a warning: a losing streak or a new hero. Matched in both languages. */
-const soft = (tag: string) => /losses in a row|^New on this hero|^First match|mağlubiyet|^Bu heroda/.test(tag);
+import { COMMA, bracketed, percent, t, tn } from "../i18n";
 
 function PlayerCard({ s, icon, myLane, me }: { s: Scout; icon?: string; myLane: number; me: boolean }) {
   return (
@@ -33,13 +30,13 @@ function PlayerCard({ s, icon, myLane, me }: { s: Scout; icon?: string; myLane: 
         </span>
       </div>
       {s.most_played.length > 0 && (
-        <div className="scout-most muted">{t("Plays most: {list}", { list: s.most_played.map(([h, n]) => `${h} (${n})`).join(", ") })}</div>
+        <div className="scout-most muted">{t("Plays most: {list}", { list: s.most_played.map(([h, n]) => h + bracketed(n)).join(COMMA) })}</div>
       )}
       {s.tags.length > 0 && (
         <div className="scout-tags">
           {s.tags.map((tag) => (
-            <span key={tag} className={soft(tag) ? "soft" : "hot"}>
-              {tag}
+            <span key={tag.text} className={tag.warn ? "hot" : "soft"}>
+              {tag.text}
             </span>
           ))}
         </div>

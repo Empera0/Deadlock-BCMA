@@ -2,7 +2,7 @@ import { useState } from "react";
 import { api, fmt, ReplayStudy } from "../api";
 import ErrorNote from "./ErrorNote";
 import { clock } from "./MatchCharts";
-import { t } from "../i18n";
+import { listed, t } from "../i18n";
 
 /** One player of a match, read from its replay: each ability's casts, and the last seconds before each death. */
 export default function ReplayPanel({ matchId, slot, hero }: { matchId: number; slot: number; hero: string }) {
@@ -120,7 +120,7 @@ export default function ReplayPanel({ matchId, slot, hero }: { matchId: number; 
                           <td>{t("{n}s", { n: fmt(x.status!.at, 1) })}</td>
                           <td className="left">{x.status!.hero}</td>
                           <td className="left" colSpan={3}>
-                            <b className="timing-bad">{x.status!.statuses.map((s) => t(s)).join(t(" and "))}</b> · {x.status!.source}
+                            <b className="timing-bad">{listed(x.status!.statuses.map((s) => t(s)))}</b> · {x.status!.source}
                           </td>
                         </tr>
                       ),

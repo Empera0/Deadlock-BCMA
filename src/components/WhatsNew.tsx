@@ -1,11 +1,10 @@
 import { ReactNode, useEffect, useState } from "react";
 import { getVersion } from "@tauri-apps/api/app";
-import english from "../../CHANGELOG.md?raw";
-import turkish from "../../CHANGELOG.tr.md?raw";
 import { LANG, t } from "../i18n";
+import { marked } from "./marked";
 
-/** The changelog in the app's language. */
-const changelog = LANG === "tr" ? turkish : english;
+/** The changelog in the other languages. One may lack a version: those before the language came, for example. */
+const TRANSLATED = import.meta.glob<string>("../locales/*/news.md", { query: "?raw", import: "default" });
 
 const SEEN_KEY = "seen-version";
 
@@ -19,23 +18,29 @@ function newer(a: string, b: string): boolean {
   return false;
 }
 
-/** The changelog's sections for the versions after `seen`, up to `current`. */
-function sections(seen: string, current: string): { version: string; date: string; body: string }[] {
-  const out: { version: string; date: string; body: string }[] = [];
-  const re = /^## \[(\d+\.\d+\.\d+)\](?:\s*–\s*(\S+))?\s*$/gm;
-  const heads = [...changelog.matchAll(re)];
-  heads.forEach((m, i) => {
-    const version = m[1];
-    if (!newer(version, seen) || newer(version, current)) return;
-    const end = heads[i + 1]?.index ?? changelog.search(/^\[\d+\.\d+\.\d+\]:/m);
-    out.push({ version, date: m[2] ?? "", body: changelog.slice((m.index ?? 0) + m[0].length, end > 0 ? end : undefined).trim() });
-  });
-  return out;
+interface Notes {
+  version: string;
+  date: string;
+  body: string;
 }
 
-/** **bold** spans inside a line. */
-function inline(text: string): ReactNode[] {
-  return text.split(/(\*\*[^*]+\*\*)/).map((part, i) => (part.startsWith("**") ? <b key={i}>{part.slice(2, -2)}</b> : part));
+/** The versions of a changelog, newest first. */
+function versions(changelog: string): Notes[] {
+  const heads = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\](?:\s*–\s*(\S+))?\s*$/gm)];
+  return heads.map((m, i) => {
+    const end = heads[i + 1]?.index ?? changelog.search(/^\[\d+\.\d+\.\d+\]:/m);
+    return { version: m[1], date: m[2] ?? "", body: changelog.slice(m.index + m[0].length, end > 0 ? end : undefined).trim() };
+  });
+}
+
+/** What the versions after `seen`, up to `current`, bring: in the app's language, or in English for a version that
+ *  has no notes in it. */
+async function news(seen: string, current: string): Promise<Notes[]> {
+  const [all, own] = await Promise.all([
+    import("../../CHANGELOG.md?raw").then((m) => versions(m.default)),
+    TRANSLATED[`../locales/${LANG}/news.md`]?.().then(versions),
+  ]);
+  return all.filter((v) => newer(v.version, seen) && !newer(v.version, current)).map((v) => own?.find((o) => o.version === v.version) ?? v);
 }
 
 /** The small subset of Markdown the changelog uses: headings, numbered items, nested bullets, paragraphs. */
@@ -47,16 +52,16 @@ function render(body: string): ReactNode {
     const it = item;
     out.push(
       <div key={out.length} className="news-item">
-        <p>{inline(it.text)}</p>
+        <p>{marked(it.text)}</p>
         {it.sub.length > 0 && (
           <ul>
             {it.sub.map((s, i) => (
-              <li key={i}>{inline(s)}</li>
+              <li key={i}>{marked(s)}</li>
             ))}
           </ul>
         )}
         {it.more.map((m, i) => (
-          <p key={i}>{inline(m)}</p>
+          <p key={i}>{marked(m)}</p>
         ))}
       </div>,
     );
@@ -77,7 +82,7 @@ function render(body: string): ReactNode {
       item.more.push(line.trim());
     } else {
       flush();
-      out.push(<p key={out.length}>{inline(line)}</p>);
+      out.push(<p key={out.length}>{marked(line)}</p>);
     }
   }
   flush();
@@ -86,10 +91,10 @@ function render(body: string): ReactNode {
 
 /** After the app updates itself, what the new version brings, once. */
 export default function WhatsNew() {
-  const [news, setNews] = useState<{ version: string; date: string; body: string }[]>([]);
+  const [notes, setNotes] = useState<Notes[]>([]);
   useEffect(() => {
     getVersion()
-      .then((current) => {
+      .then(async (current) => {
         let seen: string | null = null;
         try {
           seen = localStorage.getItem(SEEN_KEY);
@@ -98,23 +103,22 @@ export default function WhatsNew() {
           return;
         }
         // A fresh install has nothing to compare with.
-        if (seen && newer(current, seen)) setNews(sections(seen, current).reverse());
+        if (seen && newer(current, seen)) setNotes(await news(seen, current));
       })
       .catch(() => {});
   }, []);
-  if (news.length === 0) return null;
-  const latest = news[news.length - 1];
+  if (notes.length === 0) return null;
   return (
-    <div className="overlay" onClick={() => setNews([])}>
+    <div className="overlay" onClick={() => setNotes([])}>
       <div className="whats-new" role="dialog" aria-label={t("What's new")} onClick={(e) => e.stopPropagation()}>
         <div className="whats-new-head">
-          <b>{t("Updated to {v}", { v: latest.version })}</b>
-          <button className="ghost small" onClick={() => setNews([])}>
+          <b>{t("Updated to {v}", { v: notes[0].version })}</b>
+          <button className="ghost small" onClick={() => setNotes([])}>
             {t("Close")}
           </button>
         </div>
         <div className="whats-new-body">
-          {[...news].reverse().map((n) => (
+          {notes.map((n) => (
             <section key={n.version}>
               <h3>
                 {n.version} <small className="muted">{n.date}</small>

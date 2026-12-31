@@ -1,0 +1,2377 @@
+[
+  [
+    "upgrade_close_range",
+    "Close Quarters",
+    "近身决斗"
+  ],
+  [
+    "upgrade_clip_size",
+    "Extended Magazine",
+    "扩容弹匣"
+  ],
+  [
+    "upgrade_extra_charge",
+    "Extra Charge",
+    "额外充能"
+  ],
+  [
+    "upgrade_health",
+    "Extra Health",
+    "额外生命"
+  ],
+  [
+    "upgrade_endurance",
+    "Extra Regen",
+    "加速回复"
+  ],
+  [
+    "upgrade_improved_spirit",
+    "Extra Spirit",
+    "灵力扩增"
+  ],
+  [
+    "upgrade_improved_stamina",
+    "Extra Stamina",
+    "耐力补给"
+  ],
+  [
+    "upgrade_goose_egg",
+    "Golden Goose Egg",
+    "金鹅蛋"
+  ],
+  [
+    "upgrade_grit",
+    "Grit",
+    "刚毅"
+  ],
+  [
+    "upgrade_headshot_booster",
+    "Headshot Booster",
+    "头弹奖励"
+  ],
+  [
+    "upgrade_health_stimpak",
+    "Healing Rite",
+    "治疗仪式"
+  ],
+  [
+    "upgrade_high_velocity_mag",
+    "High-Velocity Rounds",
+    "高速弹"
+  ],
+  [
+    "upgrade_lifestrike_gauntlets",
+    "Melee Lifesteal",
+    "近战疗法"
+  ],
+  [
+    "upgrade_non_player_bonus",
+    "Monster Rounds",
+    "猎怪弹"
+  ],
+  [
+    "upgrade_magic_burst",
+    "Mystic Burst",
+    "秘术爆发"
+  ],
+  [
+    "upgrade_magic_reach",
+    "Mystic Expansion",
+    "秘术扩张"
+  ],
+  [
+    "upgrade_mystic_regeneration",
+    "Mystic Regeneration",
+    "秘术愈疗"
+  ],
+  [
+    "upgrade_rapid_rounds",
+    "Rapid Rounds",
+    "快手连发"
+  ],
+  [
+    "upgrade_melee_rebuttal",
+    "Rebuttal",
+    "对等还击"
+  ],
+  [
+    "upgrade_medic_bullets",
+    "Restorative Shot",
+    "疗愈子弹"
+  ],
+  [
+    "upgrade_withering_whip",
+    "Rusted Barrel",
+    "锈蚀枪管"
+  ],
+  [
+    "upgrade_acolytes_glove",
+    "Spirit Strike",
+    "大伤元气"
+  ],
+  [
+    "upgrade_sprint_booster",
+    "Sprint Boots",
+    "疾跑靴"
+  ],
+  [
+    "upgrade_active_reload",
+    "Active Reload",
+    "高速装填"
+  ],
+  [
+    "upgrade_arcane_surge",
+    "Arcane Surge",
+    "秘法涌动"
+  ],
+  [
+    "upgrade_regenerating_bullet_shield",
+    "Battle Vest",
+    "战斗背心"
+  ],
+  [
+    "upgrade_vampire",
+    "Bullet Lifesteal",
+    "子弹回复"
+  ],
+  [
+    "upgrade_bullet_resist_shredder",
+    "Bullet Resist Shredder",
+    "粉碎护甲"
+  ],
+  [
+    "upgrade_cold_front",
+    "Cold Front",
+    "冰天雪地"
+  ],
+  [
+    "upgrade_magic_tempo",
+    "Compress Cooldown",
+    "冷却压缩"
+  ],
+  [
+    "upgrade_debuff_reducer",
+    "Debuff Reducer",
+    "减益缩短"
+  ],
+  [
+    "upgrade_arcane_extension",
+    "Duration Extender",
+    "余威回荡"
+  ],
+  [
+    "upgrade_magic_shield",
+    "Enchanter's Emblem",
+    "附魔师纹章"
+  ],
+  [
+    "upgrade_cardio_calibrator",
+    "Enduring Speed",
+    "疾速不怠"
+  ],
+  [
+    "upgrade_fleetfoot_boots",
+    "Fleetfoot",
+    "轻盈飞步"
+  ],
+  [
+    "upgrade_guardian_ward",
+    "Guardian Ward",
+    "护卫结界"
+  ],
+  [
+    "upgrade_healbane",
+    "Healbane",
+    "不治魔咒"
+  ],
+  [
+    "upgrade_healing_booster",
+    "Healing Booster",
+    "治疗强化"
+  ],
+  [
+    "upgrade_soaring_spirit",
+    "Improved Spirit",
+    "灵力高涨"
+  ],
+  [
+    "upgrade_intensifying_clip",
+    "Intensifying Magazine",
+    "火力渐升"
+  ],
+  [
+    "upgrade_kinetic_sash",
+    "Kinetic Dash",
+    "动能冲刺"
+  ],
+  [
+    "upgrade_long_range",
+    "Long Range",
+    "远击威力"
+  ],
+  [
+    "upgrade_melee_charge",
+    "Melee Charge",
+    "近战蓄力"
+  ],
+  [
+    "upgrade_crackshot",
+    "Mystic Shot",
+    "秘术射击"
+  ],
+  [
+    "upgrade_magic_slow",
+    "Mystic Slow",
+    "秘术缓速"
+  ],
+  [
+    "upgrade_magic_vulnerability",
+    "Mystic Vulnerability",
+    "秘术脆弱"
+  ],
+  [
+    "upgrade_pristine_emblem",
+    "Opening Rounds",
+    "先发强袭"
+  ],
+  [
+    "upgrade_quick_silver",
+    "Quicksilver Reload",
+    "魔力装填"
+  ],
+  [
+    "upgrade_vex_barrier",
+    "Reactive Barrier",
+    "应急屏障"
+  ],
+  [
+    "upgrade_rechargingbullets",
+    "Recharging Rush",
+    "能量迸发"
+  ],
+  [
+    "upgrade_restorative_locket",
+    "Restorative Locket",
+    "疗愈护符"
+  ],
+  [
+    "upgrade_return_fire",
+    "Return Fire",
+    "回应射击"
+  ],
+  [
+    "upgrade_slowing_bullets",
+    "Slowing Bullets",
+    "减速弹"
+  ],
+  [
+    "upgrade_containment",
+    "Slowing Hex",
+    "减速魔咒"
+  ],
+  [
+    "upgrade_health_stealing_magic",
+    "Spirit Lifesteal",
+    "元灵吸收"
+  ],
+  [
+    "upgrade_spirit_sap",
+    "Spirit Sap",
+    "元灵衰竭"
+  ],
+  [
+    "upgrade_spirit_bubble",
+    "Spirit Shielding",
+    "元灵防护"
+  ],
+  [
+    "upgrade_tech_defense_shredders",
+    "Spirit Shredder",
+    "碎灵子弹"
+  ],
+  [
+    "upgrade_split_shot",
+    "Split Shot",
+    "裂光射击"
+  ],
+  [
+    "upgrade_weapon_backstabber",
+    "Stalker",
+    "追猎"
+  ],
+  [
+    "upgrade_suppressor",
+    "Suppressor",
+    "元灵压制"
+  ],
+  [
+    "upgrade_blitz_bullets",
+    "Swift Striker",
+    "迅捷突击"
+  ],
+  [
+    "upgrade_titan_round",
+    "Titanic Magazine",
+    "巨型弹匣"
+  ],
+  [
+    "upgrade_trophy_collector",
+    "Trophy Collector",
+    "寻猎季节"
+  ],
+  [
+    "upgrade_headshot_booster2",
+    "Weakening Headshot",
+    "头弹弱防"
+  ],
+  [
+    "upgrade_weapon_shielding",
+    "Weapon Shielding",
+    "武器防护"
+  ],
+  [
+    "upgrade_thermal_detonator",
+    "Alchemical Fire",
+    "炼金之火"
+  ],
+  [
+    "upgrade_bulletshredimbue",
+    "Ballistic Enchantment",
+    "弹道附魔"
+  ],
+  [
+    "upgrade_berserker",
+    "Berserker",
+    "狂战士"
+  ],
+  [
+    "upgrade_blood_tribute",
+    "Blood Tribute",
+    "殷红贡礼"
+  ],
+  [
+    "upgrade_improved_bullet_armor",
+    "Bullet Resilience",
+    "子弹坚甲"
+  ],
+  [
+    "upgrade_burst_fire",
+    "Burst Fire",
+    "健步疾射"
+  ],
+  [
+    "upgrade_counterspell",
+    "Counterspell",
+    "法术反制"
+  ],
+  [
+    "upgrade_non_player_bonus_sacrifice",
+    "Cultist Sacrifice",
+    "特异供奉"
+  ],
+  [
+    "upgrade_rupture",
+    "Decay",
+    "衰变"
+  ],
+  [
+    "upgrade_greater_withering_whip",
+    "Disarming Hex",
+    "缴械魔咒"
+  ],
+  [
+    "upgrade_reduce_debuff_duration",
+    "Dispel Magic",
+    "驱散魔法"
+  ],
+  [
+    "upgrade_reinforcing_casings",
+    "Escalating Resilience",
+    "层层防御"
+  ],
+  [
+    "upgrade_express_shot",
+    "Express Shot",
+    "疾速射击"
+  ],
+  [
+    "upgrade_chonky",
+    "Fortitude",
+    "坚毅之心"
+  ],
+  [
+    "upgrade_fury_trance",
+    "Fury Trance",
+    "怒意之潮"
+  ],
+  [
+    "upgrade_tech_range",
+    "Greater Expansion",
+    "强效扩张"
+  ],
+  [
+    "upgrade_headhunter",
+    "Headhunter",
+    "猎头"
+  ],
+  [
+    "upgrade_health_nova",
+    "Healing Nova",
+    "治疗之环"
+  ],
+  [
+    "upgrade_dps_aura",
+    "Heroic Aura",
+    "英雄光环"
+  ],
+  [
+    "upgrade_hollow_point_rounds",
+    "Hollow Point",
+    "空尖弹"
+  ],
+  [
+    "upgrade_bullet_armor_reduction_aura",
+    "Hunter's Aura",
+    "猎人光环"
+  ],
+  [
+    "upgrade_target_stun",
+    "Knockdown",
+    "天锤压顶"
+  ],
+  [
+    "upgrade_boxing_glove",
+    "Lifestrike",
+    "生命打击"
+  ],
+  [
+    "upgrade_rocket_booster",
+    "Majestic Leap",
+    "升空飞跃"
+  ],
+  [
+    "upgrade_metal_skin",
+    "Metal Skin",
+    "铜皮铁骨"
+  ],
+  [
+    "upgrade_close_quarter_combat",
+    "Point Blank",
+    "近身猛击"
+  ],
+  [
+    "upgrade_resonant_healing",
+    "Radiant Regeneration",
+    "容光焕发"
+  ],
+  [
+    "upgrade_rapid_recharge",
+    "Rapid Recharge",
+    "火速充能"
+  ],
+  [
+    "upgrade_rescue_beam",
+    "Rescue Beam",
+    "营救光束"
+  ],
+  [
+    "upgrade_cloaking_device_active",
+    "Shadow Weave",
+    "来去无踪"
+  ],
+  [
+    "upgrade_sharpshooter",
+    "Sharpshooter",
+    "弹无虚发"
+  ],
+  [
+    "upgrade_targeted_silence",
+    "Silence Wave",
+    "沉默之潮"
+  ],
+  [
+    "upgrade_spellslinger_headshots",
+    "Spirit Rend",
+    "元灵撕裂"
+  ],
+  [
+    "upgrade_tech_purge",
+    "Spirit Resilience",
+    "元灵护体"
+  ],
+  [
+    "upgrade_spirit_snatch",
+    "Spirit Snatch",
+    "元灵收割"
+  ],
+  [
+    "upgrade_superior_stamina",
+    "Stamina Mastery",
+    "跑酷大师"
+  ],
+  [
+    "upgrade_cooldown_reduction",
+    "Superior Cooldown",
+    "超速冷却"
+  ],
+  [
+    "upgrade_imbued_duration_extender",
+    "Superior Duration",
+    "余威久久"
+  ],
+  [
+    "upgrade_magic_storm",
+    "Surge of Power",
+    "灵能涌动"
+  ],
+  [
+    "upgrade_magic_shock",
+    "Tankbuster",
+    "重装克星"
+  ],
+  [
+    "upgrade_chain_lightning",
+    "Tesla Bullets",
+    "特斯拉弹"
+  ],
+  [
+    "upgrade_tech_damage_pulse",
+    "Torment Pulse",
+    "痛苦脉冲"
+  ],
+  [
+    "upgrade_toxic_bullets",
+    "Toxic Bullets",
+    "毒弹"
+  ],
+  [
+    "upgrade_veil_walker",
+    "Veil Walker",
+    "穿幕行者"
+  ],
+  [
+    "upgrade_warp_stone",
+    "Warp Stone",
+    "传送石"
+  ],
+  [
+    "upgrade_weighted_shots",
+    "Weighted Shots",
+    "重压射击"
+  ],
+  [
+    "upgrade_arctic_blast",
+    "Arctic Blast",
+    "极地冰暴"
+  ],
+  [
+    "upgrade_aprounds",
+    "Armor Piercer",
+    "穿甲弹"
+  ],
+  [
+    "upgrade_boundless_spirit",
+    "Boundless Spirit",
+    "灵力无边"
+  ],
+  [
+    "upgrade_capacitor",
+    "Capacitor",
+    "积雷电容"
+  ],
+  [
+    "upgrade_cheat_death",
+    "Cheat Death",
+    "幸免于难"
+  ],
+  [
+    "upgrade_colossus",
+    "Colossus",
+    "巨人"
+  ],
+  [
+    "upgrade_banshee_slugs",
+    "Crippling Headshot",
+    "头弹破防"
+  ],
+  [
+    "upgrade_crushing_fists",
+    "Crushing Fists",
+    "粉碎重拳"
+  ],
+  [
+    "upgrade_glitch",
+    "Cursed Relic",
+    "天谴圣物"
+  ],
+  [
+    "upgrade_divine_barrier",
+    "Divine Barrier",
+    "神圣屏障"
+  ],
+  [
+    "upgrade_diviners_kevlar",
+    "Diviner's Kevlar",
+    "金刚宝衫"
+  ],
+  [
+    "upgrade_ability_power_shard",
+    "Echo Shard",
+    "回音碎片"
+  ],
+  [
+    "upgrade_escalating_exposure",
+    "Escalating Exposure",
+    "伤上加伤"
+  ],
+  [
+    "upgrade_self_bubble",
+    "Ethereal Shift",
+    "身躯虚化"
+  ],
+  [
+    "upgrade_focus_lens",
+    "Focus Lens",
+    "聚焦透镜"
+  ],
+  [
+    "upgrade_fervor",
+    "Frenzy",
+    "狂乱"
+  ],
+  [
+    "upgrade_glass_cannon",
+    "Glass Cannon",
+    "玻璃大炮"
+  ],
+  [
+    "upgrade_healbuff",
+    "Healing Tempo",
+    "治疗律动"
+  ],
+  [
+    "upgrade_auto_cleanse",
+    "Indomitable",
+    "不屈之志"
+  ],
+  [
+    "upgrade_infuser",
+    "Infuser",
+    "灵力灌注"
+  ],
+  [
+    "upgrade_inhibitor",
+    "Inhibitor",
+    "抑制术"
+  ],
+  [
+    "upgrade_juggernaut",
+    "Juggernaut",
+    "破阵之势"
+  ],
+  [
+    "upgrade_damage_recycler",
+    "Leech",
+    "赤蟥"
+  ],
+  [
+    "upgrade_ultimate_burst",
+    "Lightning Scroll",
+    "雷鸣卷轴"
+  ],
+  [
+    "upgrade_critshot",
+    "Lucky Shot",
+    "幸运一击"
+  ],
+  [
+    "upgrade_magic_carpet",
+    "Magic Carpet",
+    "魔毯"
+  ],
+  [
+    "upgrade_ethereal_bullets",
+    "Mercurial Magnum",
+    "水银重弹"
+  ],
+  [
+    "upgrade_mystic_reverb",
+    "Mystic Reverb",
+    "秘术余波"
+  ],
+  [
+    "upgrade_phantom_strike",
+    "Phantom Strike",
+    "幻影突袭"
+  ],
+  [
+    "upgrade_deflecting_armor",
+    "Plated Armor",
+    "铁板重甲"
+  ],
+  [
+    "upgrade_ability_refresher",
+    "Refresher",
+    "刷新环"
+  ],
+  [
+    "upgrade_ricochet",
+    "Ricochet",
+    "跳弹射击"
+  ],
+  [
+    "upgrade_discord",
+    "Scourge",
+    "敌之灾患"
+  ],
+  [
+    "upgrade_proc_silence",
+    "Silencer",
+    "沉默子弹"
+  ],
+  [
+    "upgrade_siphon_bullets",
+    "Siphon Bullets",
+    "虹吸弹"
+  ],
+  [
+    "upgrade_spellbreaker",
+    "Spellbreaker",
+    "破咒护符"
+  ],
+  [
+    "upgrade_enchanted_holsters",
+    "Spellslinger",
+    "施术之手"
+  ],
+  [
+    "upgrade_spirit_burn",
+    "Spirit Burn",
+    "元灵燃烧"
+  ],
+  [
+    "upgrade_tech_overflow",
+    "Spiritual Overflow",
+    "元灵漫溢"
+  ],
+  [
+    "upgrade_transcendent_cooldown",
+    "Transcendent Cooldown",
+    "超凡冷却"
+  ],
+  [
+    "upgrade_unstoppable",
+    "Unstoppable",
+    "势不可挡"
+  ],
+  [
+    "upgrade_surging_power",
+    "Vampiric Burst",
+    "疗愈爆发"
+  ],
+  [
+    "upgrade_aoe_root",
+    "Vortex Web",
+    "雷织漩涡"
+  ],
+  [
+    "upgrade_absorbing_armor",
+    "Witchmail",
+    "巫师护甲"
+  ],
+  [
+    "upgrade_celestial_guidance",
+    "Celestial Blessing",
+    "上界福佑"
+  ],
+  [
+    "upgrade_cloak_of_opportunity",
+    "Cloak of Opportunity",
+    "机遇斗篷"
+  ],
+  [
+    "upgrade_electric_slippers",
+    "Electric Slippers",
+    "霹雳便鞋"
+  ],
+  [
+    "upgrade_eternal_gift",
+    "Eternal Gift",
+    "天赐之礼"
+  ],
+  [
+    "upgrade_shivas_bracelet",
+    "Frostbite Charm",
+    "寒霜护符"
+  ],
+  [
+    "upgrade_eldritch_shot",
+    "Haunting Shot",
+    "灵异子弹"
+  ],
+  [
+    "upgrade_infinite_rounds",
+    "Infinite Rounds",
+    "无限弹匣"
+  ],
+  [
+    "upgrade_patrons_blessing",
+    "Mystic Conduit",
+    "秘术管道"
+  ],
+  [
+    "upgrade_mystical_piano",
+    "Mystical Piano",
+    "神秘钢琴"
+  ],
+  [
+    "upgrade_nullification_aura",
+    "Nullification Burst",
+    "否决爆发"
+  ],
+  [
+    "upgrade_omnicharge_pendant",
+    "Omnicharge Signet",
+    "跃升之印"
+  ],
+  [
+    "upgrade_prism_blast",
+    "Prism Blast",
+    "棱镜冲击"
+  ],
+  [
+    "upgrade_runed_gauntlets",
+    "Runed Gauntlets",
+    "符文手套"
+  ],
+  [
+    "upgrade_icarus_wings",
+    "Seraphim Wings",
+    "炽天使之翼"
+  ],
+  [
+    "upgrade_shadow_strike",
+    "Shadow Strike",
+    "暗影突袭"
+  ],
+  [
+    "upgrade_shrink_ray",
+    "Shrink Ray",
+    "缩小射线"
+  ],
+  [
+    "upgrade_unstable_concoction",
+    "Unstable Concoction",
+    "不稳定化合物"
+  ],
+  [
+    "hero_atlas",
+    "Abrams",
+    "亚伯兰"
+  ],
+  [
+    "citadel_ability_bull_heal",
+    "Siphon Life",
+    "生命汲取"
+  ],
+  [
+    "citadel_ability_bull_charge",
+    "Shoulder Charge",
+    "冲锋陷阵"
+  ],
+  [
+    "citadel_ability_passive_beefy",
+    "Infernal Resilience",
+    "顽胄韧甲"
+  ],
+  [
+    "citadel_ability_bull_leap",
+    "Seismic Impact",
+    "撼天动地"
+  ],
+  [
+    "hero_fencer",
+    "Apollo",
+    "阿波罗"
+  ],
+  [
+    "ability_fencer_throwblade",
+    "Disengaging Sigil",
+    "脱战符文"
+  ],
+  [
+    "ability_fencer_riposte",
+    "Riposte",
+    "还击"
+  ],
+  [
+    "ability_fencer_lunge",
+    "Flawless Advance",
+    "无瑕突进"
+  ],
+  [
+    "ability_fencer_ultimate",
+    "Itani Lo Sahn",
+    "见证精彩"
+  ],
+  [
+    "hero_baba",
+    "Baba",
+    "婆婆"
+  ],
+  [
+    "ability_baba_bubbling_brew",
+    "Threadsap",
+    "丝液"
+  ],
+  [
+    "ability_baba_bench_run",
+    "Granny Long Legs",
+    "长腿老妪"
+  ],
+  [
+    "ability_baba_hexing_brew",
+    "Baba's Brew",
+    "婆婆泡茶"
+  ],
+  [
+    "ability_baba_ultimate_2",
+    "Feed The Birds",
+    "喂鸟"
+  ],
+  [
+    "hero_bebop",
+    "Bebop",
+    "比波普"
+  ],
+  [
+    "citadel_ability_uppercut",
+    "Exploding Uppercut",
+    "爆炸勾拳"
+  ],
+  [
+    "citadel_ability_sticky_bomb",
+    "Sticky Bomb",
+    "粘性炸弹"
+  ],
+  [
+    "citadel_ability_hook",
+    "Grapple Arm",
+    "抓钩臂"
+  ],
+  [
+    "citadel_ability_bebop_laser_beam",
+    "Hyper Beam",
+    "超级光束"
+  ],
+  [
+    "hero_punkgoat",
+    "Billy",
+    "比利"
+  ],
+  [
+    "ability_punkgoat_ult",
+    "Bashdown",
+    "向下猛击"
+  ],
+  [
+    "ability_punkgoat_goatflip",
+    "Rising Ram",
+    "暴动之羊"
+  ],
+  [
+    "ability_punkgoat_blasted",
+    "Blasted",
+    "烂醉"
+  ],
+  [
+    "ability_punkgoat_tether",
+    "Chain Gang",
+    "锁链囚徒"
+  ],
+  [
+    "hero_nano",
+    "Calico",
+    "卡厉可"
+  ],
+  [
+    "ability_nano_clustergrenade",
+    "Gloom Bombs",
+    "阴郁炸弹"
+  ],
+  [
+    "ability_nano_dash",
+    "Leaping Slash",
+    "跃进爪击"
+  ],
+  [
+    "ability_nano_catform",
+    "Ava",
+    "艾娃"
+  ],
+  [
+    "ability_nano_shadow_pulse",
+    "Return to Shadows",
+    "重返阴影"
+  ],
+  [
+    "hero_unicorn",
+    "Celeste",
+    "赛凌"
+  ],
+  [
+    "ability_unicorn_radiantblast",
+    "Light Eater",
+    "吞噬光芒"
+  ],
+  [
+    "ability_unicorn_prismaticguard",
+    "Dazzling Trick",
+    "炫目戏法"
+  ],
+  [
+    "ability_unicorn_luminousstrike",
+    "Radiant Daggers",
+    "明辉匕首"
+  ],
+  [
+    "ability_unicorn_dazzlingorb",
+    "Shining Wonder",
+    "耀光奇迹"
+  ],
+  [
+    "hero_deadpack",
+    "Deadman Danny",
+    "空骨丹尼"
+  ],
+  [
+    "ability_deadpack_chargeblast",
+    "Strix Salvo",
+    "林鸮齐射"
+  ],
+  [
+    "ability_deadpack_rocketeer",
+    "Chimera Mk1",
+    "奇美拉1型"
+  ],
+  [
+    "ability_deadpack_flamethrower",
+    "Jettison Fuel",
+    "抛洒燃料"
+  ],
+  [
+    "ability_deadpack_ultimate",
+    "Close The Deal",
+    "致命成交"
+  ],
+  [
+    "hero_drifter",
+    "Drifter",
+    "孤猎"
+  ],
+  [
+    "drifter_blood_blast",
+    "Rend",
+    "撕裂"
+  ],
+  [
+    "drifter_shadow_mark",
+    "Stalker's Mark",
+    "潜行印记"
+  ],
+  [
+    "ability_drifter_hunger",
+    "Bloodscent",
+    "腥气"
+  ],
+  [
+    "drifter_darkness",
+    "Eternal Night",
+    "永恒之夜"
+  ],
+  [
+    "hero_dynamo",
+    "Dynamo",
+    "奇能"
+  ],
+  [
+    "citadel_ability_stomp",
+    "Kinetic Pulse",
+    "动能脉冲"
+  ],
+  [
+    "citadel_ability_void_sphere",
+    "Quantum Entanglement",
+    "量子闪现"
+  ],
+  [
+    "citadel_ability_nikuman",
+    "Rejuvenating Aurora",
+    "回春极光"
+  ],
+  [
+    "citadel_ability_self_vacuum",
+    "Singularity",
+    "奇点"
+  ],
+  [
+    "hero_necro",
+    "Graves",
+    "格瑞墓"
+  ],
+  [
+    "ability_necro_hauntingskull",
+    "Jar of Dead",
+    "故人之罐"
+  ],
+  [
+    "ability_necro_zombiewall",
+    "Grasping Hands",
+    "束缚之爪"
+  ],
+  [
+    "ability_necro_fear",
+    "Essence Theft",
+    "精华转移"
+  ],
+  [
+    "ability_necro_gravestone",
+    "Borrowed Decree",
+    "代行敕令"
+  ],
+  [
+    "hero_orion",
+    "Grey Talon",
+    "灰爪"
+  ],
+  [
+    "ability_charged_shot",
+    "Charged Shot",
+    "蓄力射击"
+  ],
+  [
+    "ability_power_jump",
+    "Rain of Arrows",
+    "箭雨"
+  ],
+  [
+    "ability_immobilize_trap",
+    "Spirit Snare",
+    "伏灵陷阱"
+  ],
+  [
+    "ability_guided_arrow",
+    "Guided Owl",
+    "遥控夜枭"
+  ],
+  [
+    "hero_haze",
+    "Haze",
+    "岚梦"
+  ],
+  [
+    "ability_sleep_dagger",
+    "Sleep Dagger",
+    "沉睡匕首"
+  ],
+  [
+    "ability_smoke_bomb",
+    "Smoke Bomb",
+    "烟雾弹"
+  ],
+  [
+    "ability_stacking_damage",
+    "Fixation",
+    "锁定"
+  ],
+  [
+    "ability_bullet_flurry",
+    "Bullet Dance",
+    "子弹之舞"
+  ],
+  [
+    "hero_astro",
+    "Holliday",
+    "哈雷黛"
+  ],
+  [
+    "ability_explosive_barrel",
+    "Powder Keg",
+    "火药桶"
+  ],
+  [
+    "ability_bounce_pad",
+    "Bounce Pad",
+    "弹跳垫"
+  ],
+  [
+    "ability_crackshot",
+    "Crackshot",
+    "神枪手"
+  ],
+  [
+    "ability_gravity_lasso",
+    "Spirit Lasso",
+    "元灵套索"
+  ],
+  [
+    "hero_inferno",
+    "Infernus",
+    "炽焱"
+  ],
+  [
+    "ability_incendiary_projectile",
+    "Napalm",
+    "凝固汽油弹"
+  ],
+  [
+    "ability_flame_dash",
+    "Flame Dash",
+    "烈焰冲刺"
+  ],
+  [
+    "ability_afterburn",
+    "Afterburn",
+    "复燃"
+  ],
+  [
+    "ability_fire_bomb",
+    "Concussive Combustion",
+    "震荡燃烧"
+  ],
+  [
+    "hero_tengu",
+    "Ivy",
+    "青藤"
+  ],
+  [
+    "citadel_ability_tengu_urn",
+    "Entangling Thorns",
+    "纠缠荆棘"
+  ],
+  [
+    "citadel_ability_tangotether",
+    "Kudzu Connection",
+    "葛根连结"
+  ],
+  [
+    "citadel_ability_tengu_stone_form",
+    "Stone Form",
+    "石像形态"
+  ],
+  [
+    "citadel_ability_tengu_airlift",
+    "Air Drop",
+    "空投"
+  ],
+  [
+    "hero_kelvin",
+    "Kelvin",
+    "开尔文"
+  ],
+  [
+    "ability_ice_grenade",
+    "Frost Grenade",
+    "冰霜手雷"
+  ],
+  [
+    "ability_icepath",
+    "Ice Path",
+    "冰封路径"
+  ],
+  [
+    "ability_icebeam",
+    "Arctic Beam",
+    "极寒光束"
+  ],
+  [
+    "ability_ice_dome",
+    "Frozen Shelter",
+    "冰冻庇护"
+  ],
+  [
+    "hero_ghost",
+    "Lady Geist",
+    "盖斯特夫人"
+  ],
+  [
+    "ability_blood_bomb",
+    "Essence Bomb",
+    "精华炸弹"
+  ],
+  [
+    "ability_life_drain",
+    "Life Drain",
+    "生命吸取"
+  ],
+  [
+    "ability_blood_shards",
+    "Malice",
+    "怨念"
+  ],
+  [
+    "ability_health_swap",
+    "Soul Exchange",
+    "灵魂互换"
+  ],
+  [
+    "hero_lash",
+    "Lash",
+    "劳什"
+  ],
+  [
+    "citadel_ability_lash_down_strike",
+    "Ground Strike",
+    "震撼大地"
+  ],
+  [
+    "citadel_ability_lash",
+    "Grapple",
+    "鞭长可及"
+  ],
+  [
+    "ability_lash_flog",
+    "Flog",
+    "鞭笞"
+  ],
+  [
+    "citadel_ability_lash_ultimate",
+    "Death Slam",
+    "死亡猛击"
+  ],
+  [
+    "hero_forge",
+    "McGinnis",
+    "麦金妮"
+  ],
+  [
+    "citadel_ability_shieldedsentry",
+    "Mini Turret",
+    "迷你炮塔"
+  ],
+  [
+    "citadel_ability_mobile_resupply",
+    "Medicinal Specter",
+    "疗伤幽灵"
+  ],
+  [
+    "citadel_ability_fissure_wall",
+    "Spectral Wall",
+    "幻影屏障"
+  ],
+  [
+    "citadel_ability_rocket_barrage",
+    "Heavy Barrage",
+    "重炮轰击"
+  ],
+  [
+    "hero_vampirebat",
+    "Mina",
+    "米娜"
+  ],
+  [
+    "ability_vampirebat_steallife",
+    "Rake",
+    "挥伞"
+  ],
+  [
+    "ability_vampirebat_batblink",
+    "Sanguine Retreat",
+    "绯红蝠影"
+  ],
+  [
+    "ability_vampirebat_lovebites",
+    "Love Bites",
+    "爱的轻啮"
+  ],
+  [
+    "ability_vampirebat_batswarm",
+    "Nox Nostra",
+    "夜晚霸主"
+  ],
+  [
+    "hero_mirage",
+    "Mirage",
+    "蜃景"
+  ],
+  [
+    "mirage_fire_beetles",
+    "Fire Scarabs",
+    "烈焰圣甲虫"
+  ],
+  [
+    "mirage_tornado",
+    "Dust Devil",
+    "尘卷风"
+  ],
+  [
+    "mirage_sand_phantom",
+    "Djinn's Mark",
+    "镇尼之印"
+  ],
+  [
+    "mirage_teleport",
+    "Traveler",
+    "旅行者"
+  ],
+  [
+    "hero_krill",
+    "Mo & Krill",
+    "莫克双雄"
+  ],
+  [
+    "ability_intimidate",
+    "Scorn",
+    "蔑视"
+  ],
+  [
+    "ability_burrow",
+    "Burrow",
+    "钻地"
+  ],
+  [
+    "ability_throw_sand",
+    "Sand Blast",
+    "沙暴"
+  ],
+  [
+    "ability_ult_combo",
+    "Combo",
+    "连招"
+  ],
+  [
+    "hero_nurse",
+    "Nurse Harrow",
+    "亥芮护士"
+  ],
+  [
+    "ability_nurse_leech_therapy",
+    "Leech Therapy",
+    "水蛭疗法"
+  ],
+  [
+    "ability_nurse_adrenaline_rush",
+    "Wretched Vapors",
+    "污浊蒸汽"
+  ],
+  [
+    "ability_nurse_healing_needles",
+    "Healing Needles",
+    "疗伤针头"
+  ],
+  [
+    "ability_nurse_fear",
+    "Lurking Terrors",
+    "惊惧潜伏"
+  ],
+  [
+    "hero_bookworm",
+    "Paige",
+    "佩吉"
+  ],
+  [
+    "ability_bookworm_dragonfire",
+    "Bookwyrm",
+    "书龙"
+  ],
+  [
+    "ability_bookworm_knightbarrier",
+    "Plot Armor",
+    "主角护体"
+  ],
+  [
+    "ability_bookworm_aoemagic",
+    "Captivating Read",
+    "迷人读物"
+  ],
+  [
+    "ability_bookworm_knightcharge",
+    "Rallying Charge",
+    "集结冲锋"
+  ],
+  [
+    "hero_chrono",
+    "Paradox",
+    "悖论"
+  ],
+  [
+    "citadel_ability_chrono_pulse_grenade",
+    "Pulse Grenade",
+    "脉冲手雷"
+  ],
+  [
+    "citadel_ability_chrono_time_wall",
+    "Time Wall",
+    "时间之墙"
+  ],
+  [
+    "citadel_ability_chrono_kinetic_carbine",
+    "Kinetic Carbine",
+    "动力卡宾枪"
+  ],
+  [
+    "citadel_ability_chrono_swap",
+    "Paradoxical Swap",
+    "悖论置换"
+  ],
+  [
+    "hero_synth",
+    "Pocket",
+    "口袋"
+  ],
+  [
+    "synth_barrage",
+    "Barrage",
+    "弹幕"
+  ],
+  [
+    "synth_plasma_flux",
+    "Flying Cloak",
+    "飞行斗篷"
+  ],
+  [
+    "synth_pulse",
+    "Enchanter's Satchel",
+    "提箱遁形"
+  ],
+  [
+    "synth_affliction",
+    "Affliction",
+    "痛苦"
+  ],
+  [
+    "hero_ratking",
+    "Rat King",
+    "鼠王"
+  ],
+  [
+    "ability_ratking_scrap_grenade",
+    "Scrap Grenade",
+    "废料手雷"
+  ],
+  [
+    "ability_ratking_ratnibble",
+    "Rat Swarm",
+    "鼠群"
+  ],
+  [
+    "ability_ratking_ratarmor",
+    "Royal Pestments",
+    "皇家鼠甲"
+  ],
+  [
+    "ability_ratking_standard_bearer",
+    "Rule, Ratannia!",
+    "统治，拉塔尼亚！"
+  ],
+  [
+    "hero_familiar",
+    "Rem",
+    "雷姆"
+  ],
+  [
+    "ability_familiar_ability02",
+    "Pillow Toss",
+    "枕头大战"
+  ],
+  [
+    "ability_familiar_attach",
+    "Tag Along",
+    "紧跟同伴"
+  ],
+  [
+    "ability_familiar_helpinghands",
+    "Lil Helpers",
+    "小小帮手"
+  ],
+  [
+    "ability_familiar_ability01",
+    "Naptime",
+    "小睡片刻"
+  ],
+  [
+    "hero_gigawatt",
+    "Seven",
+    "柒"
+  ],
+  [
+    "citadel_ability_lightning_ball",
+    "Lightning Ball",
+    "球状闪电"
+  ],
+  [
+    "citadel_ability_static_charge",
+    "Static Charge",
+    "静态电荷"
+  ],
+  [
+    "ability_power_surge",
+    "Power Surge",
+    "澎湃电力"
+  ],
+  [
+    "citadel_ability_storm_cloud",
+    "Storm Cloud",
+    "雷霆风暴"
+  ],
+  [
+    "hero_shiv",
+    "Shiv",
+    "希弗"
+  ],
+  [
+    "citadel_ability_shiv_dagger",
+    "Serrated Knives",
+    "尖锋短刀"
+  ],
+  [
+    "citadel_ability_shiv_dash",
+    "Slice and Dice",
+    "一网打尽"
+  ],
+  [
+    "citadel_ability_shiv_defer_damage",
+    "Bloodletting",
+    "缓伤之法"
+  ],
+  [
+    "citadel_ability_shiv_killing_blow",
+    "Killing Blow",
+    "乘胜追击"
+  ],
+  [
+    "hero_werewolf",
+    "Silver",
+    "西尔芙"
+  ],
+  [
+    "ability_werewolf_unloadgun",
+    "Slam Fire",
+    "火力凶猛"
+  ],
+  [
+    "ability_werewolf_kickflip",
+    "Boot Kick",
+    "狼爪飞踢"
+  ],
+  [
+    "ability_werewolf_netshot",
+    "Entangling Bola",
+    "缠结兽索"
+  ],
+  [
+    "ability_werewolf_transformation",
+    "Lycan Curse",
+    "狼人咒缚"
+  ],
+  [
+    "hero_magician",
+    "Sinclair",
+    "无双魔术师"
+  ],
+  [
+    "ability_magician_magicbolt",
+    "Vexing Bolt",
+    "乱心雷矢"
+  ],
+  [
+    "ability_magician_cloneturret",
+    "Spectral Assistant",
+    "幽灵助手"
+  ],
+  [
+    "ability_magician_animalhexarea",
+    "Rabbit Hex",
+    "诡兔咒术"
+  ],
+  [
+    "ability_magician_copyult",
+    "Audience Participation",
+    "模仿大师"
+  ],
+  [
+    "hero_chessmaster",
+    "Solomon",
+    "所罗门"
+  ],
+  [
+    "ability_chessmaster_throwbishop",
+    "Setup Bishop",
+    "摆放象"
+  ],
+  [
+    "ability_chessmaster_knightbuff",
+    "Kingside Knight",
+    "王翼马"
+  ],
+  [
+    "ability_chessmaster_forkpiece",
+    "Rook Battery",
+    "车阵"
+  ],
+  [
+    "ability_chessmaster_queen",
+    "Develop Queen",
+    "出后"
+  ],
+  [
+    "hero_doorman",
+    "The Doorman",
+    "门侍"
+  ],
+  [
+    "ability_doorman_bomb",
+    "Call Bell",
+    "呼叫铃"
+  ],
+  [
+    "ability_doorman_doorway",
+    "Doorway",
+    "任意门"
+  ],
+  [
+    "ability_doorman_luggage_cart",
+    "Luggage Cart",
+    "行李车"
+  ],
+  [
+    "ability_doorman_hotel",
+    "Hotel Guest",
+    "酒店宾客"
+  ],
+  [
+    "hero_priest",
+    "Venator",
+    "诛邪者"
+  ],
+  [
+    "ability_priest_flashbang",
+    "Consecrating Grenade",
+    "祝圣榴弹"
+  ],
+  [
+    "ability_priest_knockback",
+    "Gutshot",
+    "重创一击"
+  ],
+  [
+    "ability_priest_beartrap",
+    "Hex-Lined Snap Trap",
+    "六角陷阱"
+  ],
+  [
+    "ability_priest_weaponswap",
+    "Ira Domini",
+    "主的愤怒"
+  ],
+  [
+    "hero_frank",
+    "Victor",
+    "维克多"
+  ],
+  [
+    "ability_frank_shocktarget2",
+    "Pain Battery",
+    "疼痛蓄积"
+  ],
+  [
+    "ability_frank_selfzap",
+    "Jumpstart",
+    "快速启动"
+  ],
+  [
+    "ability_frank_painaura",
+    "Aura of Suffering",
+    "苦楚灵氲"
+  ],
+  [
+    "ability_frank_revive",
+    "Shocking Reanimation",
+    "骇然复苏"
+  ],
+  [
+    "hero_hornet",
+    "Vindicta",
+    "薇妲"
+  ],
+  [
+    "citadel_ability_hornet_chain",
+    "Stake",
+    "钉桩"
+  ],
+  [
+    "citadel_ability_hornet_leap",
+    "Flight",
+    "飞行"
+  ],
+  [
+    "citadel_ability_hornet_sting",
+    "Crow Familiar",
+    "渡鸦仆使"
+  ],
+  [
+    "citadel_ability_hornet_snipe",
+    "Assassinate",
+    "狙击"
+  ],
+  [
+    "hero_artist",
+    "Violet",
+    "阿紫"
+  ],
+  [
+    "ability_artist_homingbrush",
+    "Living Ink",
+    "浓墨重彩"
+  ],
+  [
+    "ability_artist_rollingprojectile",
+    "Flow State",
+    "行云流水"
+  ],
+  [
+    "ability_artist_tether",
+    "Still Life",
+    "静物"
+  ],
+  [
+    "ability_artist_bamboogrove",
+    "Abstract Landscape",
+    "点墨成境"
+  ],
+  [
+    "hero_viscous",
+    "Viscous",
+    "魔液"
+  ],
+  [
+    "viscous_goo_grenade",
+    "Splatter",
+    "爆汁魔球"
+  ],
+  [
+    "viscous_restorative_goo",
+    "The Cube",
+    "复元立方"
+  ],
+  [
+    "viscous_telepunch",
+    "Puddle Punch",
+    "绿水神拳"
+  ],
+  [
+    "viscous_goo_bowling_ball",
+    "Goo Ball",
+    "浓浆滚滚"
+  ],
+  [
+    "hero_viper",
+    "Vyper",
+    "蝰邪"
+  ],
+  [
+    "ability_viper_debuffdagger",
+    "Screwjab Dagger",
+    "突刺匕首"
+  ],
+  [
+    "ability_viper_venom",
+    "Lethal Venom",
+    "危险蛇毒"
+  ],
+  [
+    "ability_viper_snakedash",
+    "Slither",
+    "蛇影疾行"
+  ],
+  [
+    "ability_viper_petrifybola",
+    "Petrifying Bola",
+    "石化飞索"
+  ],
+  [
+    "hero_warden",
+    "Warden",
+    "沃督"
+  ],
+  [
+    "ability_warden_crowd_control",
+    "Alchemical Flask",
+    "炼金瓶"
+  ],
+  [
+    "ability_warden_high_alert",
+    "Willpower",
+    "意志力"
+  ],
+  [
+    "ability_warden_lock_down",
+    "Binding Word",
+    "束缚之言"
+  ],
+  [
+    "ability_warden_riot_protocol",
+    "Last Stand",
+    "屹立不倒"
+  ],
+  [
+    "hero_wraith",
+    "Wraith",
+    "灵魅"
+  ],
+  [
+    "citadel_ability_card_toss",
+    "Card Trick",
+    "卡牌戏法"
+  ],
+  [
+    "citadel_ability_projectmind",
+    "Project Mind",
+    "心灵投射"
+  ],
+  [
+    "citadel_ability_wraith_rapidfire",
+    "Full Auto",
+    "全自动"
+  ],
+  [
+    "citadel_ability_psychic_lift",
+    "Telekinesis",
+    "念力"
+  ],
+  [
+    "hero_yamato",
+    "Yamato",
+    "大和"
+  ],
+  [
+    "citadel_ability_power_slash",
+    "Power Slash",
+    "剑客无情"
+  ],
+  [
+    "citadel_ability_flying_strike",
+    "Flying Slash",
+    "飞跃斩击"
+  ],
+  [
+    "citadel_ability_healing_slash",
+    "Crimson Slash",
+    "绯色狂刃"
+  ],
+  [
+    "citadel_ability_infinity_slash",
+    "Shadow Transformation",
+    "暗影变身术"
+  ],
+  [
+    "ability_bebop_stickybomb2",
+    "Sticky Bomb",
+    "粘性炸弹"
+  ],
+  [
+    "ability_chessmaster_forkpiece_trigger",
+    "Rook Battery",
+    "车阵"
+  ],
+  [
+    "ability_chessmaster_queen_trigger",
+    "Develop Queen",
+    "出后"
+  ],
+  [
+    "ability_chessmaster_throwbishop_trigger",
+    "Setup Bishop",
+    "摆放象"
+  ],
+  [
+    "ability_digger_entertunnel",
+    "Digging...",
+    "正在挖掘..."
+  ],
+  [
+    "ability_doorman_doorway_close",
+    "Close Doors",
+    "关门"
+  ],
+  [
+    "ability_empowerbullet",
+    "Sleight of Hand",
+    "妙手奇技"
+  ],
+  [
+    "ability_familiar_attach_trigger",
+    "Hop To Ally",
+    "跳到友军"
+  ],
+  [
+    "ability_golden_idol",
+    "Soul Urn",
+    "灵瓮"
+  ],
+  [
+    "ability_gunslinger_demon_carbine",
+    "Hellfire Salvo",
+    "狱火飞降"
+  ],
+  [
+    "ability_gunslinger_salvo",
+    "Demontrigger Blitz",
+    "魔弹疾袭"
+  ],
+  [
+    "ability_gunslinger_spreadingfire",
+    "Flame Imp",
+    "烈焰小魔"
+  ],
+  [
+    "ability_ice_dome_trigger",
+    "Frozen Shelter",
+    "冰冻庇护"
+  ],
+  [
+    "ability_magician_animalcurse",
+    "Rabbit Hex",
+    "诡兔咒术"
+  ],
+  [
+    "ability_magician_bigbolt",
+    "Grand Finale!",
+    "终极大秀！"
+  ],
+  [
+    "ability_magician_cloneturret_trigger",
+    "Spectral Assistant",
+    "幽灵助手"
+  ],
+  [
+    "ability_magician_escape",
+    "Escape Artist",
+    "金蝉脱壳"
+  ],
+  [
+    "ability_magician_shadowclone",
+    "The Great Homunculus!",
+    "人造巨灵！"
+  ],
+  [
+    "ability_magician_stage",
+    "Captive Audience",
+    "生死舞台"
+  ],
+  [
+    "ability_nano_pounce",
+    "Pounce",
+    "迅猛突袭"
+  ],
+  [
+    "ability_nano_proximity_ritual",
+    "Nekomata Ward",
+    "猫又守卫"
+  ],
+  [
+    "ability_nano_shadow_step",
+    "Queen of Shadows",
+    "幽冥女王"
+  ],
+  [
+    "ability_necro_coffin",
+    "Back Off!",
+    "退后！"
+  ],
+  [
+    "ability_necro_haunt",
+    "Haunting Spectres",
+    "作祟幽影"
+  ],
+  [
+    "ability_necro_killsummon",
+    "Borrow Life",
+    "借命"
+  ],
+  [
+    "ability_necro_wither",
+    "Wither & Die",
+    "枯萎凋零"
+  ],
+  [
+    "ability_perched_predator",
+    "Sekhmet's Spirit",
+    "塞赫麦特之灵"
+  ],
+  [
+    "ability_priest_antispiritvest",
+    "Blessed Tac-Vest",
+    "神佑背心"
+  ],
+  [
+    "ability_priest_selfheal",
+    "Potent Vapors",
+    "灵雾舒愈"
+  ],
+  [
+    "ability_priest_silencebomb",
+    "Choking Incense",
+    "窒息熏香"
+  ],
+  [
+    "ability_priest_smokegrenade",
+    "Teargas Grenade",
+    "催泪手雷"
+  ],
+  [
+    "ability_priest_stackingdefense",
+    "Grit",
+    "隐忍"
+  ],
+  [
+    "ability_ratking_entertunnel",
+    "Squeezing In...",
+    "挤进去……"
+  ],
+  [
+    "ability_scrap_blast",
+    "Bio Blast",
+    "生物爆破"
+  ],
+  [
+    "ability_skyrunner_flakshot",
+    "Flakshot",
+    "弹跳飞弹"
+  ],
+  [
+    "ability_skyrunner_swingline",
+    "Lifethread",
+    "荡索"
+  ],
+  [
+    "ability_swan_acrobat",
+    "Acrobat",
+    "闪转腾挪"
+  ],
+  [
+    "ability_swan_leap",
+    "Jeté",
+    "凌空越步"
+  ],
+  [
+    "ability_trapper_fear",
+    "Spectral Silk",
+    "诡异丝线"
+  ],
+  [
+    "ability_trapper_poisonjar",
+    "Bottled Phantasmicide",
+    "缓速毒瓶"
+  ],
+  [
+    "ability_trapper_spidershield",
+    "Pest Barrier",
+    "虫障"
+  ],
+  [
+    "ability_trapper_spiderwave",
+    "Crawling Plague",
+    "灵异爬虫"
+  ],
+  [
+    "ability_trapper_webwall",
+    "Silktrap",
+    "盘丝设困"
+  ],
+  [
+    "ability_viper_hookdagger",
+    "Hook Blade",
+    "连攻飞刃"
+  ],
+  [
+    "ability_viper_ult",
+    "Petrify",
+    "石化"
+  ],
+  [
+    "ability_werewolf_cripplingslash",
+    "Tail Whack",
+    "长尾猛击"
+  ],
+  [
+    "ability_werewolf_frenzy",
+    "Go For The Throat",
+    "直击要害"
+  ],
+  [
+    "ability_werewolf_leap",
+    "Crushing Leap",
+    "粉碎跃击"
+  ],
+  [
+    "ability_werewolf_maulingleap",
+    "Mauling Leap",
+    "撕咬跃击"
+  ],
+  [
+    "ability_werewolf_onthehunt",
+    "On The Hunt",
+    "狩猎中途"
+  ],
+  [
+    "ability_werewolf_transformation_trigger",
+    "End the Curse",
+    "终止咒缚"
+  ],
+  [
+    "ability_wrecker_salvage",
+    "Consume",
+    "灰飞烟灭"
+  ],
+  [
+    "ability_wrecker_teleport",
+    "Astral Walk",
+    "灵体漫步"
+  ],
+  [
+    "ability_wrecker_ultimate",
+    "Magnetic Flux",
+    "磁力流"
+  ],
+  [
+    "ability_wrecking_ball",
+    "Wrecking Ball",
+    "破坏球"
+  ],
+  [
+    "citadel_ability_dash",
+    "Dash",
+    "冲刺"
+  ],
+  [
+    "citadel_ability_jump",
+    "Jump",
+    "跳跃"
+  ],
+  [
+    "citadel_ability_jump_ratking",
+    "Jump",
+    "跳跃"
+  ],
+  [
+    "citadel_ability_magewalk",
+    "Misdirection",
+    "乱影迷踪"
+  ],
+  [
+    "citadel_ability_mantle",
+    "Mantle",
+    "攀爬"
+  ],
+  [
+    "citadel_ability_melee_parry",
+    "Parry",
+    "格挡"
+  ],
+  [
+    "citadel_ability_slide",
+    "Slide",
+    "滑行"
+  ],
+  [
+    "citadel_ability_static_charge_v2",
+    "Static Charge",
+    "静态电荷"
+  ],
+  [
+    "citadel_ability_wrecker_bouldergrenade",
+    "Wrecking Ball",
+    "破坏球"
+  ],
+  [
+    "citadel_ability_wrecker_garbage_suck",
+    "Overload",
+    "过载冲击"
+  ],
+  [
+    "citadel_ability_zip_line",
+    "Knocked off Zipline",
+    "被撞下滑索"
+  ],
+  [
+    "drifter_shadow_mark_teleport",
+    "Ambush",
+    "伏击"
+  ],
+  [
+    "gunslinger_demonMark",
+    "Infernal Brand",
+    "炼狱烙印"
+  ],
+  [
+    "operative_blindside",
+    "Blindside",
+    "盲点突袭"
+  ],
+  [
+    "operative_revelation",
+    "Revelation",
+    "惊雷之示"
+  ],
+  [
+    "operative_umbrella_maneuver",
+    "Umbrella Maneuver",
+    "雨伞戏法"
+  ],
+  [
+    "rank1",
+    "Initiate",
+    "新人"
+  ],
+  [
+    "rank2",
+    "Seeker",
+    "行者"
+  ],
+  [
+    "rank3",
+    "Acolyte",
+    "侍从"
+  ],
+  [
+    "rank4",
+    "Sentinel",
+    "近卫"
+  ],
+  [
+    "rank5",
+    "Mystic",
+    "秘士"
+  ],
+  [
+    "rank6",
+    "Ritualist",
+    "侍祭"
+  ],
+  [
+    "rank7",
+    "Emissary",
+    "密使"
+  ],
+  [
+    "rank8",
+    "Oracle",
+    "神谕者"
+  ],
+  [
+    "rank9",
+    "Phantom",
+    "幽虚影"
+  ],
+  [
+    "rank10",
+    "Ascendant",
+    "凌世君"
+  ],
+  [
+    "rank11",
+    "Eternus",
+    "不朽之星"
+  ]
+]

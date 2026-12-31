@@ -63,7 +63,8 @@ export const DEFAULTS: Record<string, string> = {
   [SETTINGS.motion]: "1",
 };
 
-/** The ranks, by their badge tier (badge = tier × 10 + subrank 1–6); the names are the game's own, shown as they are (not translated where shown). */
+/** The ranks, by their badge tier (badge = tier × 10 + subrank 1–6), by their English names; the game's name for each in
+ *  the names' language is looked up where shown (`gameName`), so they are not translated where shown. */
 export const TIERS = ["Initiate", "Seeker", "Acolyte", "Sentinel", "Mystic", "Ritualist", "Emissary", "Oracle", "Phantom", "Ascendant", "Eternus"];
 
 /** The lowest badge of a tier, and the highest. */
@@ -171,7 +172,7 @@ export const FONTS: [string, string, string][] = [
   ["default", "Default", ""],
   ["inter", "Inter", '"Inter Variable", "Inter", system-ui, sans-serif'],
   ["segoe", "Segoe UI", '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'],
-  ["barlow", "Barlow Condensed", '"Barlow Condensed", "Segoe UI", sans-serif'],
+  ["barlow", "Barlow Condensed", '"Barlow Condensed", "Sofia Sans Condensed", "Segoe UI", sans-serif'],
   ["serif", "Serif", 'Georgia, "Times New Roman", serif'],
   ["mono", "Monospace", 'Consolas, ui-monospace, monospace'],
 ];

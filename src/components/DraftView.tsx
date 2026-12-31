@@ -5,6 +5,7 @@ import RankRange from "./RankRange";
 import LobbyScout from "./LobbyScout";
 import { api, LiveMatch, DraftFocus, DraftPick, DraftReason, DraftReport, fmt, Hero, MatchPreset, signed } from "../api";
 import ErrorNote from "./ErrorNote";
+import { named } from "../engineText";
 import { percent, t } from "../i18n";
 
 const TEAM_SIZE = 6;
@@ -198,7 +199,7 @@ export default function DraftView({ heroes, onPlan }: { heroes: Hero[]; onPlan: 
     return mine.slice(0, SHOWN);
   }, [report, onlyMine]);
   // Every hero can be placed; heroes with too few matches are only left out of the picks.
-  const grid = heroes.filter((h) => !query || h.name.toLowerCase().includes(query.toLowerCase()));
+  const grid = heroes.filter((h) => !query || named(h.name, query));
 
   const slots = (s: "allies" | "enemies") => {
     const size = s === "allies" ? TEAM_SIZE - 1 : TEAM_SIZE;

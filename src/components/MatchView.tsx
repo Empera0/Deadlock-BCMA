@@ -1,5 +1,5 @@
 import { MouseEvent, useEffect, useMemo, useState } from "react";
-import { api, Build, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample, signed } from "../api";
+import { api, Build, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample, signed, thousands } from "../api";
 import { MatchDuels, MatchLanes, MatchMap } from "./MatchExtras";
 import { Bars, clock, FightStrip, LineChart, Marker, Series } from "./MatchCharts";
 import MatchCompare from "./MatchCompare";
@@ -15,7 +15,7 @@ import MatchNotes from "./MatchNotes";
 import { allTags, useMatchNotes } from "../matchNotes";
 import { accountFrom, readSetting, SETTINGS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
-import { LOCALE, counted, date, dateTime, listed, percent, t, tn } from "../i18n";
+import { CLAUSE, COLON, COMMA, SPACE, STOP, between, bracketed, capital, counted, date, dateTime, inside, listed, percent, t, tn, withUnit } from "../i18n";
 
 interface Props {
   /** Opens a build from the match in the builder. */
@@ -52,7 +52,7 @@ function masterPreset(report: MatchReport, player: MatchPlayer): MatchPreset {
   };
 }
 
-const TEAM_NAME = ["Hidden King", "Archmother"];
+const TEAM_NAME = ["Hidden King", "Archmother"].map((x) => t(x));
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
 /** One color per player: warm for the first team, cool for the second. */
 const PLAYER_COLORS = [
@@ -69,7 +69,7 @@ const PART_COLORS = [
 function FightTeam({ side, players }: { side: FightSide; players: Map<number, MatchPlayer> }) {
   const icon = (slot: number, className: string, title: string) => {
     const p = players.get(slot);
-    return p ? <img key={slot} className={className} src={p.hero_icon} alt={p.hero_name} title={`${p.hero_name}: ${title}`} loading="lazy" /> : null;
+    return p ? <img key={slot} className={className} src={p.hero_icon} alt={p.hero_name} title={p.hero_name + COLON + title} loading="lazy" /> : null;
   };
   return (
     <span className="fight-team">
@@ -104,7 +104,7 @@ const METRICS: Metric[] = [
 
 const SPLIT_COLORS = ["#e2574c", "#f2b84b", "#26a69a", "#6b6f7a", "#2b2b2b"];
 const inOrder = (taken: { time: number; name: string }[]) =>
-  listed([...new Set(taken.map((o) => o.name))].map((name) => `${name} (${taken.filter((o) => o.name === name).map((o) => clock(o.time)).join(", ")})`));
+  listed([...new Set(taken.map((o) => o.name))].map((name) => name + bracketed(taken.filter((o) => o.name === name).map((o) => clock(o.time)).join(COMMA))));
 
 /** Buttons that jump to the headings of whatever the match screen is showing. */
 function JumpBar({ watch }: { watch: string }) {
@@ -205,14 +205,14 @@ function MatchPicture({ report, slot }: { report: MatchReport; slot: number }) {
 /** The game's own picture of a rank tier. */
 const rankImage = (badge: number) => `https://assets-bucket.deadlock-api.com/assets-api-res/images/ranks/rank${String(Math.floor(badge / 10)).padStart(2, "0")}_lg.webp`;
 
-/** A player's rank: the one the match records, or else their current one, marked as such. */
 /** What a trip to another lane led to: "2 enemies died there, 1 to Haze. Haze died." */
 function roamResult(r: MatchPlayer["roams"][number], hero: string): string {
   const deaths = r.enemy_deaths > 0 ? tn(r.enemy_deaths, "{n} enemy died there", "{n} enemies died there") : t("No enemy died there");
-  const own = r.kills > 0 ? `, ${t("{k} to {hero}", { k: r.kills, hero })}` : "";
-  return `${deaths}${own}.${r.died ? ` ${t("{hero} died", { hero })}.` : ""}`;
+  const own = r.kills > 0 ? CLAUSE + t("{k} to {hero}", { k: r.kills, hero }) : "";
+  return deaths + own + STOP + (r.died ? between(" ") + t("{hero} died", { hero }) + STOP : "");
 }
 
+/** A player's rank: the one the match records, or else their current one, marked as such. */
 function RankChip({ player }: { player: MatchPlayer }) {
   if (player.badge <= 0 || !rankName(player.badge)) return null;
   const now = player.badge_from === "now";
@@ -230,7 +230,7 @@ function Titles({ player }: { player: MatchPlayer }) {
   return (
     <span className="titles">
       {player.titles.map((t) => (
-        <i key={t.name} className={"title " + t.tone} title={`${t.what}: ${t.value}`}>
+        <i key={t.name} className={"title " + t.tone} title={t.what + COLON + t.value}>
           {t.name}
         </i>
       ))}
@@ -240,7 +240,7 @@ function Titles({ player }: { player: MatchPlayer }) {
 
 function TimeSplit({ player, duration }: { player: MatchPlayer; duration: number }) {
   return (
-    <span className="time-split" title={player.time_split.map((t) => `${t.name}: ${clock(t.amount)}`).join(" · ")}>
+    <span className="time-split" title={player.time_split.map((t) => t.name + COLON + clock(t.amount)).join(" · ")}>
       {player.time_split.map((t, i) => (
         <i key={t.name} style={{ width: `${(t.amount / Math.max(duration, 1)) * 100}%`, background: SPLIT_COLORS[i] }} />
       ))}
@@ -307,8 +307,8 @@ function PlayerDetail({
           <Titles player={player} />
           <small>
             {t("Scored most from {best}. Lost most in {worst}.", {
-              best: listed(player.strengths.map((x) => `${x.name} (${fmt(x.amount, 1)})`)),
-              worst: listed(player.gaps.map((x) => `${x.name} (−${fmt(x.amount, 1)})`)),
+              best: listed(player.strengths.map((x) => x.name + bracketed(fmt(x.amount, 1)))),
+              worst: listed(player.gaps.map((x) => x.name + bracketed(`−${fmt(x.amount, 1)}`))),
             })}
           </small>
         </div>
@@ -333,7 +333,7 @@ function PlayerDetail({
                     alt={o.hero_name}
                     title={
                       last
-                        ? `${o.hero_name}: ${t("{h} health, {b}% bullet resist, {s}% spirit resist", { h: fmt(last.game_health, 0), b: fmt(last.bullet_resist, 0), s: fmt(last.spirit_resist, 0) })}`
+                        ? `${o.hero_name}${COLON}${t("{h} health, {b}% bullet resist, {s}% spirit resist", { h: fmt(last.game_health, 0), b: fmt(last.bullet_resist, 0), s: fmt(last.spirit_resist, 0) })}`
                         : o.hero_name
                     }
                     onClick={() =>
@@ -476,7 +476,7 @@ function PlayerDetail({
               player.roams
                 .map(
                   (r) =>
-                    `${clock(r.start)} · ${t("roamed to {where} for {n}s", { where: r.name, n: r.seconds })}. ${roamResult(r, player.hero_name)}`,
+                    `${clock(r.start)} · ${t("roamed to {where} for {n}s", { where: r.name, n: r.seconds })}${STOP}${between(" ")}${roamResult(r, player.hero_name)}`,
                 )
                 .join("\n") || t("Stayed in the lane")
             }
@@ -634,7 +634,7 @@ function PlayerDetail({
                     <b>{a.item}</b>
                     <small>{t("{n} souls", { n: fmt(a.cost) })}</small>
                     <small>{a.effect}</small>
-                    <span>{a.item === row.item ? t("Had it come on time: {note}.", { note: a.note }) : `${a.note.charAt(0).toLocaleUpperCase(LOCALE)}${a.note.slice(1)}.`}</span>
+                    <span>{a.item === row.item ? t("Had it come on time: {note}.", { note: a.note }) : capital(a.note) + STOP}</span>
                   </span>
                 ))}
                 {row.spent_on.length > 0 && <span>{t("Meanwhile the souls went to {items}.", { items: listed(row.spent_on) })}</span>}
@@ -705,8 +705,9 @@ function PlayerDetail({
                 {e.source} · {e.effect} · {t("+{n} damage for teammates", { n: fmt(e.bonus, 0) })}
               </strong>
               <span>
-                {t("Teammates dealt {a} damage of that kind while it was on the target, and {b} of it only exists because of the debuff.", { a: fmt(e.amplified, 0), b: fmt(e.bonus, 0) })}{" "}
-                {e.by_teammate.map((m) => `${m.name} +${fmt(m.amount, 0)}`).join(", ")}.
+                {t("Teammates dealt {a} damage of that kind while it was on the target, and {b} of it only exists because of the debuff.", { a: fmt(e.amplified, 0), b: fmt(e.bonus, 0) })}
+                {SPACE}
+                {e.by_teammate.map((m) => `${m.name} +${fmt(m.amount, 0)}`).join(COMMA) + STOP}
                 {e.needs
                   ? ` ${t("Needs {what} to apply. This assumes it was on whenever {hero} was fighting, so take it as the most it could be.", { what: e.needs, hero: player.hero_name })}`
                   : ""}
@@ -746,9 +747,9 @@ function PlayerDetail({
                     <td className="left">{clock(d.time)}</td>
                     <td className="left">{names.get(d.killer) ?? "?"}</td>
                     <td>
-                      {d.allies + 1} v {d.enemies}
+                      {t("{a} v {b}", { a: d.allies + 1, b: d.enemies })}
                     </td>
-                    <td>{d.nearest_ally_m !== null ? `${fmt(d.nearest_ally_m, 0)} m` : t("none alive")}</td>
+                    <td>{d.nearest_ally_m !== null ? withUnit(fmt(d.nearest_ally_m, 0), " m") : t("none alive")}</td>
                     <td>{d.depth_m >= 0 ? t("{n} m enemy side", { n: fmt(d.depth_m, 0) }) : t("{n} m own side", { n: fmt(-d.depth_m, 0) })}</td>
                     <td className="left">
                       {d.in_fight ? (
@@ -862,7 +863,7 @@ function PlayerDetail({
           <div className="muted">
             {t("Orange marks: {hero} went down but a revive brought them back ({times}). The game doesn't record these as deaths, the ranking does.", {
               hero: player.hero_name,
-              times: player.revives_at.map(clock).join(", "),
+              times: player.revives_at.map(clock).join(COMMA),
             })}
           </div>
         )}
@@ -1030,7 +1031,7 @@ function Report({
       ...METRICS,
       ...[...sources].map((name) => ({
         key: "souls:" + name,
-        label: t("Souls from {source}", { source: name.toLocaleLowerCase(LOCALE) }),
+        label: t("Souls from {source}", { source: inside(name) }),
         value: (s: MatchSample) => s.souls.find((x) => x.name === name)?.amount ?? 0,
       })),
     ];
@@ -1157,7 +1158,7 @@ function Report({
                   <span className="rank-name">
                     <strong style={{ color: TEAM_COLOR[p.team] }}>
                       {p.hero_name}{" "}
-                      <small className="role-tag" title={t("Scored as {role} ({why})", { role: p.role.toLocaleLowerCase(LOCALE), why: p.role_why })}>
+                      <small className="role-tag" title={t("Scored as {role} ({why})", { role: inside(p.role), why: p.role_why })}>
                         {p.role}
                       </small>
                     </strong>
@@ -1174,7 +1175,7 @@ function Report({
                       <i
                         key={part.label}
                         style={{ width: `${part.points}%`, background: PART_COLORS[j % PART_COLORS.length] }}
-                        title={`${part.label}: ${fmt(part.value, 0)} → ${t("{a} of {b} points", { a: fmt(part.points, 1), b: fmt(part.max_points, 1) })}`}
+                        title={`${part.label}${COLON}${fmt(part.value, 0)} → ${t("{a} of {b} points", { a: fmt(part.points, 1), b: fmt(part.max_points, 1) })}`}
                       />
                     ))}
                   </span>
@@ -1261,12 +1262,12 @@ function Report({
                 return (
                   <div key={r.slot} className="insight good">
                     <strong>
-                      #{i + 1} {p.hero_name} ({p.role.toLocaleLowerCase(LOCALE)}, {t("{n} points", { n: fmt(r.score, 1) })})
+                      #{i + 1} {p.hero_name + bracketed(inside(p.role) + CLAUSE + t("{n} points", { n: fmt(r.score, 1) }))}
                     </strong>
                     <span>
                       {t("Scored most from {best}. Lost most in {worst}.", {
-                        best: listed(p.strengths.map((x) => `${x.name} (${fmt(x.amount, 1)})`)),
-                        worst: listed(p.gaps.map((x) => `${x.name} (−${fmt(x.amount, 1)})`)),
+                        best: listed(p.strengths.map((x) => x.name + bracketed(fmt(x.amount, 1)))),
+                        worst: listed(p.gaps.map((x) => x.name + bracketed(`−${fmt(x.amount, 1)}`))),
                       })}
                     </span>
                   </div>
@@ -1299,7 +1300,7 @@ function Report({
                           })}
                         </span>
                         <span title={t("Souls at 9:00")}>
-                          <b>{fmt(side.souls / 1000, 1)}k</b>
+                          <b>{thousands(side.souls)}</b>
                         </span>
                         <span title={t("Last hits / denies at 9:00")}>
                           {side.last_hits} / {side.denies}
@@ -1359,7 +1360,7 @@ function Report({
                         {p.fights_joined}/{p.fights_possible}
                       </td>
                       <td title={p.objectives_taken.map((o) => `${clock(o.time)} ${o.name}`).join("\n")}>{p.objectives_taken.length}</td>
-                      <td title={p.build_timing.filter((row) => row.tone === "bad").map((row) => `${row.need}: ${row.text}`).join("\n")}>
+                      <td title={p.build_timing.filter((row) => row.tone === "bad").map((row) => row.need + COLON + row.text).join("\n")}>
                         {p.build_timing.filter((row) => row.tone === "bad").length || "–"}
                       </td>
                       <td>{p.caught_deaths || "–"}</td>
@@ -1378,7 +1379,7 @@ function Report({
           <div className="group">
             <h3>{t("Team fights")}</h3>
             <div className="muted">
-              {t("Found from where the players were: at least five of them, two or more per side, fighting in the same place. Dimmed heroes were alive but somewhere else (hover to see what they were doing). A red outline marks someone the team needed, and greyed-out ones were dead. The kill count takes the color of the team that lost fewer players. In fights marked late (from 25:00, or once a base objective has fallen), everyone alive who stayed away is marked, unless they were at an enemy objective as it fell. If the fight is also marked even (the teams within one walker of each other, or within 5% in souls before builds are full), not even that is an excuse, because losing it would cost more than the objective.")}
+              {t('Found from where the players were: at least five of them, two or more per side, fighting in the same place. Dimmed heroes were alive but somewhere else (hover to see what they were doing). A red outline marks someone the team needed, and greyed-out ones were dead. The kill count takes the color of the team that lost fewer players. In fights marked "late game" (from 25:00, or once a base objective has fallen), everyone alive who stayed away is marked, unless they were at an enemy objective as it fell. If the fight is also marked "even" (the teams within one walker of each other, or within 5% in souls before builds are full), not even that is an excuse, because losing it would cost more than the objective.')}
             </div>
             <table className="match-table compare fights">
               <thead>
@@ -1406,7 +1407,7 @@ function Report({
                   <tr key={f.start}>
                     <td className="left narrow">
                       {clock(f.start)}
-                      {f.late && <small className="late-tag">{t("late")}</small>}
+                      {f.late && <small className="late-tag">{t("late game")}</small>}
                       {f.even && (
                         <small
                           className="late-tag even"
@@ -1426,7 +1427,7 @@ function Report({
                       <FightTeam side={f.sides[0]} players={bySlot} />
                     </td>
                     <td className="narrow">
-                      {f.sides[0].present.length} v {f.sides[1].present.length}
+                      {t("{a} v {b}", { a: f.sides[0].present.length, b: f.sides[1].present.length })}
                     </td>
                     <td className="narrow">
                       <b style={f.winner !== null ? { color: TEAM_COLOR[f.winner] } : undefined}>
@@ -1461,7 +1462,7 @@ function Report({
                     <td className="left">
                       {f.follow && f.winner !== null ? (
                         f.follow.taken.length > 0 || f.follow.boss ? (
-                          <span style={{ color: TEAM_COLOR[f.winner] }}>{[...counted(f.follow.taken), ...(f.follow.boss ? [t("Mid boss")] : [])].join(", ")}</span>
+                          <span style={{ color: TEAM_COLOR[f.winner] }}>{[...counted(f.follow.taken), ...(f.follow.boss ? [t("Mid boss")] : [])].join(COMMA)}</span>
                         ) : (
                           <span className="fight-team">
                             <b className="warn">{t("nothing")}</b>
@@ -1498,7 +1499,8 @@ function Report({
                       {clock(b.time)} ·{" "}
                       {b.stolen ? (
                         <>
-                          <span style={{ color: TEAM_COLOR[b.team_killed] }}>{TEAM_NAME[b.team_killed]}</span> {t("killed the boss,")}{" "}
+                          <span style={{ color: TEAM_COLOR[b.team_killed] }}>{TEAM_NAME[b.team_killed]}</span> {t("killed the boss,")}
+                          {SPACE}
                           <span style={{ color: TEAM_COLOR[own] }}>{TEAM_NAME[own]}</span> {t("stole the rejuvenator")}
                         </>
                       ) : (
@@ -1506,7 +1508,7 @@ function Report({
                           <span style={{ color: TEAM_COLOR[own] }}>{TEAM_NAME[own]}</span> {t("killed the boss and took the rejuvenator")}
                         </>
                       )}
-                      {b.late && <small className="late-tag">{t("late")}</small>}
+                      {b.late && <small className="late-tag">{t("late game")}</small>}
                       {b.even && <small className="late-tag even">{t("even")}</small>}
                       {b.sides.some((side) => side.present.length === 0) && <small className="late-tag quiet">{t("uncontested")}</small>}
                     </strong>
@@ -1524,17 +1526,19 @@ function Report({
                         <FightTeam side={b.sides[team]} players={bySlot} />
                         <small>
                           {t("{n} at the pit", { n: b.sides[team].present.length })}
-                          {b.sides[team].deaths.length > 0 ? `, ${t("{n} died there", { n: b.sides[team].deaths.length })}` : ""}
-                          {b.sides[team].absent.length > 0 ? `, ${t("{n} elsewhere", { n: b.sides[team].absent.length })}` : ""}
-                          {b.sides[team].dead.length > 0 ? `, ${t("{n} already dead", { n: b.sides[team].dead.length })}` : ""}
+                          {b.sides[team].deaths.length > 0 ? CLAUSE + t("{n} died there", { n: b.sides[team].deaths.length }) : ""}
+                          {b.sides[team].absent.length > 0 ? CLAUSE + t("{n} elsewhere", { n: b.sides[team].absent.length }) : ""}
+                          {b.sides[team].dead.length > 0 ? CLAUSE + t("{n} already dead", { n: b.sides[team].dead.length }) : ""}
                         </small>
                       </span>
                     ))}
                     <span>
                       {paid
                         ? t("While it lasted (to {time}), {team} took {list}.", { time: clock(b.time + b.window_s), team: TEAM_NAME[own], list: inOrder(b.taken) })
-                        : t("While it lasted (to {time}), {team} took no objective.", { time: clock(b.time + b.window_s), team: TEAM_NAME[own] })}{" "}
-                      {b.lost.length > 0 && t("It lost {list}.", { list: inOrder(b.lost) })}{" "}
+                        : t("While it lasted (to {time}), {team} took no objective.", { time: clock(b.time + b.window_s), team: TEAM_NAME[own] })}
+                      {SPACE}
+                      {b.lost.length > 0 && t("It lost {list}.", { list: inOrder(b.lost) })}
+                      {SPACE}
                       {t("Kills {a} to {b}, soul lead {lead}.", {
                         a: b.kills[own],
                         b: b.kills[other],
@@ -1570,8 +1574,10 @@ function Report({
                             : t("Alone, with no enemy close by either.")
                           : d.allies > 0
                             ? tn(d.enemies, "{m} of them against one enemy.", "{m} of them against {n} enemies.", { m: d.allies + 1 })
-                            : tn(d.enemies, "Alone against one enemy.", "Alone against {n} enemies.")}{" "}
-                        {d.nearest_ally_m !== null ? t("The nearest teammate was {n} m away.", { n: fmt(d.nearest_ally_m, 0) }) : t("No teammate was alive.")}{" "}
+                            : tn(d.enemies, "Alone against one enemy.", "Alone against {n} enemies.")}
+                        {SPACE}
+                        {d.nearest_ally_m !== null ? t("The nearest teammate was {n} m away.", { n: fmt(d.nearest_ally_m, 0) }) : t("No teammate was alive.")}
+                        {SPACE}
                         {d.depth_m >= 0 ? t("It happened {n} m past the middle, on the enemy's side.", { n: fmt(d.depth_m, 0) }) : t("It happened {n} m from the middle, on their own side.", { n: fmt(-d.depth_m, 0) })}
                       </span>
                       <span>
@@ -1885,7 +1891,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
                 {tagFilter && (
                   <small className="muted">
                     {tn(shownHistory.length, "{n} match, {w} won", "{n} matches, {w} won", { w: shownHistory.filter((h) => h.won).length })}
-                    {shownHistory.length > 0 && ` (${percent(Math.round((shownHistory.filter((h) => h.won).length / shownHistory.length) * 100))})`}
+                    {shownHistory.length > 0 && bracketed(percent(Math.round((shownHistory.filter((h) => h.won).length / shownHistory.length) * 100)))}
                   </small>
                 )}
               </div>

@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { api, DeathMap, DeathTrend, Fit, FitsReport, fmt, Growth, GrowthPoint, GrowthStat, HABIT_KINDS, HeroTiming, MinuteShares, RecentReport, Timeline, signed } from "../api";
-import { date, percent, t, tn } from "../i18n";
+import { gameName } from "../engineText";
+import { COLON, STOP, capital, date, percent, t, tn } from "../i18n";
 import { SETTINGS, TIERS, useSetting, writeSetting } from "../settings";
 import { DeathTrendView } from "./DeathAnalysisPanel";
 import ErrorNote from "./ErrorNote";
@@ -70,14 +71,16 @@ function Loaded<T>({ state, working, children }: { state: ReturnType<typeof useL
 /** The players a report is compared with, by name: the top players or those of a rank. As a label, or as it stands
  *  inside a sentence. */
 function whoOf(against: RecentReport["against"], label = true): string {
-  return against ? t("{rank} players", { rank: TIERS[Math.floor(against[0] / 10) - 1] }) : label ? t("Top players") : t("the top players");
+  if (!against) return label ? t("Top players") : t("the top players");
+  const who = t("{rank} players", { rank: gameName(TIERS[Math.floor(against[0] / 10) - 1]) });
+  return label ? capital(who) : who;
 }
 
 /** Whose matches the player's are put beside: the top players', those of a rank near the player's, or of any rank. */
 function CompareWith({ badge }: { badge: number }) {
   const [against, setAgainst] = useSetting(SETTINGS.compareWith);
   const own = Math.floor(badge / 10);
-  const named = (label: string, tier: string | undefined) => (tier ? `${label} · ${tier}` : label);
+  const named = (label: string, tier: string | undefined) => (tier ? `${label} · ${gameName(tier)}` : label);
   return (
     <label className="mg-count">
       {t("Compare with")}
@@ -88,7 +91,7 @@ function CompareWith({ badge }: { badge: number }) {
         <optgroup label={t("Another rank")}>
           {TIERS.map((name, i) => (
             <option key={name} value={i + 1}>
-              {name}
+              {gameName(name)}
             </option>
           ))}
         </optgroup>
@@ -193,8 +196,8 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
           {String(SECTIONS.indexOf(current) + 1).padStart(2, "0")} / {String(SECTIONS.length).padStart(2, "0")} · {t("My game")}
         </span>
         <h2 className="mg-title">
-          {t(current[1])}.
-          <small>{t(current[2])}.</small>
+          {t(current[1]) + STOP}
+          <small>{t(current[2]) + STOP}</small>
         </h2>
         {fromRecent && only && (
           <p className="mg-only">
@@ -358,8 +361,8 @@ function Ribbon({ minutes, length, label }: { minutes: MinuteShares[]; length: n
           return (
             <g key={i}>
               <title>
-                {`${i}–${i + 1} min\n` +
-                  HABIT_KINDS.map((k, j) => `${t(k)}: ${percent(fmt(m[j] * 100, 0))}`)
+                {`${t("{n} min", { n: `${i}–${i + 1}` })}\n` +
+                  HABIT_KINDS.map((k, j) => t(k) + COLON + percent(fmt(m[j] * 100, 0)))
                     .filter((_, j) => m[j] >= 0.005)
                     .join("\n")}
               </title>

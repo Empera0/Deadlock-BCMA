@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
-import { fmt, MatchPlayer, MatchReport, MatchSummary, signed } from "../api";
+import { fmt, MatchPlayer, MatchReport, MatchSummary, signed, thousands } from "../api";
 import { Bars, clock } from "./MatchCharts";
-import { date, percent, t, tn } from "../i18n";
+import { CLAUSE, COLON, COMMA, STOP, date, percent, t, tn } from "../i18n";
 
-const TEAM_NAME = ["Hidden King", "Archmother"];
+const TEAM_NAME = ["Hidden King", "Archmother"].map((x) => t(x));
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
 const PLAYER_COLORS = [
   ["#f2b84b", "#e8873a", "#e2574c", "#f08fb0", "#c9c227", "#b98a5a"],
@@ -65,7 +65,7 @@ export function MatchDuels({ report }: { report: MatchReport }) {
                         <td
                           key={target.slot}
                           style={{ background: `rgba(226, 87, 76, ${(damage / top) * 0.75})` }}
-                          title={`${a.hero_name} → ${target.hero_name}: ${t("{n} damage", { n: fmt(damage, 0) })}, ${tn(c?.kills ?? 0, "{n} kill", "{n} kills")}`}
+                          title={`${a.hero_name} → ${target.hero_name}${COLON}${t("{n} damage", { n: fmt(damage, 0) })}${COMMA}${tn(c?.kills ?? 0, "{n} kill", "{n} kills")}`}
                         >
                           {fmt(damage, 0)}
                           {c && c.kills > 0 ? <b> ({c.kills})</b> : ""}
@@ -266,7 +266,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
     return (
       <p className="muted">
         {t("None of the recent matches could be read")}
-        {skipped > 0 ? ` ${t("(couldn't get {n})", { n: skipped })}` : ""}.
+        {(skipped > 0 ? ` ${t("(couldn't get {n})", { n: skipped })}` : "") + STOP}
       </p>
     );
   }
@@ -324,7 +324,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
       .map((name) => ({ name, times: rows.filter((r) => pick(r).includes(name)).length }))
       .sort((a, b) => b.times - a.times);
   const earned = [...tally((r) => r.titles).map((t) => ({ ...t, tone: "good" })), ...tally((r) => r.bad_titles).map((t) => ({ ...t, tone: "bad" }))];
-  const roles = [...new Set(rows.map((r) => r.role))].map((role) => `${role} ×${rows.filter((r) => r.role === role).length}`).join(", ");
+  const roles = [...new Set(rows.map((r) => r.role))].map((role) => `${role} ×${rows.filter((r) => r.role === role).length}`).join(COMMA);
   const answered = rows.filter((r) => r.counter_score !== null).map((r) => r.counter_score as number);
   // Oldest first, so the bars read left to right in time.
   const inTime = [...rows].sort((a, b) => a.start_time - b.start_time);
@@ -426,7 +426,7 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
             {t("Mistakes by how many matches they showed up in, the most frequent first. Once can be chance. The same thing in half the matches or more (red) is a habit.")}
           </div>
           {habits.map((h) => (
-            <div key={h.label} className="source" title={`${tn(h.times, "{n} time", "{n} times")}, ${tn(h.matches, "in {n} match", "in {n} matches")}`}>
+            <div key={h.label} className="source" title={tn(h.times, "{n} time", "{n} times") + CLAUSE + tn(h.matches, "in {n} match", "in {n} matches")}>
               <div className="source-head">
                 <span>{h.label}</span>
                 <b className={h.matches * 2 >= rows.length ? "warn" : ""}>
@@ -563,12 +563,10 @@ export function MatchTrend({ rows, skipped, onOpen }: { rows: MatchSummary[]; sk
 }
 
 const LANE_TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
-const LANE_TEAM_NAME = ["Hidden King", "Archmother"];
 
 /** The laning phase in full: every lane with its players side by side, then the power-ups under the bridges. */
 export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (slot: number) => void }) {
   const bySlot = new Map(report.players.map((p) => [p.slot, p]));
-  const k = (v: number) => `${fmt(v / 1000, 1)}k`;
   const best = (players: MatchPlayer[], value: (p: MatchPlayer) => number, more = true) => {
     const values = players.map(value);
     const top = more ? Math.max(...values) : Math.min(...values);
@@ -594,17 +592,17 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
             <h3>
               {t("{name} lane", { name: lane.name })}
               <small style={lane.winner !== null ? { color: LANE_TEAM_COLOR[lane.winner] } : undefined}>
-                {lane.winner !== null ? t("{team} won the lane", { team: LANE_TEAM_NAME[lane.winner] }) : t("even")}
+                {lane.winner !== null ? t("{team} won the lane", { team: TEAM_NAME[lane.winner] }) : t("even")}
               </small>
             </h3>
             <div className="muted">
-              {t("Everything up to 9:00, from the game's own snapshots. Damage dealt and taken only counts the lane opponents, and so do the kills and deaths after the slash in the K / D column. The rest is everything the player did in that time. Guardian damage is their objective damage, which this early means the enemy guardian. The best value in the lane is highlighted.")}
+              {t("Everything up to 9:00, from the game's own snapshots. Damage dealt and taken only counts the lane opponents, and so do the kills and deaths in brackets in the K / D / A column. The rest is everything the player did in that time. Guardian damage is their objective damage, which this early means the enemy guardian. The best value in the lane is highlighted.")}
             </div>
             <div className="lane-sides">
               {lane.sides.map((side, team) => (
                 <span key={team} style={{ borderColor: LANE_TEAM_COLOR[team] }}>
-                  <b style={{ color: LANE_TEAM_COLOR[team] }}>{LANE_TEAM_NAME[team]}</b>
-                  <span title={t("Souls of the side at 3:00, 6:00 and 9:00")}>{t("souls {list}", { list: side.souls_at.map(k).join(" → ") })}</span>
+                  <b style={{ color: LANE_TEAM_COLOR[team] }}>{TEAM_NAME[team]}</b>
+                  <span title={t("Souls of the side at 3:00, 6:00 and 9:00")}>{t("souls {list}", { list: side.souls_at.map((v) => thousands(v)).join(" → ") })}</span>
                   <span title={t("This side's guardian: when it was first hit, when it fell, and how much of its damage came from players")}>
                     {t("own guardian: first hit {first}, {fell}, {n}% of its damage from players", {
                       first: side.guardian_first_hit !== null ? clock(side.guardian_first_hit) : "–",
@@ -623,7 +621,7 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
                   <th title={t("Souls ahead of the average lane opponent at 9:00")}>{t("Lead")}</th>
                   <th title={t("Of the troopers they could have last hit, how many they did")}>{t("Last hits")}</th>
                   <th title={t("Denies, and the souls they gave (shared with the lane partner)")}>{t("Denies")}</th>
-                  <th title={t("Kills / deaths / assists up to 9:00. After the slash, only against the lane opponents")}>{t("K / D / A")}</th>
+                  <th title={t("Kills / deaths / assists up to 9:00. In brackets, only against the lane opponents")}>{t("K / D / A")}</th>
                   <th title={t("Hero damage dealt to the lane opponents")}>{t("Dealt")}</th>
                   <th title={t("Hero damage taken from the lane opponents")}>{t("Taken")}</th>
                   <th title={t("Shots at enemy heroes that hit")}>{t("Accuracy")}</th>
@@ -644,7 +642,7 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
                         <img src={p.hero_icon} alt="" loading="lazy" />
                         <span style={{ color: LANE_TEAM_COLOR[p.team] }}>{p.hero_name}</span>
                       </td>
-                      <td className={mark.souls(p)}>{l.souls_at.map(k).join(" / ")}</td>
+                      <td className={mark.souls(p)}>{l.souls_at.map((v) => thousands(v)).join(" / ")}</td>
                       <td className={p.lane_souls_diff < 0 ? "off" : "match"}>
                         {signed(p.lane_souls_diff)}
                       </td>
@@ -707,7 +705,7 @@ export function MatchLanes({ report, onOpen }: { report: MatchReport; onOpen: (s
               {[0, 1].flatMap((team) => [
                 <tr key={"team" + team} className="totals">
                   <td className="left">
-                    <b style={{ color: LANE_TEAM_COLOR[team] }}>{LANE_TEAM_NAME[team]}</b>
+                    <b style={{ color: LANE_TEAM_COLOR[team] }}>{TEAM_NAME[team]}</b>
                   </td>
                   <td>
                     <b>{report.players.filter((p) => p.team === team).reduce((sum, p) => sum + p.bridge_buffs.reduce((a, b) => a + b.amount, 0), 0)}</b>

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Category, CATEGORY_LABEL, fmt, Hero, ItemTier } from "../api";
+import { named } from "../engineText";
 import { percent, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
@@ -41,7 +42,7 @@ export default function ItemTiers({ heroes, badge, maxBadge, hero, onHero }: { h
   const shown = useMemo(() => {
     const value = (i: ItemTier) => (sort === "tier" ? (5 - ORDER.indexOf(i.tier)) * 1000 + i.ranked_rate : sort === "buy_minute" ? -i.buy_minute : i[sort]);
     return (rows ?? [])
-      .filter((i) => (!category || i.category === category) && (!query || i.name.toLowerCase().includes(query.toLowerCase())))
+      .filter((i) => (!category || i.category === category) && (!query || named(i.name, query)))
       .sort((a, b) => value(b) - value(a));
   }, [rows, sort, category, query]);
 

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, fmt, HABIT_GRID, HABIT_KINDS, INCOME_KINDS, Habits, MatchPlayer, MatchReport, MatchReview, PhaseHabits, VersusAverage, signed } from "../api";
 import { clock } from "./MatchCharts";
-import { LOCALE, listed, percent, t } from "../i18n";
+import { COLON, inside, listed, percent, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
@@ -38,7 +38,7 @@ function TimeBars({ mine, top }: { mine: PhaseHabits; top: PhaseHabits | null })
   const bar = (p: PhaseHabits) => (
     <span className="habit-bar">
       {p.time.map((share, i) => (
-        <i key={i} style={{ width: `${share * 100}%`, background: KIND_COLORS[i] }} title={`${t(HABIT_KINDS[i])}: ${pct(share)}`} />
+        <i key={i} style={{ width: `${share * 100}%`, background: KIND_COLORS[i] }} title={t(HABIT_KINDS[i]) + COLON + pct(share)} />
       ))}
     </span>
   );
@@ -146,7 +146,7 @@ function incomeNotes(mine: PhaseHabits, top: PhaseHabits): string[] {
     .filter((d) => d.diff <= -60)
     .sort((a, b) => a.diff - b.diff)
     .slice(0, 2)
-    .map((d) => t("You made {n} fewer souls a minute from {kind} than top players.", { n: fmt(-d.diff, 0), kind: t(d.kind).toLocaleLowerCase(LOCALE) }));
+    .map((d) => t("You made {n} fewer souls a minute from {kind} than top players.", { n: fmt(-d.diff, 0), kind: inside(t(d.kind)) }));
 }
 
 /** Sentences for the biggest differences from the top players in one part of the match. */

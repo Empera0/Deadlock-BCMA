@@ -1,4 +1,4 @@
-import { Category, CATEGORY_LABEL, fmt, Hero, Sheet } from "../api";
+import { Category, CATEGORY_LABEL, fmt, Hero, Sheet, thousands } from "../api";
 import { t, withUnit } from "../i18n";
 
 interface Props {
@@ -13,7 +13,7 @@ const BONUS: Record<Category, { unit: string; name: string }> = {
   spirit: { unit: "", name: "Spirit Power" },
 };
 
-const short = (souls: number) => (souls >= 1000 ? `${fmt(souls / 1000)}k` : String(souls));
+const short = (souls: number) => (souls >= 1000 ? thousands(souls, 2) : String(souls));
 
 export default function InvestBars({ hero, sheet }: Props) {
   const spent: Record<Category, number> = {

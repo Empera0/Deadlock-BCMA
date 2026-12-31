@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
-import { api, Build, fmt, Hero, Item, PowerPoint, Sheet } from "../api";
-import { percent, t, withUnit } from "../i18n";
+import { api, Build, fmt, Hero, Item, PowerPoint, Sheet, thousands } from "../api";
+import { COLON, bracketed, percent, t, withUnit } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
 const COLORS = ["var(--accent)", "#4fc3f7"];
@@ -61,7 +61,7 @@ function Chart({ title, curves, value, names }: { title: string; curves: Curve[]
           .filter((s) => s <= maxX)
           .map((s) => (
             <text key={s} x={x(s)} y={H - 6} textAnchor="middle" className="tick">
-              {s / 1000}k
+              {thousands(s, 0)}
             </text>
           ))}
         {curves.map((c, i) => (
@@ -124,7 +124,7 @@ export default function BuildCompare({ current, heroes, items, onClose }: { curr
   }, [builds, items]);
 
   const heroName = (b: Build | null) => heroes.find((h) => h.class_name === b?.hero)?.name ?? "";
-  const names = picks.map((p, i) => `${p === CURRENT ? t("Current build") : p}${heroName(builds[i]) ? ` (${heroName(builds[i])})` : ""}`);
+  const names = picks.map((p, i) => `${p === CURRENT ? t("Current build") : p}${heroName(builds[i]) ? bracketed(heroName(builds[i])) : ""}`);
   const ready = curves[0] && curves[1] ? [curves[0], curves[1]] : null;
   const passes = useMemo(
     () => (ready ? { damage: crossings(ready[0].points, ready[1].points, (p) => p.fight_damage), health: crossings(ready[0].points, ready[1].points, (p) => p.effective_health) } : null),
@@ -184,9 +184,11 @@ export default function BuildCompare({ current, heroes, items, onClose }: { curr
                 <Chart title={t("Effective health")} curves={ready} value={(p) => p.effective_health} names={names} />
               </div>
               <p>
-                <b>{t("Fight damage")}:</b> {leadText(passes.damage)}
+                <b>{t("Fight damage") + COLON}</b>
+                {leadText(passes.damage)}
                 <br />
-                <b>{t("Effective health")}:</b> {leadText(passes.health)}
+                <b>{t("Effective health") + COLON}</b>
+                {leadText(passes.health)}
               </p>
               {stats.length > 0 && (
                 <table className="match-table">

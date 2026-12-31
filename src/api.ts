@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { engineError, translateDeep } from "./engineText";
-import { LOCALE } from "./i18n";
+import { LOCALE, withUnit } from "./i18n";
 import { rankRange, SETTINGS } from "./settings";
 
 /** A command of the app's backend, its answer and its errors in the app's language. */
@@ -376,7 +376,8 @@ export interface Scout {
   most_played: [string, number, number][];
   streak: number;
   party: string[];
-  tags: string[];
+  /** What to know about the player; `warn` when it is something to be wary of. */
+  tags: { text: string; warn: boolean }[];
 }
 
 export interface ConsoleState {
@@ -747,6 +748,9 @@ export function fmt(v: number | null | undefined, digits = 2): string {
   const text = v.toLocaleString(LOCALE, { maximumFractionDigits: digits });
   return text === "-0" ? "0" : text.replace("-", "−");
 }
+
+/** Souls in thousands: "12.4k". */
+export const thousands = (souls: number, digits = 1): string => withUnit(fmt(souls / 1000, digits), "k");
 
 /** A difference with its sign: "+12", "−3", and "±0" when rounding leaves nothing of it. */
 export function signed(v: number, digits = 0): string {
@@ -1648,7 +1652,6 @@ export interface MasterBuild {
   hero_name: string;
   focus: string;
   focus_name: string;
-  focus_goal: string;
   style: string;
   phases: MasterPhase[];
   items: MasterItem[];

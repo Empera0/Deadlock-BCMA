@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, ConsoleState } from "../api";
 import { CONDEBUG_HELP } from "../live";
-import { date, LANG, LANGUAGES, NAMES, setLang, setNames, t, tn } from "../i18n";
+import { date, LANG, Lang, LANGUAGES, NAMES, setLang, setNames, t, tn } from "../i18n";
 import { accountFrom, CustomColors, customColors, DEFAULT_CUSTOM, FONTS, MADE_THEMES, SETTINGS, THEMES, themeTokens, useSetting } from "../settings";
 import RankRange from "./RankRange";
 import BackupPanel from "./BackupPanel";
@@ -64,6 +64,12 @@ function ThemeEditor({ colors, onChange }: { colors: CustomColors; onChange: (c:
     </div>
   );
 }
+
+const languages = Object.entries(LANGUAGES).map(([code, { name }]) => (
+  <option key={code} value={code}>
+    {name}
+  </option>
+));
 
 export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }: { version: number | null; fetchedAt: number; onRefresh: () => void; onGuide: () => void }) {
   const [account, setAccount] = useSetting(SETTINGS.account);
@@ -137,6 +143,30 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
   return (
     <div className="settings-view">
       <section className="group">
+        {/* In English as well, for someone who can't read the language the app is in. */}
+        <h3>{t("Language") + (LANG === "en" ? "" : " · Language")}</h3>
+        <div className="fields">
+          <label className="field">
+            {t("Language of the app")}
+            <select value={LANG} onChange={(e) => setLang(e.target.value as Lang)}>
+              {languages}
+            </select>
+          </label>
+          <label className="field">
+            {t("Hero, item and ability names")}
+            <select value={NAMES} onChange={(e) => setNames(e.target.value as Lang)}>
+              {languages}
+            </select>
+          </label>
+        </div>
+        <p className="muted">
+          {t(
+            "The two are separate. If you play the game in another language than the app's, pick it here and the names will match what you see in the game. Build codes work either way. The app restarts after a change.",
+          )}
+        </p>
+      </section>
+
+      <section className="group">
         <h3>{t("Look")}</h3>
         <div className="theme-grid">
           {swatches.map(([key, name, [bg, panel, text, accent]]) => (
@@ -190,34 +220,6 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
             {t("Animations")}
           </label>
         </div>
-      </section>
-
-      <section className="group">
-        <h3>{t("Language")}</h3>
-        <div className="fields">
-          <label className="field">
-            {t("Language of the app")}
-            <select value={LANG} onChange={(e) => setLang(e.target.value as typeof LANG)}>
-              {LANGUAGES.map(([code, name]) => (
-                <option key={code} value={code}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="field">
-            {t("Hero, item and ability names")}
-            <select value={NAMES} onChange={(e) => setNames(e.target.value as typeof NAMES)}>
-              <option value="en">{t("English (as in the English game)")}</option>
-              <option value="tr">{t("Turkish (as in the Turkish game)")}</option>
-            </select>
-          </label>
-        </div>
-        <p className="muted">
-          {t(
-            "The two are separate: the app can be in Turkish while the names stay as they are in the English game, or the other way round. Build codes work either way. The app restarts after a change.",
-          )}
-        </p>
       </section>
 
       <section className="group">

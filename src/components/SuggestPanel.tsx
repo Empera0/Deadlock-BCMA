@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { api, Build, fmt, Hero, Suggestions } from "../api";
 import ErrorNote from "./ErrorNote";
-import { listed, t } from "../i18n";
+import { CLAUSE, SPACE, STOP, bracketed, listed, t } from "../i18n";
 
 interface Props {
   hero: Hero;
@@ -52,7 +52,8 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
       <div className="group">
         <h3>{t("Builds for {hero}", { hero: hero.name })}</h3>
         <div className="calc-warning">
-          <b>{t("These are not builds to play in a match.")}</b>{" "}
+          <b>{t("These are not builds to play in a match.")}</b>
+          {SPACE}
           {t(
             "They're the items that push the hero's main stats as high as they'll go, picked by the numbers alone. Please don't play these builds as they are. They can point you to items worth having in your own builds, and for a newly released hero they give a general idea of what to buy late.",
           )}
@@ -78,7 +79,8 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
               a: fmt(result.stage_souls.lane),
               b: fmt(result.stage_souls.mid),
               c: fmt(result.stage_souls.late),
-            })}{" "}
+            })}
+            {SPACE}
             {result.stage_souls.matches > 0
               ? t("the middle one of {n} players in the {m} matches you've opened in this app.", { n: result.stage_souls.players, m: result.stage_souls.matches })
               : t("built-in values. Open a few matches in Match analysis and the stages will follow them.")}
@@ -99,7 +101,7 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
                   {t("{a} of {b} souls", { a: fmt(b.spent), b: fmt(b.budget) })}
                 </small>
               </h3>
-              <p className="muted">{b.goal}.</p>
+              <p className="muted">{b.goal + STOP}</p>
               <div className="suggested-numbers">
                 {result.windows.map((w, i) => (
                   <span key={w} className={own[b.key] === i ? "own" : ""}>
@@ -151,10 +153,9 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
                 <summary>{t("What each item does and why it was picked")}</summary>
                 {b.items.map((i) => (
                   <p key={i.item}>
-                    <b>{i.name}</b>{" "}
+                    <b>{i.name}</b>
                     <small>
-                      ({b.stages[i.stage]?.name}, {t("{n}% of the gain", { n: fmt(i.share, 0) })}
-                      {i.sold ? `, ${t("sold later")}` : i.upgraded ? `, ${t("upgraded later")}` : ""})
+                      {bracketed([b.stages[i.stage]?.name, t("{n}% of the gain", { n: fmt(i.share, 0) }), i.sold ? t("sold later") : i.upgraded ? t("upgraded later") : ""].filter(Boolean).join(CLAUSE))}
                     </small>
                     {i.active && <small className="tag-active">  {t("active")}</small>}
                     {i.conditional && <small className="tag-cond">  {t("conditional")}</small>} {i.description || t("No description in the game data.")}
