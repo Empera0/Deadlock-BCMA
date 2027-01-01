@@ -9057,7 +9057,7 @@ textarea:focus {
   font-size: 12px;
   color: var(--muted);
 }
-.kill-chart .kill-closers small {
+.kill-chart .kill-closers td > small {
   display: block;
   max-width: 150px;
   margin-top: 4px;
@@ -9858,7 +9858,7 @@ textarea:focus {
     padding-left: 10px;
     padding-right: 10px;
   }
-  .kill-chart .kill-closers small {
+  .kill-chart .kill-closers td > small {
     max-width: 110px;
   }
 }

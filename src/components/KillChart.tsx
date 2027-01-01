@@ -106,6 +106,7 @@ function Table({ build, combo, onTarget, onClose }: { build: Build; combo: Combo
                         <span key={c.item} title={t("{item} ({cost} souls): {n} more die", { item: c.name, cost: fmt(c.paid), n: c.kills })}>
                           <img className={c.category} src={c.icon} alt="" />
                           {c.name}
+                          <small>{fmt(c.paid)}</small>
                           <b>+{c.kills}</b>
                         </span>
                       ))}

@@ -14,12 +14,24 @@
 </p>
 
 <p align="center">
+  <a href="https://empera0.github.io/Deadlock-BCMA/"><b>Open it in your browser</b></a>
+  &nbsp;·&nbsp;
   <a href="https://github.com/Empera0/Deadlock-BCMA/releases/latest"><b>Download for Windows</b></a>
 </p>
 
 ---
 
-## Install
+## In your browser
+
+[empera0.github.io/Deadlock-BCMA](https://empera0.github.io/Deadlock-BCMA/) opens on a Mac, on Linux and on your phone, with nothing to install. Your builds and settings stay in your browser.
+
+![On a phone](docs/images/phone.png)
+
+**Share** turns a build into a link. Whoever opens it sees the build with all its numbers, right in their browser.
+
+A web page can't see your game, though. The Windows app can: when your match starts it shows both teams and your lane and makes your build on its own, and when the match ends it tells you how it went.
+
+## On Windows
 
 1. Download `Deadlock.BCMA_x.y.z_x64-setup.exe` from the [latest release](https://github.com/Empera0/Deadlock-BCMA/releases/latest).
 2. Run it. If Windows says it protected your PC, that's only because the installer isn't signed with a paid certificate. Click **More info → Run anyway**.
@@ -34,9 +46,12 @@ The app updates itself. When there's a new version, an **Update** button shows u
 
 - A shop laid out like the one in the game, with every item's stats and text.
 - Stats for any hero at any souls and level: weapon, vitality, spirit, and what they do against a target's health and resists. Click a stat to see where it comes from.
-- **Combo**: put abilities, shots, melee and items in order and see the damage, the time to kill and the healing.
+- **Combo**: put abilities, shots, melee and items in order and see the damage, the time to kill and the healing. **Who it kills** tries it on every hero at minutes 10, 20 and 30, and tells you which extra item would kill more of them.
+- **Import**: find a build made in the game by its name or number, see what its players really buy and what to change, and open it here.
 - **Misc**: how fast your build clears camps, and what the Unstable Rift gives the team that's behind.
 - **Advisor**: which purchase, upgrade or swap helps you most in a fight right now.
+
+![Who the combo kills](docs/images/who-it-kills.png)
 
 ## Build generator
 
@@ -48,9 +63,17 @@ The app updates itself. When there's a new version, an **Update** button shows u
 
 ![Master builder](docs/images/master-builder.png)
 
+## Hero tiers and draft
+
+- **Hero tiers**: how often every hero and item wins at the ranks you choose, and a page for each hero: who it beats, who beats it, who it plays well with and a guide.
+- **Draft**: add the heroes as they're picked and see who works against their team and who the other side will probably ban.
+- **Street Brawl**: its own tiers, the order to put your points in round by round, and what to pick. Type the items you're offered and take the one on top.
+
+![Street Brawl](docs/images/street-brawl.png)
+
 ## Match analysis
 
-Type a match ID, or your Steam account to pick from your recent matches. The app can also find the matches you watched in the game.
+Type a match ID, or your Steam account to pick from your recent matches, Street Brawl included. The Windows app can also find the matches you watched in the game.
 
 ![The match in short](docs/images/match-story.png)
 
@@ -81,6 +104,7 @@ Your own matches, read together. You only set your Steam account once.
 - **Time**: minute by minute, where your time goes (fights, troopers and objectives, camps, moving, the base, waiting, being dead), next to the players you're compared with.
 - **Deaths**: every death on one map: when, where and how. Each one is also looked at as a duel.
 - **Items**: when you usually buy each item, when they buy it, and what most of them buy that you don't.
+- **What to buy**: the items to keep buying on a hero, the ones to swap and the ones worth a try, from your last 90 days.
 - **Heroes**: which heroes go better and worse for you than for the average player of your rank and why, plus a few worth a try because they play like your best ones.
 - **Growth**: souls, deaths, KDA and last hits on each hero over the last half year, your older matches against the newer ones.
 - **Sessions**: how you do in the first match of a sitting and in the fifth, after a win and after a loss, in the morning and at night.
@@ -89,19 +113,24 @@ Read all your heroes together or just one, and pick who you're compared with: to
 
 ![Every death on one map](docs/images/my-game-deaths.png)
 
+![What to buy](docs/images/what-to-buy.png)
+
 ## Data
 
 Hero, item and match data come from the community's [Deadlock API](https://deadlock-api.com). The app isn't affiliated with Valve.
 
 ## For developers
 
-Rust engine (`engine/`), Tauri 2 shell (`src-tauri/`), React + TypeScript UI (`src/`).
+Rust engine (`engine/`) and commands (`backend/`), React + TypeScript UI (`src/`). On Windows they run in a Tauri 2 shell (`src-tauri/`), in the browser as WebAssembly (`web/`).
 
 ```bash
 npm install
-npm run tauri dev
+npm run tauri dev    # the Windows app
+npm run build:web    # the browser version, into dist-web/
 ```
+
+The browser version needs Rust's target for it: `rustup target add wasm32-unknown-unknown`.
 
 The texts are written in English in the code, and each language has a folder in `src/locales/`. `node scripts/i18n-check.mjs` says what a language is missing.
 
-Pushing a `v*` tag builds, signs and publishes a release through GitHub Actions. See the [changelog](CHANGELOG.md) for what changed in each version.
+Pushing a `v*` tag builds, signs and publishes a release through GitHub Actions. The site follows `main` once GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions). See the [changelog](CHANGELOG.md) for what changed in each version.
