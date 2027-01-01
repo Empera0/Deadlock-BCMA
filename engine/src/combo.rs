@@ -65,6 +65,9 @@ pub struct ComboInput {
     pub enemy: Option<BuildInput>,
     /// Where the fight happens: map objects that change the target's resists.
     pub zone: Zone,
+    /// The pause a person needs between two ability casts, seconds. With one, an ability that is channelled also keeps
+    /// the hero from doing anything else.
+    pub beat: f64,
 }
 
 /// Map objects around the fight.
@@ -139,6 +142,9 @@ pub struct AbilityInfo {
     pub name: String,
     pub castable: bool,
     pub lines: Vec<String>,
+    /// The seconds it is channelled for.
+    #[serde(skip)]
+    pub channel: f64,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -172,6 +178,44 @@ pub struct ComboResult {
     pub own_health_start: f64,
     /// Starting health plus the healing, capped at max health.
     pub own_health_end: f64,
+    /// All the damage that reached the target's health, in order.
+    #[serde(skip)]
+    landed: Vec<Landed>,
+}
+
+/// Damage that reached the target's health at a moment.
+#[derive(Debug, Clone, Copy)]
+struct Landed {
+    time: f64,
+    kind: Kind,
+    damage: f64,
+    /// Share of the raw damage the target's resists let through.
+    through: f64,
+}
+
+impl ComboResult {
+    /// When the same fight would kill a target with other health and resists, without running it again. What depends
+    /// on the target's health during the fight stays as it was, and so does what its items absorb: close, not exact.
+    pub fn kill_time_on(&self, health: f64, bullet_resist: f64, spirit_resist: f64) -> Option<f64> {
+        let (bullet, spirit) = ((bullet_resist - self.target.bullet_resist) / 100.0, (spirit_resist - self.target.spirit_resist) / 100.0);
+        let mut dealt = 0.0;
+        self.landed.iter().find_map(|l| {
+            let more = match l.kind {
+                Kind::Bullet | Kind::Melee => bullet,
+                Kind::Spirit => spirit,
+                Kind::Pure => 0.0,
+            };
+            dealt += l.damage * ((l.through - more).max(0.0) / l.through.max(1e-9));
+            (dealt >= health).then_some(l.time)
+        })
+    }
+
+    /// Share of the damage that is bullets and melee, 0 to 1; the rest is spirit damage.
+    pub fn gun_share(&self) -> f64 {
+        let by = |kinds: &[Kind]| self.sources.iter().filter(|s| kinds.contains(&s.kind)).map(|s| s.damage).sum::<f64>();
+        let (gun, spirit) = (by(&[Kind::Bullet, Kind::Melee]), by(&[Kind::Spirit]));
+        if gun + spirit > 0.0 { gun / (gun + spirit) } else { 0.0 }
+    }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -1278,6 +1322,7 @@ struct Sim {
     health: f64,
     defense: Defense,
     dealt: f64,
+    landed: Vec<Landed>,
     /// The target's own resists, and the reductions the build always applies (its items' passive shred).
     bullet_resist: f64,
     spirit_resist: f64,
@@ -1463,8 +1508,9 @@ impl Sim {
         self.trigger_heals(On::Kill, None, 1.0);
     }
 
-    /// Share of raw damage the target takes right now, with every active debuff applied.
-    fn taken(&self, kind: Kind) -> f64 {
+    /// Share of raw damage the target takes right now, with every active debuff applied: what its resists let through,
+    /// and what multiplies it.
+    fn taken(&self, kind: Kind) -> (f64, f64) {
         // Resist reductions combine by what each leaves before coming off the resist; damage amps on the target
         // multiply each other, every source as one (deadlock.wiki, Damage Resistance and Damage Amplification).
         // Melee damage is weapon damage: bullet resist and bullet amps apply to it.
@@ -1497,7 +1543,7 @@ impl Sim {
         } else {
             1.0
         };
-        resisted * amp * (1.0 + self.outgoing / 100.0)
+        (resisted, amp * (1.0 + self.outgoing / 100.0))
     }
 
     /// Sum of every self buff active right now.
@@ -1647,7 +1693,8 @@ impl Sim {
     }
 
     fn deal(&mut self, source: &str, kind: Kind, raw: f64) -> f64 {
-        let mut damage = raw * self.taken(kind);
+        let (through, amp) = self.taken(kind);
+        let mut damage = raw * through * amp;
         if damage <= 0.0 {
             return 0.0;
         }
@@ -1676,6 +1723,7 @@ impl Sim {
         }
         self.defense.to_health += to_health;
         self.dealt += damage;
+        self.landed.push(Landed { time: now, kind, damage: to_health, through });
         let killed = self.kill_time.is_none() && self.defense.to_health >= self.health;
         if killed {
             self.kill_time = Some(self.t);
@@ -2387,7 +2435,11 @@ pub fn resolve_target(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Re
 }
 
 pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<ComboResult, String> {
-    let target = resolve_target(data, b, combo)?;
+    simulate_on(data, b, combo, resolve_target(data, b, combo)?)
+}
+
+/// The same against a target already worked out with `resolve_target`, for many fights against one target.
+pub fn simulate_on(data: &GameData, b: &BuildInput, combo: &ComboInput, target: TargetInfo) -> Result<ComboResult, String> {
     // Conditional item effects are driven by the combo itself (events and condition actions),
     // so the switches set on the build are ignored here.
     let b = &BuildInput {
@@ -2580,6 +2632,7 @@ pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<C
         defense,
         health: b.target.health,
         dealt: 0.0,
+        landed: vec![],
         bullet_resist: b.target.bullet_resist,
         spirit_resist: b.target.spirit_resist,
         bullet_shred: b.target.bullet_resist - sheet.stat("target_bullet_resist").unwrap_or(b.target.bullet_resist),
@@ -2665,7 +2718,7 @@ pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<C
         .map(|a| {
             let plan = kit::plan(a, &ctx, None, None);
             sim.register_passives(&plan);
-            AbilityInfo { name: plan.name.clone(), castable: plan.castable, lines: plan.describe() }
+            AbilityInfo { name: plan.name.clone(), castable: plan.castable, lines: plan.describe(), channel: plan.channel }
         })
         .collect();
     sim.next_tick = sim
@@ -2677,6 +2730,7 @@ pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<C
         })
         .collect();
     let mut ability_ready = vec![0.0; sheet.abilities.len()];
+    let mut cast_before = false;
     // Hero conditions switched on so far.
     let mut flags: Vec<(String, f64)> = vec![];
 
@@ -2736,6 +2790,9 @@ pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<C
                 sim.trigger_heals(On::Melee, None, 1.0);
             }
             Action::Ability { index, duration, hits } => {
+                if combo.beat > 0.0 && abilities.get(*index).is_some_and(|a| a.castable) && std::mem::replace(&mut cast_before, true) {
+                    sim.advance(sim.t + combo.beat);
+                }
                 // An active spirit power buff raises the damage of abilities cast while it lasts.
                 let buff = sim.buff();
                 let boosted: Option<Vec<AbilitySheet>> = if buff.spirit_power != 0.0 || buff.spirit_power_pct != 0.0 {
@@ -2749,6 +2806,9 @@ pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<C
                 if let Some(ability) = abilities.get(*index) {
                     let plan = kit::plan(ability, &cast_ctx, *duration, *hits);
                     sim.cast(&plan, *index, &mut ability_ready);
+                    if combo.beat > 0.0 {
+                        sim.advance(sim.t + plan.channel);
+                    }
                 }
             }
             Action::Item { item } => {
@@ -2834,5 +2894,6 @@ pub fn simulate(data: &GameData, b: &BuildInput, combo: &ComboInput) -> Result<C
         own_max_health: own_max,
         own_health_start: own_start,
         own_health_end: sim.own_hp,
+        landed: sim.landed,
     })
 }

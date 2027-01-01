@@ -35,7 +35,7 @@ fn every_hero_is_hit_at_three_minutes_by_what_the_build_has_by_then() {
     assert_eq!(chart.stages.iter().map(|s| s.minute).collect::<Vec<_>>(), [10, 20, 30]);
     assert!(chart.heroes.len() >= 38, "{}", chart.heroes.len());
     // No hero is measured in part: it would be missing here.
-    let measured: serde_json::Value = serde_json::from_str(include_str!("../data/targets.json")).unwrap();
+    let measured: serde_json::Value = serde_json::from_str(include_str!("../data/typical-heroes.json")).unwrap();
     assert_eq!(chart.heroes.len(), measured["heroes"].as_object().unwrap().len());
     for (i, s) in chart.stages.iter().enumerate() {
         // The build as far as the souls carry it, and no further.

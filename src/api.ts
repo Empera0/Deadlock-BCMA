@@ -325,6 +325,51 @@ export interface KillChart {
   heroes: KillRow[];
 }
 
+/** An item that keeps the player alive. */
+export interface Saver {
+  item: string;
+  name: string;
+  icon: string;
+  category: Category;
+  /** Nothing for an active item of the build itself, used as the fight starts. */
+  paid: number;
+  owned: boolean;
+  /** How many heroes no longer kill the player in time. */
+  saves: number;
+}
+
+/** A hero at a minute and what its all-in does to the player. */
+export interface ThreatCell {
+  souls: number;
+  /** The items it usually has by then, as `class_name`s. */
+  items: string[];
+  kill_time: number | null;
+  in_time: boolean;
+  left: number;
+  hits: { name: string; amount: number }[];
+  gun_share: number;
+  /** For a hero that kills in time, the cheapest item that stops it. */
+  saver: Saver | null;
+}
+
+export interface ThreatRow {
+  hero_id: number;
+  hero: string;
+  name: string;
+  icon: string;
+  /** One per stage. */
+  cells: ThreatCell[];
+}
+
+/** Every hero with its usual build going all in on the player at minutes 10, 20 and 30. */
+export interface Threats {
+  matches: number;
+  /** A kill counts within this many seconds. */
+  seconds: number;
+  stages: { minute: number; souls: number; items: string[]; tiers: number[]; health: number; bullet_resist: number; spirit_resist: number; killers: number; savers: Saver[] }[];
+  heroes: ThreatRow[];
+}
+
 export interface ComboResult {
   total: number;
   duration: number;
@@ -875,6 +920,7 @@ export const api = {
   adviseBuild: (build: Build, style: string) => call<Advice>("advise_build", { build, style }),
   simulateCombo: (build: Build, combo: Combo) => call<ComboResult>("simulate_combo", { build, combo }),
   comboKills: (build: Build, combo: Combo, closers: boolean) => call<KillChart>("combo_kills", { build, combo, closers }),
+  buildThreats: (build: Build, savers: boolean) => call<Threats>("build_threats", { build, savers }),
   saveBuild: (name: string, build: Build) => call<void>("save_build", { name, build }),
   listBuilds: () => command<string[]>("list_builds"),
   loadBuild: (name: string) => command<Build>("load_build", { name }),

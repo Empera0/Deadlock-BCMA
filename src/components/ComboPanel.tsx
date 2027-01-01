@@ -2,6 +2,7 @@ import { Action, Build, Combo, ComboResult, fmt, Hero, Item, MapBuffs, Sheet, St
 import { engineWord } from "../engineText";
 import ComboTarget from "./ComboTarget";
 import KillChart from "./KillChart";
+import ThreatChart from "./ThreatChart";
 import { COMMA, percent, t } from "../i18n";
 
 interface Props {
@@ -310,7 +311,13 @@ export default function ComboPanel({ heroes, items, build, sheet, combo, result,
           </div>
 
           <KillChart build={build} combo={combo} onTarget={onTarget} />
+        </>
+      )}
 
+      <ThreatChart build={build} items={items} />
+
+      {result && combo.actions.length > 0 && (
+        <>
           <div className="group">
             <h3>{t("Damage by source")}</h3>
             {result.sources.map((s) => (

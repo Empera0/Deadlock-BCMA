@@ -1,32 +1,12 @@
-import { useEffect, useState } from "react";
-import { api, Build, Combo, fmt, KillCell, KillChart as Chart, KillRow, Target } from "../api";
+import { useState } from "react";
+import { api, Build, Combo, fmt, KillCell, KillRow, Target } from "../api";
 import { named } from "../engineText";
 import { COMMA, t } from "../i18n";
+import { useSettled } from "../settled";
 import Overlay from "./Overlay";
-
-/** How long the build or the combo has to stay as it is before every hero is worked out again, ms. */
-const SETTLED_MS = 250;
 
 /** Dead first, the quickest kill on top; then whoever is closest to dying. */
 const order = (c: KillCell) => (c.kill_time !== null ? c.kill_time - 1e6 : c.left / c.health);
-
-function useChart(build: Build, combo: Combo, closers: boolean): Chart | null {
-  const [chart, setChart] = useState<Chart | null>(null);
-  useEffect(() => {
-    let stale = false;
-    const timer = setTimeout(() => {
-      api
-        .comboKills(build, combo, closers)
-        .then((c) => !stale && setChart(c))
-        .catch(() => !stale && setChart(null));
-    }, SETTLED_MS);
-    return () => {
-      stale = true;
-      clearTimeout(timer);
-    };
-  }, [build, combo, closers]);
-  return chart;
-}
 
 function Cell({ row, cell, minute, onPick }: { row: KillRow; cell: KillCell; minute: number; onPick: () => void }) {
   const closer = cell.closer;
@@ -59,7 +39,7 @@ function Cell({ row, cell, minute, onPick }: { row: KillRow; cell: KillCell; min
 
 /** Every hero at each minute, over the page. */
 function Table({ build, combo, onTarget, onClose }: { build: Build; combo: Combo; onTarget: (target: Target) => void; onClose: () => void }) {
-  const chart = useChart(build, combo, true);
+  const chart = useSettled(() => api.comboKills(build, combo, true), [build, combo]);
   const [by, setBy] = useState(1);
   const [query, setQuery] = useState("");
   const rows = (chart?.heroes ?? []).filter((h) => named(h.name, query)).sort((a, b) => order(a.cells[by]) - order(b.cells[by]));
@@ -145,7 +125,8 @@ function Table({ build, combo, onTarget, onClose }: { build: Build; combo: Combo
 
 /** How many heroes the combo kills at minutes 10, 20 and 30, and all of them on a click. */
 export default function KillChart(props: { build: Build; combo: Combo; onTarget: (target: Target) => void }) {
-  const chart = useChart(props.build, props.combo, false);
+  const { build, combo } = props;
+  const chart = useSettled(() => api.comboKills(build, combo, false), [build, combo]);
   const [open, setOpen] = useState(false);
   return (
     <div className="group">

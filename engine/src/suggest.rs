@@ -529,6 +529,14 @@ pub fn fight(data: &GameData, b: &BuildInput) -> Option<combo::ComboResult> {
 
 /// The same fight with the shooting lasting the given seconds.
 pub fn fight_for(data: &GameData, b: &BuildInput, shooting: f64) -> Option<combo::ComboResult> {
+    combo::simulate(data, b, &all_in(data, b, shooting)?).ok()
+}
+
+/// The defensive active items a hero uses when a fight turns on them.
+pub const DEFENSIVE_ACTIVES: [&str; 7] = combo::ENEMY_ACTIVES;
+
+/// A hero going all in: every ability and active item once, then the given seconds of shooting.
+pub fn all_in(data: &GameData, b: &BuildInput, shooting: f64) -> Option<ComboInput> {
     let sheet = calc::compute(data, b).ok()?;
     let mut input = window_input(data, b, sheet.abilities.len(), Window::Hybrid);
     for a in &mut input.actions {
@@ -536,22 +544,14 @@ pub fn fight_for(data: &GameData, b: &BuildInput, shooting: f64) -> Option<combo
             *seconds = shooting;
         }
     }
-    combo::simulate(data, b, &input).ok()
+    Some(input)
 }
-
-/// The defensive active items a hero uses when a fight turns on them.
-pub const DEFENSIVE_ACTIVES: [&str; 7] = combo::ENEMY_ACTIVES;
 
 /// The same fight against an enemy hero with its build, which uses the given active items when it starts.
 pub fn fight_against(data: &GameData, b: &BuildInput, enemy: &BuildInput, enemy_actives: &[String], shooting: f64) -> Option<combo::ComboResult> {
-    let sheet = calc::compute(data, b).ok()?;
-    let input = window_input(data, b, sheet.abilities.len(), Window::Hybrid);
-    let mut actions: Vec<Action> = enemy_actives.iter().map(|item| Action::EnemyItem { item: item.clone() }).collect();
-    actions.extend(input.actions.into_iter().map(|a| match a {
-        Action::Shoot { .. } => Action::Shoot { seconds: shooting },
-        other => other,
-    }));
-    combo::simulate(data, b, &ComboInput { actions, enemy: Some(enemy.clone()), ..input }).ok()
+    let mut input = all_in(data, b, shooting)?;
+    input.actions.splice(0..0, enemy_actives.iter().map(|item| Action::EnemyItem { item: item.clone() }));
+    combo::simulate(data, b, &ComboInput { enemy: Some(enemy.clone()), ..input }).ok()
 }
 
 /// How much of a hero's damage in a fight is spirit damage (0 to 1): every ability and active item once and six

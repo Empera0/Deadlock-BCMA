@@ -9036,6 +9036,8 @@ textarea:focus {
   background: var(--panel);
 }
 .kill-head {
+  position: sticky;
+  left: 0;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -9047,6 +9049,8 @@ textarea:focus {
   width: 200px;
 }
 .kill-chart > p {
+  position: sticky;
+  left: 14px;
   margin: 10px 14px;
 }
 .kill-chart table {
@@ -9143,12 +9147,49 @@ textarea:focus {
 .kill-cell.dead b {
   color: var(--vitality);
 }
+.kill-cell.deadly b {
+  color: var(--danger);
+}
+.kill-cell.open {
+  background: var(--panel-2);
+}
 .kill-cell i {
   position: absolute;
   left: 0;
   bottom: 0;
   height: 2px;
   background: var(--danger);
+}
+
+/* Who kills the build: what a hero has and what of it hits, under its row. */
+.kill-chart .threat-detail {
+  position: sticky;
+  left: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: min(800px, calc(94vw - 28px));
+  padding: 6px 0 12px;
+  white-space: normal;
+  font-size: 13px;
+}
+.threat-detail p {
+  margin: 0;
+}
+.threat-detail small {
+  display: block;
+  color: var(--muted);
+}
+.threat-detail p.heal {
+  color: var(--vitality);
+}
+.threat-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.kill-chart tbody td:first-child .threat-items img {
+  margin: 0;
 }
 
 /* Opening a build: the ones made in the game as a list, and one of them closely. */

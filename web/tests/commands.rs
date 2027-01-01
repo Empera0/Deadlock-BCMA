@@ -292,6 +292,7 @@ fn everything() -> Vec<(&'static str, Value)> {
         ("advise_build", json!({ "build": build, "style": "gun" })),
         ("simulate_combo", json!({ "build": build, "combo": { "actions": [{ "kind": "ability", "index": 0 }] } })),
         ("combo_kills", json!({ "build": build, "combo": { "actions": [{ "kind": "ability", "index": 0 }, { "kind": "shoot", "seconds": 4.0 }] }, "closers": true })),
+        ("build_threats", json!({ "build": build, "savers": true })),
         ("power_curve", json!({ "builds": [build] })),
         ("farm_report", json!({ "build": build, "minute": 10 })),
         ("rift_comeback", json!({ "minute": 20, "ownSouls": 100_000, "enemySouls": 130_000 })),

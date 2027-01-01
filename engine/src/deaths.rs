@@ -11,13 +11,13 @@ use serde_json::Value;
 
 use crate::build::BuildInput;
 use crate::calc;
-use crate::combo::{ComboResult, Kind};
+use crate::combo::ComboResult;
 use crate::data::GameData;
 use crate::matches::{self, build_at, events, gun_or_melee, int, list, num, source_label, AGGREGATES};
 use crate::{parallel, suggest};
 
 /// The killer's fight: every ability and active item once and this many seconds of shooting.
-const SHOOTING: f64 = 8.0;
+pub(crate) const SHOOTING: f64 = 8.0;
 /// The dearest item worth trying, by the minute of the death: the lane, the mid game, the late game.
 const ITEM_CAPS: [(u32, u32); 3] = [(9 * 60, 1_600), (20 * 60, 3_200), (u32::MAX, 6_400)];
 /// Items that only come from the Unstable Rift cost this; they are not in the shop.
@@ -171,12 +171,6 @@ fn taken_around(data: &GameData, matrix: &Value, heroes: &BTreeMap<u32, String>,
 /// Share of the target's health a fight takes: what reached health over the health it had.
 fn health_taken(r: &ComboResult) -> f64 {
     ((r.total - r.absorbed) / r.target.health.max(1.0)).max(0.0)
-}
-
-fn bullet_share(r: &ComboResult) -> f64 {
-    let by = |kinds: &[Kind]| r.sources.iter().filter(|s| kinds.contains(&s.kind)).map(|s| s.damage).sum::<f64>();
-    let (gun, spirit) = (by(&[Kind::Bullet, Kind::Melee]), by(&[Kind::Spirit]));
-    if gun + spirit > 0.0 { gun / (gun + spirit) } else { 0.0 }
 }
 
 fn pct(v: f64) -> String {
@@ -367,7 +361,7 @@ pub fn analyze(data: &GameData, json: &str, slot: u32) -> Result<DeathAnalysis, 
             my_health: r.target.health,
             health_taken: before,
             kill_time: r.kill_time,
-            fight_bullet_share: bullet_share(&r),
+            fight_bullet_share: r.gun_share(),
             their_time_to_kill: theirs,
             my_time_to_kill: mine,
             fixes: fixes(data, &killer_build, &me, time, theirs, mine),

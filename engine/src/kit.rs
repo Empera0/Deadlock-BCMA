@@ -520,6 +520,8 @@ pub struct Plan {
     /// False for passives: they act on their own instead of being a combo action.
     pub castable: bool,
     pub cast_delay: f64,
+    /// The seconds after the cast in which the hero can do nothing else while the ability deals its damage.
+    pub channel: f64,
     pub cooldown: f64,
     /// More than 1 for a charged ability: each charge comes back after `cooldown`,
     /// and `between` is the wait between two casts.
@@ -728,7 +730,12 @@ fn generic(ability: &AbilitySheet, duration: Option<f64>, hit_override: Option<f
             .unwrap_or(FALLBACK_SECONDS)
     });
 
-    // Multi-hit abilities: an interval means hits spread over the duration, a count means all at once.
+    // Multi-hit abilities: an interval means hits spread over the duration, a count means all at once, unless it goes
+    // off at every bounce, with a timer for the first, the ones in between and the last.
+    let bouncing = |count: f64| {
+        let timer = |key: &str| v(key).unwrap_or(0.0);
+        timer("FirstBounceDetonateTimer") + timer("AdditionalBounceDetonateTimer") * (count - 2.0).max(0.0) + timer("FinalBounceDetonateTimer")
+    };
     let interval = props
         .iter()
         .find(|p| !p.label.is_empty() && p.key.ends_with("Interval"))
@@ -736,9 +743,9 @@ fn generic(ability: &AbilitySheet, duration: Option<f64>, hit_override: Option<f
         .filter(|i| *i > 0.0);
     let (count, spread) = match (hit_override, interval, v("Detonations")) {
         (Some(h), Some(_), _) => (h, seconds),
-        (Some(h), None, _) => (h, 0.0),
+        (Some(h), None, _) => (h, bouncing(h)),
         (None, Some(i), _) => ((seconds / i * v("RatsAttached").unwrap_or(1.0)).floor(), seconds),
-        (None, None, Some(c)) => (c, 0.0),
+        (None, None, Some(c)) => (c, bouncing(c)),
         (None, None, None) => (1.0, 0.0),
     };
 
@@ -818,6 +825,7 @@ fn generic(ability: &AbilitySheet, duration: Option<f64>, hit_override: Option<f
         name: ability.name.clone(),
         castable: true,
         cast_delay: v("AbilityCastDelay").unwrap_or(0.0),
+        channel: 0.0,
         cooldown: v("AbilityCooldown").unwrap_or(0.0),
         charges: v("AbilityCharges").unwrap_or(0.0).clamp(0.0, 20.0).round() as u32,
         between: v("AbilityCooldownBetweenCharge").unwrap_or(0.0).max(0.0),
@@ -840,9 +848,26 @@ pub fn plan(ability: &AbilitySheet, ctx: &Context, duration: Option<f64>, hit_ov
     customize(ability, &mut plan, ctx, duration, hit_override);
     healing(ability, &mut plan, ctx, duration);
     if plan.has_damage() {
+        plan.channel = channel(ability, duration);
         plan.notes.extend(crate::area::describe(ability));
     }
     plan
+}
+
+/// A channel the data gives no end to: it lasts as long as the player holds the button.
+const ENDLESS: f64 = 60.0;
+/// Channels that are a flight or a dig the player ends at will, and deal their damage at that moment.
+const ENDED_AT_WILL: [&str; 3] = ["ability_deadpack_rocketeer", "ability_burrow", "ability_guided_arrow"];
+
+/// How long an ability is channelled.
+fn channel(ability: &AbilitySheet, duration: Option<f64>) -> f64 {
+    // McGinnis's barrage is channelled too, though the data has its length as a duration.
+    let key = if ability.class_name == "citadel_ability_rocket_barrage" { "AbilityDuration" } else { "AbilityChannelTime" };
+    let time = ability.props.iter().find(|p| p.key == key).map(|p| p.value).unwrap_or(0.0);
+    if time >= ENDLESS || ENDED_AT_WILL.contains(&ability.class_name.as_str()) {
+        return 0.0;
+    }
+    duration.map_or(time, |d| d.min(time)).max(0.0)
 }
 
 /// The health each ability restores to its user: direct heals, heals over time and lifesteal.
@@ -1010,7 +1035,8 @@ fn customize(ability: &AbilitySheet, plan: &mut Plan, ctx: &Context, duration: O
     match ability.class_name.as_str() {
         // --- Apollo ---
         "ability_fencer_lunge" => {
-            plan.parts = vec![hits("Perfect stab", Kind::Spirit, v("PerfectDamage"), hit_override.unwrap_or(v("MaxStabs")), 0.0, 1.0)];
+            let stabs = hit_override.unwrap_or(v("MaxStabs"));
+            plan.parts = vec![hits("Perfect stab", Kind::Spirit, v("PerfectDamage"), stabs, stabs * v("PerfectHoldTimeStart"), 1.0)];
             plan.notes.push("Assumes every stab is released in the perfect window.".into());
         }
         "ability_fencer_ultimate" => {

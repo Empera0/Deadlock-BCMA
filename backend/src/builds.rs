@@ -46,6 +46,11 @@ pub fn combo_kills(b: &Backend, build: BuildInput, combo: combo::ComboInput, clo
     engine::kills::chart(&b.data(), &build, &combo, closers)
 }
 
+/// Every hero with its usual build going all in on this build at minutes 10, 20 and 30.
+pub fn build_threats(b: &Backend, build: BuildInput, savers: bool) -> Result<engine::threats::Threats, String> {
+    engine::threats::chart(&b.data(), &build, savers)
+}
+
 /// The build's strength at each point of a master build, for the power curve.
 pub fn power_curve(b: &Backend, builds: Vec<BuildInput>) -> Result<Vec<Option<suggest::PowerPoint>>, String> {
     let data = b.data();

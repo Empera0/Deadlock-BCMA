@@ -1,7 +1,7 @@
 //! Who a combo kills: every hero as it usually stands at minutes 10, 20 and 30 of a match, against the player's build
 //! as far as the souls of that minute carry it, and the item that would finish those who live through the combo.
 //!
-//! The heroes' souls, health and resists are measured from high-rank matches (examples/typical_targets.rs). Their
+//! The heroes' souls, health and resists are measured from high-rank matches (examples/typical_heroes.rs). Their
 //! shields, heals and active items are not in it.
 
 use std::collections::BTreeMap;
@@ -16,7 +16,7 @@ use crate::order::{self, AP_COST};
 use crate::{calc, parallel};
 
 /// Items of this cost are only in Street Brawl.
-const NOT_IN_SHOP: u32 = 9_999;
+pub(crate) const NOT_IN_SHOP: u32 = 9_999;
 /// An item can do this much more to a hero than to the one it was tried on first, who may resist it better.
 const SPREAD: f64 = 1.6;
 /// The most items tried on one hero, and the most counted over all of them, per minute.
@@ -26,23 +26,64 @@ const COUNTED: usize = 10;
 const LISTED: usize = 3;
 
 #[derive(Debug, Clone, Deserialize)]
-struct Typical {
-    minute: u32,
+pub(crate) struct Typical {
+    pub minute: u32,
+    pub souls: f64,
+    pub health: f64,
+    pub bullet_resist: f64,
+    pub spirit_resist: f64,
+    build: Option<Usual>,
+}
+
+/// The build a hero usually has by a minute.
+#[derive(Debug, Clone, Deserialize)]
+struct Usual {
     souls: f64,
-    health: f64,
-    bullet_resist: f64,
-    spirit_resist: f64,
+    items: Vec<String>,
+    tiers: Vec<u8>,
+    #[serde(default)]
+    imbues: BTreeMap<String, usize>,
+}
+
+impl Typical {
+    pub fn build(&self, hero: &Hero) -> Option<BuildInput> {
+        let b = self.build.as_ref()?;
+        Some(BuildInput {
+            hero: hero.class_name.clone(),
+            purchases: b.items.clone(),
+            souls: Some(b.souls as u32),
+            ability_tiers: b.tiers.clone(),
+            imbues: b.imbues.clone(),
+            map: MapBuffs { minute: self.minute as f64, ..Default::default() },
+            ..Default::default()
+        })
+    }
 }
 
 #[derive(Debug, Default, Deserialize)]
-struct Measured {
-    matches: u32,
+pub(crate) struct Measured {
+    pub matches: u32,
     heroes: BTreeMap<u64, Vec<Typical>>,
 }
 
-fn measured() -> &'static Measured {
+impl Measured {
+    /// The heroes measured at every minute, and no others: the columns of a table then count the same ones.
+    pub fn everyone<'a>(&'a self, data: &'a GameData) -> Vec<(&'a Hero, &'a Vec<Typical>)> {
+        let minutes = self.heroes.values().map(Vec::len).max().unwrap_or(0);
+        data.heroes.iter().filter_map(|h| Some((h, self.heroes.get(&h.id).filter(|t| t.len() == minutes)?))).collect()
+    }
+
+    /// The souls a hero usually has at the minute of an index. One too new to be measured has those of the middle hero.
+    pub fn souls(&self, hero: u64, i: usize) -> u32 {
+        let mut all: Vec<f64> = self.heroes.values().filter_map(|t| t.get(i)).map(|t| t.souls).collect();
+        all.sort_by(f64::total_cmp);
+        self.heroes.get(&hero).and_then(|t| t.get(i)).map(|t| t.souls).or(all.get(all.len() / 2).copied()).unwrap_or(0.0) as u32
+    }
+}
+
+pub(crate) fn measured() -> &'static Measured {
     static MEASURED: OnceLock<Measured> = OnceLock::new();
-    MEASURED.get_or_init(|| serde_json::from_str(include_str!("../data/targets.json")).unwrap_or_default())
+    MEASURED.get_or_init(|| serde_json::from_str(include_str!("../data/typical-heroes.json")).unwrap_or_default())
 }
 
 /// An item that finishes heroes the combo leaves alive.
@@ -108,7 +149,7 @@ fn cost(tiers: &[u8]) -> u32 {
 /// The build as far as some souls carry it: its items in order while they can be paid, and the ability tiers its
 /// points pay for. With no tiers set, or not enough points for them yet, the points go in the order that helps the
 /// build most.
-fn at_souls(data: &GameData, b: &BuildInput, souls: u32, order: &OnceLock<Vec<order::OrderStep>>) -> Result<BuildInput, String> {
+pub(crate) fn at_souls(data: &GameData, b: &BuildInput, souls: u32, order: &OnceLock<Vec<order::OrderStep>>) -> Result<BuildInput, String> {
     let whole = BuildInput { upto: None, active: vec![], souls: Some(souls), ..b.clone() };
     let purchases = build::resolve(data, &whole).steps.into_iter().take_while(|s| s.total_spent <= souls).map(|s| s.item).collect();
     let mut out = BuildInput { purchases, ..whole };
@@ -233,10 +274,8 @@ fn close(data: &GameData, b: &BuildInput, combo: &ComboInput, alive: &[(&Typical
 pub fn chart(data: &GameData, b: &BuildInput, combo: &ComboInput, closers: bool) -> Result<KillChart, String> {
     let me = data.hero(&b.hero).ok_or_else(|| format!("Unknown hero: {}", b.hero))?;
     let measured = measured();
-    // Only heroes measured at every minute: the columns then count the same ones.
-    let minutes: Vec<u32> = measured.heroes.values().map(|t| t.iter().map(|x| x.minute).collect::<Vec<_>>()).max_by_key(Vec::len).unwrap_or_default();
-    let heroes: Vec<(&Hero, &Vec<Typical>)> =
-        data.heroes.iter().filter_map(|h| Some((h, measured.heroes.get(&h.id).filter(|t| t.len() == minutes.len())?))).collect();
+    let heroes = measured.everyone(data);
+    let minutes: Vec<u32> = heroes.first().map(|(_, t)| t.iter().map(|x| x.minute).collect()).unwrap_or_default();
     // The heroes carry no items here, so what an enemy's item would do has nothing to act on.
     let combo = ComboInput { enemy: None, actions: combo.actions.iter().filter(|a| !matches!(a, Action::EnemyItem { .. })).cloned().collect(), ..combo.clone() };
     let order = OnceLock::new();
@@ -249,10 +288,7 @@ pub fn chart(data: &GameData, b: &BuildInput, combo: &ComboInput, closers: bool)
             .collect(),
     };
     for (i, minute) in minutes.iter().enumerate() {
-        // A hero too new to be measured has the souls of the middle one.
-        let mut everyone: Vec<f64> = heroes.iter().map(|(_, t)| t[i].souls).collect();
-        everyone.sort_by(f64::total_cmp);
-        let souls = measured.heroes.get(&me.id).and_then(|t| t.get(i)).map(|t| t.souls).or(everyone.get(everyone.len() / 2).copied()).unwrap_or(0.0) as u32;
+        let souls = measured.souls(me.id, i);
         // Statue buffs are as strong as they are by then.
         let b = BuildInput { map: MapBuffs { minute: *minute as f64, ..b.map.clone() }, ..b.clone() };
         let now = at_souls(data, &b, souls, &order)?;
