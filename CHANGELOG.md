@@ -2,6 +2,18 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.15.1] – 2027-01-02
+
+You can get the Windows app straight from the website now, and the app works with fresh numbers from recent matches.
+
+### Added
+
+1. **Download on the website.** Open https://empera0.github.io/Deadlock-BCMA/ on a Windows computer and there's a Download button at the top right. One click gets the newest version and shows you how to install it.
+
+### Changed
+
+1. **Fresh numbers from recent matches.** How much of each hero's damage comes from the gun, how much health and resistance they usually have at minutes 10, 20 and 30, and how many enemies each ability hits in a team fight. All of it is measured again, on 300 high-rank matches and 155 replays. Build suggestions, the upgrade order and Who it kills use it.
+
 ## [0.15.0] – 2027-01-01
 
 Deadlock BCMA opens in your browser now, on your phone too, and it knows Street Brawl.
@@ -858,6 +870,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.15.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.2...v0.13.0

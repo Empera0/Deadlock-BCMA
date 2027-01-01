@@ -2,6 +2,18 @@
 
 Ce qui a changé dans chaque version, en court et en clair.
 
+## [0.15.1] – 2027-01-02
+
+Tu peux maintenant télécharger l'appli Windows directement sur le site, et l'appli calcule avec de nouveaux chiffres tirés de parties récentes.
+
+### Nouveautés
+
+1. **Le téléchargement sur le site.** Ouvre https://empera0.github.io/Deadlock-BCMA/ sur un PC Windows et tu verras le bouton « Télécharger » en haut à droite. Un clic récupère la dernière version et te montre comment l'installer.
+
+### Changements
+
+1. **De nouveaux chiffres tirés de parties récentes.** La part des dégâts de chaque héros qui vient de son arme, les PV et les résistances qu'il a d'habitude aux minutes 10, 20 et 30, et le nombre d'ennemis que chaque capacité touche en combat d'équipe. Tout a été mesuré à nouveau, sur 300 parties de haut rang et 155 replays. Les builds proposés, l'ordre des améliorations et « Qui il tue » s'appuient dessus.
+
 ## [0.15.0] – 2027-01-01
 
 Deadlock BCMA s'ouvre maintenant dans ton navigateur, même sur ton téléphone, et il connaît Street Brawl.

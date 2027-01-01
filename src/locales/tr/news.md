@@ -2,6 +2,18 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.15.1] – 2027-01-02
+
+Windows uygulamasını artık doğrudan siteden indirebiliyorsun. Uygulama da son maçlardan gelen yeni sayılarla hesaplıyor.
+
+### Eklenenler
+
+1. **Siteden indirme.** https://empera0.github.io/Deadlock-BCMA/ adresini Windows bilgisayarında aç, sağ üstte İndir düğmesi var. Tek tıkla son sürüm iniyor, nasıl kuracağın da adım adım yazıyor.
+
+### Değişenler
+
+1. **Son maçlardan yeni sayılar.** Her heronun hasarının ne kadarı silahından geliyor, 10, 20 ve 30. dakikalarda genelde ne kadar sağlığı ve direnci oluyor, her yetenek takım savaşında kaç rakibe vuruyor? Hepsi yüksek rütbeli 300 maçta ve 155 tekrarda yeniden ölçüldü. Build önerileri, yükseltme sırası ve Kimi öldürüyor bunlarla hesaplıyor.
+
 ## [0.15.0] – 2027-01-01
 
 Deadlock BCMA artık tarayıcıda da açılıyor, telefonunda bile. Street Brawl'ı da öğrendi.

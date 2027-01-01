@@ -2,6 +2,18 @@
 
 Qué ha cambiado en cada versión, corto y claro.
 
+## [0.15.1] – 2027-01-02
+
+Ya puedes descargar la app de Windows directamente desde la web, y la app calcula con números nuevos de partidas recientes.
+
+### Nuevo
+
+1. **Descarga desde la web.** Abre https://empera0.github.io/Deadlock-BCMA/ en un PC con Windows y verás el botón Descargar arriba a la derecha. Con un clic baja la última versión y te enseña cómo instalarla.
+
+### Cambios
+
+1. **Números nuevos de partidas recientes.** Qué parte del daño de cada héroe viene del arma, cuánta vida y resistencia suele tener en los minutos 10, 20 y 30, y a cuántos enemigos alcanza cada habilidad en una pelea de equipo. Todo está medido de nuevo en 300 partidas de rango alto y 155 repeticiones. Con eso calculan las builds sugeridas, el orden de mejoras y A quién mata.
+
 ## [0.15.0] – 2027-01-01
 
 Deadlock BCMA ya se abre en el navegador, también en tu teléfono, y conoce Street Brawl.
