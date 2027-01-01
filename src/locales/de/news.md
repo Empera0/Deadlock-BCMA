@@ -2,6 +2,29 @@
 
 Was sich in jeder Version geändert hat, kurz und einfach.
 
+## [0.15.0] – 2027-01-01
+
+Deadlock BCMA läuft jetzt auch im Browser, sogar auf deinem Handy. Und es kennt Street Brawl.
+
+### Neu
+
+1. **Eine Version für den Browser.** Öffne https://empera0.github.io/Deadlock-BCMA/ auf dem Mac, unter Linux oder auf dem Handy. Du musst nichts installieren. Die Live-Seite und die Karte nach einem Match bleiben in der Windows-App, denn eine Webseite kann dein Spiel nicht sehen.
+2. **Street Brawl.** In der Helden-Tierlist kannst du zwischen 6v6 und Street Brawl umschalten. Helden, Items, „Meine Helden“ und „Patch-Wirkung“ richten sich danach. Die Heldenseite sagt dir, welches der angebotenen Items du nehmen solltest und wohin deine Fähigkeitspunkte gehören. Im Match zeigt dir die Live-Seite dasselbe, und die Matchanalyse geht das Match Runde für Runde durch.
+3. **Wen sie killt.** Der Tab „Kombo“ probiert deine Kombo an jedem Helden aus, in Minute 10, 20 und 30. Überlebt jemand, nennt er dir das billigste Item, das ihm den Rest gibt.
+4. **Builds aus dem Spiel.** „Importieren“ zeigt dir die Builds, die es im Spiel für deinen Helden gibt: die meistgespielten oder die siegreichsten. Öffne einen und sieh nach, was seine Spieler wirklich kaufen, wann sie es kaufen und was du ändern solltest.
+5. **Was du kaufen solltest.** Eine neue Seite in „Mein Spiel“ stellt deine Käufe auf einem Helden neben die der Topspieler oder der Spieler in deinem Rang. Sie sagt dir, was du weiter kaufen solltest, was du tauschen solltest und was einen Versuch wert ist.
+
+### Geändert
+
+1. **„Teilen“ kopiert jetzt einen Link.** Wer ihn öffnet, sieht deinen Build im Browser. Alte Build-Codes gehen mit „Importieren“ weiter auf.
+2. Die App lädt die Spieldaten nicht mehr bei jedem Start neu. Das macht sie nur noch, wenn es eine neue Version des Spiels gibt oder eine Woche um ist.
+
+### Behoben
+
+1. Zu Street-Brawl-Matches gab es Lektionen über Lanes und Seelen, die dort keinen Sinn ergeben. Außerdem wartete die Live-Seite in einem Match mit acht Spielern auf zwölf.
+2. Im Tab „Kombo“ waren zwei Spalten der Gegnerliste abgeschnitten, diese Helden konntest du nicht auswählen.
+3. Im Shop des Gegners waren die Namen der Tiers schlecht zu lesen.
+
 ## [0.14.0] – 2026-12-31
 
 Die App gibt es jetzt in acht Sprachen, und deine wählst du gleich im Setup.

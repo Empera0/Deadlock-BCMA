@@ -2,6 +2,29 @@
 
 O que mudou em cada versão, curto e direto.
 
+## [0.15.0] – 2027-01-01
+
+O Deadlock BCMA agora abre no navegador, até no celular, e conhece o Street Brawl.
+
+### Novidades
+
+1. **Uma versão para o navegador.** Abra https://empera0.github.io/Deadlock-BCMA/ no Mac, no Linux ou no celular. Não precisa instalar nada. A tela Ao vivo e o cartão que aparece depois da partida continuam no app do Windows, porque uma página da web não consegue ver o seu jogo.
+2. **Street Brawl.** Na Tier list, dá para alternar entre 6v6 e Street Brawl, e os heróis, os itens, Meus heróis e Efeito do patch acompanham. A página do herói diz qual dos itens oferecidos escolher e onde colocar os seus pontos de habilidade. Durante a partida, a tela Ao vivo mostra a mesma coisa, e a Análise de partidas passa por ela rodada a rodada.
+3. **Quem ele mata.** A aba Combo testa o seu combo em todos os heróis nos minutos 10, 20 e 30. Se alguém sobrevive, ela diz qual é o item mais barato que acaba com ele.
+4. **Builds feitas no jogo.** Importar mostra as builds que existem no jogo para o seu herói: as mais jogadas ou as mais vitoriosas. Abra uma para ver o que os jogadores compram de verdade, quando compram e o que mudar.
+5. **O que comprar.** Uma página nova em Meu jogo coloca o que você compra com um herói ao lado do que compram os melhores jogadores ou os do seu ranque. Ela diz o que continuar comprando, o que trocar e o que vale experimentar.
+
+### Mudanças
+
+1. **Compartilhar agora copia um link.** Quem abrir vê a sua build no navegador. Os códigos de build antigos ainda abrem em Importar.
+2. O app não baixa mais os dados do jogo toda vez que abre. Só faz isso quando o jogo tem uma versão nova ou depois de uma semana.
+
+### Correções
+
+1. As partidas de Street Brawl recebiam lições sobre rotas e almas, que não fazem sentido ali. A tela Ao vivo também ficava esperando doze jogadores numa partida de oito.
+2. Na aba Combo, duas colunas da lista de heróis inimigos apareciam cortadas, e você não conseguia escolher esses heróis.
+3. Na loja do inimigo, era difícil ler os nomes dos tiers.
+
 ## [0.14.0] – 2026-12-31
 
 O app agora fala oito idiomas, e você escolhe o seu na instalação.

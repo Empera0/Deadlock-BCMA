@@ -2,6 +2,29 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.15.0] – 2027-01-01
+
+Deadlock BCMA opens in your browser now, on your phone too, and it knows Street Brawl.
+
+### Added
+
+1. **A browser version.** Open https://empera0.github.io/Deadlock-BCMA/ on a Mac, on Linux or on your phone. There's nothing to install. The Live screen and the card after a match stay in the Windows app, because a web page can't see your game.
+2. **Street Brawl.** You can switch Hero tiers between 6v6 and Street Brawl, and the heroes, the items, My heroes and Patch effect follow. A hero's page then says which of the items you're offered to take and where your ability points go. The Live screen shows the same during a match, and Match analysis takes you through the match round by round.
+3. **Who it kills.** The Combo tab tries your combo on every hero at minutes 10, 20 and 30. When somebody survives, it names the cheapest item that finishes them.
+4. **Builds made in the game.** Import lists your hero's in-game builds, the ones people play most or the ones that win most. Open one to see what its players really buy, when they buy it and what to change.
+5. **What to buy.** A new page in My game puts what you buy on a hero next to what the top players or your own rank buy. It tells you what to keep buying, what to swap and what's worth a try.
+
+### Changed
+
+1. **Share copies a link.** Whoever opens it sees your build in their browser. Old build codes still open with Import.
+2. The app doesn't download the game data again on every start, only when the game has a new version or after a week.
+
+### Fixed
+
+1. Street Brawl matches got lessons about lanes and souls, which mean nothing there. The Live screen also kept waiting for twelve players in a match of eight.
+2. In the Combo tab, two columns of the enemy hero list were cut off, so you couldn't pick those heroes.
+3. Tier names in the enemy's shop were hard to read.
+
 ## [0.14.0] – 2026-12-31
 
 The app speaks eight languages now, and you pick yours in the setup.
@@ -835,6 +858,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.15.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.13.0...v0.14.0
 [0.13.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.2...v0.13.0
 [0.12.2]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.12.1...v0.12.2

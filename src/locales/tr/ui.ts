@@ -1031,7 +1031,7 @@ export const UI: Record<string, string> = {
   "Capture time: trailing / leading": "Ele geçirme süresi: geride / önde",
   "Choose…": "Seç…",
   "Click a step to set your abilities to it.": "Yeteneklerini bir adıma getirmek için o adıma tıkla.",
-  "Click an item in the shop to add it to your build.": "Build'ine eklemek için mağazadaki bir eşyaya tıkla.",
+  "Click an item in the shop to add it to your build.": "Build'ine eklemek için dükkândaki bir eşyaya tıkla.",
   "Compare with another build": "Başka bir build'le karşılaştır",
   "Copy a link to this build. It opens in any browser, with nothing to install.": "Bu build'in bağlantısını kopyala. Her tarayıcıda açılır, kurulum istemez.",
   "Copy the link from the field": "Bağlantıyı kutudan kopyala",

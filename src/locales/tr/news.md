@@ -2,6 +2,29 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.15.0] – 2027-01-01
+
+Deadlock BCMA artık tarayıcıda da açılıyor, telefonunda bile. Street Brawl'ı da öğrendi.
+
+### Eklenenler
+
+1. **Tarayıcı sürümü.** Mac'te, Linux'ta ya da telefonunda https://empera0.github.io/Deadlock-BCMA/ adresini aç, kuracak bir şey yok. Canlı ekranı ve maçtan sonra çıkan kart Windows uygulamasında kaldı, çünkü bir web sayfası oyununu göremez.
+2. **Street Brawl.** Hero sıralamasında artık 6v6 ile Street Brawl arasında geçiş yapabiliyorsun. Herolar, eşyalar, Herolarım ve Yama etkisi seçtiğin moda göre değişiyor. Hero sayfası sana sunulan eşyalardan hangisini alacağını ve yetenek puanlarını nereye vereceğini söylüyor. Maç sırasında Canlı ekranı da aynısını gösteriyor. Maç analizi ise maçı tur tur açıyor.
+3. **Kimi öldürüyor.** Kombo sekmesi kombonu 10, 20 ve 30. dakikalarda bütün herolarda deniyor. Sağ kalan olursa onu bitirecek en ucuz eşyayı söylüyor.
+4. **Oyunda yapılmış build'ler.** İçe aktar, heronun oyundaki build'lerini listeliyor: en çok oynananları ya da en çok kazananları. Birini açınca oyuncularının gerçekte neyi, ne zaman aldığını ve neyi değiştirmen gerektiğini görüyorsun.
+5. **Ne almalı.** Oyunum'daki bu yeni sayfa, bir heroda aldıklarını en iyi oyuncuların ya da kendi rütbendekilerin aldıklarıyla yan yana koyuyor. Neyi almaya devam edeceğini, neyi değiştireceğini ve neyin denemeye değer olduğunu söylüyor.
+
+### Değişenler
+
+1. **Paylaş artık bağlantı kopyalıyor.** Bağlantıyı açan herkes build'ini tarayıcısında görüyor. Eski build kodları İçe aktar'la hâlâ açılıyor.
+2. Uygulama oyun verisini artık her açılışta baştan indirmiyor. Sadece oyunun yeni sürümü çıkınca ya da bir hafta geçince indiriyor.
+
+### Düzeltilenler
+
+1. Street Brawl maçlarında lane ve ruh dersleri çıkıyordu, o modda bunların bir anlamı yok. Canlı ekranı da sekiz kişilik maçta on iki oyuncu bekleyip duruyordu.
+2. Kombo sekmesindeki düşman hero listesinin iki sütunu kesik çıkıyordu, o heroları seçemiyordun.
+3. Düşmanın dükkânında kademe adları zor okunuyordu.
+
 ## [0.14.0] – 2026-12-31
 
 Uygulama artık sekiz dil konuşuyor, seninkini de kurulumda seçiyorsun.
