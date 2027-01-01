@@ -89,6 +89,7 @@ commands! {
     builds::advise_build(build: BuildInput, style: String);
     builds::suggest_builds(build: BuildInput, styles: Vec<String>);
     builds::simulate_combo(build: BuildInput, combo: ComboInput);
+    builds::combo_kills(build: BuildInput, combo: ComboInput, closers: bool);
     builds::power_curve(builds: Vec<BuildInput>);
     builds::farm_report(build: BuildInput, minute: f64);
     builds::rift_comeback(minute: f64, own_souls: f64, enemy_souls: f64);

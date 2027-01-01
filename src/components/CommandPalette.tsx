@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Hero } from "../api";
 import { englishName, named, searched } from "../engineText";
 import { t } from "../i18n";
+import Overlay from "./Overlay";
 
 export interface Command {
   key: string;
@@ -37,15 +38,14 @@ export default function CommandPalette({ open, onClose, commands }: { open: bool
     c.run();
   };
   return (
-    <div className="overlay palette-overlay" onClick={onClose}>
-      <div className="palette" role="dialog" aria-label={t("Search")} onClick={(e) => e.stopPropagation()}>
+    <Overlay className="palette-overlay" onClose={onClose}>
+      <div className="palette" role="dialog" aria-label={t("Search")}>
         <input
           ref={input}
           value={query}
           placeholder={t("Type a screen, a hero or an action…")}
           onChange={(e) => (setQuery(e.target.value), setAt(0))}
           onKeyDown={(e) => {
-            if (e.key === "Escape") onClose();
             if (e.key === "ArrowDown") (e.preventDefault(), setAt((a) => Math.min(a + 1, shown.length - 1)));
             if (e.key === "ArrowUp") (e.preventDefault(), setAt((a) => Math.max(a - 1, 0)));
             if (e.key === "Enter") pick(shown[at]);
@@ -62,7 +62,7 @@ export default function CommandPalette({ open, onClose, commands }: { open: bool
           {shown.length === 0 && <p className="muted">{t("Nothing found.")}</p>}
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }
 

@@ -1,17 +1,20 @@
-import { Action, Combo, ComboResult, fmt, Hero, Item, MapBuffs, Sheet, Statues } from "../api";
+import { Action, Build, Combo, ComboResult, fmt, Hero, Item, MapBuffs, Sheet, Statues, Target } from "../api";
 import { engineWord } from "../engineText";
 import ComboTarget from "./ComboTarget";
+import KillChart from "./KillChart";
 import { COMMA, percent, t } from "../i18n";
 
 interface Props {
   heroes: Hero[];
   items: Item[];
+  build: Build;
   sheet: Sheet;
   combo: Combo;
   result: ComboResult | null;
   onChange: (combo: Combo) => void;
   map: MapBuffs;
   onMap: (map: MapBuffs) => void;
+  onTarget: (target: Target) => void;
 }
 
 /** Statue buffs; translated where shown. */
@@ -89,7 +92,7 @@ function label(action: Action, sheet: Sheet, result: ComboResult | null): string
   }
 }
 
-export default function ComboPanel({ heroes, items, sheet, combo, result, onChange, map, onMap }: Props) {
+export default function ComboPanel({ heroes, items, build, sheet, combo, result, onChange, map, onMap, onTarget }: Props) {
   const add = (action: Action) => onChange({ ...combo, actions: [...combo.actions, action] });
   const update = (index: number, action: Action) =>
     onChange({ ...combo, actions: combo.actions.map((a, i) => (i === index ? action : a)) });
@@ -305,6 +308,8 @@ export default function ComboPanel({ heroes, items, sheet, combo, result, onChan
               {result.absorbed > 0 && ` · ${t("{n} taken by barriers", { n: fmt(result.absorbed, 0) })}`}
             </div>
           </div>
+
+          <KillChart build={build} combo={combo} onTarget={onTarget} />
 
           <div className="group">
             <h3>{t("Damage by source")}</h3>

@@ -535,7 +535,21 @@ export default function App() {
                 onBuy={toggleItem}
               />
             ) : tab === "combo" ? (
-              <ComboPanel heroes={data.heroes} items={data.items} sheet={sheet} combo={combo} result={comboResult} onChange={setCombo} map={build.map} onMap={(map) => patch({ map })} />
+              <ComboPanel
+                heroes={data.heroes}
+                items={data.items}
+                build={build}
+                sheet={sheet}
+                combo={combo}
+                result={comboResult}
+                onChange={setCombo}
+                map={build.map}
+                onMap={(map) => patch({ map })}
+                onTarget={(target) => {
+                  patch({ target });
+                  setCombo({ ...combo, enemy: null });
+                }}
+              />
             ) : tab === "compare" ? (
               <ComparePanel heroes={data.heroes} items={items} build={build} sheet={sheet} />
             ) : (

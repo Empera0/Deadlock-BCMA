@@ -41,6 +41,11 @@ pub fn simulate_combo(b: &Backend, build: BuildInput, combo: combo::ComboInput) 
     combo::simulate(&b.data(), &build, &combo)
 }
 
+/// The combo against every hero as it usually is at minutes 10, 20 and 30.
+pub fn combo_kills(b: &Backend, build: BuildInput, combo: combo::ComboInput, closers: bool) -> Result<engine::kills::KillChart, String> {
+    engine::kills::chart(&b.data(), &build, &combo, closers)
+}
+
 /// The build's strength at each point of a master build, for the power curve.
 pub fn power_curve(b: &Backend, builds: Vec<BuildInput>) -> Result<Vec<Option<suggest::PowerPoint>>, String> {
     let data = b.data();

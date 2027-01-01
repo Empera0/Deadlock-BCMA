@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { api, fmt, PatchChange, PatchNotes as Notes, PatchValue, signed } from "../api";
 import { COLON, SPACE, date, percent, t, tn, withUnit } from "../i18n";
 import { SETTINGS, useSetting } from "../settings";
+import Overlay from "./Overlay";
 
 const SEEN_KEY = "patch-seen";
 /** Changes listed in the alert; the rest are a click away. */
@@ -152,8 +153,8 @@ export default function PatchNotes({ dataAt }: { dataAt: number }) {
         {fresh && <span className="patch-dot" />}
       </button>
       {open && (
-        <div className="overlay" onClick={() => setOpen(false)}>
-          <div className="whats-new" role="dialog" aria-label={t("Patch changes")} onClick={(e) => e.stopPropagation()}>
+        <Overlay onClose={() => setOpen(false)}>
+          <div className="whats-new" role="dialog" aria-label={t("Patch changes")}>
             <div className="whats-new-head">
               <b>
                 {t("Game version {a} → {b}", { a: notes.from_version ?? "?", b: notes.to_version ?? "?" })}{" "}
@@ -181,7 +182,7 @@ export default function PatchNotes({ dataAt }: { dataAt: number }) {
               ))}
             </div>
           </div>
-        </div>
+        </Overlay>
       )}
     </>
   );

@@ -1,0 +1,1152 @@
+{
+  "about": "What each hero usually is as a target: souls, health and resists (percent) of the middle player at that minute, by hero id. Health is the game's own record, resists are the engine's for the items owned. Written by examples/typical_targets.rs.",
+  "matches": 300,
+  "from": 1796398016.0,
+  "to": 1796405117.0,
+  "heroes": {
+    "1": [
+      {
+        "minute": 10,
+        "souls": 7928.0,
+        "health": 1536.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 93
+      },
+      {
+        "minute": 20,
+        "souls": 20661.0,
+        "health": 2623.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 17.0,
+        "players": 93
+      },
+      {
+        "minute": 30,
+        "souls": 34103.0,
+        "health": 3126.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 25.3,
+        "players": 68
+      }
+    ],
+    "2": [
+      {
+        "minute": 10,
+        "souls": 8469.0,
+        "health": 1475.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 0.0,
+        "players": 100
+      },
+      {
+        "minute": 20,
+        "souls": 23311.0,
+        "health": 2659.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 24.6,
+        "players": 100
+      },
+      {
+        "minute": 30,
+        "souls": 37727.0,
+        "health": 3428.0,
+        "bullet_resist": 23.4,
+        "spirit_resist": 31.9,
+        "players": 72
+      }
+    ],
+    "3": [
+      {
+        "minute": 10,
+        "souls": 7580.0,
+        "health": 1143.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 107
+      },
+      {
+        "minute": 20,
+        "souls": 18050.0,
+        "health": 1976.0,
+        "bullet_resist": 9.0,
+        "spirit_resist": 0.0,
+        "players": 107
+      },
+      {
+        "minute": 30,
+        "souls": 31720.0,
+        "health": 2495.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 8.0,
+        "players": 71
+      }
+    ],
+    "4": [
+      {
+        "minute": 10,
+        "souls": 7887.0,
+        "health": 1742.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 60
+      },
+      {
+        "minute": 20,
+        "souls": 21921.0,
+        "health": 3222.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 24.6,
+        "players": 60
+      },
+      {
+        "minute": 30,
+        "souls": 37150.0,
+        "health": 3922.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 32.0,
+        "players": 46
+      }
+    ],
+    "6": [
+      {
+        "minute": 10,
+        "souls": 7544.0,
+        "health": 1709.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 0.0,
+        "players": 116
+      },
+      {
+        "minute": 20,
+        "souls": 18605.0,
+        "health": 3105.0,
+        "bullet_resist": 29.1,
+        "spirit_resist": 0.0,
+        "players": 116
+      },
+      {
+        "minute": 30,
+        "souls": 31814.0,
+        "health": 3892.0,
+        "bullet_resist": 34.3,
+        "spirit_resist": 30.0,
+        "players": 85
+      }
+    ],
+    "7": [
+      {
+        "minute": 10,
+        "souls": 8185.0,
+        "health": 1308.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 64
+      },
+      {
+        "minute": 20,
+        "souls": 21818.0,
+        "health": 2335.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 10.0,
+        "players": 64
+      },
+      {
+        "minute": 30,
+        "souls": 37476.0,
+        "health": 2892.0,
+        "bullet_resist": 15.0,
+        "spirit_resist": 10.0,
+        "players": 43
+      }
+    ],
+    "8": [
+      {
+        "minute": 10,
+        "souls": 7821.0,
+        "health": 1570.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 4.2,
+        "players": 56
+      },
+      {
+        "minute": 20,
+        "souls": 18547.0,
+        "health": 2506.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 15.4,
+        "players": 56
+      },
+      {
+        "minute": 30,
+        "souls": 31600.0,
+        "health": 3406.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 33.1,
+        "players": 40
+      }
+    ],
+    "10": [
+      {
+        "minute": 10,
+        "souls": 7777.0,
+        "health": 1460.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 0.0,
+        "players": 117
+      },
+      {
+        "minute": 20,
+        "souls": 18900.0,
+        "health": 2768.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 0.0,
+        "players": 117
+      },
+      {
+        "minute": 30,
+        "souls": 31981.0,
+        "health": 3366.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 0.0,
+        "players": 83
+      }
+    ],
+    "11": [
+      {
+        "minute": 10,
+        "souls": 7287.0,
+        "health": 1788.0,
+        "bullet_resist": 6.9,
+        "spirit_resist": 0.0,
+        "players": 96
+      },
+      {
+        "minute": 20,
+        "souls": 18617.0,
+        "health": 3259.0,
+        "bullet_resist": 14.4,
+        "spirit_resist": 0.0,
+        "players": 96
+      },
+      {
+        "minute": 30,
+        "souls": 32403.0,
+        "health": 4294.0,
+        "bullet_resist": 24.7,
+        "spirit_resist": 10.0,
+        "players": 69
+      }
+    ],
+    "12": [
+      {
+        "minute": 10,
+        "souls": 7474.0,
+        "health": 1794.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 6.9,
+        "players": 29
+      },
+      {
+        "minute": 20,
+        "souls": 19134.0,
+        "health": 3341.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 29.8,
+        "players": 29
+      },
+      {
+        "minute": 30,
+        "souls": 32083.0,
+        "health": 4091.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 39.6,
+        "players": 17
+      }
+    ],
+    "13": [
+      {
+        "minute": 10,
+        "souls": 8130.0,
+        "health": 1406.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 181
+      },
+      {
+        "minute": 20,
+        "souls": 21303.0,
+        "health": 2429.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 0.0,
+        "players": 181
+      },
+      {
+        "minute": 30,
+        "souls": 35966.0,
+        "health": 2982.0,
+        "bullet_resist": 18.1,
+        "spirit_resist": 12.0,
+        "players": 116
+      }
+    ],
+    "14": [
+      {
+        "minute": 10,
+        "souls": 7374.0,
+        "health": 1398.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 85
+      },
+      {
+        "minute": 20,
+        "souls": 18045.0,
+        "health": 2499.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 8.0,
+        "players": 85
+      },
+      {
+        "minute": 30,
+        "souls": 31615.0,
+        "health": 3079.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 10.0,
+        "players": 65
+      }
+    ],
+    "15": [
+      {
+        "minute": 10,
+        "souls": 7432.0,
+        "health": 1758.0,
+        "bullet_resist": 3.6,
+        "spirit_resist": 0.0,
+        "players": 168
+      },
+      {
+        "minute": 20,
+        "souls": 18013.0,
+        "health": 3197.0,
+        "bullet_resist": 12.8,
+        "spirit_resist": 0.0,
+        "players": 168
+      },
+      {
+        "minute": 30,
+        "souls": 30627.0,
+        "health": 4000.0,
+        "bullet_resist": 18.1,
+        "spirit_resist": 30.0,
+        "players": 121
+      }
+    ],
+    "16": [
+      {
+        "minute": 10,
+        "souls": 7656.0,
+        "health": 1406.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 6.0,
+        "players": 110
+      },
+      {
+        "minute": 20,
+        "souls": 19246.0,
+        "health": 2546.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 6.0,
+        "players": 110
+      },
+      {
+        "minute": 30,
+        "souls": 33083.0,
+        "health": 3074.0,
+        "bullet_resist": 6.0,
+        "spirit_resist": 17.2,
+        "players": 76
+      }
+    ],
+    "17": [
+      {
+        "minute": 10,
+        "souls": 7503.0,
+        "health": 1285.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 79
+      },
+      {
+        "minute": 20,
+        "souls": 18486.0,
+        "health": 2335.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 18.0,
+        "players": 79
+      },
+      {
+        "minute": 30,
+        "souls": 32601.0,
+        "health": 2900.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 18.0,
+        "players": 56
+      }
+    ],
+    "18": [
+      {
+        "minute": 10,
+        "souls": 7645.0,
+        "health": 1971.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 39
+      },
+      {
+        "minute": 20,
+        "souls": 19133.0,
+        "health": 3796.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 6.0,
+        "players": 39
+      },
+      {
+        "minute": 30,
+        "souls": 32351.0,
+        "health": 4835.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 30.0,
+        "players": 26
+      }
+    ],
+    "19": [
+      {
+        "minute": 10,
+        "souls": 7704.0,
+        "health": 1588.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 6.0,
+        "players": 152
+      },
+      {
+        "minute": 20,
+        "souls": 18731.0,
+        "health": 2894.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 19.0,
+        "players": 152
+      },
+      {
+        "minute": 30,
+        "souls": 32120.0,
+        "health": 3568.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 37.6,
+        "players": 109
+      }
+    ],
+    "20": [
+      {
+        "minute": 10,
+        "souls": 7637.0,
+        "health": 1378.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 93
+      },
+      {
+        "minute": 20,
+        "souls": 19524.0,
+        "health": 2479.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 5.0,
+        "players": 93
+      },
+      {
+        "minute": 30,
+        "souls": 32785.0,
+        "health": 3115.0,
+        "bullet_resist": 10.0,
+        "spirit_resist": 17.2,
+        "players": 67
+      }
+    ],
+    "25": [
+      {
+        "minute": 10,
+        "souls": 8217.0,
+        "health": 1918.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 0.0,
+        "players": 109
+      },
+      {
+        "minute": 20,
+        "souls": 21490.0,
+        "health": 3704.0,
+        "bullet_resist": 22.9,
+        "spirit_resist": 0.0,
+        "players": 109
+      },
+      {
+        "minute": 30,
+        "souls": 35470.0,
+        "health": 4590.0,
+        "bullet_resist": 22.9,
+        "spirit_resist": 30.0,
+        "players": 74
+      }
+    ],
+    "27": [
+      {
+        "minute": 10,
+        "souls": 7924.0,
+        "health": 1485.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 81
+      },
+      {
+        "minute": 20,
+        "souls": 19692.0,
+        "health": 2805.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 6.0,
+        "players": 81
+      },
+      {
+        "minute": 30,
+        "souls": 31917.0,
+        "health": 3361.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 10.0,
+        "players": 55
+      }
+    ],
+    "31": [
+      {
+        "minute": 10,
+        "souls": 7447.0,
+        "health": 1451.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 10.0,
+        "players": 182
+      },
+      {
+        "minute": 20,
+        "souls": 18754.0,
+        "health": 2779.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 17.2,
+        "players": 182
+      },
+      {
+        "minute": 30,
+        "souls": 32323.0,
+        "health": 3586.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 19.0,
+        "players": 129
+      }
+    ],
+    "35": [
+      {
+        "minute": 10,
+        "souls": 7320.0,
+        "health": 1425.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 38
+      },
+      {
+        "minute": 20,
+        "souls": 18540.0,
+        "health": 2603.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 38
+      },
+      {
+        "minute": 30,
+        "souls": 32068.0,
+        "health": 3315.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 10.0,
+        "players": 27
+      }
+    ],
+    "50": [
+      {
+        "minute": 10,
+        "souls": 8570.0,
+        "health": 1411.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": -8.1,
+        "players": 66
+      },
+      {
+        "minute": 20,
+        "souls": 21231.0,
+        "health": 2506.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 5.7,
+        "players": 66
+      },
+      {
+        "minute": 30,
+        "souls": 34697.0,
+        "health": 2959.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 12.4,
+        "players": 48
+      }
+    ],
+    "52": [
+      {
+        "minute": 10,
+        "souls": 7687.0,
+        "health": 1425.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 0.0,
+        "players": 34
+      },
+      {
+        "minute": 20,
+        "souls": 19418.0,
+        "health": 2518.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 10.0,
+        "players": 34
+      },
+      {
+        "minute": 30,
+        "souls": 33052.0,
+        "health": 3199.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 25.3,
+        "players": 27
+      }
+    ],
+    "58": [
+      {
+        "minute": 10,
+        "souls": 8064.0,
+        "health": 1374.0,
+        "bullet_resist": 6.0,
+        "spirit_resist": 0.0,
+        "players": 59
+      },
+      {
+        "minute": 20,
+        "souls": 22136.0,
+        "health": 2398.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 0.0,
+        "players": 59
+      },
+      {
+        "minute": 30,
+        "souls": 37151.0,
+        "health": 3106.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 19.0,
+        "players": 41
+      }
+    ],
+    "60": [
+      {
+        "minute": 10,
+        "souls": 7588.0,
+        "health": 1331.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 42
+      },
+      {
+        "minute": 20,
+        "souls": 18869.0,
+        "health": 2347.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 18.0,
+        "players": 42
+      },
+      {
+        "minute": 30,
+        "souls": 32773.0,
+        "health": 2976.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 26.2,
+        "players": 27
+      }
+    ],
+    "63": [
+      {
+        "minute": 10,
+        "souls": 7928.0,
+        "health": 1123.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 103
+      },
+      {
+        "minute": 20,
+        "souls": 20132.0,
+        "health": 2053.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 10.0,
+        "players": 103
+      },
+      {
+        "minute": 30,
+        "souls": 33982.0,
+        "health": 2465.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 10.0,
+        "players": 73
+      }
+    ],
+    "64": [
+      {
+        "minute": 10,
+        "souls": 7523.0,
+        "health": 1509.0,
+        "bullet_resist": 6.0,
+        "spirit_resist": 0.0,
+        "players": 160
+      },
+      {
+        "minute": 20,
+        "souls": 19012.0,
+        "health": 2764.0,
+        "bullet_resist": 14.5,
+        "spirit_resist": 0.0,
+        "players": 160
+      },
+      {
+        "minute": 30,
+        "souls": 32316.0,
+        "health": 3433.0,
+        "bullet_resist": 21.3,
+        "spirit_resist": 10.0,
+        "players": 106
+      }
+    ],
+    "65": [
+      {
+        "minute": 10,
+        "souls": 8639.0,
+        "health": 1734.0,
+        "bullet_resist": 19.3,
+        "spirit_resist": 1.7,
+        "players": 132
+      },
+      {
+        "minute": 20,
+        "souls": 22087.0,
+        "health": 3121.0,
+        "bullet_resist": 25.7,
+        "spirit_resist": 4.8,
+        "players": 132
+      },
+      {
+        "minute": 30,
+        "souls": 36760.0,
+        "health": 3766.0,
+        "bullet_resist": 30.9,
+        "spirit_resist": 32.9,
+        "players": 87
+      }
+    ],
+    "66": [
+      {
+        "minute": 10,
+        "souls": 8437.0,
+        "health": 1512.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 46
+      },
+      {
+        "minute": 20,
+        "souls": 21781.0,
+        "health": 2653.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 17.2,
+        "players": 46
+      },
+      {
+        "minute": 30,
+        "souls": 37426.0,
+        "health": 3086.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 32.8,
+        "players": 37
+      }
+    ],
+    "67": [
+      {
+        "minute": 10,
+        "souls": 7370.0,
+        "health": 1219.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 105
+      },
+      {
+        "minute": 20,
+        "souls": 18340.0,
+        "health": 2004.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 105
+      },
+      {
+        "minute": 30,
+        "souls": 31918.0,
+        "health": 2488.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 10.0,
+        "players": 75
+      }
+    ],
+    "69": [
+      {
+        "minute": 10,
+        "souls": 7606.0,
+        "health": 1428.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 47
+      },
+      {
+        "minute": 20,
+        "souls": 19165.0,
+        "health": 2793.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 47
+      },
+      {
+        "minute": 30,
+        "souls": 33041.0,
+        "health": 3323.0,
+        "bullet_resist": 15.0,
+        "spirit_resist": 10.0,
+        "players": 42
+      }
+    ],
+    "72": [
+      {
+        "minute": 10,
+        "souls": 7843.0,
+        "health": 1765.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 94
+      },
+      {
+        "minute": 20,
+        "souls": 19760.0,
+        "health": 3313.0,
+        "bullet_resist": 22.9,
+        "spirit_resist": 0.0,
+        "players": 94
+      },
+      {
+        "minute": 30,
+        "souls": 33458.0,
+        "health": 4167.0,
+        "bullet_resist": 25.4,
+        "spirit_resist": 30.0,
+        "players": 64
+      }
+    ],
+    "76": [
+      {
+        "minute": 10,
+        "souls": 7768.0,
+        "health": 1301.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 71
+      },
+      {
+        "minute": 20,
+        "souls": 20065.0,
+        "health": 2316.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 10.0,
+        "players": 71
+      },
+      {
+        "minute": 30,
+        "souls": 35304.0,
+        "health": 2880.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 31.9,
+        "players": 51
+      }
+    ],
+    "77": [
+      {
+        "minute": 10,
+        "souls": 7817.0,
+        "health": 1482.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 6.0,
+        "players": 64
+      },
+      {
+        "minute": 20,
+        "souls": 19007.0,
+        "health": 2729.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 18.5,
+        "players": 64
+      },
+      {
+        "minute": 30,
+        "souls": 32181.0,
+        "health": 3420.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 30.6,
+        "players": 42
+      }
+    ],
+    "78": [
+      {
+        "minute": 10,
+        "souls": 7433.0,
+        "health": 1321.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 42
+      },
+      {
+        "minute": 20,
+        "souls": 17878.0,
+        "health": 2317.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 10.0,
+        "players": 42
+      },
+      {
+        "minute": 30,
+        "souls": 30879.0,
+        "health": 3003.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 26.2,
+        "players": 30
+      }
+    ],
+    "79": [
+      {
+        "minute": 10,
+        "souls": 7559.0,
+        "health": 1207.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 36
+      },
+      {
+        "minute": 20,
+        "souls": 18809.0,
+        "health": 2045.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 36
+      },
+      {
+        "minute": 30,
+        "souls": 31944.0,
+        "health": 2669.0,
+        "bullet_resist": 5.0,
+        "spirit_resist": 10.0,
+        "players": 26
+      }
+    ],
+    "80": [
+      {
+        "minute": 10,
+        "souls": 7819.0,
+        "health": 1452.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 78
+      },
+      {
+        "minute": 20,
+        "souls": 18856.0,
+        "health": 2529.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 6.0,
+        "players": 78
+      },
+      {
+        "minute": 30,
+        "souls": 31611.0,
+        "health": 3179.0,
+        "bullet_resist": 18.0,
+        "spirit_resist": 19.4,
+        "players": 56
+      }
+    ],
+    "81": [
+      {
+        "minute": 10,
+        "souls": 8028.0,
+        "health": 1313.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 71
+      },
+      {
+        "minute": 20,
+        "souls": 20053.0,
+        "health": 2343.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 10.0,
+        "players": 71
+      },
+      {
+        "minute": 30,
+        "souls": 34463.0,
+        "health": 2808.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 25.3,
+        "players": 50
+      }
+    ],
+    "84": [
+      {
+        "minute": 10,
+        "souls": 7954.0,
+        "health": 1795.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 34
+      },
+      {
+        "minute": 20,
+        "souls": 20411.0,
+        "health": 3348.0,
+        "bullet_resist": 15.8,
+        "spirit_resist": 4.0,
+        "players": 34
+      },
+      {
+        "minute": 30,
+        "souls": 34058.0,
+        "health": 4043.0,
+        "bullet_resist": 15.4,
+        "spirit_resist": 30.0,
+        "players": 23
+      }
+    ],
+    "85": [
+      {
+        "minute": 10,
+        "souls": 7735.0,
+        "health": 1392.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 31
+      },
+      {
+        "minute": 20,
+        "souls": 18459.0,
+        "health": 2115.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 17.2,
+        "players": 31
+      },
+      {
+        "minute": 30,
+        "souls": 31116.0,
+        "health": 2793.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 17.2,
+        "players": 23
+      }
+    ],
+    "86": [
+      {
+        "minute": 10,
+        "souls": 7399.0,
+        "health": 1282.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 49
+      },
+      {
+        "minute": 20,
+        "souls": 18107.0,
+        "health": 2194.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 6.0,
+        "players": 49
+      },
+      {
+        "minute": 30,
+        "souls": 32769.0,
+        "health": 2805.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 30.0,
+        "players": 32
+      }
+    ],
+    "87": [
+      {
+        "minute": 10,
+        "souls": 6969.0,
+        "health": 1177.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 48
+      },
+      {
+        "minute": 20,
+        "souls": 17091.0,
+        "health": 1909.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 0.0,
+        "players": 48
+      },
+      {
+        "minute": 30,
+        "souls": 29833.0,
+        "health": 2565.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 17.1,
+        "players": 36
+      }
+    ],
+    "88": [
+      {
+        "minute": 10,
+        "souls": 7624.0,
+        "health": 1484.0,
+        "bullet_resist": -4.0,
+        "spirit_resist": 9.0,
+        "players": 33
+      },
+      {
+        "minute": 20,
+        "souls": 18310.0,
+        "health": 2790.0,
+        "bullet_resist": 14.7,
+        "spirit_resist": 16.5,
+        "players": 33
+      },
+      {
+        "minute": 30,
+        "souls": 31164.0,
+        "health": 3334.0,
+        "bullet_resist": 37.8,
+        "spirit_resist": 25.4,
+        "players": 21
+      }
+    ]
+  }
+}

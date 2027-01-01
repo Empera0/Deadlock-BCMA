@@ -12,6 +12,7 @@ pub mod data;
 pub mod deaths;
 pub mod draft;
 pub mod fights;
+pub mod kills;
 pub mod kit;
 pub mod matches;
 pub mod measure;

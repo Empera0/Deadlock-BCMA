@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Build, fmt, Hero, Item, PowerPoint, Sheet, thousands } from "../api";
 import { COLON, bracketed, percent, t, withUnit } from "../i18n";
+import Overlay from "./Overlay";
 import ErrorNote from "./ErrorNote";
 
 const COLORS = ["var(--accent)", "#4fc3f7"];
@@ -150,8 +151,8 @@ export default function BuildCompare({ current, heroes, items, onClose }: { curr
   const pick = (i: 0 | 1, name: string) => setPicks((p) => (i === 0 ? [name, p[1]] : [p[0], name]));
 
   return (
-    <div className="overlay" onClick={onClose}>
-      <div className="whats-new build-compare" role="dialog" aria-label={t("Compare builds")} onClick={(e) => e.stopPropagation()}>
+    <Overlay onClose={onClose}>
+      <div className="whats-new build-compare" role="dialog" aria-label={t("Compare builds")}>
         <div className="whats-new-head">
           <b>{t("Compare builds")}</b>
           <button className="ghost small" onClick={onClose}>
@@ -223,6 +224,6 @@ export default function BuildCompare({ current, heroes, items, onClose }: { curr
           )}
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }

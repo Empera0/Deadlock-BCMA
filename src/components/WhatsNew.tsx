@@ -1,6 +1,7 @@
 import { ReactNode, useEffect, useState } from "react";
 import { appVersion } from "#platform";
 import { LANG, t } from "../i18n";
+import Overlay from "./Overlay";
 import { marked } from "./marked";
 
 /** The changelog in the other languages. One may lack a version: those before the language came, for example. */
@@ -109,8 +110,8 @@ export default function WhatsNew() {
   }, []);
   if (notes.length === 0) return null;
   return (
-    <div className="overlay" onClick={() => setNotes([])}>
-      <div className="whats-new" role="dialog" aria-label={t("What's new")} onClick={(e) => e.stopPropagation()}>
+    <Overlay onClose={() => setNotes([])}>
+      <div className="whats-new" role="dialog" aria-label={t("What's new")}>
         <div className="whats-new-head">
           <b>{t("Updated to {v}", { v: notes[0].version })}</b>
           <button className="ghost small" onClick={() => setNotes([])}>
@@ -128,6 +129,6 @@ export default function WhatsNew() {
           ))}
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Build, Combo, ComboResult, EMPTY_MAP, fmt, Hero, Item, Zone } from "../api";
+import Overlay from "./Overlay";
 import HeroPicker from "./HeroPicker";
 import Shop from "./Shop";
 import { percent, t } from "../i18n";
@@ -166,8 +167,8 @@ export default function ComboTarget({ heroes, items, combo, result, onChange }: 
         />
       )}
       {shopping && enemy && (
-        <div className="overlay" onClick={() => setShopping(false)}>
-          <div className="enemy-shop" onClick={(e) => e.stopPropagation()}>
+        <Overlay onClose={() => setShopping(false)}>
+          <div className="enemy-shop">
             <div className="enemy-shop-head">
               <strong>{t("{hero} items", { hero: hero?.name ?? t("Enemy") })}</strong>
               <span className="muted">{t("{n} souls spent", { n: fmt(spent, 0) })}</span>
@@ -177,7 +178,7 @@ export default function ComboTarget({ heroes, items, combo, result, onChange }: 
             </div>
             <Shop items={items} owned={owned} purchased={new Set(enemy.purchases)} onToggle={toggleItem} />
           </div>
-        </div>
+        </Overlay>
       )}
     </div>
   );

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { WEB } from "#platform";
 import { t } from "../i18n";
 import { LINK } from "../share";
+import Overlay from "./Overlay";
 import { marked } from "./marked";
 
 const SEEN_KEY = "guide-seen";
@@ -97,7 +98,7 @@ const TOPICS: Topic[] = [
       {
         title: t("Read the tabs on the right"),
         body: t(
-          "**Stats**: every stat and where it comes from, the next item worth buying and the upgrade order for your abilities. **Combo**: line up abilities, shooting, melee and items, and see step by step what they do to a target. **Misc**: how fast the build clears camps, and the Unstable Rift. **Compare**: your build next to a saved one or a friend's.",
+          "**Stats**: every stat and where it comes from, the next item worth buying and the upgrade order for your abilities. **Combo**: line up abilities, shooting, melee and items, and see step by step what they do to a target and which heroes they kill at minutes 10, 20 and 30. **Misc**: how fast the build clears camps, and the Unstable Rift. **Compare**: your build next to a saved one or a friend's.",
         ),
       },
       {
@@ -477,8 +478,8 @@ export default function Guide({ open, topic, onClose, onTopic }: { open: boolean
   // The Settings screen is explained under Setup.
   const shown = TOPICS.find((x) => x.key === (topic === "settings" ? "setup" : topic)) ?? TOPICS[0];
   return (
-    <div className="overlay" onClick={onClose}>
-      <div className="whats-new guide" role="dialog" aria-label={t("Guide")} onClick={(e) => e.stopPropagation()}>
+    <Overlay onClose={onClose}>
+      <div className="whats-new guide" role="dialog" aria-label={t("Guide")}>
         <div className="whats-new-head">
           <b>{t("Guide")}</b>
           <button className="ghost small" onClick={onClose}>
@@ -507,7 +508,7 @@ export default function Guide({ open, topic, onClose, onTopic }: { open: boolean
           </section>
         </div>
       </div>
-    </div>
+    </Overlay>
   );
 }
 

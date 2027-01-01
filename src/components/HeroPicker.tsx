@@ -1,4 +1,5 @@
 import { Hero } from "../api";
+import Overlay from "./Overlay";
 
 interface Props {
   heroes: Hero[];
@@ -9,8 +10,8 @@ interface Props {
 
 export default function HeroPicker({ heroes, selected, onPick, onClose }: Props) {
   return (
-    <div className="overlay" onClick={onClose}>
-      <div className="hero-grid" onClick={(e) => e.stopPropagation()}>
+    <Overlay onClose={onClose}>
+      <div className="hero-grid">
         {heroes.map((h) => (
           <button
             key={h.class_name}
@@ -22,6 +23,6 @@ export default function HeroPicker({ heroes, selected, onPick, onClose }: Props)
           </button>
         ))}
       </div>
-    </div>
+    </Overlay>
   );
 }

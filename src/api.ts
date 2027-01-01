@@ -288,6 +288,43 @@ export const EMPTY_ZONE: Zone = { rift: false, minute: 25, own_souls: 100_000, e
 
 export type DamageKind = "bullet" | "spirit" | "melee" | "pure";
 
+/** An item that finishes heroes the combo leaves alive. */
+export interface Closer {
+  item: string;
+  name: string;
+  icon: string;
+  category: Category;
+  paid: number;
+  kills: number;
+}
+
+/** What the combo does to a hero at a minute. */
+export interface KillCell {
+  health: number;
+  bullet_resist: number;
+  spirit_resist: number;
+  left: number;
+  kill_time: number | null;
+  /** The cheapest item that finishes the hero. */
+  closer: Closer | null;
+}
+
+export interface KillRow {
+  hero_id: number;
+  hero: string;
+  name: string;
+  icon: string;
+  /** One per stage. */
+  cells: KillCell[];
+}
+
+/** The combo against every hero at minutes 10, 20 and 30. */
+export interface KillChart {
+  matches: number;
+  stages: { minute: number; souls: number; items: string[]; tiers: number[]; kills: number; closers: Closer[] }[];
+  heroes: KillRow[];
+}
+
 export interface ComboResult {
   total: number;
   duration: number;
@@ -764,6 +801,7 @@ export const api = {
   scoutLobby: (players: LivePlayer[]) => call<Scout[]>("scout_lobby", { players }),
   adviseBuild: (build: Build, style: string) => call<Advice>("advise_build", { build, style }),
   simulateCombo: (build: Build, combo: Combo) => call<ComboResult>("simulate_combo", { build, combo }),
+  comboKills: (build: Build, combo: Combo, closers: boolean) => call<KillChart>("combo_kills", { build, combo, closers }),
   saveBuild: (name: string, build: Build) => call<void>("save_build", { name, build }),
   listBuilds: () => command<string[]>("list_builds"),
   loadBuild: (name: string) => command<Build>("load_build", { name }),
