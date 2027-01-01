@@ -254,6 +254,14 @@
         "bullet_resist": 0.0,
         "spirit_resist": 25.6,
         "players": 22
+      },
+      {
+        "minute": 30,
+        "souls": 32083.0,
+        "health": 4091.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 39.6,
+        "players": 17
       }
     ],
     "13": [
@@ -610,6 +618,14 @@
         "bullet_resist": 8.0,
         "spirit_resist": 17.2,
         "players": 17
+      },
+      {
+        "minute": 30,
+        "souls": 33052.0,
+        "health": 3199.0,
+        "bullet_resist": 8.0,
+        "spirit_resist": 25.3,
+        "players": 27
       }
     ],
     "58": [
@@ -914,6 +930,14 @@
         "bullet_resist": 0.0,
         "spirit_resist": 10.0,
         "players": 21
+      },
+      {
+        "minute": 30,
+        "souls": 30879.0,
+        "health": 3003.0,
+        "bullet_resist": 0.0,
+        "spirit_resist": 26.2,
+        "players": 30
       }
     ],
     "79": [
