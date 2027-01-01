@@ -48,6 +48,10 @@ fn service(url: &str) -> Answer {
         (matches, matches * (40 + made_up(seed, 20)) / 100)
     };
     let path = url.strip_prefix(SERVICE).unwrap().split('?').next().unwrap();
+    // Street Brawl isn't ranked.
+    if param(url, "game_mode") == Some("street_brawl") && url.contains("_average_badge=") {
+        return Err(Failure::Status(400));
+    }
     let rows = match path {
         "/analytics/hero-stats" => data
             .heroes
@@ -86,7 +90,9 @@ fn service(url: &str) -> Answer {
         "/analytics/hero-ban-stats" => data.heroes.iter().map(|h| json!({ "hero_id": h.id, "bucket": 0, "bans": made_up(&[h.id], 900) })).collect(),
         "/analytics/ability-order-stats" => {
             let abilities: Vec<u64> = data.heroes.iter().find(|h| h.id == of).unwrap().abilities.iter().take(4).map(|a| a.id).collect();
-            vec![json!({ "abilities": abilities.repeat(4), "matches": 900, "wins": 500 })]
+            // Street Brawl has nothing to unlock.
+            let times = if param(url, "game_mode").is_some() { 3 } else { 4 };
+            vec![json!({ "abilities": abilities.repeat(times), "matches": 900, "wins": 500 })]
         }
         "/players/hero-stats" => data
             .heroes
@@ -278,11 +284,17 @@ fn everything() -> Vec<(&'static str, Value)> {
             "master_build",
             json!({ "myHero": class("Infernus"), "allies": [id("Seven")], "enemies": [id("Haze"), id("Wraith")], "lane": [id("Haze")], "focus": "", "damage": "", "bought": null, "minBadge": 91 }),
         ),
-        ("hero_tiers", ranks.clone()),
-        ("hero_page", with(json!({ "heroId": id("Haze") }))),
-        ("item_tiers", with(json!({ "heroId": null }))),
-        ("meta_shift", with(json!({ "patch": null }))),
-        ("my_heroes", with(json!({ "accountId": ACCOUNT.to_string() }))),
+        ("hero_tiers", with(json!({ "mode": "normal" }))),
+        ("hero_page", with(json!({ "mode": "normal", "heroId": id("Haze") }))),
+        ("item_tiers", with(json!({ "mode": "normal", "heroId": null }))),
+        ("meta_shift", with(json!({ "mode": "normal", "patch": null }))),
+        ("my_heroes", with(json!({ "mode": "normal", "accountId": ACCOUNT.to_string() }))),
+        ("hero_tiers", with(json!({ "mode": "street_brawl" }))),
+        ("hero_page", with(json!({ "mode": "street_brawl", "heroId": id("Haze") }))),
+        ("item_tiers", with(json!({ "mode": "street_brawl", "heroId": null }))),
+        ("meta_shift", with(json!({ "mode": "street_brawl", "patch": null }))),
+        ("my_heroes", with(json!({ "mode": "street_brawl", "accountId": ACCOUNT.to_string() }))),
+        ("brawl_guide", json!({ "heroId": id("Haze") })),
         ("hero_fits", with(json!({ "accountId": ACCOUNT.to_string() }))),
         ("played_heroes", json!({ "accountId": ACCOUNT.to_string() })),
         ("lane_note", with(json!({ "heroId": id("Haze"), "lane": [id("Wraith"), id("Lash")] }))),

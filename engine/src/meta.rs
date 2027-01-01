@@ -5,6 +5,7 @@
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::brawl::Mode;
 use crate::data::GameData;
 use crate::popular::ItemStat;
 use crate::tiers::{item_tiers, tiers, HeroRow};
@@ -92,9 +93,9 @@ fn clear(p1: f64, n1: u64, p2: f64, n2: u64) -> bool {
     (p2 - p1).abs() > CLEAR_SE * se
 }
 
-/// Every hero and item before and after: the clear changes first, the largest first.
-pub fn shift(data: &GameData, heroes_before: &[HeroRow], heroes_after: &[HeroRow], items_before: &[ItemStat], items_after: &[ItemStat]) -> MetaShift {
-    let (hb, ha) = (tiers(data, heroes_before, &[]), tiers(data, heroes_after, &[]));
+/// Every hero and item of a mode before and after: the clear changes first, the largest first.
+pub fn shift(data: &GameData, mode: Mode, heroes_before: &[HeroRow], heroes_after: &[HeroRow], items_before: &[ItemStat], items_after: &[ItemStat]) -> MetaShift {
+    let (hb, ha) = (tiers(data, mode, heroes_before, &[]), tiers(data, mode, heroes_after, &[]));
     let players = |rows: &[HeroRow]| rows.iter().map(|r| r.matches).sum::<u64>();
     let (ib, ia) = (item_tiers(data, items_before, players(heroes_before)), item_tiers(data, items_after, players(heroes_after)));
     let mut heroes: Vec<Shift> = ha

@@ -3,6 +3,7 @@ import { api, fmt, LessonHabits, MatchReport } from "../api";
 import { t } from "../i18n";
 import { savedAccount } from "../live";
 import { SETTINGS, useSetting } from "../settings";
+import { roundsWon } from "./BrawlMatch";
 
 const SEEN_KEY = "post-match-seen";
 /** How often the console log is read for a match that ended, and how long a match is waited for, ms. */
@@ -122,9 +123,9 @@ export default function PostMatch({ onOpen }: { onOpen: (matchId: number) => voi
       <div>
         <b>{me.won ? t("Victory") : t("Defeat")}</b>
         <span>
-          {me.hero_name} · {me.kills} / {me.deaths} / {me.assists} · {t("{n} souls", { n: fmt(me.net_worth) })}
+          {me.hero_name} · {me.kills} / {me.deaths} / {me.assists} · {report.brawl ? `Street Brawl ${roundsWon(report, me.team)}–${roundsWon(report, 1 - me.team)}` : t("{n} souls", { n: fmt(me.net_worth) })}
         </span>
-        {place > 0 && <small className="muted">{t("#{n} of the twelve players", { n: place })}</small>}
+        {!report.brawl && place > 0 && <small className="muted">{t("#{n} of the twelve players", { n: place })}</small>}
         {lesson && (
           <div className="post-match-lesson">
             <small className="muted">{t("What cost you the most")}</small>

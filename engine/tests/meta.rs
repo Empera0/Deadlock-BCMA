@@ -1,3 +1,4 @@
+use engine::brawl::Mode;
 use engine::data::GameData;
 use engine::meta;
 use engine::popular::ItemStat;
@@ -29,7 +30,7 @@ fn clear_changes_first() {
     let after = vec![row(a, 20_000, 10_800), row(b, 400, 204)];
     let item = data.items.iter().find(|i| i.cost == 800).unwrap();
     let stat = |matches, wins| ItemStat { item_id: item.id, wins, losses: matches - wins, matches, ..Default::default() };
-    let shift = meta::shift(&data, &before, &after, &[stat(5_000, 2_500)], &[stat(5_000, 2_000)]);
+    let shift = meta::shift(&data, Mode::Normal, &before, &after, &[stat(5_000, 2_500)], &[stat(5_000, 2_000)]);
     assert_eq!(shift.heroes[0].key, data.heroes[0].class_name);
     assert!(shift.heroes[0].clear && (shift.heroes[0].win_change - 6.0).abs() < 1e-9);
     assert!(!shift.heroes[1].clear);

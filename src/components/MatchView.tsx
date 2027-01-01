@@ -1,6 +1,7 @@
 import { MouseEvent, useEffect, useMemo, useState } from "react";
 import { WEB } from "#platform";
-import { api, Build, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample, signed, thousands } from "../api";
+import { api, Build, FightSide, fmt, Hero, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample, signed, thousands } from "../api";
+import BrawlMatch from "./BrawlMatch";
 import { MatchDuels, MatchLanes, MatchMap } from "./MatchExtras";
 import { Bars, clock, FightStrip, LineChart, Marker, Series } from "./MatchCharts";
 import MatchCompare from "./MatchCompare";
@@ -19,6 +20,7 @@ import ErrorNote from "./ErrorNote";
 import { CLAUSE, COLON, COMMA, SPACE, STOP, between, bracketed, capital, counted, date, dateTime, inside, listed, percent, t, tn, withUnit } from "../i18n";
 
 interface Props {
+  heroes: Hero[];
   /** Opens a build from the match in the builder. */
   onOpenBuild: (build: Build, target?: Build["target"]) => void;
   /** Opens a player of the match in the master builder, teams and purchases included. */
@@ -1732,7 +1734,7 @@ function Report({
   );
 }
 
-export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
+export default function MatchView({ heroes, onOpenBuild, onOpenMaster, open }: Props) {
   const [matchId, setMatchId] = useState("");
   // Starts on the player's own account from Settings; another player's typed here is looked at without
   // changing it.
@@ -1909,7 +1911,7 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
                 <span>
                   <strong>{h.hero_name}</strong>
                   <small>
-                    {h.kills}/{h.deaths}/{h.assists} · {t("{n} souls", { n: fmt(h.net_worth) })} · {clock(h.duration_s)}
+                    {h.kills}/{h.deaths}/{h.assists} · {h.brawl ? "Street Brawl" : t("{n} souls", { n: fmt(h.net_worth) })} · {clock(h.duration_s)}
                   </small>
                 </span>
                 <small>
@@ -1931,7 +1933,9 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
         )}
 
         <div className="match-main" onClick={toggleDetails}>
-          {report ? (
+          {report?.brawl ? (
+            <BrawlMatch key={report.match_id} report={report} heroes={heroes} />
+          ) : report ? (
             // A new match starts from the overview with nobody selected.
             <Report key={report.match_id} report={report} onOpenBuild={onOpenBuild} onOpenMaster={onOpenMaster} />
           ) : (

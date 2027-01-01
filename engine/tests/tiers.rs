@@ -1,3 +1,4 @@
+use engine::brawl::Mode;
 use engine::data::GameData;
 use engine::tiers::{tiers, HeroRow};
 
@@ -8,7 +9,7 @@ fn heroes_are_ranked_by_a_pulled_win_rate() {
     let row = |hero_id, wins, matches| HeroRow { hero_id, wins, matches, total_kills: matches * 5, ..Default::default() };
     // A lucky hero with few matches, a strong one with many, and an even one; a hero's buckets are added up.
     let rows = vec![row(ids[0], 9, 10), row(ids[1], 3_000, 5_000), row(ids[1], 3_000, 5_000), row(ids[2], 6_000, 12_000)];
-    let t = tiers(&d, &rows, &[(ids[1], 3), (ids[2], 1)]);
+    let t = tiers(&d, Mode::Normal, &rows, &[(ids[1], 3), (ids[2], 1)]);
     assert_eq!(t.len(), 3);
     assert_eq!(t[0].hero_id, ids[1]);
     assert_eq!(t[0].matches, 10_000);
@@ -20,6 +21,9 @@ fn heroes_are_ranked_by_a_pulled_win_rate() {
     assert!((t[0].kills - 5.0).abs() < 1e-9);
     // Twelve heroes to a match: the pick rate is the share of matches a hero is in.
     assert!((t[0].pick_rate - 10_000.0 / (22_010.0 / 12.0) * 100.0).abs() < 1e-6);
+    // Street Brawl has eight.
+    let t = tiers(&d, Mode::StreetBrawl, &rows, &[]);
+    assert!((t[0].pick_rate - 10_000.0 / (22_010.0 / 8.0) * 100.0).abs() < 1e-6);
 }
 
 #[test]
@@ -39,6 +43,8 @@ fn items_are_ranked_against_their_own_cost() {
     assert_eq!(t[0].tier, "S");
     assert_eq!(t[1].tier, "D");
     assert_eq!(t[2].tier, "B");
+    // 60% against the cost's 50%, pulled toward it by 1,000 matches.
+    assert!((t[0].edge - 10.0 * 10.0 / 11.0).abs() < 1e-9 && t[2].edge.abs() < 1e-9);
     assert!((t[0].pick_rate - 25.0).abs() < 1e-9);
     assert!((t[0].buy_minute - 5.0).abs() < 1e-9);
 }

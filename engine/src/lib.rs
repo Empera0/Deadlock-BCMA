@@ -2,6 +2,7 @@
 
 pub mod advisor;
 pub mod area;
+pub mod brawl;
 pub mod build;
 pub mod cached_meta;
 pub mod calc;

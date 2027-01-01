@@ -1,10 +1,11 @@
 //! Heroes and items by how they do at a rank range, and a player's own record on them.
 
+use engine::brawl::Mode;
 use engine::popular;
 
 use crate::host::Host;
 use crate::master::{ENOUGH_SCALING_MATCHES, LONG_MATCH_S, SHORT_MATCH_S};
-use crate::service::{get, kept, parse, steam_account, with_max, Analytics, DAY_S, SERVICE};
+use crate::service::{get, kept, matches_of, parse, steam_account, with_max, Analytics, Job, DAY_S, SERVICE};
 use crate::{players, Backend};
 
 /// The draft helper reads matchups from this many days: the window its weights were fitted with.
@@ -45,14 +46,40 @@ pub fn draft_picks(b: &Backend, allies: Vec<u64>, enemies: Vec<u64>, lane: Vec<u
     Ok(engine::draft::draft(&data, &stats, &input))
 }
 
-/// The heroes ranked at a rank range, from the same statistics as the draft (so neither asks the service twice).
-pub fn hero_tiers(b: &Backend, badge: u32, max_badge: Option<u32>) -> Result<Vec<engine::tiers::HeroTier>, String> {
+/// The ranks a mode's matches are read at: those asked for, or all of them in Street Brawl, which isn't ranked.
+fn ranks(mode: Mode, badge: u32, max_badge: Option<u32>) -> (u32, Option<u32>) {
+    match mode {
+        Mode::Normal => (badge, max_badge),
+        Mode::StreetBrawl => (0, None),
+    }
+}
+
+/// The heroes ranked in a mode at a rank range, from the same statistics as the draft (so neither asks the service
+/// twice). Nobody is banned in Street Brawl.
+pub fn hero_tiers(b: &Backend, mode: Mode, badge: u32, max_badge: Option<u32>) -> Result<Vec<engine::tiers::HeroTier>, String> {
     let data = b.data();
-    let cache = Analytics::new(b.host(), &data);
-    cache.ahead(vec![("hero-stats", with_max("", max_badge), badge, DRAFT_DAYS), ("hero-ban-stats", with_max("", max_badge), badge, DRAFT_DAYS)]);
-    let rows: Vec<engine::tiers::HeroRow> = parse(&cache.over("hero-stats", &with_max("", max_badge), badge, DRAFT_DAYS)?)?;
-    let bans = engine::draft::parse_bans(&cache.over("hero-ban-stats", &with_max("", max_badge), badge, DRAFT_DAYS)?)?;
-    Ok(engine::tiers::tiers(&data, &rows, &bans))
+    let cache = Analytics::of(mode, b.host(), &data);
+    let (badge, max_badge) = ranks(mode, badge, max_badge);
+    let all = with_max("", max_badge);
+    cache.ahead(tier_jobs(mode, &all, badge));
+    let rows: Vec<engine::tiers::HeroRow> = parse(&cache.over("hero-stats", &all, badge, DRAFT_DAYS)?)?;
+    Ok(engine::tiers::tiers(&data, mode, &rows, &bans(mode, &cache, &all, badge)?))
+}
+
+/// What the hero tiers ask for.
+fn tier_jobs(mode: Mode, all: &str, badge: u32) -> Vec<Job> {
+    let mut jobs = vec![("hero-stats", all.to_string(), badge, DRAFT_DAYS)];
+    if mode == Mode::Normal {
+        jobs.push(("hero-ban-stats", all.to_string(), badge, DRAFT_DAYS));
+    }
+    jobs
+}
+
+fn bans(mode: Mode, cache: &Analytics, all: &str, badge: u32) -> Result<Vec<(u64, u64)>, String> {
+    match mode {
+        Mode::Normal => engine::draft::parse_bans(&cache.over("hero-ban-stats", all, badge, DRAFT_DAYS)?),
+        Mode::StreetBrawl => Ok(vec![]),
+    }
 }
 
 #[derive(serde::Serialize)]
@@ -63,39 +90,36 @@ pub struct HeroPage {
     with: Vec<engine::draft::Fit>,
 }
 
-/// One hero at a rank range: its line of the tier list, its matchups and its partners. Read from the draft's
-/// statistics, so it shares their cache.
-pub fn hero_page(b: &Backend, hero_id: u64, badge: u32, max_badge: Option<u32>) -> Result<HeroPage, String> {
+/// One hero in a mode at a rank range: its line of the tier list, its matchups and its partners. Read from the
+/// draft's statistics, so it shares their cache.
+pub fn hero_page(b: &Backend, mode: Mode, hero_id: u64, badge: u32, max_badge: Option<u32>) -> Result<HeroPage, String> {
     let data = b.data();
-    let cache = Analytics::new(b.host(), &data);
+    let cache = Analytics::of(mode, b.host(), &data);
+    let (badge, max_badge) = ranks(mode, badge, max_badge);
     let upto = |query: &str| with_max(query, max_badge);
-    cache.ahead(
-        vec![
-            ("hero-stats", upto(""), badge, DRAFT_DAYS),
-            ("hero-ban-stats", upto(""), badge, DRAFT_DAYS),
-            ("hero-counter-stats", upto("same_lane_filter=false"), badge, DRAFT_DAYS),
-            ("hero-synergy-stats", upto("same_lane_filter=false"), badge, DRAFT_DAYS),
-        ],
-    );
+    let mut jobs = tier_jobs(mode, &upto(""), badge);
+    jobs.extend(["hero-counter-stats", "hero-synergy-stats"].map(|endpoint| (endpoint, upto("same_lane_filter=false"), badge, DRAFT_DAYS)));
+    cache.ahead(jobs);
     let read = |endpoint: &str, query: &str| cache.over(endpoint, &upto(query), badge, DRAFT_DAYS);
     let hero_json = read("hero-stats", "")?;
     let rows: Vec<engine::tiers::HeroRow> = parse(&hero_json)?;
-    let bans = engine::draft::parse_bans(&read("hero-ban-stats", "")?)?;
+    let bans = bans(mode, &cache, &upto(""), badge)?;
     let stats = engine::draft::DraftData {
         heroes: parse(&hero_json)?,
         counters: engine::draft::parse_counters(&read("hero-counter-stats", "same_lane_filter=false")?)?,
         synergies: engine::draft::parse_synergies(&read("hero-synergy-stats", "same_lane_filter=false")?)?,
         ..Default::default()
     };
-    let tier = engine::tiers::tiers(&data, &rows, &bans).into_iter().find(|h| h.hero_id == hero_id);
+    let tier = engine::tiers::tiers(&data, mode, &rows, &bans).into_iter().find(|h| h.hero_id == hero_id);
     let (against, with) = engine::draft::matchups(&data, &stats, hero_id);
     Ok(HeroPage { tier, against, with })
 }
 
-/// The shop's items ranked at a rank range, for every hero or for one.
-pub fn item_tiers(b: &Backend, badge: u32, max_badge: Option<u32>, hero_id: Option<u64>) -> Result<Vec<engine::tiers::ItemTier>, String> {
+/// The items ranked in a mode at a rank range, for every hero or for one.
+pub fn item_tiers(b: &Backend, mode: Mode, badge: u32, max_badge: Option<u32>, hero_id: Option<u64>) -> Result<Vec<engine::tiers::ItemTier>, String> {
     let data = b.data();
-    let cache = Analytics::new(b.host(), &data);
+    let cache = Analytics::of(mode, b.host(), &data);
+    let (badge, max_badge) = ranks(mode, badge, max_badge);
     let items_query = with_max(&hero_id.map(|h| format!("hero_id={h}")).unwrap_or_default(), max_badge);
     cache.ahead(vec![("hero-stats", with_max("", max_badge), badge, DRAFT_DAYS), ("item-stats", items_query.clone(), badge, DRAFT_DAYS)]);
     let heroes: Vec<popular::HeroStat> = parse(&cache.over("hero-stats", &with_max("", max_badge), badge, DRAFT_DAYS)?)?;
@@ -105,6 +129,30 @@ pub fn item_tiers(b: &Backend, badge: u32, max_badge: Option<u32>, hero_id: Opti
     };
     let rows: Vec<popular::ItemStat> = parse(&cache.over("item-stats", &items_query, badge, DRAFT_DAYS)?)?;
     Ok(engine::tiers::item_tiers(&data, &rows, players))
+}
+
+#[derive(serde::Serialize)]
+pub struct BrawlGuide {
+    /// The items by how they do on the hero, the best of each cost first.
+    items: Vec<engine::tiers::ItemTier>,
+    /// Where its ability points win the most; `None` when that isn't known.
+    points: Option<engine::brawl::Points>,
+}
+
+/// What to take on a hero in Street Brawl: the items to pick out of those offered, and where the ability points go
+/// before each round.
+pub fn brawl_guide(b: &Backend, hero_id: u64) -> Result<BrawlGuide, String> {
+    let data = b.data();
+    let cache = Analytics::of(Mode::StreetBrawl, b.host(), &data);
+    // An order seen in fewer matches says nothing, and there are thousands of them.
+    let orders = format!("hero_id={hero_id}&min_matches=50");
+    cache.ahead(vec![
+        ("ability-order-stats", orders.clone(), 0, DRAFT_DAYS),
+        ("hero-stats", String::new(), 0, DRAFT_DAYS),
+        ("item-stats", format!("hero_id={hero_id}"), 0, DRAFT_DAYS),
+    ]);
+    let points = cache.over("ability-order-stats", &orders, 0, DRAFT_DAYS).and_then(|json| engine::brawl::points(&data, hero_id, &json));
+    Ok(BrawlGuide { items: item_tiers(b, Mode::StreetBrawl, 0, None, Some(hero_id))?, points: points.unwrap_or_default() })
 }
 
 /// The days compared around a patch: up to this many before it and after it.
@@ -124,18 +172,19 @@ pub struct MetaReport {
     shift: engine::meta::MetaShift,
 }
 
-/// An analytics endpoint between two times at a rank range, kept.
-fn between(host: &dyn Host, endpoint: &str, badge: u32, max_badge: Option<u32>, from: u64, to: u64) -> Result<String, String> {
-    let query = with_max(&format!("min_unix_timestamp={from}&max_unix_timestamp={to}&min_average_badge={badge}"), max_badge);
+/// An analytics endpoint between two times, for a mode at a rank range, kept.
+fn between(host: &dyn Host, endpoint: &str, mode: Mode, badge: u32, max_badge: Option<u32>, from: u64, to: u64) -> Result<String, String> {
+    let query = with_max(&format!("min_unix_timestamp={from}&max_unix_timestamp={to}&{}", matches_of(mode, badge).1), max_badge);
     let key: String = format!("{endpoint}-{query}").chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
     let keep = if to < host.now() { u64::MAX } else { META_OPEN_KEEP_S };
     kept(host, &format!("meta/{key}.json"), keep, || get(host, &format!("{SERVICE}/analytics/{endpoint}?{query}"), "The statistics service has no data for these days."))
 }
 
-/// Every hero's and item's win and pick rate before a patch beside after it, at a rank range. `patch` picks the
-/// patch by its day; the newest is taken otherwise. Five requests the first time; days that are over are kept.
-pub fn meta_shift(b: &Backend, patch: Option<u64>, badge: u32, max_badge: Option<u32>) -> Result<MetaReport, String> {
+/// Every hero's and item's win and pick rate before a patch beside after it, in a mode at a rank range. `patch` picks
+/// the patch by its day; the newest is taken otherwise. Five requests the first time; days that are over are kept.
+pub fn meta_shift(b: &Backend, mode: Mode, patch: Option<u64>, badge: u32, max_badge: Option<u32>) -> Result<MetaReport, String> {
     let (host, data) = (b.host(), b.data());
+    let (badge, max_badge) = ranks(mode, badge, max_badge);
     let now = host.now();
     let patches = engine::meta::patch_days(&kept(host, "meta/patches.json", PATCHES_KEEP_S, || get(host, &format!("{SERVICE}/patches"), "No patch notes found."))?);
     // The newest patch with at least a day after it, unless one is asked for.
@@ -156,14 +205,14 @@ pub fn meta_shift(b: &Backend, patch: Option<u64>, badge: u32, max_badge: Option
     }
     // All four are asked for before any is looked at.
     let [heroes, items] = ["hero-stats", "item-stats"].map(|endpoint| {
-        [(before_from, chosen.day), (after_from, after_to)].map(|(from, to)| between(host, endpoint, badge, max_badge, from, to))
+        [(before_from, chosen.day), (after_from, after_to)].map(|(from, to)| between(host, endpoint, mode, badge, max_badge, from, to))
     });
     let [heroes_before, heroes_after] = heroes.map(|json| parse::<Vec<engine::tiers::HeroRow>>(&json?));
     let [items_before, items_after] = items.map(|json| parse::<Vec<popular::ItemStat>>(&json?));
     Ok(MetaReport {
         days_before: (chosen.day - before_from) / DAY_S,
         days_after: (after_to - after_from).div_ceil(DAY_S),
-        shift: engine::meta::shift(&data, &heroes_before?, &heroes_after?, &items_before?, &items_after?),
+        shift: engine::meta::shift(&data, mode, &heroes_before?, &heroes_after?, &items_before?, &items_after?),
         patches,
         patch: chosen,
     })
@@ -179,23 +228,24 @@ pub struct MyHeroes {
 }
 
 /// The player's own rank, the ranks the averages come from (the rank's own tier when the player has a rank, the
-/// ranks given otherwise), the player's statistics on each hero and the average player's at those ranks.
+/// ranks given otherwise, every match in Street Brawl), the player's statistics on each hero and the average player's
+/// at those ranks.
 type MasteryRows = (u32, u32, Option<u32>, Vec<engine::tiers::MyHeroRow>, Vec<engine::tiers::HeroRow>);
-fn mastery_rows(b: &Backend, cache: &Analytics, id: u64, badge: u32, max_badge: Option<u32>) -> Result<MasteryRows, String> {
-    let own = players::badge(b.host(), id);
-    let (min, max) = if own >= 10 { (own / 10 * 10 + 1, Some(own / 10 * 10 + 6)) } else { (badge, max_badge) };
-    let mine: Vec<engine::tiers::MyHeroRow> = parse(&players::record(b.host(), id)?)?;
+fn mastery_rows(b: &Backend, mode: Mode, cache: &Analytics, id: u64, badge: u32, max_badge: Option<u32>) -> Result<MasteryRows, String> {
+    let own = if mode == Mode::Normal { players::badge(b.host(), id) } else { 0 };
+    let (min, max) = if own >= 10 { (own / 10 * 10 + 1, Some(own / 10 * 10 + 6)) } else { ranks(mode, badge, max_badge) };
+    let mine: Vec<engine::tiers::MyHeroRow> = parse(&players::record(b.host(), mode, id)?)?;
     let average: Vec<engine::tiers::HeroRow> = parse(&cache.over("hero-stats", &with_max("", max), min, DRAFT_DAYS)?)?;
     Ok((own, min, max, mine, average))
 }
 
-/// The player's heroes beside the average player of their rank: the rank's own tier when the player has a rank,
-/// the ranks given otherwise.
-pub fn my_heroes(b: &Backend, account_id: String, badge: u32, max_badge: Option<u32>) -> Result<MyHeroes, String> {
+/// The player's heroes in a mode beside the average player of their rank: the rank's own tier when the player has a
+/// rank, the ranks given otherwise.
+pub fn my_heroes(b: &Backend, mode: Mode, account_id: String, badge: u32, max_badge: Option<u32>) -> Result<MyHeroes, String> {
     let id = steam_account(&account_id)?;
     let data = b.data();
-    let cache = Analytics::new(b.host(), &data);
-    let (own, min, max, mine, average) = mastery_rows(b, &cache, id, badge, max_badge)?;
+    let cache = Analytics::of(mode, b.host(), &data);
+    let (own, min, max, mine, average) = mastery_rows(b, mode, &cache, id, badge, max_badge)?;
     Ok(MyHeroes { badge: own, min_badge: min, max_badge: max, heroes: engine::tiers::mastery(&data, &mine, &average) })
 }
 
@@ -214,7 +264,7 @@ pub fn hero_fits(b: &Backend, account_id: String, badge: u32, max_badge: Option<
     let id = steam_account(&account_id)?;
     let data = b.data();
     let cache = Analytics::new(b.host(), &data);
-    let (own, min, max, mine, average) = mastery_rows(b, &cache, id, badge, max_badge)?;
+    let (own, min, max, mine, average) = mastery_rows(b, Mode::Normal, &cache, id, badge, max_badge)?;
     let heroes = engine::tiers::mastery(&data, &mine, &average);
     Ok(FitsReport { badge: own, min_badge: min, max_badge: max, fits: engine::progress::fits(&data, &heroes, &average), heroes })
 }
@@ -275,7 +325,7 @@ pub fn played_heroes(b: &Backend, account_id: String) -> Result<Vec<String>, Str
     const MOST: usize = 8;
     let id = steam_account(&account_id)?;
     let data = b.data();
-    let rows: Vec<serde_json::Value> = parse(&players::record(b.host(), id)?)?;
+    let rows: Vec<serde_json::Value> = parse(&players::record(b.host(), Mode::Normal, id)?)?;
     let now = b.host().now();
     let num = |r: &serde_json::Value, k: &str| r.get(k).and_then(serde_json::Value::as_u64).unwrap_or(0);
     let mut played: Vec<&serde_json::Value> =

@@ -1,5 +1,6 @@
 //! The statistics service (deadlock-api.com): how it is asked, and how its answers are kept so it is asked seldom.
 
+use engine::brawl::Mode;
 use engine::data::GameData;
 
 use crate::host::{Answer, Failure, Host};
@@ -96,6 +97,15 @@ pub fn rank_name((min, max): Range) -> String {
     }
 }
 
+/// The matches of a mode from a rank up: in short, for the name of a kept answer, and as the service is asked for them.
+/// Street Brawl isn't ranked, and the service refuses a rank there.
+pub fn matches_of(mode: Mode, badge: u32) -> (String, String) {
+    match mode {
+        Mode::Normal => (format!("b{badge}"), format!("min_average_badge={badge}")),
+        Mode::StreetBrawl => ("street_brawl".into(), "game_mode=street_brawl".into()),
+    }
+}
+
 /// A query with the highest rank added, when there is one.
 pub fn with_max(query: &str, max: Option<u32>) -> String {
     match max {
@@ -105,10 +115,11 @@ pub fn with_max(query: &str, max: Option<u32>) -> String {
     }
 }
 
-/// The answers of the analytics endpoints kept so far, and the game version they belong to.
+/// The answers of the analytics endpoints kept so far, the game version they belong to and the mode they are about.
 pub struct Analytics<'a> {
     host: &'a dyn Host,
     version: u64,
+    mode: Mode,
 }
 
 /// One question to an analytics endpoint: where its answer is kept, for how long, and where to ask.
@@ -127,17 +138,21 @@ const FOLDER: &str = "analytics";
 
 impl<'a> Analytics<'a> {
     pub fn new(host: &'a dyn Host, data: &GameData) -> Analytics<'a> {
+        Self::of(Mode::Normal, host, data)
+    }
+
+    pub fn of(mode: Mode, host: &'a dyn Host, data: &GameData) -> Analytics<'a> {
         // Files named the old way (by the day of their window) are never read again.
         for name in host.list(FOLDER).iter().filter(|name| !name.starts_with('v')) {
             let _ = host.remove(&format!("{FOLDER}/{name}"));
         }
-        Analytics { host, version: data.client_version.unwrap_or(0) }
+        Analytics { host, version: data.client_version.unwrap_or(0), mode }
     }
 
     fn question(&self, endpoint: &str, query: &str, badge: u32, days: u64) -> Question {
-        let key: String = format!("{endpoint}-{query}-b{badge}-d{days}").chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-        let from = days_ago(self.host, days);
-        let filters = format!("min_unix_timestamp={from}&min_average_badge={badge}");
+        let (of, filter) = matches_of(self.mode, badge);
+        let key: String = format!("{endpoint}-{query}-{of}-d{days}").chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
+        let filters = format!("min_unix_timestamp={}&{filter}", days_ago(self.host, days));
         let full = if query.is_empty() { filters } else { format!("{query}&{filters}") };
         Question {
             path: format!("{FOLDER}/v{}-{key}.json", self.version),

@@ -4,7 +4,7 @@ import PowerCurve from "./PowerCurve";
 import LobbyScout from "./LobbyScout";
 import { clock } from "./MatchCharts";
 import { WEB } from "#platform";
-import { CONDEBUG_HELP, findLiveMatch, savedAccount } from "../live";
+import { CONDEBUG_HELP, findLiveMatch, NOT_IN_BRAWL, savedAccount } from "../live";
 import { readSetting, SETTINGS, useSetting } from "../settings";
 import SuggestPanel from "./SuggestPanel";
 import ErrorNote from "./ErrorNote";
@@ -418,6 +418,7 @@ function MasterPanel({
     const cls = heroes.find((h) => h.id === live.hero)?.class_name;
     if (!cls) throw new Error(t("Your hero isn't in your game data. Press Update data"));
     setLiveId(live.match_id);
+    if (live.brawl) return setLiveNote(NOT_IN_BRAWL);
     setLastLive(live);
     setMine(cls);
     setAllies(live.allies);

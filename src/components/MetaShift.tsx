@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { api, fmt, MetaReport, MetaShiftRow, signed } from "../api";
-import { date, percent, t } from "../i18n";
+import { api, fmt, MetaReport, MetaShiftRow, Mode, signed } from "../api";
+import { date, percent, SPACE, t } from "../i18n";
 import ErrorNote from "./ErrorNote";
 
 /** Rows shown per list before "show all". */
@@ -66,7 +66,7 @@ function Rows({ rows, kind }: { rows: MetaShiftRow[]; kind: "heroes" | "items" }
 }
 
 /** What a patch did: every hero's and item's win and pick rate in the days before it beside the days after it. */
-export default function MetaShift({ badge, maxBadge }: { badge: number; maxBadge: number | null }) {
+export default function MetaShift({ mode, badge, maxBadge }: { mode: Mode; badge: number; maxBadge: number | null }) {
   const [patch, setPatch] = useState<number | null>(null);
   const [report, setReport] = useState<MetaReport | null>(null);
   const [error, setError] = useState<unknown>(null);
@@ -74,21 +74,22 @@ export default function MetaShift({ badge, maxBadge }: { badge: number; maxBadge
   const [attempt, setAttempt] = useState(0);
   const [view, setView] = useState<"heroes" | "items">("heroes");
 
+  useEffect(() => setReport(null), [mode]);
   useEffect(() => {
     let stale = false;
     setBusy(true);
     setError(null);
     api
-      .metaShift(patch, badge, maxBadge)
+      .metaShift(mode, patch, badge, maxBadge)
       .then((r) => !stale && setReport(r))
       .catch((e) => !stale && setError(e))
       .finally(() => !stale && setBusy(false));
     return () => {
       stale = true;
     };
-  }, [patch, badge, maxBadge, attempt]);
+  }, [mode, patch, badge, maxBadge, attempt]);
 
-  const day = (unix: number) => date(unix);
+  const days = report ? { before: report.days_before, after: report.days_after, day: date(report.patch.day) } : undefined;
   return (
     <div className="meta-shift">
       <div className="draft-bar">
@@ -116,9 +117,12 @@ export default function MetaShift({ badge, maxBadge }: { badge: number; maxBadge
       {report && (
         <>
           <p className="muted">
+            {mode === "street_brawl"
+              ? t("Street Brawl matches of the {before} days before the patch of {day} next to the {after} days after it.", days)
+              : t("The {before} days before the patch of {day} next to the {after} days after it, in the ranks you chose.", days)}
+            {SPACE}
             {t(
-              "The {before} days before the patch of {day} next to the {after} days after it, in the ranks you chose. The patch day itself is left out. A change counts as clear when it's bigger than luck would make it with that many matches. The rest are marked ~. The patch isn't the only thing that moves a win rate: when a lot of new players pick up a hero, its win rate can drop without the hero getting weaker.",
-              { before: report.days_before, after: report.days_after, day: day(report.patch.day) },
+              "The patch day itself is left out. A change counts as clear when it's bigger than luck would make it with that many matches. The rest are marked ~. The patch isn't the only thing that moves a win rate: when a lot of new players pick up a hero, its win rate can drop without the hero getting weaker.",
             )}
           </p>
           {report.days_after < 3 && <p className="bad">{t("Only {n} days of matches since the patch so far. The numbers will move as more come in.", { n: report.days_after })}</p>}

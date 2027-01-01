@@ -235,6 +235,12 @@ const TOPICS: Topic[] = [
           "How your hero does against each enemy in your lane, when they're strongest and what players buy against them. Plan my build opens the Master builder with both teams.",
         ),
       },
+      {
+        title: "Street Brawl",
+        body: t(
+          "In a Street Brawl match you get a different screen: what to pick on your hero before each round, and where your ability points go.",
+        ),
+      },
     ],
   }),
   {
@@ -246,6 +252,12 @@ const TOPICS: Topic[] = [
         title: t("Pick the ranks"),
         body: t(
           "It's the same range as on the Draft screen. Change it on one and it changes on the other.",
+        ),
+      },
+      {
+        title: "Street Brawl",
+        body: t(
+          "Switch to Street Brawl at the top and every list is about that mode. A hero's page then says which of the items you're offered to take, and where your ability points go.",
         ),
       },
       {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { api, DraftFitRow, fmt, Hero, HeroPageReport, PopularReport, signed } from "../api";
+import { api, DraftFitRow, fmt, Hero, HeroPageReport, Mode, PopularReport, signed } from "../api";
 import { percent, t } from "../i18n";
+import BrawlGuide from "./BrawlGuide";
 import ErrorNote from "./ErrorNote";
 import HeroGuide from "./HeroGuide";
 
@@ -29,8 +30,10 @@ function Matchups({ title, help, rows, byId }: { title: string; help: string; ro
   );
 }
 
-/** One hero at the chosen ranks: its numbers, who it beats and loses to, who it pairs well with, and its build. */
+/** One hero of a mode at the chosen ranks: its numbers, who it beats and loses to, who it pairs well with, and its
+ *  build, or in Street Brawl what to pick. */
 export default function HeroPage({
+  mode,
   hero,
   heroes,
   badge,
@@ -39,6 +42,7 @@ export default function HeroPage({
   onBuild,
   onItems,
 }: {
+  mode: Mode;
   hero: Hero;
   heroes: Hero[];
   badge: number;
@@ -52,23 +56,25 @@ export default function HeroPage({
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   const byId = new Map(heroes.map((h) => [h.id, h]));
+  const brawl = mode === "street_brawl";
 
   useEffect(() => {
     let stale = false;
     setError("");
     setPage(null);
     api
-      .heroPage(hero.id, badge, maxBadge)
+      .heroPage(mode, hero.id, badge, maxBadge)
       .then((p) => !stale && setPage(p))
       .catch((e) => !stale && setError(String(e)));
-    api
-      .popularBuild(hero.id)
-      .then((b) => !stale && setBuild(b))
-      .catch(() => !stale && setBuild(null));
+    if (!brawl)
+      api
+        .popularBuild(hero.id)
+        .then((b) => !stale && setBuild(b))
+        .catch(() => !stale && setBuild(null));
     return () => {
       stale = true;
     };
-  }, [hero.id, badge, maxBadge, attempt]);
+  }, [mode, hero.id, badge, maxBadge, attempt]);
 
   const tier = page?.tier;
   const worst = page ? [...page.against].reverse().slice(0, SHOWN) : [];
@@ -95,10 +101,12 @@ export default function HeroPage({
                 <small>{t("Picked")}</small>
                 <b>{percent(fmt(tier.pick_rate, 1))}</b>
               </span>
-              <span>
-                <small>{t("Banned")}</small>
-                <b>{percent(fmt(tier.ban_share, 1))}</b>
-              </span>
+              {!brawl && (
+                <span>
+                  <small>{t("Banned")}</small>
+                  <b>{percent(fmt(tier.ban_share, 1))}</b>
+                </span>
+              )}
               <span>
                 <small>{t("K / D / A")}</small>
                 <b>
@@ -106,8 +114,8 @@ export default function HeroPage({
                 </b>
               </span>
               <span>
-                <small>{t("Souls")}</small>
-                <b>{fmt(tier.net_worth, 0)}</b>
+                <small>{brawl ? t("Hero damage") : t("Souls")}</small>
+                <b>{fmt(brawl ? tier.damage : tier.net_worth, 0)}</b>
               </span>
               <span>
                 <small>{t("Matches")}</small>
@@ -115,14 +123,17 @@ export default function HeroPage({
               </span>
             </div>
           )}
-          <div className="hero-page-actions">
-            <button onClick={onBuild}>{t("Open its build")}</button>
-            <button className="ghost" onClick={onItems}>
-              {t("Its items")}
-            </button>
-          </div>
+          {!brawl && (
+            <div className="hero-page-actions">
+              <button onClick={onBuild}>{t("Open its build")}</button>
+              <button className="ghost" onClick={onItems}>
+                {t("Its items")}
+              </button>
+            </div>
+          )}
         </div>
       </div>
+      {brawl && <BrawlGuide hero={hero} />}
       <ErrorNote error={error} onRetry={() => setAttempt((a) => a + 1)} />
       {!page && !error && <p className="muted">{t("Working…")}</p>}
       {page && (
@@ -132,7 +143,7 @@ export default function HeroPage({
           <Matchups title={t("Best teammates")} help={t("The win rate of the two together. First come the pairs that do better than their own win rates would suggest")} rows={page.with.slice(0, SHOWN)} byId={byId} />
         </div>
       )}
-      <HeroGuide hero={hero} situational={build?.build.situational ?? []} />
+      {!brawl && <HeroGuide hero={hero} situational={build?.build.situational ?? []} />}
     </div>
   );
 }

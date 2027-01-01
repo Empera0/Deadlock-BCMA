@@ -6,12 +6,11 @@ use std::collections::BTreeMap;
 
 use serde::{Deserialize, Serialize};
 
+use crate::brawl::Mode;
 use crate::data::GameData;
 
 /// Matches of an even record pulled into each hero's win rate before it is ranked.
 const PRIOR: f64 = 1_000.0;
-/// Heroes play this many to a match.
-const PLAYERS: f64 = 12.0;
 /// Tiers by how far a hero's ranked win rate is from the average hero's, in win rate points.
 const TIERS: [(&str, f64); 4] = [("S", 2.5), ("A", 1.0), ("B", -1.0), ("C", -2.5)];
 
@@ -53,10 +52,11 @@ pub struct HeroTier {
     pub deaths: f64,
     pub assists: f64,
     pub net_worth: f64,
+    pub damage: f64,
 }
 
-/// Every hero of the game with matches, the best first.
-pub fn tiers(data: &GameData, rows: &[HeroRow], bans: &[(u64, u64)]) -> Vec<HeroTier> {
+/// Every hero of the game with matches in the mode, the best first.
+pub fn tiers(data: &GameData, mode: Mode, rows: &[HeroRow], bans: &[(u64, u64)]) -> Vec<HeroTier> {
     let mut by_hero: BTreeMap<u64, HeroRow> = BTreeMap::new();
     // The API gives a row per bucket; a hero's rows are added up.
     for r in rows {
@@ -74,7 +74,7 @@ pub fn tiers(data: &GameData, rows: &[HeroRow], bans: &[(u64, u64)]) -> Vec<Hero
         e.total_shots_missed += r.total_shots_missed;
     }
     let slots: u64 = by_hero.values().map(|r| r.matches).sum();
-    let all_matches = slots as f64 / PLAYERS;
+    let all_matches = slots as f64 / mode.players() as f64;
     let all_bans: u64 = bans.iter().map(|b| b.1).sum();
     let ranked = |r: &HeroRow| (r.wins as f64 + PRIOR * 0.5) / (r.matches as f64 + PRIOR) * 100.0;
     // The average hero, weighted by matches: about 50, but not quite when the range cuts matches unevenly.
@@ -103,6 +103,7 @@ pub fn tiers(data: &GameData, rows: &[HeroRow], bans: &[(u64, u64)]) -> Vec<Hero
                 deaths: r.total_deaths as f64 / n,
                 assists: r.total_assists as f64 / n,
                 net_worth: r.total_net_worth as f64 / n,
+                damage: r.total_player_damage as f64 / n,
             })
         })
         .collect();
@@ -125,6 +126,8 @@ pub struct ItemTier {
     /// Percent of the matches it was bought in that were won, and the same pulled toward its cost's average.
     pub win_rate: f64,
     pub ranked_rate: f64,
+    /// Points the ranked win rate is above its cost's average.
+    pub edge: f64,
     /// Percent of players who bought it.
     pub pick_rate: f64,
     /// When it is bought on average, in minutes.
@@ -166,6 +169,7 @@ pub fn item_tiers(data: &GameData, rows: &[crate::popular::ItemStat], players: u
                 matches: *matches,
                 win_rate: *wins as f64 / *matches as f64 * 100.0,
                 ranked_rate: ranked,
+                edge: ranked - avg * 100.0,
                 pick_rate: if players > 0 { *matches as f64 / players as f64 * 100.0 } else { 0.0 },
                 buy_minute: time / *matches as f64 / 60.0,
             }

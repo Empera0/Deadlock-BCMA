@@ -74,6 +74,7 @@ macro_rules! commands {
     };
 }
 
+use engine::brawl::Mode;
 use engine::build::BuildInput;
 use engine::combo::ComboInput;
 use engine::matches::LivePlayer;
@@ -105,11 +106,12 @@ commands! {
         bought: Option<Vec<(String, u32)>>, min_badge: Option<u32>, max_badge: Option<u32>
     );
 
-    heroes::hero_tiers(badge: u32, max_badge: Option<u32>);
-    heroes::hero_page(hero_id: u64, badge: u32, max_badge: Option<u32>);
-    heroes::item_tiers(badge: u32, max_badge: Option<u32>, hero_id: Option<u64>);
-    heroes::meta_shift(patch: Option<u64>, badge: u32, max_badge: Option<u32>);
-    heroes::my_heroes(account_id: String, badge: u32, max_badge: Option<u32>);
+    heroes::hero_tiers(mode: Mode, badge: u32, max_badge: Option<u32>);
+    heroes::hero_page(mode: Mode, hero_id: u64, badge: u32, max_badge: Option<u32>);
+    heroes::item_tiers(mode: Mode, badge: u32, max_badge: Option<u32>, hero_id: Option<u64>);
+    heroes::brawl_guide(hero_id: u64);
+    heroes::meta_shift(mode: Mode, patch: Option<u64>, badge: u32, max_badge: Option<u32>);
+    heroes::my_heroes(mode: Mode, account_id: String, badge: u32, max_badge: Option<u32>);
     heroes::hero_fits(account_id: String, badge: u32, max_badge: Option<u32>);
     heroes::played_heroes(account_id: String);
     heroes::lane_note(hero_id: u64, lane: Vec<u64>, badge: u32, max_badge: Option<u32>);

@@ -259,7 +259,7 @@ export default function DraftView({ heroes, onPlan }: { heroes: Hero[]; onPlan: 
                   setLane(live.lane);
                   setLiveNote(t("Match {id} loaded: both teams.", { id: live.match_id }));
                 })
-                .catch((e) => setLiveNote(String(e)));
+                .catch((e) => setLiveNote(String(e instanceof Error ? e.message : e)));
             }}
           >
             {t("Load my live match")}

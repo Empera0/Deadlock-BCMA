@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
-import { Hero, HeroNote, MatchPreset } from "../api";
+import { Hero, HeroNote, LiveMatch, MatchPreset } from "../api";
 import { t } from "../i18n";
 import { CONDEBUG_HELP } from "../live";
 import { useLive } from "../liveMatch";
 import { SETTINGS, useSetting } from "../settings";
+import BrawlGuide from "./BrawlGuide";
 import ErrorNote from "./ErrorNote";
 import { LaneEnemies } from "./LaneNote";
 import LobbyScout from "./LobbyScout";
@@ -62,8 +63,32 @@ function OwnNote({ note, hero }: { note: HeroNote; hero: Hero }) {
   );
 }
 
+/** Both teams of a Street Brawl match, the player's first. */
+function BrawlTeams({ live, byId }: { live: LiveMatch; byId: Map<number, Hero> }) {
+  return (
+    <div className="group brawl-teams">
+      {[true, false].map((ally) => (
+        <div key={String(ally)}>
+          <h3>{ally ? t("Your team") : t("Enemy team")}</h3>
+          {live.players
+            .filter((p) => p.ally === ally)
+            .map((p) => byId.get(p.hero))
+            .filter((h): h is Hero => !!h)
+            .map((h) => (
+              <span key={h.id}>
+                <img src={h.icon} alt="" />
+                {h.name}
+              </span>
+            ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /** The match being played, followed on its own: both teams player by player, the note for the lane, the player's own
- *  note on their hero, and a way to plan the build for it. Read once, at the start of the match. */
+ *  note on their hero, and a way to plan the build for it; in Street Brawl what to pick. Read once, at the start of the
+ *  match. */
 export default function LiveView({ heroes, onPlan }: { heroes: Hero[]; onPlan: (preset: MatchPreset) => void }) {
   const live = useLive();
   const [, setTrack] = useSetting(SETTINGS.liveTrack);
@@ -120,7 +145,10 @@ export default function LiveView({ heroes, onPlan }: { heroes: Hero[]; onPlan: (
           )}
           {live.phase === "ready" && (
             <>
-              <b>{t("Match {id} · {time}", { id: live.matchId ?? "", time: elapsed })}</b>
+              <b>
+                {t("Match {id} · {time}", { id: live.matchId ?? "", time: elapsed })}
+                {live.live?.brawl && " · Street Brawl"}
+              </b>
               <small className="muted">{t("Read once at the start. It doesn't follow the match.")}</small>
             </>
           )}
@@ -131,7 +159,7 @@ export default function LiveView({ heroes, onPlan }: { heroes: Hero[]; onPlan: (
             </>
           )}
         </div>
-        {live.live && live.phase !== "ended" && <button onClick={plan}>{t("Plan my build")}</button>}
+        {live.live && !live.live.brawl && live.phase !== "ended" && <button onClick={plan}>{t("Plan my build")}</button>}
         {live.phase === "loading" && live.error && (
           <button className="ghost" onClick={live.retry}>
             {t("Try again")}
@@ -149,7 +177,15 @@ export default function LiveView({ heroes, onPlan }: { heroes: Hero[]; onPlan: (
         </div>
       )}
       {live.note && mine && <OwnNote note={live.note} hero={mine} />}
-      {live.live && <LobbyScout live={live.live} heroes={heroes} />}
+      {live.live &&
+        (live.live.brawl ? (
+          <>
+            <BrawlTeams live={live.live} byId={byId} />
+            {mine && <BrawlGuide hero={mine} />}
+          </>
+        ) : (
+          <LobbyScout live={live.live} heroes={heroes} />
+        ))}
     </div>
   );
 }

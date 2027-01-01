@@ -1,5 +1,7 @@
 //! What the statistics service says of one player, kept for a while: screens opened together read the same copy.
 
+use engine::brawl::Mode;
+
 use crate::host::Host;
 use crate::service::{get, kept, SERVICE};
 
@@ -23,9 +25,13 @@ pub fn badge(host: &dyn Host, id: u64) -> u32 {
     rank.get("badge").and_then(serde_json::Value::as_u64).unwrap_or(0) as u32
 }
 
-/// The player's statistics on each hero they have played.
-pub fn record(host: &dyn Host, id: u64) -> Result<String, String> {
-    kept(host, &format!("players/{id}.hero-stats.json"), RECORD_KEEP_S, || {
-        get(host, &format!("{SERVICE}/players/hero-stats?account_ids={id}"), "No matches found for this account.")
+/// The player's statistics on each hero they have played in a mode.
+pub fn record(host: &dyn Host, mode: Mode, id: u64) -> Result<String, String> {
+    let (file, filter) = match mode {
+        Mode::Normal => ("hero-stats", ""),
+        Mode::StreetBrawl => ("brawl-stats", "&game_mode=street_brawl"),
+    };
+    kept(host, &format!("players/{id}.{file}.json"), RECORD_KEEP_S, || {
+        get(host, &format!("{SERVICE}/players/hero-stats?account_ids={id}{filter}"), "No matches found for this account.")
     })
 }

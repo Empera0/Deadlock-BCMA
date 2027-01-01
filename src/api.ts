@@ -344,6 +344,7 @@ export interface DeathTrend {
 export interface LiveMatch {
   match_id: number;
   duration_s: number;
+  brawl: boolean;
   hero: number;
   allies: number[];
   enemies: number[];
@@ -491,6 +492,9 @@ export interface DraftFocus {
   fits: DraftFit[];
 }
 
+/** The modes of the game the tier lists are about. */
+export type Mode = "normal" | "street_brawl";
+
 export interface HeroTier {
   hero_id: number;
   hero: string;
@@ -507,6 +511,7 @@ export interface HeroTier {
   deaths: number;
   assists: number;
   net_worth: number;
+  damage: number;
 }
 
 export interface PatchValue {
@@ -559,8 +564,43 @@ export interface ItemTier {
   matches: number;
   win_rate: number;
   ranked_rate: number;
+  /** Points the ranked win rate is above its cost's average. */
+  edge: number;
   pick_rate: number;
   buy_minute: number;
+}
+
+/** An ability upgrade: the ability's slot (0 to 3) and the tier it reaches (1 to 3). */
+export type PointStep = [number, number];
+
+/** Where a hero's ability points win the most in Street Brawl. */
+export interface BrawlPoints {
+  rounds: PointStep[][];
+  /** Ways to spend the first round's points, the best first; `usual` is the one most players take. */
+  openings: { steps: PointStep[]; matches: number; win_rate: number; edge: number; usual: boolean }[];
+}
+
+export interface BrawlGuide {
+  items: ItemTier[];
+  points: BrawlPoints | null;
+}
+
+export interface BrawlPick {
+  item: string;
+  name: string;
+  icon: string;
+  category: Category;
+  cost: number;
+  /** Offered in its stronger version. */
+  enhanced: boolean;
+  /** Not picked: given for an item that another one was built from. */
+  given: boolean;
+}
+
+/** A Street Brawl match round by round, with what each player took before each round. */
+export interface BrawlRounds {
+  rounds: { duration_s: number; winning_team: number }[];
+  taken: [number, { picks: BrawlPick[]; points: PointStep[] }[]][];
 }
 
 export interface Versus {
@@ -702,14 +742,15 @@ export const api = {
   draftPicks: (allies: number[], enemies: number[], lane: number[], banned: number[], badge: number, maxBadge: number | null, accountId: string | null) =>
     call<DraftReport>("draft_picks", { allies, enemies, lane, banned, badge, maxBadge, accountId }),
   patchNotes: () => call<PatchNotes | null>("patch_notes"),
-  myHeroes: (accountId: string, badge: number, maxBadge: number | null) => call<MyHeroes>("my_heroes", { accountId, badge, maxBadge }),
+  myHeroes: (mode: Mode, accountId: string, badge: number, maxBadge: number | null) => call<MyHeroes>("my_heroes", { mode, accountId, badge, maxBadge }),
   laneNote: (heroId: number, lane: number[], badge: number, maxBadge: number | null) => call<LaneEnemy[]>("lane_note", { heroId, lane, badge, maxBadge }),
   playedHeroes: (accountId: string) => call<string[]>("played_heroes", { accountId }),
   exportBackup: (settings: Record<string, string>, includeMatches: boolean) => translated(saveBackup(settings, includeMatches)),
   importBackup: (content: string) => call<{ settings: Record<string, string>; builds: number; matches: number }>("import_backup", { content }),
-  heroPage: (heroId: number, badge: number, maxBadge: number | null) => call<HeroPageReport>("hero_page", { heroId, badge, maxBadge }),
-  itemTiers: (badge: number, maxBadge: number | null, heroId: number | null) => call<ItemTier[]>("item_tiers", { badge, maxBadge, heroId }),
-  heroTiers: (badge: number, maxBadge: number | null) => call<HeroTier[]>("hero_tiers", { badge, maxBadge }),
+  heroPage: (mode: Mode, heroId: number, badge: number, maxBadge: number | null) => call<HeroPageReport>("hero_page", { mode, heroId, badge, maxBadge }),
+  itemTiers: (mode: Mode, badge: number, maxBadge: number | null, heroId: number | null) => call<ItemTier[]>("item_tiers", { mode, badge, maxBadge, heroId }),
+  heroTiers: (mode: Mode, badge: number, maxBadge: number | null) => call<HeroTier[]>("hero_tiers", { mode, badge, maxBadge }),
+  brawlGuide: (heroId: number) => call<BrawlGuide>("brawl_guide", { heroId }),
   abilityOrder: (build: Build) => call<OrderReport>("ability_order", { build }),
   deathTrend: (accountId: string, count: number, hero: number | null) => call<DeathTrend>("death_trend", { accountId, count, hero }),
   consoleMatch: () => call<ConsoleState>("console_match"),
@@ -734,7 +775,7 @@ export const api = {
   itemPayoff: (matchId: number, slot: number) => call<ItemPayoff[]>("item_payoff", { matchId, slot }),
   matchOrder: (matchId: number, slot: number) => call<OrderCompare | null>("match_order", { matchId, slot }),
   sessionReport: (accountId: string) => call<SessionReport>("session_report", { accountId, utcOffsetS: -new Date().getTimezoneOffset() * 60 }),
-  metaShift: (patch: number | null, badge: number, maxBadge: number | null) => call<MetaReport>("meta_shift", { patch, badge, maxBadge }),
+  metaShift: (mode: Mode, patch: number | null, badge: number, maxBadge: number | null) => call<MetaReport>("meta_shift", { mode, patch, badge, maxBadge }),
   shareHistory: (accountId: string) => call<HistoryShare>("share_history", { accountId }),
   findLocalMatches: () => call<LocalScan>("find_local_matches"),
   heroFits: (accountId: string, badge: number, maxBadge: number | null) => call<FitsReport>("hero_fits", { accountId, badge, maxBadge }),
@@ -910,6 +951,8 @@ export interface MatchPlayer {
 }
 
 export interface MatchReport {
+  /** Set for a Street Brawl match. */
+  brawl: BrawlRounds | null;
   match_id: number;
   start_time: number;
   duration_s: number;
@@ -1333,6 +1376,7 @@ export interface HistoryEntry {
   assists: number;
   net_worth: number;
   won: boolean;
+  brawl: boolean;
 }
 
 export interface LocalScan {

@@ -1,5 +1,6 @@
 //! One match read closely: the whole of it, and one of its players.
 
+use engine::brawl::Mode;
 use engine::{matches, popular};
 
 use crate::service::{days_ago, get, kept, matches_once, parse, steam_account, Analytics, ASCENDANT, DAY_S, SERVICE};
@@ -86,7 +87,7 @@ pub fn hero_average(b: &Backend, match_id: u64, slot: u32) -> Result<Option<engi
         return Ok(None);
     }
     let hero_id = data.hero(&player.hero).ok_or("Unknown hero")?.id;
-    Ok(engine::review::versus_average(&report, slot, hero_id, &players::record(b.host(), player.account_id)?))
+    Ok(engine::review::versus_average(&report, slot, hero_id, &players::record(b.host(), Mode::Normal, player.account_id)?))
 }
 
 /// When a player of a match bought each item, against when top players of the hero buy it, and the items most of

@@ -11,7 +11,7 @@ use crate::data::GameData;
 use crate::suggest;
 
 /// Ability points each upgrade tier costs.
-const AP_COST: [u32; 3] = [1, 2, 5];
+pub(crate) const AP_COST: [u32; 3] = [1, 2, 5];
 /// The fight the order is measured over, seconds: long enough that an ability is cast again as its cooldown allows,
 /// so a cooldown upgrade counts for the casts it adds.
 const SUSTAINED_S: f64 = 30.0;

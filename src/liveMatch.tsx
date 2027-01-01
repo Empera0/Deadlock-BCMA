@@ -9,8 +9,9 @@ import { SETTINGS, useSetting } from "./settings";
  *  broadcasting the match, ms. */
 const WATCH_MS = 20_000;
 const RETRY_MS = 60_000;
-/** Players in a full match. */
+/** Players in a full match, and in a full Street Brawl one. */
 const FULL_MATCH = 12;
+const FULL_BRAWL = 8;
 
 export type LivePhase = "off" | "no-log" | "waiting" | "loading" | "ready" | "ended";
 
@@ -80,10 +81,12 @@ export function LiveProvider({ children }: { children: ReactNode }) {
         try {
           const live = await api.matchTeams(id, account);
           // Teams read before every player was in are shown, and asked for again.
-          const full = live.players.length >= FULL_MATCH;
+          const full = live.players.length >= (live.brawl ? FULL_BRAWL : FULL_MATCH);
           cur.done = full;
           const lanePending = cur.laneRead !== true;
           setState((s) => ({ ...s, phase: "ready", live, error: full ? "" : "Not everyone was in yet. Trying again shortly." }));
+          // The notes are about lanes and 6v6 matches.
+          if (live.brawl) return;
           // On its own: the first note on a hero downloads a few matches, and nothing else waits for it.
           if (!cur.noteRead) {
             cur.noteRead = true;

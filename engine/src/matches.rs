@@ -2,6 +2,7 @@
 //! what they bought and when, how their numbers grew, where their damage came from, and how the
 //! calculator's own stats compare with what the game recorded.
 
+use crate::brawl::Mode;
 use crate::build::BuildInput;
 use crate::calc;
 use crate::combo::{self, TargetDebuff};
@@ -38,8 +39,10 @@ pub struct MatchReport {
     pub duels: Vec<DuelCell>,
     /// Where things happened, for drawing on the minimap.
     pub map: MapData,
-    /// The three biggest things each player could have done better, as (slot, lessons).
+    /// The three biggest things each player could have done better, as (slot, lessons); none for a Street Brawl match.
     pub lessons: Vec<(u32, Vec<crate::review::Lesson>)>,
+    /// A Street Brawl match round by round; `None` for a normal match.
+    pub brawl: Option<crate::brawl::Rounds>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -3335,9 +3338,11 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
     let ranking = rank(&players);
     award_titles(&mut players, &ranking, &mid_boss);
     let story = story(&players, &lane_reports, &fights, &mid_boss, &death_reports, &ranking, winning_team, duration);
+    let brawl = crate::brawl::rounds(data, info);
     let mut report = MatchReport {
         lessons: vec![],
-        story,
+        story: if brawl.is_none() { story } else { vec![] },
+        brawl,
         deaths: death_reports,
         lanes: lane_reports,
         objectives,
@@ -3352,7 +3357,10 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
         winning_team,
         players,
     };
-    report.lessons = report.players.iter().map(|p| (p.slot, crate::review::lessons(&report, p.slot))).collect();
+    // The lessons are about lanes, farming and the shop, which Street Brawl doesn't have.
+    if report.brawl.is_none() {
+        report.lessons = report.players.iter().map(|p| (p.slot, crate::review::lessons(&report, p.slot))).collect();
+    }
     Ok(report)
 }
 
@@ -3553,6 +3561,8 @@ pub struct HistoryEntry {
     pub assists: u32,
     pub net_worth: u32,
     pub won: bool,
+    /// A Street Brawl match.
+    pub brawl: bool,
 }
 
 pub fn parse_history(data: &GameData, json: &str, limit: usize) -> Result<Vec<HistoryEntry>, String> {
@@ -3572,6 +3582,7 @@ pub fn parse_history(data: &GameData, json: &str, limit: usize) -> Result<Vec<Hi
                 deaths: int(r, "player_deaths"),
                 assists: int(r, "player_assists"),
                 net_worth: int(r, "net_worth"),
+                brawl: Mode::of(int(r, "game_mode") as u64) == Mode::StreetBrawl,
                 won: match r.get("player_match_outcome").and_then(Value::as_u64) {
                     Some(outcome) if outcome > 0 => outcome == 1,
                     _ => r.get("match_result").and_then(Value::as_u64) == r.get("player_team").and_then(Value::as_u64),
@@ -3590,6 +3601,8 @@ pub fn parse_history(data: &GameData, json: &str, limit: usize) -> Result<Vec<Hi
 pub struct LiveMatch {
     pub match_id: u64,
     pub duration_s: u32,
+    /// A Street Brawl match, as far as the source tells.
+    pub brawl: bool,
     /// Hero ids: the player's, the teammates' and the enemies'.
     pub hero: u64,
     pub allies: Vec<u64>,
@@ -3679,6 +3692,7 @@ pub fn parse_active(json: &str, match_id: u64, account_id: u64) -> Result<LiveMa
     Ok(LiveMatch {
         match_id: found.get("match_id").and_then(Value::as_u64).unwrap_or(match_id),
         duration_s: int(found, "duration_s"),
+        brawl: Mode::of(int(found, "game_mode") as u64) == Mode::StreetBrawl,
         hero,
         allies: ids(true),
         enemies: ids(false),
@@ -3720,6 +3734,7 @@ pub fn parse_live_query(text: &str, match_id: u64, account_id: u64) -> Result<Li
     Ok(LiveMatch {
         match_id,
         duration_s: 0,
+        brawl: false,
         hero,
         allies: ids(true),
         enemies: ids(false),

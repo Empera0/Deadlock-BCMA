@@ -406,6 +406,7 @@ export default function App() {
 
       <Kept shown={mode === "match"}>
         <MatchView
+          heroes={data.heroes}
           open={openMatch}
           onOpenBuild={(b, target) => {
             // The builder keeps its own target unless the build is opened against an enemy of the match.

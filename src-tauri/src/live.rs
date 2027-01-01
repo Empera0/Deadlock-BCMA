@@ -6,42 +6,56 @@ use std::time::Duration;
 
 use backend::service::{get, steam_account, SERVICE};
 use backend::Backend;
-use engine::matches;
+use engine::brawl::Mode;
+use engine::matches::{self, LiveMatch};
 use tauri::{AppHandle, Manager};
 
 use crate::in_background;
 
-/// Players in a full match.
-const FULL_MATCH: usize = 12;
-
 /// The teams read last, with the match and the account they were read for: the build, the draft and the lane note all
 /// ask for them as a match starts.
-static TEAMS: Mutex<Option<(u64, u64, matches::LiveMatch)>> = Mutex::new(None);
+static TEAMS: Mutex<Option<(u64, u64, LiveMatch)>> = Mutex::new(None);
+
+/// Every player is in.
+fn full(live: &LiveMatch) -> bool {
+    live.players.len() >= if live.brawl { Mode::StreetBrawl } else { Mode::Normal }.players()
+}
+
+/// The broadcast doesn't name the mode: a match that still has the same eight players, four a side, when it is read
+/// again is a Street Brawl one.
+fn four_a_side(live: &LiveMatch, before: &LiveMatch) -> bool {
+    let accounts = |m: &LiveMatch| {
+        let mut ids: Vec<u64> = m.players.iter().map(|p| p.account_id).collect();
+        ids.sort_unstable();
+        ids
+    };
+    live.players.len() == Mode::StreetBrawl.players() && live.players.iter().filter(|p| p.ally).count() == 4 && accounts(live) == accounts(before)
+}
 
 /// Every player of a match being played, with team, hero and lane, from the statistics service's live query: it
 /// spectates the match and reads its broadcast, which takes about a minute the first time.
 #[tauri::command]
-pub async fn match_teams(app: AppHandle, match_id: u64, account_id: String) -> Result<matches::LiveMatch, String> {
+pub async fn match_teams(app: AppHandle, match_id: u64, account_id: String) -> Result<LiveMatch, String> {
     let account = steam_account(&account_id)?;
-    if let Some((_, _, live)) = TEAMS.lock().unwrap().as_ref().filter(|(m, a, _)| *m == match_id && *a == account) {
+    let before = TEAMS.lock().unwrap().as_ref().filter(|(m, a, _)| *m == match_id && *a == account).map(|(_, _, live)| live.clone());
+    // Teams read before every player was in are asked for again.
+    if let Some(live) = before.as_ref().filter(|live| full(live)) {
         return Ok(live.clone());
     }
-    let live = in_background(move || {
+    let mut live = in_background(move || {
         // Valve's list of matches open to spectators has the teams at once, without anyone watching the match; it
         // only holds the matches the game's Watch tab lists, so the broadcast is read for the others.
         let active = get(app.state::<Backend>().host(), &format!("{SERVICE}/matches/active?account_id={account}"), "No live match found.");
         active.and_then(|json| matches::parse_active(&json, match_id, account)).or_else(|_| watch(match_id, account))
     })
     .await??;
-    // Teams read before every player was in are shown but asked for again.
-    if live.players.len() >= FULL_MATCH {
-        *TEAMS.lock().unwrap() = Some((match_id, account, live.clone()));
-    }
+    live.brawl |= before.is_some_and(|before| four_a_side(&live, &before));
+    *TEAMS.lock().unwrap() = Some((match_id, account, live.clone()));
     Ok(live)
 }
 
 /// The teams as the match's broadcast has them.
-fn watch(match_id: u64, account: u64) -> Result<matches::LiveMatch, String> {
+fn watch(match_id: u64, account: u64) -> Result<LiveMatch, String> {
     const QUERY: &str = r#"SELECT "m_steamID", "m_iTeamNum", "m_PlayerDataGlobal__m_nHeroID" AS hero, "m_nAssignedLane" AS lane FROM CCitadelPlayerController WHERE "m_PlayerDataGlobal__m_nHeroID" > 0 LIMIT 24"#;
     let resp = match ureq::get(&format!("{SERVICE}/matches/demo/live/query"))
         .query("match_id", &match_id.to_string())
@@ -65,7 +79,7 @@ fn watch(match_id: u64, account: u64) -> Result<matches::LiveMatch, String> {
         let end = line.starts_with("event: end");
         text.push_str(&line);
         text.push('\n');
-        if end || players >= FULL_MATCH {
+        if end || players >= Mode::Normal.players() {
             break;
         }
     }
