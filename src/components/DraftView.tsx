@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { WEB } from "#platform";
 import { findLiveMatch } from "../live";
 import { SETTINGS, useSetting } from "../settings";
 import RankRange from "./RankRange";
@@ -246,22 +247,24 @@ export default function DraftView({ heroes, onPlan }: { heroes: Hero[]; onPlan: 
         {busy && <span className="muted">{t("Working…")}</span>}
         <span className="spacer" />
         <button onClick={() => (setTeams({ allies: [], enemies: [], banned: [] }), setLane([]))}>{t("Clear")}</button>
-        <button
-          title={t("Fills in both teams and your lane from the match you're in right now, using the game's console log (-condebug)")}
-          onClick={() => {
-            setLiveNote(t("Looking for your match… The teams take about a minute the first time."));
-            findLiveMatch()
-              .then((live) => {
-                setLive(live);
-                setTeams({ allies: live.allies, enemies: live.enemies, banned: [] });
-                setLane(live.lane);
-                setLiveNote(t("Match {id} loaded: both teams.", { id: live.match_id }));
-              })
-              .catch((e) => setLiveNote(String(e)));
-          }}
-        >
-          {t("Load my live match")}
-        </button>
+        {!WEB && (
+          <button
+            title={t("Fills in both teams and your lane from the match you're in right now, using the game's console log (-condebug)")}
+            onClick={() => {
+              setLiveNote(t("Looking for your match… The teams take about a minute the first time."));
+              findLiveMatch()
+                .then((live) => {
+                  setLive(live);
+                  setTeams({ allies: live.allies, enemies: live.enemies, banned: [] });
+                  setLane(live.lane);
+                  setLiveNote(t("Match {id} loaded: both teams.", { id: live.match_id }));
+                })
+                .catch((e) => setLiveNote(String(e)));
+            }}
+          >
+            {t("Load my live match")}
+          </button>
+        )}
       </div>
 
       <div className="lobby-board">

@@ -997,19 +997,10 @@ pub fn counter_plan(data: &GameData, m: &Matchup) -> CounterPlan {
         .iter()
         .map(|(souls, tiers)| {
             let me = my_build_at(*souls, tiers).map(|b| crate::measure::target_of(data, &b)).unwrap_or_default();
-            let per_enemy: Vec<HashMap<String, f64>> = std::thread::scope(|scope| {
-                let handles: Vec<_> = enemies
-                    .iter()
-                    .map(|e| {
-                        let (me, items) = (&me, &measured_items);
-                        scope.spawn(move || {
-                            let b = crate::measure::build_at(e.build, *souls, tiers);
-                            let Some(fight) = crate::measure::Fight::new(data, &b, me) else { return HashMap::new() };
-                            items.iter().filter_map(|i| fight.cut(data, i).map(|c| (i.class_name.clone(), c))).collect()
-                        })
-                    })
-                    .collect();
-                handles.into_iter().map(|h| h.join().unwrap_or_default()).collect()
+            let per_enemy: Vec<HashMap<String, f64>> = crate::parallel::map(enemies, |e| {
+                let b = crate::measure::build_at(e.build, *souls, tiers);
+                let Some(fight) = crate::measure::Fight::new(data, &b, &me) else { return HashMap::new() };
+                measured_items.iter().filter_map(|i| fight.cut(data, i).map(|c| (i.class_name.clone(), c))).collect()
             });
             measured_items
                 .iter()

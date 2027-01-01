@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { WEB } from "#platform";
 import { api, ConsoleState } from "../api";
 import { CONDEBUG_HELP } from "../live";
 import { date, LANG, Lang, LANGUAGES, NAMES, setLang, setNames, t, tn } from "../i18n";
@@ -6,6 +7,7 @@ import { accountFrom, CustomColors, customColors, DEFAULT_CUSTOM, FONTS, MADE_TH
 import RankRange from "./RankRange";
 import BackupPanel from "./BackupPanel";
 import ErrorNote from "./ErrorNote";
+import WindowsApp from "./WindowsApp";
 import { DAMAGES, FOCUSES } from "./GeneratorView";
 
 /** What the player sets once: their account, the defaults of each screen, and what runs in the background. */
@@ -132,7 +134,9 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
       .then(setLog)
       .catch((e) => setLogError(String(e)));
   };
-  useEffect(readLog, []);
+  useEffect(() => {
+    if (!WEB) readLog();
+  }, []);
 
   const parsed = typed.trim() ? accountFrom(typed) : "";
   const save = () => {
@@ -161,7 +165,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
         </div>
         <p className="muted">
           {t(
-            "The two are separate. If you play the game in another language than the app's, pick it here and the names will match what you see in the game. Build codes work either way. The app restarts after a change.",
+            "The two are separate. If you play the game in another language than the app's, pick it here and the names will match what you see in the game. Build links work either way. The app restarts after a change.",
           )}
         </p>
       </section>
@@ -226,7 +230,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
         <h3>{t("Your account")}</h3>
         <p className="muted">
           {t(
-            "Your Steam account ID. The short number works, and so does the long one starting with 7656. Draft uses it to count your own record on each hero, Live uses it to find you, and Match analysis opens on it. Want to look at someone else? Type their ID in Match analysis.",
+            "Your Steam account ID. The short number works, and so does the long one starting with 7656. Draft counts your own record on each hero with it, and My game and Match analysis open on your matches. Want to look at someone else? Type their ID in Match analysis.",
           )}
         </p>
         <div className="fields">
@@ -244,32 +248,36 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
         {account && parsed !== null && <div className="muted">{t("Saved: {id}", { id: account })}</div>}
       </section>
 
-      <section className="group">
-        <h3>{t("The game's console log")}</h3>
-        <ErrorNote error={logError} onRetry={readLog} />
-        {log && log.found && (
-          <div className="insight good">
-            <strong>{t("Found")}</strong>
-            <span>
-              {log.path}
-              {log.account_id ? ` · ${t("signed in as {id}", { id: log.account_id })}` : ""}
-              {log.match_id ? ` · ${t("in match {id}", { id: log.match_id })}` : ""}
-              {log.finished?.length ? ` · ${tn(log.finished.length, "{n} finished match in it", "{n} finished matches in it")}` : ""}
-            </span>
-          </div>
-        )}
-        {log && !log.found && (
-          <div className="insight bad">
-            <strong>{t("Not found")}</strong>
-            <span>
-              {t("Looked for {path}.", { path: log.path })} {CONDEBUG_HELP}
-            </span>
-          </div>
-        )}
-        <button className="ghost small" onClick={readLog}>
-          {t("Check again")}
-        </button>
-      </section>
+      {WEB ? (
+        <WindowsApp />
+      ) : (
+        <section className="group">
+          <h3>{t("The game's console log")}</h3>
+          <ErrorNote error={logError} onRetry={readLog} />
+          {log && log.found && (
+            <div className="insight good">
+              <strong>{t("Found")}</strong>
+              <span>
+                {log.path}
+                {log.account_id ? ` · ${t("signed in as {id}", { id: log.account_id })}` : ""}
+                {log.match_id ? ` · ${t("in match {id}", { id: log.match_id })}` : ""}
+                {log.finished?.length ? ` · ${tn(log.finished.length, "{n} finished match in it", "{n} finished matches in it")}` : ""}
+              </span>
+            </div>
+          )}
+          {log && !log.found && (
+            <div className="insight bad">
+              <strong>{t("Not found")}</strong>
+              <span>
+                {t("Looked for {path}.", { path: log.path })} {CONDEBUG_HELP}
+              </span>
+            </div>
+          )}
+          <button className="ghost small" onClick={readLog}>
+            {t("Check again")}
+          </button>
+        </section>
+      )}
 
       <section className="group">
         <h3>{t("Defaults")}</h3>
@@ -299,61 +307,63 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
         </div>
       </section>
 
-      <section className="group">
-        <h3>{t("In the background")}</h3>
-        <label className="toggle-row">
-          <input type="checkbox" checked={watch === "1"} onChange={(e) => setWatch(e.target.checked ? "1" : "0")} />
-          <span>
-            <b>{t("Watch for my match")}</b>
-            <small className="muted">{t("With the Build generator open, your build is made as soon as your match starts. Needs -condebug.")}</small>
-          </span>
-        </label>
-        <label className="toggle-row">
-          <input type="checkbox" checked={liveTrack !== "0"} onChange={(e) => setLiveTrack(e.target.checked ? "1" : "0")} />
-          <span>
-            <b>{t("Follow my matches")}</b>
-            <small className="muted">{t("When a match starts, look up its teams and players once for the Live screen and the lane note. Needs -condebug.")}</small>
-          </span>
-        </label>
-        <label className="toggle-row">
-          <input type="checkbox" checked={liveSwitch !== "0"} onChange={(e) => setLiveSwitch(e.target.checked ? "1" : "0")} />
-          <span>
-            <b>{t("Open the Live screen when a match starts")}</b>
-            <small className="muted">{t("If this is off, the Live tab just gets a mark.")}</small>
-          </span>
-        </label>
-        <label className="toggle-row">
-          <input type="checkbox" checked={laneNote !== "0"} onChange={(e) => setLaneNote(e.target.checked ? "1" : "0")} />
-          <span>
-            <b>{t("Lane note at the start of a match")}</b>
-            <small className="muted">
-              {t("When a match starts, show how your hero does against the enemies in your lane, when they're strongest and what people buy against them. It's looked up once, in the ranks you chose for the draft. Needs -condebug.")}
-            </small>
-          </span>
-        </label>
-        <label className="toggle-row">
-          <input type="checkbox" checked={postMatch !== "0"} onChange={(e) => setPostMatch(e.target.checked ? "1" : "0")} />
-          <span>
-            <b>{t("Show me how my match went")}</b>
-            <small className="muted">{t("When a match ends, show a short card with the result, your K/D/A and place, what cost you the most, and a button to the full analysis. Needs -condebug.")}</small>
-          </span>
-        </label>
-        <label className="toggle-row">
-          <input type="checkbox" checked={share !== "0"} onChange={(e) => setShare(e.target.checked ? "1" : "0")} />
-          <span>
-            <b>{t("Share my finished matches")}</b>
-            <small className="muted">
-              {t("When a match ends, the app tells deadlock-api about it, and they keep the match and its replay so anyone can study it. Matches you've opened in the game are passed on too, along with where Valve keeps their files. Only these numbers are sent. Matches you've just finished need -condebug.")}
-            </small>
-          </span>
-        </label>
-        <div className="fields">
-          <button disabled={sharing || !account.trim()} onClick={shareNow} title={t("Checks your last 30 matches and shares the ones deadlock-api doesn't have yet. This also happens on its own when the app starts and after each match.")}>
-            {sharing ? t("Working…") : t("Share my missing matches now")}
-          </button>
-          {shareNote && <small className="muted">{shareNote}</small>}
-        </div>
-      </section>
+      {!WEB && (
+        <section className="group">
+          <h3>{t("In the background")}</h3>
+          <label className="toggle-row">
+            <input type="checkbox" checked={watch === "1"} onChange={(e) => setWatch(e.target.checked ? "1" : "0")} />
+            <span>
+              <b>{t("Watch for my match")}</b>
+              <small className="muted">{t("With the Build generator open, your build is made as soon as your match starts. Needs -condebug.")}</small>
+            </span>
+          </label>
+          <label className="toggle-row">
+            <input type="checkbox" checked={liveTrack !== "0"} onChange={(e) => setLiveTrack(e.target.checked ? "1" : "0")} />
+            <span>
+              <b>{t("Follow my matches")}</b>
+              <small className="muted">{t("When a match starts, look up its teams and players once for the Live screen and the lane note. Needs -condebug.")}</small>
+            </span>
+          </label>
+          <label className="toggle-row">
+            <input type="checkbox" checked={liveSwitch !== "0"} onChange={(e) => setLiveSwitch(e.target.checked ? "1" : "0")} />
+            <span>
+              <b>{t("Open the Live screen when a match starts")}</b>
+              <small className="muted">{t("If this is off, the Live tab just gets a mark.")}</small>
+            </span>
+          </label>
+          <label className="toggle-row">
+            <input type="checkbox" checked={laneNote !== "0"} onChange={(e) => setLaneNote(e.target.checked ? "1" : "0")} />
+            <span>
+              <b>{t("Lane note at the start of a match")}</b>
+              <small className="muted">
+                {t("When a match starts, show how your hero does against the enemies in your lane, when they're strongest and what people buy against them. It's looked up once, in the ranks you chose for the draft. Needs -condebug.")}
+              </small>
+            </span>
+          </label>
+          <label className="toggle-row">
+            <input type="checkbox" checked={postMatch !== "0"} onChange={(e) => setPostMatch(e.target.checked ? "1" : "0")} />
+            <span>
+              <b>{t("Show me how my match went")}</b>
+              <small className="muted">{t("When a match ends, show a short card with the result, your K/D/A and place, what cost you the most, and a button to the full analysis. Needs -condebug.")}</small>
+            </span>
+          </label>
+          <label className="toggle-row">
+            <input type="checkbox" checked={share !== "0"} onChange={(e) => setShare(e.target.checked ? "1" : "0")} />
+            <span>
+              <b>{t("Share my finished matches")}</b>
+              <small className="muted">
+                {t("When a match ends, the app tells deadlock-api about it, and they keep the match and its replay so anyone can study it. Matches you've opened in the game are passed on too, along with where Valve keeps their files. Only these numbers are sent. Matches you've just finished need -condebug.")}
+              </small>
+            </span>
+          </label>
+          <div className="fields">
+            <button disabled={sharing || !account.trim()} onClick={shareNow} title={t("Checks your last 30 matches and shares the ones deadlock-api doesn't have yet. This also happens on its own when the app starts and after each match.")}>
+              {sharing ? t("Working…") : t("Share my missing matches now")}
+            </button>
+            {shareNote && <small className="muted">{shareNote}</small>}
+          </div>
+        </section>
+      )}
 
       <BackupPanel />
 

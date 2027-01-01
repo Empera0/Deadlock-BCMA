@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { WEB } from "#platform";
 import { api, Build, Combo, ComboResult, EMPTY_MAP, EMPTY_ZONE, fmt, GameData, Ranked, Sheet, MatchPreset } from "./api";
 import BuildBar from "./components/BuildBar";
 import ComparePanel from "./components/ComparePanel";
@@ -18,12 +19,14 @@ import CommandPalette, { heroCommands } from "./components/CommandPalette";
 import PostMatch from "./components/PostMatch";
 import LaneNote from "./components/LaneNote";
 import LiveView from "./components/LiveView";
+import WindowsApp from "./components/WindowsApp";
 import { useLive } from "./liveMatch";
 import { SETTINGS, useSetting } from "./settings";
 import PatchNotes from "./components/PatchNotes";
 import ShareMatches from "./components/ShareMatches";
 import UpdateBanner from "./components/UpdateBanner";
 import WhatsNew from "./components/WhatsNew";
+import { LINK, readLink } from "./share";
 import { COMMA, date, t } from "./i18n";
 
 const STORAGE_KEY = "current-build";
@@ -65,6 +68,13 @@ function restoreBuild(): Build | null {
   }
 }
 
+/** A screen that stays as it was left while another one is looked at. It starts when it is first opened. */
+function Kept({ shown, children }: { shown: boolean; children: ReactNode }) {
+  const [opened, setOpened] = useState(shown);
+  if (shown && !opened) setOpened(true);
+  return opened && <div style={{ display: shown ? "contents" : "none" }}>{children}</div>;
+}
+
 type Mode = "build" | "generator" | "draft" | "live" | "heroes" | "mygame" | "match" | "settings";
 /** The screens, in the order of the top menu; the names translated where shown. */
 const SCREENS: [Mode, string][] = [
@@ -93,6 +103,19 @@ export default function App() {
   const [mode, setMode] = useState<Mode>("build");
   const guide = useGuide();
   useFirstStart(() => guide.show("start"));
+  // The build of the link the page was opened with. The player's own build is kept until this one is changed.
+  const linked = useRef<Build | null>(null);
+  const openLink = (d: GameData) => {
+    if (!location.hash.startsWith(LINK)) return null;
+    try {
+      linked.current = { ...emptyBuild(""), ...readLink(location.hash, d.heroes, d.items) };
+      setStatus(t("Opened the build from the link"));
+      return linked.current;
+    } catch (e) {
+      setStatus(e instanceof Error ? e.message : String(e));
+      return null;
+    }
+  };
   /** A match player handed to the master builder. */
   const [masterPreset, setMasterPreset] = useState<MatchPreset | null>(null);
   // Set to open the Build generator on its Popular tab, from the hero list.
@@ -127,10 +150,10 @@ export default function App() {
         setData(d);
         const restored = restoreBuild();
         const valid = restored && d.heroes.some((h) => h.class_name === restored.hero);
-        setBuild(valid ? restored : emptyBuild(d.heroes[0].class_name));
-        // The game data is fetched again on every start, so a new hero or a patch shows up without a click.
+        setBuild(openLink(d) ?? (valid ? restored : emptyBuild(d.heroes[0].class_name)));
+        // A newer version of the game is looked for on every start, so a new hero or a patch shows up without a click.
         api
-          .refreshData()
+          .refreshData(false)
           .then((fresh) => {
             setData(fresh);
             const known = new Set(d.heroes.map((h) => h.class_name));
@@ -144,12 +167,29 @@ export default function App() {
     api.listBuilds().then(setSaved).catch(() => {});
   }, []);
 
+  // Another link opened in the same page.
+  useEffect(() => {
+    if (!data) return;
+    const on = () => {
+      const build = openLink(data);
+      if (!build) return;
+      setBuild(build);
+      setMode("build");
+    };
+    window.addEventListener("hashchange", on);
+    return () => window.removeEventListener("hashchange", on);
+  }, [data]);
+
   useEffect(() => {
     if (!build) return;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(build));
-    } catch {
-      // without persistent storage the build only lives for this session
+    if (build !== linked.current) {
+      // The link no longer says what is on the screen.
+      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(build));
+      } catch {
+        // without persistent storage the build only lives for this session
+      }
     }
     let stale = false;
     api
@@ -227,7 +267,7 @@ export default function App() {
     });
   const refresh = () => {
     setStatus(t("Downloading data…"));
-    run(t("Data updated"), async () => setData(await api.refreshData()));
+    run(t("Data updated"), async () => setData(await api.refreshData(true)));
   };
 
   const maxSouls = hero.levels[hero.levels.length - 1]?.required_souls ?? 50000;
@@ -264,7 +304,7 @@ export default function App() {
           <UpdateBanner />
           <WhatsNew />
           <PatchNotes dataAt={data.fetched_at} />
-          <ShareMatches quiet />
+          {!WEB && <ShareMatches quiet />}
           <button
             className="ghost icon"
             onClick={refresh}
@@ -351,17 +391,20 @@ export default function App() {
         </div>
         <div className="data-info">{status && <small className="status">{status}</small>}</div>
       </header>
-      <LaneNote heroes={data.heroes} hidden={mode === "live"} />
-      <PostMatch
-        onOpen={(id) => {
-          setOpenMatch({ id, key: Date.now() });
-          setMode("match");
-        }}
-      />
+      {!WEB && (
+        <>
+          <LaneNote heroes={data.heroes} hidden={mode === "live"} />
+          <PostMatch
+            onOpen={(id) => {
+              setOpenMatch({ id, key: Date.now() });
+              setMode("match");
+            }}
+          />
+        </>
+      )}
       <Guide open={guide.open} topic={guide.topic} onClose={guide.close} onTopic={guide.setTopic} />
 
-      {/* Kept mounted while the builder is shown so a loaded match stays loaded. */}
-      <div style={{ display: mode === "match" ? "contents" : "none" }}>
+      <Kept shown={mode === "match"}>
         <MatchView
           open={openMatch}
           onOpenBuild={(b, target) => {
@@ -375,10 +418,9 @@ export default function App() {
             setMode("generator");
           }}
         />
-      </div>
+      </Kept>
 
-      {/* Kept mounted so what was read stays read. */}
-      <div style={{ display: mode === "mygame" ? "contents" : "none" }}>
+      <Kept shown={mode === "mygame"}>
         <MyGame
           shown={mode === "mygame"}
           onOpenMatch={(id) => {
@@ -386,14 +428,13 @@ export default function App() {
             setMode("match");
           }}
         />
-      </div>
+      </Kept>
 
       {mode === "settings" && (
         <SettingsView version={data.client_version ?? null} fetchedAt={data.fetched_at} onRefresh={refresh} onGuide={() => guide.show("setup")} />
       )}
 
-      {/* Kept mounted so the draft stays filled in while a build is planned. */}
-      <div style={{ display: mode === "draft" ? "contents" : "none" }}>
+      <Kept shown={mode === "draft"}>
         <DraftView
           heroes={data.heroes}
           onPlan={(preset) => {
@@ -401,17 +442,22 @@ export default function App() {
             setMode("generator");
           }}
         />
-      </div>
+      </Kept>
 
-      {mode === "live" && (
-        <LiveView
-          heroes={data.heroes}
-          onPlan={(preset) => {
-            setMasterPreset(preset);
-            setMode("generator");
-          }}
-        />
-      )}
+      {mode === "live" &&
+        (WEB ? (
+          <div className="live-view">
+            <WindowsApp />
+          </div>
+        ) : (
+          <LiveView
+            heroes={data.heroes}
+            onPlan={(preset) => {
+              setMasterPreset(preset);
+              setMode("generator");
+            }}
+          />
+        ))}
 
       {mode === "heroes" && (
         <TiersView

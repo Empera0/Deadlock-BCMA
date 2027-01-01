@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { WEB } from "#platform";
 import { api } from "../api";
 import { t } from "../i18n";
 import ErrorNote from "./ErrorNote";
@@ -58,6 +59,7 @@ export default function BackupPanel() {
     <section className="group">
       <h3>{t("Backup")}</h3>
       <p className="muted">{t("Puts your settings, saved builds and, if you like, the matches on this computer into one file, to keep safe or take to another computer.")}</p>
+      {WEB && <p className="muted">{t("Your builds are kept in this browser only. Clearing its data deletes them, so save a backup now and then. The Windows app can open it too.")}</p>}
       <label className="check">
         <input type="checkbox" checked={withMatches} onChange={(e) => setWithMatches(e.target.checked)} />
         {t("Include the matches too (bigger file)")}

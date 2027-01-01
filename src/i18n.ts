@@ -1,5 +1,5 @@
-import { invoke } from "@tauri-apps/api/core";
-import { byWindows, isLang, Lang, LANGUAGES, Texts } from "./languages";
+import { pickedLanguage } from "#platform";
+import { isLang, Lang, LANGUAGES, Texts } from "./languages";
 import { fill } from "./template";
 
 export { LANGUAGES, type Lang } from "./languages";
@@ -27,14 +27,12 @@ function keep(key: string, lang: Lang) {
   }
 }
 
-/** The language of the app: the one picked in the setup since the last start, or the one in use. The setup is told
- *  the latter, to start from next time. */
+/** The language of the app: the one picked where it was installed since the last start, or the one in use. */
 async function language(): Promise<Lang> {
-  const used = read(KEY) ?? "en";
-  const picked = byWindows(await invoke<number | null>("setup_language", { current: LANGUAGES[used].windows }).catch(() => null));
-  if (!picked || picked === used) return used;
-  keep(KEY, picked);
-  return picked;
+  const used = read(KEY);
+  const picked = await pickedLanguage(used).catch(() => null);
+  if (picked && picked !== used) keep(KEY, picked);
+  return picked ?? used ?? "en";
 }
 
 /** The language of this run of the app. Changing it starts the window again, so every screen and every sentence the

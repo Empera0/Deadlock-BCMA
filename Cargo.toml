@@ -1,5 +1,5 @@
 [workspace]
-members = ["engine", "src-tauri"]
+members = ["engine", "backend", "web", "src-tauri"]
 resolver = "2"
 
 [profile.release]
@@ -7,3 +7,7 @@ codegen-units = 1
 lto = true
 opt-level = 3
 strip = true
+
+# The tests put whole builds together: without this they take minutes.
+[profile.dev.package.engine]
+opt-level = 1

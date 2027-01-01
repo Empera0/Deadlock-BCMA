@@ -14,7 +14,7 @@ use crate::calc;
 use crate::combo::{ComboResult, Kind};
 use crate::data::GameData;
 use crate::matches::{self, build_at, events, gun_or_melee, int, list, num, source_label, AGGREGATES};
-use crate::suggest;
+use crate::{parallel, suggest};
 
 /// The killer's fight: every ability and active item once and this many seconds of shooting.
 const SHOOTING: f64 = 8.0;
@@ -341,49 +341,40 @@ pub fn analyze(data: &GameData, json: &str, slot: u32) -> Result<DeathAnalysis, 
     let hero = heroes.get(&slot).cloned().ok_or("The player's hero isn't in the data")?;
 
     let records = list(player, "death_details");
-    let studies: Vec<Option<DeathStudy>> = std::thread::scope(|scope| {
-        let handles: Vec<_> = records
-            .iter()
-            .map(|d| {
-                let (matrix, heroes) = (&matrix, &heroes);
-                scope.spawn(move || {
-                    let time = int(d, "game_time_s");
-                    let killer_slot = int(d, "killer_player_slot");
-                    let killer = players.iter().find(|p| int(p, "player_slot") == killer_slot)?;
-                    let (killer_build, killer_hero) = build_of(data, killer, time)?;
-                    let (me, _) = build_of(data, player, time)?;
-                    let (window_from, window_to, taken, share) = taken_around(data, matrix, heroes, slot, time);
-                    let r = suggest::fight_against(data, &killer_build, &me, &[], SHOOTING)?;
-                    let back = suggest::fight_against(data, &me, &killer_build, &[], SHOOTING)?;
-                    let before = health_taken(&r);
-                    let (theirs, mine) = (time_to_kill(&r), time_to_kill(&back));
-                    let mut s = DeathStudy {
-                        time,
-                        killer_slot,
-                        killer_hero,
-                        time_to_kill: num(d, "time_to_kill_s"),
-                        my_items: item_names(data, &me),
-                        killer_items: item_names(data, &killer_build),
-                        window_from,
-                        window_to,
-                        taken,
-                        bullet_share: share,
-                        fight_damage: r.total,
-                        my_health: r.target.health,
-                        health_taken: before,
-                        kill_time: r.kill_time,
-                        fight_bullet_share: bullet_share(&r),
-                        their_time_to_kill: theirs,
-                        my_time_to_kill: mine,
-                        fixes: fixes(data, &killer_build, &me, time, theirs, mine),
-                        verdict: String::new(),
-                    };
-                    s.verdict = verdict(&s);
-                    Some(s)
-                })
-            })
-            .collect();
-        handles.into_iter().map(|h| h.join().ok().flatten()).collect()
+    let studies: Vec<Option<DeathStudy>> = parallel::map(&records, |d| {
+        let time = int(d, "game_time_s");
+        let killer_slot = int(d, "killer_player_slot");
+        let killer = players.iter().find(|p| int(p, "player_slot") == killer_slot)?;
+        let (killer_build, killer_hero) = build_of(data, killer, time)?;
+        let (me, _) = build_of(data, player, time)?;
+        let (window_from, window_to, taken, share) = taken_around(data, &matrix, &heroes, slot, time);
+        let r = suggest::fight_against(data, &killer_build, &me, &[], SHOOTING)?;
+        let back = suggest::fight_against(data, &me, &killer_build, &[], SHOOTING)?;
+        let before = health_taken(&r);
+        let (theirs, mine) = (time_to_kill(&r), time_to_kill(&back));
+        let mut s = DeathStudy {
+            time,
+            killer_slot,
+            killer_hero,
+            time_to_kill: num(d, "time_to_kill_s"),
+            my_items: item_names(data, &me),
+            killer_items: item_names(data, &killer_build),
+            window_from,
+            window_to,
+            taken,
+            bullet_share: share,
+            fight_damage: r.total,
+            my_health: r.target.health,
+            health_taken: before,
+            kill_time: r.kill_time,
+            fight_bullet_share: bullet_share(&r),
+            their_time_to_kill: theirs,
+            my_time_to_kill: mine,
+            fixes: fixes(data, &killer_build, &me, time, theirs, mine),
+            verdict: String::new(),
+        };
+        s.verdict = verdict(&s);
+        Some(s)
     });
     let deaths: Vec<DeathStudy> = studies.into_iter().flatten().collect();
 

@@ -1,4 +1,5 @@
 import { MouseEvent, useEffect, useMemo, useState } from "react";
+import { WEB } from "#platform";
 import { api, Build, FightSide, fmt, HistoryEntry, LocalScan, MatchPlayer, MatchPreset, MatchReport, MatchSample, signed, thousands } from "../api";
 import { MatchDuels, MatchLanes, MatchMap } from "./MatchExtras";
 import { Bars, clock, FightStrip, LineChart, Marker, Series } from "./MatchCharts";
@@ -1833,13 +1834,15 @@ export default function MatchView({ onOpenBuild, onOpenMaster, open }: Props) {
         <button disabled={busy} onClick={loadHistory}>
           {t("Recent matches")}
         </button>
-        <button
-          disabled={busy}
-          onClick={findLocal}
-          title={t("Looks in Steam's cache on this computer for matches you've opened in the game. Nothing is sent anywhere.")}
-        >
-          {t("Find matches on this PC")}
-        </button>
+        {!WEB && (
+          <button
+            disabled={busy}
+            onClick={findLocal}
+            title={t("Looks in Steam's cache on this computer for matches you've opened in the game. Nothing is sent anywhere.")}
+          >
+            {t("Find matches on this PC")}
+          </button>
+        )}
         {status && <span className="status">{status}</span>}
       </div>
       {failure && <ErrorNote error={failure.error} onRetry={failure.retry} />}

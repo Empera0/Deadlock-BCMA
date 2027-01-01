@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
-import { getVersion } from "@tauri-apps/api/app";
+import { appVersion } from "#platform";
 import { LANG, t } from "../i18n";
 import { marked } from "./marked";
 
@@ -93,7 +93,7 @@ function render(body: string): ReactNode {
 export default function WhatsNew() {
   const [notes, setNotes] = useState<Notes[]>([]);
   useEffect(() => {
-    getVersion()
+    appVersion()
       .then(async (current) => {
         let seen: string | null = null;
         try {

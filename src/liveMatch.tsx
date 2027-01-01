@@ -1,4 +1,5 @@
 import { createContext, ReactNode, useContext, useEffect, useRef, useState } from "react";
+import { WEB } from "#platform";
 import { api, HeroNote, LaneEnemy, LiveMatch } from "./api";
 import { t } from "./i18n";
 import { savedAccount } from "./live";
@@ -37,7 +38,7 @@ export function LiveProvider({ children }: { children: ReactNode }) {
   const [setting] = useSetting(SETTINGS.liveTrack);
   const [badge] = useSetting(SETTINGS.draftBadge);
   const [maxBadge] = useSetting(SETTINGS.draftMaxBadge);
-  const on = setting !== "0";
+  const on = !WEB && setting !== "0";
   const [state, setState] = useState<LiveState>(empty);
   const current = useRef<{ id: number; tried: number; done: boolean; laneRead?: boolean; noteRead?: boolean } | null>(null);
   const [nudge, setNudge] = useState(0);

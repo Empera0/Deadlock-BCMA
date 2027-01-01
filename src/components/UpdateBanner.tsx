@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { getVersion } from "@tauri-apps/api/app";
-import { check, Update } from "@tauri-apps/plugin-updater";
-import { relaunch } from "@tauri-apps/plugin-process";
+import { appVersion, findUpdate, type Update } from "#platform";
 import { LANG, t } from "../i18n";
 
 /** While the app runs, it looks for a newer release this often. */
@@ -19,32 +17,25 @@ export default function UpdateBanner() {
   const [ready, setReady] = useState(false);
   const busy = useRef(false);
 
-  const download = async (found: Update) => {
-    let total = 0;
-    let done = 0;
+  const download = (found: Update) => {
     setProgress(t("Downloading…"));
-    await found.download((event) => {
-      if (event.event === "Started") total = event.data.contentLength ?? 0;
-      if (event.event === "Progress") {
-        done += event.data.chunkLength;
-        setProgress(total > 0 ? t("Downloading {v}… {pct}%", { v: found.version, pct: Math.round((done / total) * 100) }) : t("Downloading {v}…", { v: found.version }));
-      }
-    });
+    return found.download((done, total) =>
+      setProgress(total > 0 ? t("Downloading {v}… {pct}%", { v: found.version, pct: Math.round((done / total) * 100) }) : t("Downloading {v}…", { v: found.version })),
+    );
   };
 
-  const install = async (found: Update) => {
+  const install = (found: Update) => {
     setProgress(t("Installing {v}…", { v: found.version }));
-    await found.install();
-    await relaunch();
+    return found.install();
   };
 
   useEffect(() => {
-    getVersion().then(setVersion).catch(() => {});
+    appVersion().then(setVersion).catch(() => {});
     const look = async (atStart: boolean) => {
       if (busy.current) return;
       busy.current = true;
       try {
-        const found = await check();
+        const found = await findUpdate();
         if (!found) return;
         setUpdate(found);
         await download(found);

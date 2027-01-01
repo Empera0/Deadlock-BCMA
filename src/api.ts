@@ -1,12 +1,14 @@
-import { invoke } from "@tauri-apps/api/core";
+import { command, saveBackup } from "#platform";
 import { engineError, translateDeep } from "./engineText";
 import { LOCALE, withUnit } from "./i18n";
 import { rankRange, SETTINGS } from "./settings";
 
 /** A command of the app's backend, its answer and its errors in the app's language. */
-async function call<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+const call = <T>(name: string, args?: Record<string, unknown>): Promise<T> => translated(command<T>(name, args));
+
+async function translated<T>(asked: Promise<T>): Promise<T> {
   try {
-    return translateDeep(await invoke<T>(command, args));
+    return translateDeep(await asked);
   } catch (e) {
     throw typeof e === "string" ? engineError(e) : e;
   }
@@ -683,7 +685,8 @@ export interface DeathAnalysis {
 
 export const api = {
   getData: () => call<GameData>("get_data"),
-  refreshData: () => call<GameData>("refresh_data"),
+  /** Gets the game data again when the game has a newer version, or in any case with `force`. */
+  refreshData: (force: boolean) => call<GameData>("refresh_data", { force }),
   compute: (build: Build) => call<Sheet>("compute", { build }),
   powerCurve: (builds: Build[]) => call<(PowerPoint | null)[]>("power_curve", { builds }),
   farmReport: (build: Build, minute: number) => call<FarmReport>("farm_report", { build, minute }),
@@ -702,7 +705,7 @@ export const api = {
   myHeroes: (accountId: string, badge: number, maxBadge: number | null) => call<MyHeroes>("my_heroes", { accountId, badge, maxBadge }),
   laneNote: (heroId: number, lane: number[], badge: number, maxBadge: number | null) => call<LaneEnemy[]>("lane_note", { heroId, lane, badge, maxBadge }),
   playedHeroes: (accountId: string) => call<string[]>("played_heroes", { accountId }),
-  exportBackup: (settings: Record<string, string>, includeMatches: boolean) => call<string>("export_backup", { settings, includeMatches }),
+  exportBackup: (settings: Record<string, string>, includeMatches: boolean) => translated(saveBackup(settings, includeMatches)),
   importBackup: (content: string) => call<{ settings: Record<string, string>; builds: number; matches: number }>("import_backup", { content }),
   heroPage: (heroId: number, badge: number, maxBadge: number | null) => call<HeroPageReport>("hero_page", { heroId, badge, maxBadge }),
   itemTiers: (badge: number, maxBadge: number | null, heroId: number | null) => call<ItemTier[]>("item_tiers", { badge, maxBadge, heroId }),
@@ -721,8 +724,8 @@ export const api = {
   adviseBuild: (build: Build, style: string) => call<Advice>("advise_build", { build, style }),
   simulateCombo: (build: Build, combo: Combo) => call<ComboResult>("simulate_combo", { build, combo }),
   saveBuild: (name: string, build: Build) => call<void>("save_build", { name, build }),
-  listBuilds: () => invoke<string[]>("list_builds"),
-  loadBuild: (name: string) => invoke<Build>("load_build", { name }),
+  listBuilds: () => command<string[]>("list_builds"),
+  loadBuild: (name: string) => command<Build>("load_build", { name }),
   deleteBuild: (name: string) => call<void>("delete_build", { name }),
   fetchMatch: (matchId: number) => call<MatchReport>("fetch_match", { matchId }),
   deathAnalysis: (matchId: number, slot: number) => call<DeathAnalysis>("death_analysis", { matchId, slot }),

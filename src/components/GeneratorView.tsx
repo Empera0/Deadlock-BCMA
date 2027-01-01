@@ -3,6 +3,7 @@ import { api, Build, EMPTY_MAP, fmt, Hero, JudgedItem, LiveMatch, MasterBuild, M
 import PowerCurve from "./PowerCurve";
 import LobbyScout from "./LobbyScout";
 import { clock } from "./MatchCharts";
+import { WEB } from "#platform";
 import { CONDEBUG_HELP, findLiveMatch, savedAccount } from "../live";
 import { readSetting, SETTINGS, useSetting } from "../settings";
 import SuggestPanel from "./SuggestPanel";
@@ -453,7 +454,7 @@ function MasterPanel({
   // its teams fetched (about a minute), and is built for. A failed fetch is tried again after two minutes, at most
   // three times a match: the spectating service takes only a few matches an hour from one computer.
   const [watchSetting, setWatchSetting] = useSetting(SETTINGS.watchLive);
-  const watching = watchSetting === "1";
+  const watching = !WEB && watchSetting === "1";
   const toggleWatch = (on: boolean) => setWatchSetting(on ? "1" : "0");
   const tries = useRef<{ match: number; count: number; next: number }>({ match: 0, count: 0, next: 0 });
   const pending = useRef(false);
@@ -608,21 +609,25 @@ function MasterPanel({
           <button disabled={busy} onClick={find}>
             {busy ? t("Working…") : t("Build for {hero}", { hero: me.name })}
           </button>
-          <button className="ghost" disabled={busy || liveBusy} onClick={loadLive} title={t("Fills in both teams and your lane from the match you're in right now, using the game's console log (-condebug)")}>
-            {t("Load my live match")}
-          </button>
-          <label className="check" title={t("While this screen is open, looks for a new match every 20 seconds and makes your build as soon as the teams are known")}>
-            <input type="checkbox" checked={watching} onChange={(e) => toggleWatch(e.target.checked)} />
-            {t("Watch for my match")}
-          </label>
-          <input
-            className="match-number"
-            placeholder={t("or match number")}
-            value={typedMatch}
-            onChange={(e) => setTypedMatch(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && loadTyped()}
-            title={t("The match number, if there's no console log")}
-          />
+          {!WEB && (
+            <>
+              <button className="ghost" disabled={busy || liveBusy} onClick={loadLive} title={t("Fills in both teams and your lane from the match you're in right now, using the game's console log (-condebug)")}>
+                {t("Load my live match")}
+              </button>
+              <label className="check" title={t("While this screen is open, looks for a new match every 20 seconds and makes your build as soon as the teams are known")}>
+                <input type="checkbox" checked={watching} onChange={(e) => toggleWatch(e.target.checked)} />
+                {t("Watch for my match")}
+              </label>
+              <input
+                className="match-number"
+                placeholder={t("or match number")}
+                value={typedMatch}
+                onChange={(e) => setTypedMatch(e.target.value)}
+                onKeyDown={(e) => e.key === "Enter" && loadTyped()}
+                title={t("The match number, if there's no console log")}
+              />
+            </>
+          )}
           {liveNote && <span className="muted">{liveNote}</span>}
         </div>
       </div>

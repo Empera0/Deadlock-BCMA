@@ -1,5 +1,7 @@
 node_modules
 dist
+dist-web
+web/app.wasm
 target
 src-tauri/gen
 data-raw

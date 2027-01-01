@@ -1,5 +1,5 @@
-# Checks every push and pull request: the engine's tests, the frontend build, and that the Tauri app compiles
-# on Windows, where it ships. The release workflow builds the installer; this one only says whether it would.
+# Checks every push and pull request: the engine's tests, the frontend build, that the browser version builds, and that
+# the Tauri app compiles on Windows, where it ships. The release workflow builds the installer; this one only says whether it would.
 name: CI
 
 on:
@@ -25,7 +25,8 @@ jobs:
         with:
           workspaces: ". -> target"
           key: engine
-      - run: cargo test -p engine
+      # The browser version's tests run every command of the app.
+      - run: cargo test -p engine -p web
 
   frontend:
     name: Frontend build
@@ -39,6 +40,27 @@ jobs:
       - run: npm ci
       - run: node scripts/i18n-check.mjs
       - run: npm run build
+
+  web:
+    name: Browser version builds
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+          key: web
+      - run: npm ci
+      - run: npm run build:web
 
   app:
     name: App compiles (Windows)

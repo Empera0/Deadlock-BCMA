@@ -15,6 +15,7 @@ use crate::build::BuildInput;
 use crate::calc;
 use crate::combo::{self, Action, ComboInput};
 use crate::data::{GameData, Item};
+use crate::parallel;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -583,46 +584,32 @@ pub fn gains(data: &GameData, b: &BuildInput, style: &str, candidates: &[String]
     let (windows, durable) = (style.3, style.4);
     let Some(now) = measure(data, b, windows) else { return vec![] };
     let before = value(&now, windows, durable).max(1e-9);
-    let threads = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4).max(1);
-    let chunk = candidates.len().div_ceil(threads).max(1);
-    std::thread::scope(|scope| {
-        let handles: Vec<_> = candidates
-            .chunks(chunk)
-            .map(|part| {
-                let now = &now;
-                scope.spawn(move || {
-                    part.iter()
-                        .filter_map(|class| {
-                            // An item imbued into an ability is tried in each one it can go into.
-                            let imbue = data.item(class).map(|i| i.imbue.as_str()).unwrap_or("");
-                            let targets: Vec<Option<usize>> = match imbue {
-                                "" => vec![None],
-                                "imbue_active_non_ult" => (0..3).map(Some).collect(),
-                                _ => (0..4).map(Some).collect(),
-                            };
-                            targets
-                                .into_iter()
-                                .filter_map(|target| {
-                                    let mut trial = b.clone();
-                                    trial.purchases.push(class.clone());
-                                    if let Some(i) = target {
-                                        trial.imbues.insert(class.clone(), i);
-                                    }
-                                    let then = measure(data, &trial, windows)?;
-                                    let paid = then.spent.saturating_sub(now.spent);
-                                    if !then.fits || paid == 0 || then.slots_used > then.slot_limit {
-                                        return None;
-                                    }
-                                    Some(Gain { item: class.clone(), gain: (value(&then, windows, durable) - before) / before, paid, imbue: target })
-                                })
-                                .max_by(|a, b| a.gain.total_cmp(&b.gain))
-                        })
-                        .collect::<Vec<_>>()
-                })
+    let found = parallel::map(candidates, |class| {
+        // An item imbued into an ability is tried in each one it can go into.
+        let imbue = data.item(class).map(|i| i.imbue.as_str()).unwrap_or("");
+        let targets: Vec<Option<usize>> = match imbue {
+            "" => vec![None],
+            "imbue_active_non_ult" => (0..3).map(Some).collect(),
+            _ => (0..4).map(Some).collect(),
+        };
+        targets
+            .into_iter()
+            .filter_map(|target| {
+                let mut trial = b.clone();
+                trial.purchases.push(class.clone());
+                if let Some(i) = target {
+                    trial.imbues.insert(class.clone(), i);
+                }
+                let then = measure(data, &trial, windows)?;
+                let paid = then.spent.saturating_sub(now.spent);
+                if !then.fits || paid == 0 || then.slots_used > then.slot_limit {
+                    return None;
+                }
+                Some(Gain { item: class.clone(), gain: (value(&then, windows, durable) - before) / before, paid, imbue: target })
             })
-            .collect();
-        handles.into_iter().flat_map(|h| h.join().unwrap_or_default()).collect()
-    })
+            .max_by(|a, b| a.gain.total_cmp(&b.gain))
+    });
+    found.into_iter().flatten().collect()
 }
 
 /// The playstyles builds can be put together for.
@@ -646,16 +633,7 @@ pub fn suggest(data: &GameData, b: &BuildInput, styles: &[String], stage_souls: 
 
     let chosen: Vec<&(&str, &str, &str, &[Window], bool)> = PLAYSTYLES.iter().filter(|p| styles.is_empty() || styles.iter().any(|s| s == p.0)).collect();
     // The builds do not depend on each other, so they are put together side by side.
-    let builds: Vec<Suggested> = std::thread::scope(|scope| {
-        let handles: Vec<_> = chosen
-            .iter()
-            .map(|style| {
-                let (start, bare, stages) = (&start, &bare, &stages);
-                scope.spawn(move || put_together(data, start, budget, stages, style, bare))
-            })
-            .collect();
-        handles.into_iter().filter_map(|h| h.join().ok().flatten()).collect()
-    });
+    let builds: Vec<Suggested> = parallel::map(&chosen, |style| put_together(data, &start, budget, &stages, style, &bare)).into_iter().flatten().collect();
     if builds.len() != chosen.len() {
         return Err("A build couldn't be computed".into());
     }

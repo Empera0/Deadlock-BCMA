@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, Build, fmt, Hero, Item, PowerPoint, Sheet, Stat, signed, thousands } from "../api";
-import { readShareCode } from "../share";
+import { readLink } from "../share";
 import ErrorNote from "./ErrorNote";
 import { t, withUnit } from "../i18n";
 
@@ -54,12 +54,12 @@ function TwoLines({ title, a, b, souls }: { title: string; a: number[]; b: numbe
   );
 }
 
-/** This build against another: a saved one or one from a share code, stat by stat, in a fight and over the souls. */
+/** This build against another: a saved one or one from a link, stat by stat, in a fight and over the souls. */
 export default function ComparePanel({ heroes, items, build, sheet }: { heroes: Hero[]; items: Map<string, Item>; build: Build; sheet: Sheet }) {
   const [saved, setSaved] = useState<string[]>([]);
   const [other, setOther] = useState<Build | null>(null);
   const [otherName, setOtherName] = useState("");
-  const [code, setCode] = useState("");
+  const [link, setLink] = useState("");
   const [otherSheet, setOtherSheet] = useState<Sheet | null>(null);
   const [fight, setFight] = useState<(PowerPoint | null)[] | null>(null);
   const [curve, setCurve] = useState<{ souls: number[]; a: PowerPoint[]; b: PowerPoint[] } | null>(null);
@@ -101,9 +101,9 @@ export default function ComparePanel({ heroes, items, build, sheet }: { heroes: 
       })
       .catch((e) => setError(String(e)));
   };
-  const loadCode = () => {
+  const loadLink = () => {
     try {
-      setOther({ ...build, ...readShareCode(code, heroes, [...items.values()]) });
+      setOther({ ...build, ...readLink(link, heroes, [...items.values()]) });
       setOtherName(t("Build from the code"));
       setError("");
     } catch (e) {
@@ -140,15 +140,15 @@ export default function ComparePanel({ heroes, items, build, sheet }: { heroes: 
             </select>
           </label>
           <label className="field wide">
-            {t("Or a build code")}
-            <input placeholder="BCMA1.…" value={code} onChange={(e) => setCode(e.target.value)} onKeyDown={(e) => e.key === "Enter" && loadCode()} />
+            {t("Or a build link")}
+            <input placeholder={t("Paste a build link")} value={link} onChange={(e) => setLink(e.target.value)} onKeyDown={(e) => e.key === "Enter" && loadLink()} />
           </label>
-          <button onClick={loadCode} disabled={!code.trim()}>
+          <button onClick={loadLink} disabled={!link.trim()}>
             {t("Load")}
           </button>
         </div>
         <ErrorNote error={error} onRetry={() => setAttempt((a) => a + 1)} />
-        {!other && <p className="muted">{t("Pick a saved build or paste a friend's build code to set it against this one.")}</p>}
+        {!other && <p className="muted">{t("Pick a saved build or paste a friend's build link to set it against this one.")}</p>}
       </div>
 
       {other && otherSheet && (

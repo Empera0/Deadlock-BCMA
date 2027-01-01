@@ -1,0 +1,6 @@
+{
+  // The browser version: the same screens over src/web/platform.ts.
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "paths": { "#platform": ["./src/web/platform.ts"] } },
+  "include": ["src"]
+}

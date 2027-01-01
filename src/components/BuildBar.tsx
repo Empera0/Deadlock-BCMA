@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Build, fmt, Hero, Item, Sheet } from "../api";
-import { readShareCode, shareCode } from "../share";
+import { buildLink, readLink } from "../share";
 import { buildCard } from "../buildCard";
 import BuildCompare from "./BuildCompare";
 import { t } from "../i18n";
@@ -13,21 +13,21 @@ interface Props {
   onChange: (patch: Partial<Build>) => void;
 }
 
-/** Copies the build as a code, and reads a pasted one. */
+/** Copies a link to the build, and opens a pasted one. */
 function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "build" | "heroes" | "items" | "sheet" | "onChange">) {
   const [importing, setImporting] = useState(false);
   const [comparing, setComparing] = useState(false);
-  const [code, setCode] = useState("");
+  const [link, setLink] = useState("");
   const [note, setNote] = useState("");
   const share = () => {
-    const text = shareCode(build, heroes, items);
+    const text = buildLink(build, heroes, items);
     navigator.clipboard.writeText(text).then(
-      () => setNote(t("Build code copied")),
+      () => setNote(t("Link copied. Send it to anyone")),
       () => {
-        // Without clipboard access the code is shown to copy by hand.
-        setCode(text);
+        // Without clipboard access the link is shown to copy by hand.
+        setLink(text);
         setImporting(true);
-        setNote(t("Copy the code from the field"));
+        setNote(t("Copy the link from the field"));
       },
     );
   };
@@ -54,41 +54,41 @@ function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "bu
   };
   const load = () => {
     try {
-      onChange(readShareCode(code, heroes, [...items.values()]));
+      onChange(readLink(link, heroes, [...items.values()]));
       setImporting(false);
-      setCode("");
-      setNote(t("Build loaded from the code"));
+      setLink("");
+      setNote(t("Opened the build from the link"));
     } catch (e) {
       setNote(e instanceof Error ? e.message : String(e));
     }
   };
   return (
     <span className="share">
-      <button className="ghost" onClick={share} title={t("Copy the build as a code to paste anywhere")}>
+      <button className="ghost" onClick={share} title={t("Copy a link to this build. It opens in any browser, with nothing to install.")}>
         {t("Share")}
       </button>
-      <button className="ghost" onClick={picture} disabled={build.purchases.length === 0} title={t("Copy the build as a picture: the hero, its items in order, its numbers and its code")}>
+      <button className="ghost" onClick={picture} disabled={build.purchases.length === 0} title={t("Copy the build as a picture: the hero, its items in order, its numbers and its link")}>
         {t("Picture")}
       </button>
       <button className="ghost" onClick={() => setComparing(true)} title={t("Put this build next to a saved one: power as souls grow and the finished numbers")}>
         {t("Compare")}
       </button>
       {comparing && <BuildCompare current={build} heroes={heroes} items={items} onClose={() => setComparing(false)} />}
-      <button className="ghost" onClick={() => setImporting(!importing)} title={t("Load a build from a code")}>
+      <button className="ghost" onClick={() => setImporting(!importing)} title={t("Open a build from a link")}>
         {t("Import")}
       </button>
       {importing && (
         <>
           <input
             className="share-code"
-            placeholder={t("Paste a BCMA1. build code")}
-            value={code}
-            onChange={(e) => setCode(e.target.value)}
+            placeholder={t("Paste a build link")}
+            value={link}
+            onChange={(e) => setLink(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && load()}
             onFocus={(e) => e.target.select()}
             autoFocus
           />
-          <button onClick={load} disabled={!code.trim()}>
+          <button onClick={load} disabled={!link.trim()}>
             {t("Load")}
           </button>
         </>

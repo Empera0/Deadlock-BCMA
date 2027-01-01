@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
+import { WEB } from "#platform";
 import { t } from "../i18n";
+import { LINK } from "../share";
 import { marked } from "./marked";
 
 const SEEN_KEY = "guide-seen";
@@ -12,6 +14,9 @@ interface Step {
 }
 
 type Topic = { key: GuideTopic; title: string; intro: string; steps: Step[] };
+
+/** What only the Windows app has is left out of the browser version. */
+const windows = <T,>(...parts: T[]): T[] => (WEB ? [] : parts);
 
 /** The guide's texts, with `code` and **bold** as in Markdown. */
 const TOPICS: Topic[] = [
@@ -58,9 +63,11 @@ const TOPICS: Topic[] = [
       },
       {
         title: t("First thing to set up"),
-        body: t(
-          "Add `-condebug` to Deadlock's launch options in Steam (Properties, Launch Options). The app can then tell which match you're in from the game's console log, find your account on its own and make a build for your match as it starts. The rest is under **Setup**.",
-        ),
+        body: WEB
+          ? t("Type your Steam account ID in **Settings**. Draft then counts your own record on each hero, and My game and Match analysis open on your matches.")
+          : t(
+              "Add `-condebug` to Deadlock's launch options in Steam (Properties, Launch Options). The app can then tell which match you're in from the game's console log, find your account on its own and make a build for your match as it starts. The rest is under **Setup**.",
+            ),
       },
       {
         title: t("Open this guide again"),
@@ -102,7 +109,7 @@ const TOPICS: Topic[] = [
       {
         title: t("Save and share"),
         body: t(
-          "Save a build under a name, or copy its code (BCMA1.…) and send it to a friend. To open a code, paste it into the bar. Picture makes an image of the build that you can paste into a chat.",
+          "Save a build under a name, or press Share to copy a link to it. Your friend sees the build in the browser, with nothing to install. To open a link yourself, press Import and paste it. Picture makes an image of the build that you can paste into a chat.",
         ),
       },
     ],
@@ -142,12 +149,12 @@ const TOPICS: Topic[] = [
           "Under each phase you'll find the best items you don't buy and why: fewer players buy them, they add less to you, they answer the enemy team worse, or they cost too much.",
         ),
       },
-      {
+      ...windows({
         title: t("Your live match"),
         body: t(
           "With -condebug set, Load my live match fills in both teams about a minute after the match starts. Watch for my match does it by itself in every match while the screen is open. The lobby list shows everyone's rank, their record on the hero and who they queued with.",
         ),
-      },
+      }),
       {
         title: t("How items are measured"),
         body: t(
@@ -163,9 +170,9 @@ const TOPICS: Topic[] = [
     steps: [
       {
         title: t("Enter the picks"),
-        body: t(
-          "Add the enemy's picks and your team's as they come in, and the bans too. With -condebug set, Load my live match fills them in from the game.",
-        ),
+        body: WEB
+          ? t("Add the enemy's picks and your team's as they come in, and the bans too.")
+          : t("Add the enemy's picks and your team's as they come in, and the bans too. With -condebug set, Load my live match fills them in from the game."),
       },
       {
         title: t("Pick the ranks"),
@@ -199,7 +206,7 @@ const TOPICS: Topic[] = [
       },
     ],
   },
-  {
+  ...windows<Topic>({
     key: "live",
     title: t("Live"),
     intro: t("Your match, found by itself as it starts."),
@@ -229,7 +236,7 @@ const TOPICS: Topic[] = [
         ),
       },
     ],
-  },
+  }),
   {
     key: "heroes",
     title: t("Hero tiers"),
@@ -345,12 +352,12 @@ const TOPICS: Topic[] = [
           "Type a match number, or your Steam account ID for your recent matches. A match you've opened stays on this computer.",
         ),
       },
-      {
+      ...windows({
         title: t("Right after a match"),
         body: t(
           "When your match ends, a small card shows how it went, what cost you the most and whether the same thing came up in your earlier matches. You can turn it off in Settings.",
         ),
-      },
+      }),
       {
         title: t("The match in short"),
         body: t(
@@ -395,37 +402,61 @@ const TOPICS: Topic[] = [
       },
     ],
   },
-  {
-    key: "setup",
-    title: t("Setup"),
-    intro: t("What the app needs from your computer and from the game."),
-    steps: [
-      {
-        title: "-condebug",
-        body: t(
-          "In Steam, open Deadlock's Properties, add `-condebug` to Launch Options and start the game again. The game then keeps a console log, and the app reads two things from it: the match you're in and the account you play on. Live, Watch for my match and sharing your matches need it.",
-        ),
+  WEB
+    ? {
+        key: "setup",
+        title: t("Setup"),
+        intro: t("What stays in your browser, and how to keep it."),
+        steps: [
+          {
+            title: t("Settings"),
+            body: t(
+              "Everything you set once is on the Settings screen: the language, your Steam account ID, the look of the app and the Master builder's role and damage. Both the short ID and the long 7656… one work. To look at someone else's matches, type their ID on Match analysis. Yours stays as it is.",
+            ),
+          },
+          {
+            title: t("Your builds"),
+            body: t(
+              "Your settings, saved builds and the matches you've opened are kept in this browser, not on a server. Clearing its data deletes them, and Safari does that by itself when you don't come by for a week. Save a backup in Settings now and then. The Windows app can open it too.",
+            ),
+          },
+          {
+            title: t("Updates"),
+            body: t("This page is always the newest version. After a patch, the round arrow at the top right (Update data) gets the latest heroes and items."),
+          },
+        ],
+      }
+    : {
+        key: "setup",
+        title: t("Setup"),
+        intro: t("What the app needs from your computer and from the game."),
+        steps: [
+          {
+            title: "-condebug",
+            body: t(
+              "In Steam, open Deadlock's Properties, add `-condebug` to Launch Options and start the game again. The game then keeps a console log, and the app reads two things from it: the match you're in and the account you play on. Live, Watch for my match and sharing your matches need it.",
+            ),
+          },
+          {
+            title: t("Settings"),
+            body: t(
+              "Everything you set once is on the Settings screen and stays on this computer: the language, your Steam account ID, the look of the app, the Master builder's role and damage and what runs in the background. Both the short ID and the long 7656… one work, and with -condebug the app offers the one you're signed in to. To look at someone else's matches, type their ID on Match analysis. Yours stays as it is.",
+            ),
+          },
+          {
+            title: t("Share my finished matches"),
+            body: t(
+              "You'll find it in Settings. When a match ends, the app asks deadlock-api for it. The service then keeps the match, and its replay if Valve has one, so it can be studied. Matches you open in the game are offered too, with where Valve serves them. Only these numbers are sent. Untick it to stop.",
+            ),
+          },
+          {
+            title: t("Updates"),
+            body: t(
+              "The app updates itself and tells you what's new. After a patch, the round arrow at the top right (Update data) gets the latest heroes and items.",
+            ),
+          },
+        ],
       },
-      {
-        title: t("Settings"),
-        body: t(
-          "Everything you set once is on the Settings screen and stays on this computer: the language, your Steam account ID, the look of the app, the Master builder's role and damage and what runs in the background. Both the short ID and the long 7656… one work, and with -condebug the app offers the one you're signed in to. To look at someone else's matches, type their ID on Match analysis. Yours stays as it is.",
-        ),
-      },
-      {
-        title: t("Share my finished matches"),
-        body: t(
-          "You'll find it in Settings. When a match ends, the app asks deadlock-api for it. The service then keeps the match, and its replay if Valve has one, so it can be studied. Matches you open in the game are offered too, with where Valve serves them. Only these numbers are sent. Untick it to stop.",
-        ),
-      },
-      {
-        title: t("Updates"),
-        body: t(
-          "The app updates itself and tells you what's new. After a patch, the round arrow at the top right (Update data) gets the latest heroes and items.",
-        ),
-      },
-    ],
-  },
 ];
 
 /** The guide: how to use each screen, opened on the first start and from the ? at the top right any time. */
@@ -468,9 +499,10 @@ export default function Guide({ open, topic, onClose, onTopic }: { open: boolean
   );
 }
 
-/** Whether the guide should open on its own: the first time the app starts. */
+/** Whether the guide should open on its own: the first time the app starts, but not in front of a friend's build. */
 export function useFirstStart(open: () => void) {
   useEffect(() => {
+    if (location.hash.startsWith(LINK)) return;
     try {
       if (localStorage.getItem(SEEN_KEY)) return;
       localStorage.setItem(SEEN_KEY, "1");

@@ -1,6 +1,6 @@
 import { Build, fmt, Hero, Item, Sheet } from "./api";
 import { percent, t } from "./i18n";
-import { shareCode } from "./share";
+import { buildLink } from "./share";
 
 /** The numbers the card shows, by the sheet's keys, with how they are written. */
 const NUMBERS: [string, (v: number) => string][] = [
@@ -30,17 +30,17 @@ export function rounded(ctx: CanvasRenderingContext2D, x: number, y: number, w: 
   ctx.roundRect(x, y, w, h, r);
 }
 
-/** The build as a picture to paste anywhere: the hero, its items in buying order, its main numbers and its code. */
+/** The build as a picture to paste anywhere: the hero, its items in buying order, its main numbers and its link. */
 export async function buildCard(build: Build, hero: Hero, heroes: Hero[], items: Map<string, Item>, sheet: Sheet | null): Promise<Blob> {
   const W = 1200;
   const purchases = build.purchases.map((c) => items.get(c)).filter((i): i is Item => !!i);
   const perRow = 8;
   const rows = Math.max(1, Math.ceil(purchases.length / perRow));
-  const code = shareCode(build, heroes, items);
-  // The whole code, over as many lines as it takes: a cut one would not load.
+  const link = buildLink(build, heroes, items);
+  // The whole link, over as many lines as it takes: a cut one would not open.
   const perLine = 140;
-  const codeLines = Array.from({ length: Math.ceil(code.length / perLine) }, (_, i) => code.slice(i * perLine, (i + 1) * perLine));
-  const H = 330 + rows * 150 + 40 + codeLines.length * 18 + 30;
+  const linkLines = Array.from({ length: Math.ceil(link.length / perLine) }, (_, i) => link.slice(i * perLine, (i + 1) * perLine));
+  const H = 330 + rows * 150 + 40 + linkLines.length * 18 + 30;
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
@@ -129,10 +129,10 @@ export async function buildCard(build: Build, hero: Hero, heroes: Hero[], items:
     ctx.fillText(item.name, x, y + 142, 124);
   });
 
-  // The code to load it, and where it comes from.
+  // The link to open it, and where it comes from.
   ctx.fillStyle = "#6f6b63";
   ctx.font = `500 13px ui-monospace, Consolas, monospace`;
-  codeLines.forEach((line, i) => ctx.fillText(line, 48, H - 30 - (codeLines.length - 1 - i) * 18, W - 280));
+  linkLines.forEach((line, i) => ctx.fillText(line, 48, H - 30 - (linkLines.length - 1 - i) * 18, W - 280));
   ctx.textAlign = "right";
   ctx.fillStyle = "#e6cf9c";
   ctx.font = `700 15px ${font}`;

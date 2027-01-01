@@ -11,6 +11,7 @@
     "allowImportingTsExtensions": true,
     "resolveJsonModule": true,
     "isolatedModules": true,
+    "paths": { "#platform": ["./src/desktop/platform.ts"] },
     "noEmit": true,
     "jsx": "react-jsx",
 

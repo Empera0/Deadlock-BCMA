@@ -18,6 +18,7 @@ pub mod meta;
 pub mod farm;
 pub mod misc;
 pub mod order;
+pub mod parallel;
 pub mod payoff;
 pub mod patch;
 pub mod popular;

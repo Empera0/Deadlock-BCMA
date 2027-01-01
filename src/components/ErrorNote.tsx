@@ -17,7 +17,7 @@ export function explain(error: unknown): Explained {
   if (has(/rate limit|429|too many requests|busy/i)) {
     return { title: t("The statistics service is busy"), hint: t("It limits how often one computer can ask. Wait a minute, then try again."), raw };
   }
-  if (has(/download failed|failed to download|failed to read|error sending request|connection|dns|timed out|timeout|unreachable|network/i)) {
+  if (has(/download failed|error sending request|connection|dns|timed out|timeout|unreachable|network/i)) {
     return {
       title: t("Could not reach the statistics service"),
       hint: t("Check your internet connection. The service may also be down for a moment. Anything you got before still works."),
