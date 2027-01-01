@@ -15,6 +15,7 @@ import { rankName } from "./MyHeroes";
 import { matchCard } from "../matchCard";
 import MatchNotes from "./MatchNotes";
 import { allTags, useMatchNotes } from "../matchNotes";
+import { useShown } from "../phone";
 import { accountFrom, readSetting, SETTINGS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
 import { CLAUSE, COLON, COMMA, SPACE, STOP, between, bracketed, capital, counted, date, dateTime, inside, listed, percent, t, tn, withUnit } from "../i18n";
@@ -1009,6 +1010,7 @@ function Report({
   onOpenMaster: Props["onOpenMaster"];
 }) {
   const [section, setSection] = useState<"overview" | "lanes" | "graphs" | "player" | "habits" | "compare" | "duels" | "map" | "replay">("overview");
+  const sections = useShown<HTMLDivElement>(section);
   const [selected, setSelected] = useState<number | null>(null);
   const [metricKey, setMetricKey] = useState("souls");
   // The player's own slot in the match, from the account in Settings: where the Habits section starts.
@@ -1086,7 +1088,7 @@ function Report({
       </div>
       <MatchNotes matchId={report.match_id} />
       <div className="match-nav">
-      <div className="side-tabs match-sections">
+      <div className="side-tabs match-sections" ref={sections}>
         <button className={section === "overview" ? "on" : ""} onClick={() => setSection("overview")}>
           {t("Overview")}
         </button>
@@ -1901,34 +1903,36 @@ export default function MatchView({ heroes, onOpenBuild, onOpenMaster, open }: P
                 )}
               </div>
             )}
-            {shownHistory.map((h) => (
-              <button
-                key={h.match_id}
-                className={"history-row" + (h.won ? " won" : " lost") + (report?.match_id === h.match_id ? " on" : "")}
-                onClick={() => loadMatch(String(h.match_id))}
-              >
-                <img src={h.hero_icon} alt="" loading="lazy" />
-                <span>
-                  <strong>{h.hero_name}</strong>
-                  <small>
-                    {h.kills}/{h.deaths}/{h.assists} · {h.brawl ? "Street Brawl" : t("{n} souls", { n: fmt(h.net_worth) })} · {clock(h.duration_s)}
-                  </small>
-                </span>
-                <small>
-                  {h.won ? t("Win") : t("Loss")}
-                  <br />
-                  {date(h.start_time)}
-                </small>
-                {notes[h.match_id] && (
-                  <span className="history-tags" title={notes[h.match_id].note}>
-                    {notes[h.match_id].tags.map((x) => (
-                      <i key={x}>{x}</i>
-                    ))}
-                    {notes[h.match_id].note && <i>✎</i>}
+            <div className="history-rows">
+              {shownHistory.map((h) => (
+                <button
+                  key={h.match_id}
+                  className={"history-row" + (h.won ? " won" : " lost") + (report?.match_id === h.match_id ? " on" : "")}
+                  onClick={() => loadMatch(String(h.match_id))}
+                >
+                  <img src={h.hero_icon} alt="" loading="lazy" />
+                  <span>
+                    <strong>{h.hero_name}</strong>
+                    <small>
+                      {h.kills}/{h.deaths}/{h.assists} · {h.brawl ? "Street Brawl" : t("{n} souls", { n: fmt(h.net_worth) })} · {clock(h.duration_s)}
+                    </small>
                   </span>
-                )}
-              </button>
-            ))}
+                  <small>
+                    {h.won ? t("Win") : t("Loss")}
+                    <br />
+                    {date(h.start_time)}
+                  </small>
+                  {notes[h.match_id] && (
+                    <span className="history-tags" title={notes[h.match_id].note}>
+                      {notes[h.match_id].tags.map((x) => (
+                        <i key={x}>{x}</i>
+                      ))}
+                      {notes[h.match_id].note && <i>✎</i>}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </div>
           </div>
         )}
 

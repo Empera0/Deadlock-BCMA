@@ -9,6 +9,11 @@ export const WEB: boolean = true;
 
 export const SITE = location.origin + location.pathname;
 
+// An iPhone or iPad zooms in on every field that is written in, unless the page says it doesn't get bigger on its own.
+// Fingers can still zoom there, which they couldn't on Android: it isn't told.
+if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)
+  document.querySelector("meta[name=viewport]")?.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1");
+
 const worker = new Worker(new URL("./worker.ts", import.meta.url), { type: "module" });
 const waiting = new Map<number, { ok: (answer: unknown) => void; fail: (why: string) => void }>();
 let last = 0;

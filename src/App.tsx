@@ -26,6 +26,7 @@ import PatchNotes from "./components/PatchNotes";
 import ShareMatches from "./components/ShareMatches";
 import UpdateBanner from "./components/UpdateBanner";
 import WhatsNew from "./components/WhatsNew";
+import { usePhone, useShown } from "./phone";
 import { LINK, readLink } from "./share";
 import { COMMA, date, t } from "./i18n";
 
@@ -88,6 +89,15 @@ const SCREENS: [Mode, string][] = [
   ["settings", "Settings"],
 ];
 
+type Tab = "stats" | "combo" | "misc" | "compare";
+/** The parts beside the shop, in order; the names translated where shown. */
+const SIDE_TABS: [Tab, string][] = [
+  ["stats", "Stats"],
+  ["combo", "Combo"],
+  ["misc", "Misc"],
+  ["compare", "Compare"],
+];
+
 export default function App() {
   const [data, setData] = useState<GameData | null>(null);
   const [build, setBuild] = useState<Build | null>(null);
@@ -99,8 +109,16 @@ export default function App() {
   const [saved, setSaved] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [status, setStatus] = useState("");
-  const [tab, setTab] = useState<"stats" | "combo" | "misc" | "compare">("stats");
+  const [tab, setTab] = useState<Tab>("stats");
+  // A phone has no room for the shop beside the rest: it is the first of the tabs there. A link is opened to be looked at.
+  const phone = usePhone();
+  const [shopping, setShopping] = useState(() => !location.hash.startsWith(LINK));
   const [mode, setMode] = useState<Mode>("build");
+  const menu = useShown<HTMLElement>(mode);
+  // On a phone the page itself scrolls: each screen starts at its top.
+  useEffect(() => {
+    if (phone) window.scrollTo(0, 0);
+  }, [mode, phone]);
   const guide = useGuide();
   useFirstStart(() => guide.show("start"));
   // The build of the link the page was opened with. The player's own build is kept until this one is changed.
@@ -285,7 +303,7 @@ export default function App() {
             DEADLOCK <i>BCMA</i>
           </span>
         </span>
-        <nav className="tabs">
+        <nav className="tabs" ref={menu}>
           {SCREENS.map(([key, label]) => (
             <button key={key} className={mode === key ? "on" : ""} onClick={() => setMode(key)}>
               {t(label)}
@@ -495,31 +513,37 @@ export default function App() {
             setCombo((c) => ({ ...c, enemy: f.enemy }));
             setMode("build");
             setTab("combo");
+            setShopping(false);
             setStatus(f.what);
           }}
         />
       )}
 
       <main
-        className="arena"
+        className={"arena" + (!phone ? "" : shopping ? " shopping" : " looking")}
         style={{ display: mode === "build" ? undefined : "none", ...(hero.background ? { ["--hero-bg" as string]: `url("${hero.background}")` } : {}) }}
       >
         <Shop items={data.items} owned={owned} purchased={purchased} onToggle={toggleItem} />
         {sheet && (
           <div className="side">
             <div className="side-tabs">
-              <button className={tab === "stats" ? "on" : ""} onClick={() => setTab("stats")}>
-                {t("Stats")}
-              </button>
-              <button className={tab === "combo" ? "on" : ""} onClick={() => setTab("combo")}>
-                {t("Combo")}
-              </button>
-              <button className={tab === "misc" ? "on" : ""} onClick={() => setTab("misc")}>
-                {t("Misc")}
-              </button>
-              <button className={tab === "compare" ? "on" : ""} onClick={() => setTab("compare")}>
-                {t("Compare")}
-              </button>
+              {phone && (
+                <button className={shopping ? "on" : ""} onClick={() => setShopping(true)}>
+                  {t("Items")}
+                </button>
+              )}
+              {SIDE_TABS.map(([key, label]) => (
+                <button
+                  key={key}
+                  className={tab === key && !(phone && shopping) ? "on" : ""}
+                  onClick={() => {
+                    setTab(key);
+                    setShopping(false);
+                  }}
+                >
+                  {t(label)}
+                </button>
+              ))}
             </div>
             {tab === "stats" ? (
               <StatsPanel

@@ -155,6 +155,7 @@ export default function BuildBar({ build, heroes, sheet, items, onChange }: Prop
           return (
             <div
               key={className}
+              tabIndex={0}
               className={`chip ${item.category}${future ? " future" : ""}${consumed ? " consumed" : ""}`}
             >
               <span className="chip-index">{i + 1}</span>

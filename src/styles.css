@@ -6173,7 +6173,8 @@ main.arena > .side {
   border: 1px solid rgba(255, 255, 255, 0.2);
   color: #fff;
 }
-.buildbar .chip:hover .chip-btn {
+.buildbar .chip:hover .chip-btn,
+.buildbar .chip:focus-within .chip-btn {
   display: grid;
 }
 .buildbar .chip-btn:nth-last-child(3) {
@@ -9256,4 +9257,599 @@ textarea:focus {
 .gb-body .order-steps {
   margin-bottom: 14px;
   padding-left: 0;
+}
+
+/* A shop item's card for fingers (Shop.tsx): along the bottom, and not see-through for them. */
+.tooltip.low {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  width: auto;
+  max-width: 440px;
+  max-height: 50vh;
+  margin: 0 auto;
+  overflow-y: auto;
+  pointer-events: auto;
+}
+
+/* ================================================================== Phones
+   The browser version in a narrow window (src/phone.ts has the same width). The page itself scrolls, one column wide;
+   what is wider than that, such as tables, scrolls sideways in its own place. */
+@media (max-width: 760px) {
+  html,
+  body,
+  #root,
+  .app {
+    height: auto;
+    min-height: 100%;
+  }
+  .app > .page {
+    flex: none;
+    min-width: 0;
+  }
+  .page > main,
+  .page > .generator-view,
+  .draft-view,
+  .tiers-view,
+  .match-view,
+  .match-body,
+  .match-main {
+    flex: none;
+  }
+  .arena .panel,
+  .arena .shop-body,
+  .gen-body,
+  .draft-view,
+  .tiers-view,
+  .match-main,
+  .mg-nav,
+  .mg-main {
+    overflow: visible;
+  }
+  .page table {
+    display: block;
+    overflow-x: auto;
+  }
+  .page th {
+    position: static;
+  }
+  .lanes,
+  .story,
+  .pick-row,
+  .counter-row,
+  .habit-cards,
+  .session-grid,
+  .trend-charts,
+  .lobby-teams,
+  .lobby-cols,
+  .build-compare .power-charts,
+  .match-columns,
+  .hero-guide-phase,
+  .brawl-teams,
+  .mg-fits,
+  .mg-deaths {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The menu: the name and the tools on one line, the screens on the next. */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    flex-wrap: wrap;
+    height: auto;
+    gap: 0 8px;
+    padding: 7px 12px 0;
+    background: var(--bg);
+  }
+  .topbar .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .topbar .search {
+    flex: none;
+    width: 36px;
+    min-width: 36px;
+    margin-left: auto;
+  }
+  .topbar .tabs {
+    order: 1;
+    flex: 1 0 100%;
+    margin: 6px -12px 0;
+    padding: 0 4px;
+    border-top: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .topbar .tabs::-webkit-scrollbar {
+    display: none;
+  }
+  .topbar .tabs button {
+    flex: none;
+    height: 40px;
+    white-space: nowrap;
+  }
+
+  /* Build maker: the hero, the build, then one part of the rest at a time. */
+  .page > header {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+  .page > header .souls {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .page > header .souls input[type="range"] {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .page > header .saves {
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+  }
+  .page > header .saves input {
+    flex: 1 1 120px;
+    min-width: 0;
+  }
+  .page > .arena {
+    order: 1;
+    flex-direction: column;
+  }
+  .page > footer {
+    order: 2;
+  }
+  .page > .buildbar {
+    padding: 8px 12px 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .buildbar-head {
+    flex-wrap: wrap;
+  }
+  .buildbar-head input[type="range"] {
+    flex: 1;
+    min-width: 140px;
+  }
+  .buildbar-head .share {
+    flex-wrap: wrap;
+    margin: 0;
+  }
+  .buildbar .chip {
+    outline: none;
+  }
+  .buildbar .chip .chip-btn {
+    width: 26px;
+    height: 26px;
+    font-size: 14px;
+  }
+  .buildbar .chip .chip-btn:nth-last-child(2),
+  .buildbar .chip .chip-btn:nth-last-child(3) {
+    top: 30px;
+  }
+  .arena > .side {
+    display: contents;
+  }
+  .arena .side-tabs button {
+    padding: 6px 2px;
+  }
+  .rank {
+    grid-template-columns: minmax(0, 1fr) 42px 92px 64px;
+    overflow-wrap: anywhere;
+  }
+  .arena .shop,
+  .arena .panel {
+    order: 1;
+    width: auto;
+  }
+  .arena.shopping .panel,
+  .arena.looking .shop {
+    display: none;
+  }
+  .store .shop-head {
+    flex-wrap: wrap;
+  }
+  .store .shop-head .tab,
+  .store .shop-head .tab.on {
+    flex: 1;
+    padding: 4px 6px;
+  }
+  .store .shop-head input {
+    flex: 1 1 100%;
+  }
+  .store .shop-body {
+    padding: 16px 14px 24px;
+  }
+  .store-grid,
+  .store-results .store-grid {
+    grid-template-areas: none;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 26px;
+  }
+  .store-logo,
+  .store-tier {
+    grid-area: auto !important;
+  }
+  .store-items,
+  .store-tier.t1 .store-items,
+  .store-tier.t5 .store-items,
+  .store-results .store-items {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    min-width: 0;
+  }
+  .store-item {
+    width: auto;
+  }
+
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .mg-table th,
+  .mg-table td {
+    padding-left: 5px;
+    padding-right: 5px;
+  }
+
+  /* Draft: the two teams one under the other. */
+  .lobby > :not(.lobby-bar) {
+    margin: 0 12px;
+  }
+  .lobby-bar {
+    padding: 8px 12px;
+  }
+  .lobby-board {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 10px;
+  }
+  .lobby-team.enemies h4,
+  .lobby-team.enemies .lobby-slots {
+    flex-direction: row;
+  }
+  .lobby-slots {
+    flex-wrap: wrap;
+  }
+  .lobby-picker-head .draft-search {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+  .lobby-slot {
+    width: 44px;
+    height: 44px;
+  }
+  .lobby-x {
+    opacity: 1;
+  }
+
+  /* The spikes of an investment in two rows. */
+  .invest-bar {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 6px 2px;
+  }
+
+  /* Hero page: the picture and the name, then the numbers over the whole width. */
+  .hero-page-head {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: start;
+    gap: 4px 14px;
+    padding: 46px 12px 14px;
+  }
+  .hero-page-title {
+    display: contents;
+  }
+  .hero-page-card {
+    grid-row: 1 / span 2;
+    width: 96px;
+    margin: 0;
+  }
+  .hero-page-title h2 {
+    align-self: end;
+  }
+  .hero-page-stats,
+  .hero-page-actions {
+    grid-column: 1 / -1;
+  }
+  .hero-page-stats span {
+    flex: 1 1 28%;
+  }
+  .brawl-opening {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .brawl-opening > .order-steps {
+    grid-column: 1 / -1;
+  }
+  .brawl-strip {
+    grid-auto-flow: row;
+  }
+
+  /* Build generator. */
+  .enemy-grid {
+    grid-template-columns: repeat(auto-fill, minmax(60px, 1fr));
+  }
+  .team-label {
+    flex: 1 1 100%;
+  }
+  .teams .gen-actions {
+    flex-wrap: wrap;
+    margin-left: 0;
+  }
+
+  /* Dialogs. */
+  .hero-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: 94vw;
+    padding: 10px;
+  }
+  .gb-head,
+  .gb-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .gb-head > strong {
+    flex: 1 1 60%;
+  }
+  .gb-head > .field {
+    order: 1;
+  }
+  .gb-bar > input {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .gb-body .hero-tiers,
+  .gb-body .hero-tiers thead,
+  .gb-body .hero-tiers tbody,
+  .considered .match-table,
+  .considered .match-table thead,
+  .considered .match-table tbody {
+    display: block;
+  }
+  .gb-body .hero-tiers tr,
+  .considered .match-table tr {
+    display: grid;
+    grid-template-columns: 4fr 4fr 5fr 5fr;
+    align-items: end;
+    border-bottom: 1px solid var(--line);
+  }
+  .considered .match-table tr {
+    grid-template-columns: 3fr 4fr 5fr 4fr 4fr;
+  }
+  .gb-body .hero-tiers tr > :nth-child(n),
+  .considered .match-table tr > :nth-child(n) {
+    width: auto;
+    padding: 3px 6px;
+    border-bottom: none;
+    white-space: normal;
+  }
+  .considered .match-table th {
+    letter-spacing: 0;
+  }
+  .gb-body .hero-tiers th:first-child,
+  .considered .match-table th.left {
+    display: none;
+  }
+  .gb-body .hero-tiers td:first-child,
+  .considered .match-table td.left {
+    grid-column: 1 / -1;
+    padding-top: 7px;
+  }
+
+  .tiers-view,
+  .gen-body {
+    padding: 12px;
+  }
+  .tiers-view .draft-bar > input {
+    flex: 1 1 100%;
+    margin: 0;
+  }
+  .generator-view > .gen-tabs {
+    width: auto;
+    margin: 12px 12px 0;
+  }
+  .match-bar {
+    padding: 10px 12px;
+  }
+  .match-bar label {
+    flex: 1 1 200px;
+  }
+  .match-bar input {
+    flex: 1;
+    min-width: 0;
+  }
+  .match-body {
+    display: block;
+  }
+  .match-main {
+    padding: 0 12px 32px;
+  }
+  .match-title {
+    flex-wrap: wrap;
+    gap: 4px 12px;
+  }
+  .match-nav {
+    position: static;
+    margin: 0 -12px 10px;
+    padding: 0 12px;
+  }
+  .match-nav > div {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+  }
+  .match-nav button {
+    flex: none;
+    white-space: nowrap;
+  }
+  .match-table td {
+    white-space: nowrap;
+  }
+  .match-table td.wide,
+  .match-table td.short,
+  .match-table td.other-what,
+  .hero-answers td:nth-child(n + 2),
+  .enemy-table td:nth-child(n + 4) {
+    min-width: 260px;
+    white-space: normal;
+  }
+  .insight .advice,
+  .pit-side,
+  .lobby-cols .group h3 {
+    flex-wrap: wrap;
+  }
+  .match-detail-head {
+    flex-wrap: wrap;
+  }
+  .match-detail-head .open-against {
+    align-items: flex-start;
+    width: 100%;
+  }
+  .match-detail .tiles,
+  .match-detail .tiles.small {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .title-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .match-table.fights .fight-team {
+    flex-wrap: nowrap;
+  }
+  .player-picker {
+    flex-wrap: wrap;
+  }
+  .versus-row {
+    grid-template-columns: 64px minmax(0, 1fr) 64px;
+  }
+  .versus-bar {
+    display: none;
+  }
+  .map-view {
+    flex-direction: column;
+    gap: 12px;
+  }
+  .map-view svg.map {
+    flex: none;
+    width: 100%;
+    order: -1;
+  }
+  .map-side {
+    width: auto;
+  }
+  .lane-side {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 10px;
+  }
+  .match-history {
+    width: auto;
+    padding: 0 12px;
+    border-right: none;
+    overflow: visible;
+  }
+  .history-rows {
+    display: grid;
+    grid-template-rows: repeat(3, auto);
+    grid-auto-columns: 260px;
+    grid-auto-flow: column;
+    gap: 5px;
+    margin: 0 -12px;
+    padding: 0 12px 6px;
+    overflow-x: auto;
+  }
+  .history-row {
+    margin: 0;
+  }
+
+  /* My game: the parts in a row above what they show. */
+  .mygame {
+    display: block;
+  }
+  .mg-nav {
+    gap: 12px;
+    padding: 12px 0 0;
+    border-right: none;
+  }
+  .mg-who {
+    padding: 0 12px;
+  }
+  .mg-nav nav {
+    flex-direction: row;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--line);
+    scrollbar-width: none;
+  }
+  .mg-nav nav::-webkit-scrollbar {
+    display: none;
+  }
+  .mg-nav nav button {
+    flex: none;
+    display: block;
+    padding: 10px 12px;
+    border-bottom: none;
+    box-shadow: inset 0 -2px 0 transparent;
+  }
+  .mg-nav nav button.on {
+    background: transparent;
+    box-shadow: inset 0 -2px 0 var(--accent);
+  }
+  .mg-nav nav button small,
+  .mg-nav nav button .mg-num {
+    display: none;
+  }
+  .mg-filters {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 0 12px;
+  }
+  .mg-filters .mg-count {
+    flex: 1 1 40%;
+    min-width: 0;
+    padding: 0;
+  }
+  .mg-main {
+    padding: 20px 12px 40px;
+  }
+  .mg-fits > section + section {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .settings-view {
+    padding: 12px;
+  }
+  .settings-view .fields {
+    flex-wrap: wrap;
+  }
+  .settings-view .fields > .field {
+    flex: 1 1 40%;
+  }
+
+  /* Who the combo kills: the heroes stay in view while the minutes go sideways. */
+  .kill-head {
+    flex-wrap: wrap;
+  }
+  .kill-head strong {
+    flex: 1;
+  }
+  .kill-head input {
+    order: 1;
+    flex: 1 1 100%;
+  }
+  .kill-chart th:first-child,
+  .kill-chart td:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: var(--panel);
+  }
+  .kill-chart thead {
+    z-index: 2;
+  }
+  .kill-chart th,
+  .kill-chart .kill-closers td,
+  .kill-chart .kill-closers td:first-child,
+  .kill-chart tbody td:first-child,
+  .kill-cell {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .kill-chart .kill-closers small {
+    max-width: 110px;
+  }
 }

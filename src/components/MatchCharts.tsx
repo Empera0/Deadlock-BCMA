@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { fmt } from "../api";
 import { percent, t } from "../i18n";
+import { usePhone } from "../phone";
 
 /** Seconds as "8:05". Rounded before they are split, so 539.6 is 9:00 and never 8:60. */
 export const clock = (seconds: number) => {
@@ -33,8 +34,15 @@ interface LineChartProps {
   onPick?: (key: string | number) => void;
 }
 
-const W = 1000;
 const PAD = { left: 62, right: 14, top: 12, bottom: 26 };
+
+/** A chart's width, and the minutes written under it. A phone shows a narrower one, so its letters stay readable. */
+function useTimes(end: number): { W: number; minutes: number[] } {
+  const phone = usePhone();
+  const minutes: number[] = [];
+  for (let t = 0; t <= end; t += phone ? 600 : 300) minutes.push(t);
+  return { W: phone ? 460 : 1000, minutes };
+}
 
 /** A plain SVG line chart: time on the x axis, one line per series, values under the cursor in the legend. */
 export function LineChart({ times, series, markers = [], height = 260, format = (v) => fmt(v, 0), onPick }: LineChartProps) {
@@ -43,11 +51,10 @@ export function LineChart({ times, series, markers = [], height = 260, format = 
   const min = Math.min(0, ...all);
   const max = Math.max(1, ...all);
   const end = Math.max(...times, 1);
+  const { W, minutes } = useTimes(end);
   const x = (t: number) => PAD.left + (t / end) * (W - PAD.left - PAD.right);
   const y = (v: number) => PAD.top + (1 - (v - min) / (max - min)) * (height - PAD.top - PAD.bottom);
   const lines = [0, 1, 2, 3, 4].map((i) => min + ((max - min) * i) / 4);
-  const minutes: number[] = [];
-  for (let t = 0; t <= end; t += 300) minutes.push(t);
   const shown = hover ?? times.length - 1;
   const legend = [...series].sort((a, b) => (b.values[shown] ?? 0) - (a.values[shown] ?? 0));
 
@@ -169,9 +176,8 @@ export function FightStrip({
   revives?: number[];
 }) {
   const height = 64;
+  const { W, minutes } = useTimes(duration);
   const x = (t: number) => PAD.left + (t / Math.max(duration, 1)) * (W - PAD.left - PAD.right);
-  const minutes: number[] = [];
-  for (let t = 0; t <= duration; t += 300) minutes.push(t);
   return (
     <div className="chart">
       <svg viewBox={`0 0 ${W} ${height}`}>

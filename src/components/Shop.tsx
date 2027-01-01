@@ -1,7 +1,8 @@
-import { CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { Category, CATEGORY_LABEL, fmt, Item } from "../api";
 import { englishName, named, searched } from "../engineText";
 import { bracketed, t, withUnit } from "../i18n";
+import { useTouch } from "../phone";
 
 interface Props {
   items: Item[];
@@ -27,7 +28,8 @@ const SECTIONS: [string, string][] = [
   ["", "Other"],
 ];
 
-function Tooltip({ item, x, y }: { item: Item; x: number; y: number }) {
+function Tooltip({ item, x, y, onClose }: { item: Item; x: number; y: number; onClose: () => void }) {
+  const touch = useTouch();
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ w: 340, h: 320 });
   useLayoutEffect(() => {
@@ -36,8 +38,15 @@ function Tooltip({ item, x, y }: { item: Item; x: number; y: number }) {
   // Beside the cursor, flipped to the other side when it would run off the window.
   const left = x + 16 + size.w > window.innerWidth ? Math.max(8, x - 16 - size.w) : x + 16;
   const top = Math.max(8, y + 16 + size.h > window.innerHeight ? Math.min(y - 16, window.innerHeight - 8) - size.h : y + 16);
+  // No finger moves off an item: its card stays at the bottom until it's pressed or the finger moves on.
+  useEffect(() => {
+    if (!touch) return;
+    const moved = (e: TouchEvent) => box.current?.contains(e.target as Node) || onClose();
+    window.addEventListener("touchmove", moved);
+    return () => window.removeEventListener("touchmove", moved);
+  }, [touch, onClose]);
   return (
-    <div ref={box} className="tooltip" style={{ left, top }}>
+    <div ref={box} className={"tooltip" + (touch ? " low" : "")} style={touch ? undefined : { left, top }} onClick={onClose}>
       <div className={"tooltip-title " + item.category}>
         {item.name}
         <span className="cost">{fmt(item.cost)}</span>
@@ -72,6 +81,8 @@ export default function Shop({ items, owned, purchased, onToggle }: Props) {
   const [category, setCategory] = useState<Category>("weapon");
   const [query, setQuery] = useState("");
   const [hover, setHover] = useState<{ item: Item; x: number; y: number } | null>(null);
+  const leave = useCallback(() => setHover(null), []);
+  const touch = useTouch();
 
   // The letters are only as wide as measured once their font is there.
   const [lettered, setLettered] = useState(false);
@@ -119,9 +130,12 @@ export default function Shop({ items, owned, purchased, onToggle }: Props) {
     <button
       key={i.class_name}
       className={"store-item " + i.category + (owned.has(i.class_name) ? " owned" : purchased.has(i.class_name) ? " consumed" : "")}
-      onClick={() => onToggle(i.class_name)}
-      onMouseMove={(e) => setHover({ item: i, x: e.clientX, y: e.clientY })}
-      onMouseLeave={() => setHover(null)}
+      onClick={() => {
+        onToggle(i.class_name);
+        if (touch) setHover({ item: i, x: 0, y: 0 });
+      }}
+      onMouseMove={(e) => touch || setHover({ item: i, x: e.clientX, y: e.clientY })}
+      onMouseLeave={() => touch || leave()}
     >
       <span className="store-art">
         <img src={i.icon} alt="" />
@@ -189,7 +203,7 @@ export default function Shop({ items, owned, purchased, onToggle }: Props) {
         )}
         {tiers.length === 0 && <p className="muted">{t("No items found.")}</p>}
       </div>
-      {hover && <Tooltip {...hover} />}
+      {hover && <Tooltip {...hover} onClose={leave} />}
     </section>
   );
 }

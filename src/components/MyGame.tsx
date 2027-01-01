@@ -2,6 +2,7 @@ import { ReactNode, useEffect, useRef, useState } from "react";
 import { api, DeathMap, DeathTrend, Fit, FitsReport, fmt, Growth, GrowthPoint, GrowthStat, HABIT_KINDS, HeroTiming, Item, MinuteShares, RecentReport, Timeline, signed } from "../api";
 import { gameName } from "../engineText";
 import { COLON, STOP, capital, date, percent, t, tn } from "../i18n";
+import { useShown } from "../phone";
 import { SETTINGS, TIERS, useSetting, writeSetting } from "../settings";
 import { DeathTrendView } from "./DeathAnalysisPanel";
 import ErrorNote from "./ErrorNote";
@@ -107,6 +108,7 @@ export default function MyGame({ shown, catalog, onOpenMatch }: { shown: boolean
   const [account] = useSetting(SETTINGS.account);
   const id = account.trim();
   const [section, setSection] = useState<Section>("lessons");
+  const menu = useShown<HTMLElement>(section);
   const [count, setCount] = useState(10);
   const [badgeSetting] = useSetting(SETTINGS.draftBadge);
   const [maxSetting] = useSetting(SETTINGS.draftMaxBadge);
@@ -168,7 +170,7 @@ export default function MyGame({ shown, catalog, onOpenMatch }: { shown: boolean
             </small>
           )}
         </div>
-        <nav>
+        <nav ref={menu}>
           {SECTIONS.map(([key, label, help], i) => (
             <button key={key} className={section === key ? "on" : ""} onClick={() => setSection(key)}>
               <span className="mg-num">{String(i + 1).padStart(2, "0")}</span>

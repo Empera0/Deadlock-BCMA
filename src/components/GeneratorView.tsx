@@ -5,11 +5,12 @@ import LobbyScout from "./LobbyScout";
 import { clock } from "./MatchCharts";
 import { WEB } from "#platform";
 import { CONDEBUG_HELP, findLiveMatch, NOT_IN_BRAWL, savedAccount } from "../live";
+import { usePhone, useTouch } from "../phone";
 import { readSetting, SETTINGS, useSetting } from "../settings";
 import SuggestPanel from "./SuggestPanel";
 import ErrorNote from "./ErrorNote";
 import RankRange from "./RankRange";
-import { COLON, COMMA, LOCALE, STOP, between, bracketed, inside, listed, percent, t, tn } from "../i18n";
+import { COLON, COMMA, LOCALE, SPACE, STOP, between, bracketed, inside, listed, percent, t, tn } from "../i18n";
 import { startsLike } from "../engineText";
 
 interface Props {
@@ -380,7 +381,10 @@ function MasterPanel({
   const [report, setReport] = useState<MasterReport | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-  // Click: enemy team. Right-click: your team. A hero moves from one team to the other.
+  // Click: enemy team. Right-click: your team. Fingers pick the team first. A hero moves from one team to the other.
+  const phone = usePhone();
+  const touch = useTouch();
+  const [filling, setFilling] = useState<"allies" | "enemies">("enemies");
   const toggle = (id: number) => {
     if (id === me.id) return;
     setAllies((on) => on.filter((x) => x !== id));
@@ -521,10 +525,21 @@ function MasterPanel({
   return (
     <>
       <p className="muted">
+        {touch ? t("Pick a team, then tap the heroes on it.") : t("Click a hero to put them on the enemy team, right-click to put them on yours.")}
+        {SPACE}
         {t(
-          "Click a hero to put them on the enemy team, right-click to put them on yours. Mark the enemies in your lane and pick your role. Everyone else is assumed to build like top players do. Your build comes together in phases by souls: lane up to 6k, first rift to 15k, second rift to 25k, all boons to 40k. For every item it looks at three things: how many top players of your hero buy it then, what it adds to you, and what it answers on their team. What your teammates already bring counts for less.",
+          "Mark the enemies in your lane and pick your role. Everyone else is assumed to build like top players do. Your build comes together in phases by souls: lane up to 6k, first rift to 15k, second rift to 25k, all boons to 40k. For every item it looks at three things: how many top players of your hero buy it then, what it adds to you, and what it answers on their team. What your teammates already bring counts for less.",
         )}
       </p>
+      {touch && (
+        <div className="segmented">
+          {(["allies", "enemies"] as const).map((team) => (
+            <button key={team} className={filling === team ? "on " + team : team} onClick={() => setFilling(team)}>
+              {t(team === "allies" ? "Your team" : "Enemy team")}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="enemy-grid">
         {heroes.map((h) => (
           <button
@@ -532,7 +547,7 @@ function MasterPanel({
             className={
               "enemy-cell" + (enemies.includes(h.id) ? " on" : "") + (allies.includes(h.id) ? " ally" : "") + (h.id === me.id ? " mine" : "")
             }
-            onClick={() => toggle(h.id)}
+            onClick={() => (touch && filling === "allies" ? toggleAlly : toggle)(h.id)}
             onContextMenu={(e) => {
               e.preventDefault();
               toggleAlly(h.id);
@@ -563,7 +578,7 @@ function MasterPanel({
               )
             );
           })}
-          {allies.length === 0 && <small className="muted">{t("right-click heroes to add your teammates")}</small>}
+          {allies.length === 0 && !touch && <small className="muted">{t("right-click heroes to add your teammates")}</small>}
         </div>
         <div className="team-row">
           <span className="team-label">{t("Enemy team")}</span>
@@ -585,7 +600,7 @@ function MasterPanel({
             );
           })}
           {enemies.length === 0 ? (
-            <small className="muted">{t("click heroes to add the enemy team")}</small>
+            !touch && <small className="muted">{t("click heroes to add the enemy team")}</small>
           ) : (
             lane.length === 0 && <small className="muted">{t("click the enemies in your lane")}</small>
           )}
@@ -725,7 +740,7 @@ function MasterPanel({
                     ))}
                 </div>
                 {phase.considered.length > 0 && (
-                  <details className="considered" open>
+                  <details className="considered" open={!phone}>
                     <summary>{t("Why not something else? The best items you don't buy here")}</summary>
                     <table className="match-table compare">
                       <thead>
