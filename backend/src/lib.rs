@@ -142,6 +142,7 @@ commands! {
     recent::session_report(account_id: String, utc_offset_s: i64);
     recent::growth(account_id: String);
     recent::recent_review(account_id: String, count: usize, hero: Option<u64>, against: String);
+    recent::own_items(account_id: String, hero: Option<u64>, against: String);
     recent::hero_note(account_id: String, hero_id: u64);
     recent::lesson_habits(account_id: String, except: u64);
     recent::death_trend(account_id: String, count: usize, hero: Option<u64>);

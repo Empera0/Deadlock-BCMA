@@ -64,22 +64,9 @@ pub struct Advice {
     pub worth: Vec<Worth>,
 }
 
-/// An item's components, theirs too.
-fn parts(data: &GameData, class: &str) -> Vec<String> {
-    let mut out = vec![];
-    let mut todo: Vec<String> = data.item(class).map(|i| i.components.clone()).unwrap_or_default();
-    while let Some(c) = todo.pop() {
-        if !out.contains(&c) {
-            todo.extend(data.item(&c).map(|i| i.components.clone()).unwrap_or_default());
-            out.push(c);
-        }
-    }
-    out
-}
-
 /// The build with an item sold: the item and the components bought into it are gone.
 fn without(data: &GameData, b: &BuildInput, class: &str) -> BuildInput {
-    let gone = parts(data, class);
+    let gone = data.parts(class);
     let mut out = b.clone();
     out.purchases.retain(|c| c != class && !gone.contains(c));
     out.active.retain(|c| c != class);
@@ -97,7 +84,7 @@ fn a_move(data: &GameData, kind: &str, sold: Option<(&str, u32)>, g: &suggest::G
         sell_name: sell.map(|i| i.name.clone()),
         sell_icon: sell.map(|i| i.icon.clone()),
         refund,
-        removes: sell.map(|i| [vec![i.class_name.clone()], parts(data, &i.class_name)].concat()).unwrap_or_default(),
+        removes: sell.map(|i| [vec![i.class_name.clone()], data.parts(&i.class_name)].concat()).unwrap_or_default(),
         buy: item.class_name.clone(),
         buy_name: item.name.clone(),
         buy_icon: item.icon.clone(),
@@ -117,14 +104,14 @@ pub fn advise(data: &GameData, b: &BuildInput, style: &str) -> Result<Advice, St
     let souls = b.souls.unwrap_or(0).max(sheet.spent);
     let free = souls - sheet.spent;
     let owned = sheet.owned.clone();
-    let inside: Vec<String> = owned.iter().flat_map(|c| parts(data, c)).collect();
+    let inside: Vec<String> = owned.iter().flat_map(|c| data.parts(c)).collect();
     let candidates: Vec<String> = data
         .items
         .iter()
         .filter(|i| i.cost < NOT_IN_SHOP && !owned.contains(&i.class_name) && !inside.contains(&i.class_name) && !b.purchases.contains(&i.class_name))
         .map(|i| i.class_name.clone())
         .collect();
-    let upgrades_owned = |class: &str| parts(data, class).iter().any(|p| owned.contains(p));
+    let upgrades_owned = |class: &str| data.parts(class).iter().any(|p| owned.contains(p));
 
     let mut buys = vec![];
     let mut upgrades = vec![];
@@ -146,7 +133,7 @@ pub fn advise(data: &GameData, b: &BuildInput, style: &str) -> Result<Advice, St
             let kept = back.first().map(|g| g.gain).unwrap_or(0.0).max(0.0);
             let worth = Worth { item: class.clone(), name: item.name.clone(), icon: item.icon.clone(), cost: item.cost, loss: kept / (1.0 + kept) };
             let refund = (item.cost as f64 * SELL_BACK) as u32;
-            let others: Vec<String> = candidates.iter().filter(|c| !parts(data, c).contains(class)).cloned().collect();
+            let others: Vec<String> = candidates.iter().filter(|c| !data.parts(c).contains(class)).cloned().collect();
             let mut best: Vec<Move> = suggest::gains(data, &rest, style, &others)
                 .into_iter()
                 .filter(|g| g.paid <= free + refund)

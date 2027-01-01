@@ -179,6 +179,45 @@ pub fn item_tiers(data: &GameData, rows: &[crate::popular::ItemStat], players: u
     out
 }
 
+/// An item does badly or well from this many points under or over the others of its cost, in this many matches.
+pub const CLEAR: f64 = 1.0;
+pub const ENOUGH_BOUGHT: u64 = 200;
+
+/// An item that does badly on a hero, and one of its kind and cost that does well.
+#[derive(Debug, Clone, Serialize)]
+pub struct Swap {
+    pub item: String,
+    pub edge: f64,
+    pub other: String,
+    pub other_edge: f64,
+    /// The other one is already in the build as a choice.
+    pub listed: bool,
+}
+
+/// Items bought that win clearly less on the hero than others of their cost, each with one of its kind and cost that
+/// wins more, the worst first and at most `most`. One that is `listed` as a choice comes before any other.
+pub fn swaps(data: &GameData, purchases: &[String], tiers: &[ItemTier], most: usize, listed: impl Fn(&str) -> bool) -> Vec<Swap> {
+    let known: Vec<&ItemTier> = tiers.iter().filter(|t| t.matches >= ENOUGH_BOUGHT).collect();
+    let mut weak: Vec<&ItemTier> = known.iter().copied().filter(|t| t.edge <= -CLEAR && purchases.contains(&t.item)).collect();
+    weak.sort_by(|a, b| a.edge.total_cmp(&b.edge));
+    let inside: Vec<String> = purchases.iter().flat_map(|c| data.parts(c)).collect();
+    let mut out: Vec<Swap> = vec![];
+    // A component is bought for what it turns into, so it isn't swapped.
+    for t in weak.into_iter().filter(|t| !inside.contains(&t.item)) {
+        let other = known
+            .iter()
+            .filter(|o| o.cost == t.cost && o.category == t.category && o.edge >= CLEAR && !purchases.contains(&o.item) && !inside.contains(&o.item) && !out.iter().any(|s| s.other == o.item))
+            .max_by(|a, b| listed(&a.item).cmp(&listed(&b.item)).then(a.edge.total_cmp(&b.edge)));
+        if let Some(o) = other {
+            out.push(Swap { item: t.item.clone(), edge: t.edge, other: o.item.clone(), other_edge: o.edge, listed: listed(&o.item) });
+        }
+        if out.len() == most {
+            break;
+        }
+    }
+    out
+}
+
 /// A row of the API's per-player hero statistics (`/v1/players/hero-stats`): one player's matches on one hero.
 #[derive(Debug, Clone, Default, Deserialize)]
 #[serde(default)]

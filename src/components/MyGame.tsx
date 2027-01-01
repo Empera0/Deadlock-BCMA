@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { api, DeathMap, DeathTrend, Fit, FitsReport, fmt, Growth, GrowthPoint, GrowthStat, HABIT_KINDS, HeroTiming, MinuteShares, RecentReport, Timeline, signed } from "../api";
+import { api, DeathMap, DeathTrend, Fit, FitsReport, fmt, Growth, GrowthPoint, GrowthStat, HABIT_KINDS, HeroTiming, Item, MinuteShares, RecentReport, Timeline, signed } from "../api";
 import { gameName } from "../engineText";
 import { COLON, STOP, capital, date, percent, t, tn } from "../i18n";
 import { SETTINGS, TIERS, useSetting, writeSetting } from "../settings";
@@ -9,16 +9,18 @@ import { clock } from "./MatchCharts";
 import { MatchTrend } from "./MatchExtras";
 import { KIND_COLORS } from "./MatchHabits";
 import { MasteryTable, rankName, rankSpan } from "./MyHeroes";
+import OwnItemsView from "./OwnItems";
 import RankRange from "./RankRange";
 import SessionView from "./SessionView";
 
-type Section = "lessons" | "time" | "deaths" | "items" | "heroes" | "growth" | "sessions" | "matches";
+type Section = "lessons" | "time" | "deaths" | "items" | "buys" | "heroes" | "growth" | "sessions" | "matches";
 /** The parts of the screen, in order; the names translated where shown. */
 const SECTIONS: [Section, string, string][] = [
   ["lessons", "Lessons", "What keeps costing you points"],
   ["time", "Time", "Where your minutes go"],
   ["deaths", "Deaths", "Where and when you die"],
   ["items", "Items", "When your items come"],
+  ["buys", "What to buy", "The items that work for you"],
   ["heroes", "Heroes", "The heroes that suit you"],
   ["growth", "Growth", "How you grow on each hero"],
   ["sessions", "Sessions", "How you do over a sitting"],
@@ -26,7 +28,7 @@ const SECTIONS: [Section, string, string][] = [
 ];
 /** The parts read from the last matches together, and those of them that put other players beside the player. */
 const FROM_RECENT: Section[] = ["lessons", "time", "deaths", "items", "matches"];
-const COMPARED: Section[] = ["time", "items"];
+const COMPARED: Section[] = ["time", "items", "buys"];
 /** The phases of a match: up to 10 minutes, to 20, and after; translated where shown. */
 const PHASES = ["Laning (0–10 min)", "Mid game (10–20 min)", "Late game (20+ min)"];
 const PHASE_SPANS: [number, number][] = [
@@ -101,7 +103,7 @@ function CompareWith({ badge }: { badge: number }) {
 }
 
 /** Everything about the player's own game, from their matches: lessons, time, deaths, items, heroes, growth. */
-export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenMatch: (matchId: number) => void }) {
+export default function MyGame({ shown, catalog, onOpenMatch }: { shown: boolean; catalog: Map<string, Item>; onOpenMatch: (matchId: number) => void }) {
   const [account] = useSetting(SETTINGS.account);
   const id = account.trim();
   const [section, setSection] = useState<Section>("lessons");
@@ -114,11 +116,13 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
   // One hero's matches only, picked from the heroes the last report named (kept while another one loads).
   const [hero, setHero] = useState<number | null>(null);
   const [played, setPlayed] = useState<RecentReport["played"]>([]);
+  const [buyHeroes, setBuyHeroes] = useState<RecentReport["played"]>([]);
   const [against] = useSetting(SETTINGS.compareWith);
-  const only = hero === null ? null : (played.find((p) => p.hero_id === hero) ?? null);
+  const only = hero === null ? null : ([...played, ...buyHeroes].find((p) => p.hero_id === hero) ?? null);
   useEffect(() => {
     setHero(null);
     setPlayed([]);
+    setBuyHeroes([]);
   }, [id]);
 
   const fromRecent = FROM_RECENT.includes(section);
@@ -126,6 +130,11 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
   useEffect(() => {
     if (recent.data) setPlayed(recent.data.played);
   }, [recent.data]);
+  // What to buy is about one hero: the most played one until another is picked.
+  const buys = useLoad(id && `${id}:${hero ?? ""}:${against}`, shown && section === "buys", () => api.ownItems(id, hero, against));
+  useEffect(() => {
+    if (buys.data) setBuyHeroes(buys.data.played);
+  }, [buys.data]);
   const fits = useLoad(id && `${id}:${badge}:${maxBadge}`, shown && section === "heroes", () => api.heroFits(id, badge, maxBadge));
   const growth = useLoad(id, shown && section === "growth", () => api.growth(id));
   const sessions = useLoad(id, shown && section === "sessions", () => api.sessionReport(id));
@@ -136,10 +145,15 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
     ? t("Going through your last {hero} matches. The first time takes a little longer, since each match is downloaded once.", { hero: only.name })
     : t("Going through your last {n} matches. The first time takes a little longer, since each match is downloaded once.", { n: count });
   const r = recent.data;
+  const compared = section === "buys" ? buys.data : r;
   // The rank picked to compare with is not known, so the top players stand in for it.
-  const unranked = r !== null && r.against === null && (against === "own" || against === "above") && r.badge === 0;
+  const unranked = compared !== null && compared.against === null && (against === "own" || against === "above") && compared.badge === 0;
   const wins = r ? r.rows.filter((m) => m.won).length : 0;
   const current = SECTIONS.find((x) => x[0] === section) ?? SECTIONS[0];
+  // The heroes to pick from. One picked in another part may be missing here: not played in the last days, or too little.
+  const heroes = fromRecent ? played : buyHeroes;
+  const choices = only && !heroes.some((p) => p.hero_id === hero) ? [...heroes, fromRecent ? only : { ...only, matches: 0 }] : heroes;
+  const picked = fromRecent ? hero : (hero ?? buyHeroes[0]?.hero_id);
 
   return (
     <div className="mygame">
@@ -163,30 +177,32 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
             </button>
           ))}
         </nav>
-        {fromRecent && (
+        {(fromRecent || section === "buys") && (
           <div className="mg-filters">
             <label className="mg-count">
               {t("Hero")}
-              <select value={hero ?? ""} onChange={(e) => setHero(e.target.value ? Number(e.target.value) : null)} disabled={played.length === 0}>
-                <option value="">{t("All heroes")}</option>
-                {played.map((p) => (
+              <select value={picked ?? ""} onChange={(e) => setHero(e.target.value ? Number(e.target.value) : null)} disabled={choices.length === 0}>
+                {fromRecent && <option value="">{t("All heroes")}</option>}
+                {choices.map((p) => (
                   <option key={p.hero_id} value={p.hero_id}>
                     {p.name} ({p.matches})
                   </option>
                 ))}
               </select>
             </label>
-            <label className="mg-count">
-              {t("How many matches")}
-              <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
-                {[10, 20].map((n) => (
-                  <option key={n} value={n}>
-                    {t("Last {n}", { n })}
-                  </option>
-                ))}
-              </select>
-            </label>
-            {COMPARED.includes(section) && <CompareWith badge={r?.badge ?? fits.data?.badge ?? 0} />}
+            {fromRecent && (
+              <label className="mg-count">
+                {t("How many matches")}
+                <select value={count} onChange={(e) => setCount(Number(e.target.value))}>
+                  {[10, 20].map((n) => (
+                    <option key={n} value={n}>
+                      {t("Last {n}", { n })}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            {COMPARED.includes(section) && <CompareWith badge={compared?.badge ?? r?.badge ?? fits.data?.badge ?? 0} />}
           </div>
         )}
       </aside>
@@ -216,6 +232,10 @@ export default function MyGame({ shown, onOpenMatch }: { shown: boolean; onOpenM
         ) : section === "growth" ? (
           <Loaded state={growth} working={t("Getting the match history…")}>
             {(g) => <GrowthView growth={g} />}
+          </Loaded>
+        ) : section === "buys" ? (
+          <Loaded state={buys} working={t("Looking at what you buy…")}>
+            {(b) => <OwnItemsView report={b} catalog={catalog} who={whoOf(b.against)} inText={whoOf(b.against, false)} />}
           </Loaded>
         ) : section === "sessions" ? (
           <Loaded state={sessions} working={t("Getting the match history…")}>

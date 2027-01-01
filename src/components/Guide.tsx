@@ -305,6 +305,12 @@ const TOPICS: Topic[] = [
         ),
       },
       {
+        title: t("What to buy"),
+        body: t(
+          "Your last 90 days on one hero next to other players on it: what to keep buying, what to change and what's worth a try.",
+        ),
+      },
+      {
         title: t("Who you're compared with"),
         body: t(
           "Top players, your own rank, one rank up or any rank you like. Players just above you show the gaps you can close first.",

@@ -107,19 +107,6 @@ const SHOWN_NOTES: [&str; 7] = ["Takes", "Harder", "Timing", "Top players", "Stu
 /// build's damage the item works through.
 const FIT_WEIGHT: f64 = 0.3;
 
-/// An item's components, theirs too.
-fn parts(data: &GameData, class: &str) -> Vec<String> {
-    let mut out = vec![];
-    let mut todo: Vec<String> = data.item(class).map(|i| i.components.clone()).unwrap_or_default();
-    while let Some(c) = todo.pop() {
-        if !out.contains(&c) {
-            todo.extend(data.item(&c).map(|i| i.components.clone()).unwrap_or_default());
-            out.push(c);
-        }
-    }
-    out
-}
-
 /// What a team item (healing, barriers, team auras) adds on top for a support.
 const TEAM_ITEM_BONUS: f64 = 0.25;
 /// Below this score an item is not worth a slot.
@@ -701,7 +688,7 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
             let left = to.saturating_sub(paid_total);
             let owned = calc::compute(data, &b).map(|s| s.owned).unwrap_or_default();
             // A component of an item already bought is never bought after it (Extra Stamina after Arcane Surge).
-            let inside: Vec<String> = b.purchases.iter().flat_map(|c| parts(data, c)).collect();
+            let inside: Vec<String> = b.purchases.iter().flat_map(|c| data.parts(c)).collect();
             let candidates: Vec<String> = shop
                 .iter()
                 .filter(|i| i.cost <= left.max(1) * 2 && !b.purchases.contains(&i.class_name) && !items.iter().any(|x| x.item == i.class_name))

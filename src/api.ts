@@ -659,13 +659,22 @@ export interface GameBuilds {
   builds: GameBuild[];
 }
 
+/** An item that does badly on a hero and one of its kind and cost that does well, by the points each is over or under
+ *  others of their cost. The build may list the other one as a choice. */
+export interface ItemSwap {
+  item: string;
+  edge: number;
+  other: string;
+  other_edge: number;
+  listed: boolean;
+}
+
 export interface GameBuildStudy {
   /** What its players do with its items; empty when too few matches are known. */
   used: { item: string; bought: number; kept: number; minute: number }[];
   /** Points each item's win rate on the hero is over others of its cost. */
   edges: Record<string, number>;
-  /** Items that do badly on the hero, each with one of its kind and cost that does well. */
-  swaps: { item: string; edge: number; other: string; other_edge: number; listed: boolean }[];
+  swaps: ItemSwap[];
   build: Build;
   /** Items always bought but sold later: they are not in `build`. */
   sold: string[];
@@ -884,6 +893,7 @@ export const api = {
   growth: (accountId: string) => call<Growth>("growth", { accountId }),
   recentReview: (accountId: string, count: number, hero: number | null, against: string) =>
     call<RecentReport>("recent_review", { accountId, count, hero, against }),
+  ownItems: (accountId: string, hero: number | null, against: string) => call<OwnItemsReport>("own_items", { accountId, hero, against }),
   heroNote: (accountId: string, heroId: number) => call<HeroNote | null>("hero_note", { accountId, heroId }),
   lessonHabits: (accountId: string, except: number) => call<LessonHabits>("lesson_habits", { accountId, except }),
 };
@@ -1358,6 +1368,45 @@ export interface RecentReport {
   /** The player's rank badge (0 unknown), and the ranks compared with, lowest and highest (null for top players). */
   badge: number;
   against: [number, number | null] | null;
+}
+
+/** How one side does with an item on a hero: matches with it, the percent of them won, the percent of all matches on
+ *  the hero it is bought in, and when on average. */
+export interface OwnItemSide {
+  matches: number;
+  win_rate: number;
+  bought: number;
+  minute: number;
+}
+
+export interface OwnItem {
+  item: string;
+  mine: OwnItemSide;
+  others: OwnItemSide;
+  /** Points it wins more than others of its cost on the hero, and how far the player's own matches moved that. */
+  edge: number;
+  own: number;
+}
+
+/** What the player buys on a hero beside what others of some ranks buy on it. */
+export interface OwnItemsReport {
+  /** `null` when the player hasn't played in those days; without items when there are too few matches on the hero. */
+  items: {
+    hero_id: number;
+    mine: { matches: number; wins: number };
+    others: { matches: number; wins: number };
+    items: OwnItem[];
+    works: string[];
+    swaps: ItemSwap[];
+    tries: string[];
+  } | null;
+  /** The heroes played in those days, the most played first. */
+  played: RecentReport["played"];
+  days: number;
+  /** The fewest matches on a hero that say something. */
+  enough: number;
+  badge: number;
+  against: RecentReport["against"];
 }
 
 /** What the player's own last matches on a hero say as the next one starts. */

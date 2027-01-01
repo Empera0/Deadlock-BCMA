@@ -28,6 +28,19 @@ impl GameData {
     pub fn item(&self, class_name: &str) -> Option<&Item> {
         self.items.iter().find(|i| i.class_name == class_name)
     }
+
+    /// An item's components, theirs too.
+    pub fn parts(&self, class_name: &str) -> Vec<String> {
+        let mut out = vec![];
+        let mut todo: Vec<String> = self.item(class_name).map(|i| i.components.clone()).unwrap_or_default();
+        while let Some(c) = todo.pop() {
+            if !out.contains(&c) {
+                todo.extend(self.item(&c).map(|i| i.components.clone()).unwrap_or_default());
+                out.push(c);
+            }
+        }
+        out
+    }
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]

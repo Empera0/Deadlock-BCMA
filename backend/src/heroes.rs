@@ -9,7 +9,7 @@ use crate::service::{get, kept, matches_of, parse, steam_account, with_max, Anal
 use crate::{players, Backend};
 
 /// The draft helper reads matchups from this many days: the window its weights were fitted with.
-const DRAFT_DAYS: u64 = 30;
+pub const DRAFT_DAYS: u64 = 30;
 /// A player's own record on each hero comes from this many days of their matches, at any rank.
 const OWN_RECORD_DAYS: u64 = 90;
 

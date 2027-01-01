@@ -7,10 +7,10 @@ use serde::{Deserialize, Serialize};
 
 use crate::build::{self, BuildInput, SLOT_LIMIT};
 use crate::calc;
-use crate::data::{GameData, Hero, Item};
+use crate::data::{GameData, Hero};
 use crate::order::AP_COST;
 use crate::popular::ItemStat;
-use crate::tiers::ItemTier;
+use crate::tiers::{self, ItemTier, Swap, ENOUGH_BOUGHT};
 
 /// What an ability change in a build costs: an unlock (2) or ability points (1).
 const POINTS: i64 = 1;
@@ -26,9 +26,6 @@ const ENOUGH_MATCHES: u64 = 50;
 const RARELY: f64 = 3.0;
 /// A component is bought on its own way to the item when this share of the players do, percent.
 const USUALLY: f64 = 50.0;
-/// An item does badly or well from this many points under or over the others of its cost, in this many matches.
-const CLEAR: f64 = 1.0;
-const ENOUGH_BOUGHT: u64 = 200;
 /// Changes listed.
 const CHANGES: usize = 3;
 
@@ -262,17 +259,6 @@ pub struct Use {
     pub minute: f64,
 }
 
-/// An item of the build that does badly on the hero, and one of its kind and cost that does well.
-#[derive(Debug, Clone, Serialize)]
-pub struct Swap {
-    pub item: String,
-    pub edge: f64,
-    pub other: String,
-    pub other_edge: f64,
-    /// The author lists the other one too, as a choice.
-    pub listed: bool,
-}
-
 #[derive(Debug, Clone, Serialize)]
 pub struct Study {
     /// Empty when too few matches with the build are known.
@@ -286,32 +272,19 @@ pub struct Study {
     pub sold: Vec<String>,
 }
 
-/// All items bought into an item, those of its components too.
-fn parts<'a>(data: &'a GameData, item: &'a Item, out: &mut Vec<&'a str>) {
-    for c in &item.components {
-        if !out.contains(&c.as_str()) {
-            out.push(c);
-            if let Some(i) = data.item(c) {
-                parts(data, i, out);
-            }
-        }
-    }
-}
-
 /// Purchases with every component before what it goes into, otherwise as they come.
 fn components_first(data: &GameData, items: Vec<String>) -> Vec<String> {
-    let mut out: Vec<String> = vec![];
+    fn put(data: &GameData, class: &str, items: &[String], out: &mut Vec<String>) {
+        for c in data.item(class).map(|i| i.components.as_slice()).unwrap_or_default() {
+            put(data, c, items, out);
+        }
+        if items.iter().any(|i| i == class) && !out.iter().any(|o| o == class) {
+            out.push(class.into());
+        }
+    }
+    let mut out = vec![];
     for class in &items {
-        let mut inside = vec![];
-        if let Some(i) = data.item(class) {
-            parts(data, i, &mut inside);
-        }
-        // The deepest components are found last.
-        for c in inside.iter().rev().map(|c| c.to_string()).chain([class.clone()]) {
-            if items.contains(&c) && !out.contains(&c) {
-                out.push(c);
-            }
-        }
+        put(data, class, &items, &mut out);
     }
     out
 }
@@ -332,11 +305,8 @@ fn from_players(data: &GameData, hero: &Hero, used: &[Use]) -> Vec<String> {
             chosen.push(u);
         }
     }
-    let mut inside = vec![];
-    for i in chosen.iter().filter_map(|u| data.item(&u.item)) {
-        parts(data, i, &mut inside);
-    }
-    let on_the_way: Vec<&Use> = used.iter().filter(|u| u.bought >= USUALLY && inside.contains(&u.item.as_str()) && !chosen.iter().any(|c| c.item == u.item)).collect();
+    let inside: Vec<String> = chosen.iter().flat_map(|u| data.parts(&u.item)).collect();
+    let on_the_way: Vec<&Use> = used.iter().filter(|u| u.bought >= USUALLY && inside.contains(&u.item) && !chosen.iter().any(|c| c.item == u.item)).collect();
     chosen.extend(on_the_way);
     chosen.sort_by(|a, b| a.minute.total_cmp(&b.minute));
     components_first(data, chosen.into_iter().map(|u| u.item.clone()).collect())
@@ -366,34 +336,6 @@ fn from_author(data: &GameData, hero: &Hero, b: &GameBuild) -> Vec<String> {
             return items;
         }
     }
-}
-
-/// Items of the opened build that win clearly less on the hero than others of their cost, each with one of its kind
-/// and cost that wins more. One the author lists as a choice comes before any other.
-fn swaps(data: &GameData, b: &GameBuild, purchases: &[String], tiers: &[ItemTier]) -> Vec<Swap> {
-    let listed = |class: &str| b.groups.iter().flat_map(|g| &g.items).any(|l| l.item == class);
-    let known: Vec<&ItemTier> = tiers.iter().filter(|t| t.matches >= ENOUGH_BOUGHT).collect();
-    let mut weak: Vec<&ItemTier> = known.iter().copied().filter(|t| t.edge <= -CLEAR && purchases.contains(&t.item)).collect();
-    weak.sort_by(|a, b| a.edge.total_cmp(&b.edge));
-    let mut inside = vec![];
-    for i in purchases.iter().filter_map(|c| data.item(c)) {
-        parts(data, i, &mut inside);
-    }
-    let mut out: Vec<Swap> = vec![];
-    // A component is bought for what it turns into, so it isn't swapped.
-    for t in weak.into_iter().filter(|t| !inside.contains(&t.item.as_str())) {
-        let other = known
-            .iter()
-            .filter(|o| o.cost == t.cost && o.category == t.category && o.edge >= CLEAR && !purchases.contains(&o.item) && !inside.contains(&o.item.as_str()) && !out.iter().any(|s| s.other == o.item))
-            .max_by(|a, b| listed(&a.item).cmp(&listed(&b.item)).then(a.edge.total_cmp(&b.edge)));
-        if let Some(o) = other {
-            out.push(Swap { item: t.item.clone(), edge: t.edge, other: o.item.clone(), other_edge: o.edge, listed: listed(&o.item) });
-        }
-        if out.len() == CHANGES {
-            break;
-        }
-    }
-    out
 }
 
 /// The build against the matches it was played in: `stats` are the purchases of its players in `matches` matches,
@@ -427,10 +369,7 @@ pub fn study(data: &GameData, b: &GameBuild, stats: &[ItemStat], matches: u64, t
         points -= cost;
         opened.ability_tiers[*ability] = *tier;
     }
-    let mut inside = vec![];
-    for i in opened.purchases.iter().filter_map(|c| data.item(c)) {
-        parts(data, i, &mut inside);
-    }
+    let inside: Vec<String> = opened.purchases.iter().flat_map(|c| data.parts(c)).collect();
     let always: Vec<&str> = if used.is_empty() {
         b.groups.iter().filter(|g| !g.optional).flat_map(|g| &g.items).map(|l| l.item.as_str()).collect()
     } else {
@@ -438,10 +377,11 @@ pub fn study(data: &GameData, b: &GameBuild, stats: &[ItemStat], matches: u64, t
     };
     let mut sold: Vec<String> = vec![];
     for class in always {
-        if !opened.purchases.iter().any(|p| p == class) && !inside.contains(&class) && !sold.iter().any(|s| s == class) {
+        if !opened.purchases.iter().any(|p| p == class) && !inside.iter().any(|p| p == class) && !sold.iter().any(|s| s == class) {
             sold.push(class.into());
         }
     }
     let edges = tiers.iter().filter(|t| t.matches >= ENOUGH_BOUGHT && listed.iter().any(|l| l.item == t.item)).map(|t| (t.item.clone(), t.edge)).collect();
-    Ok(Study { swaps: swaps(data, b, &opened.purchases, tiers), used, edges, build: opened, sold })
+    let swaps = tiers::swaps(data, &opened.purchases, tiers, CHANGES, |item| listed.iter().any(|l| l.item == item));
+    Ok(Study { swaps, used, edges, build: opened, sold })
 }

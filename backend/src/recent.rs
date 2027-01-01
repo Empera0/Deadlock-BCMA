@@ -2,6 +2,7 @@
 
 use engine::{matches, popular};
 
+use crate::heroes::DRAFT_DAYS;
 use crate::host::{match_path, Host};
 use crate::matches::{REFERENCE_BADGE, REFERENCE_DAYS, REFERENCE_KEEP_S};
 use crate::service::{days_ago, get, kept, matches_once, parse, steam_account, with_max, Analytics, Range, ASCENDANT, SERVICE, TIER_NAMES};
@@ -115,6 +116,60 @@ pub fn recent_review(b: &Backend, account_id: String, count: usize, hero: Option
     let stats: Vec<(u64, Vec<popular::ItemStat>)> =
         engine::recent::timed_heroes(&reads).into_iter().filter_map(|hero_id| Some((hero_id, item_minutes(&cache, hero_id, ranks)?))).collect();
     Ok(RecentReview { report: engine::recent::report(&data, &reads, skipped, top.as_ref(), &stats), played, badge, against: ranks })
+}
+
+/// The days of the player's own matches that their items are read from: a hundred matches of a hero take months.
+const OWN_ITEMS_DAYS: u64 = 90;
+
+#[derive(serde::Serialize)]
+pub struct OwnItemsReport {
+    /// The player's items on the hero; none when they haven't played in those days.
+    items: Option<engine::own_items::OwnItems>,
+    /// The heroes played in those days, the most played first.
+    played: Vec<engine::recent::Played>,
+    days: u64,
+    /// The fewest matches on a hero that say something.
+    enough: u64,
+    /// The player's rank badge (0 unknown), and the ranks compared with: none for the top of the ladder.
+    badge: u32,
+    against: Option<Range>,
+}
+
+/// What the player buys on a hero (the one played most when none is given) beside what others of some ranks buy on
+/// it (`against`, as in `recent_review`): what works for them, what to change and what is worth a try.
+pub fn own_items(b: &Backend, account_id: String, hero: Option<u64>, against: String) -> Result<OwnItemsReport, String> {
+    let id = steam_account(&account_id)?;
+    let (host, data) = (b.host(), b.data());
+    let cache = Analytics::new(host, &data);
+    let badge = players::badge(host, id);
+    let ranks = compared_with(&against, badge);
+    let (min, max) = ranks.unwrap_or((ASCENDANT, None));
+    let mine = format!("account_id={id}");
+    // The player's matches count at every rank; the service takes 0 for no lowest one.
+    let heroes: Vec<popular::HeroStat> = parse(&cache.over("hero-stats", &mine, 0, OWN_ITEMS_DAYS)?)?;
+    let mut played: Vec<engine::recent::Played> = heroes
+        .iter()
+        .filter(|r| r.matches > 0)
+        .filter_map(|r| data.heroes.iter().find(|h| h.id == r.hero_id).map(|h| (h, r)))
+        .map(|(h, r)| engine::recent::Played { hero_id: h.id, name: h.name.clone(), icon: h.icon.clone(), matches: r.matches as u32 })
+        .collect();
+    played.sort_by(|a, b| b.matches.cmp(&a.matches).then(a.hero_id.cmp(&b.hero_id)));
+    let items = match hero.or(played.first().map(|p| p.hero_id)) {
+        None => None,
+        Some(hero_id) => {
+            let own = format!("{mine}&hero_id={hero_id}&min_matches=1");
+            let (all, theirs) = (with_max("", max), with_max(&format!("hero_id={hero_id}"), max));
+            cache.ahead(vec![("item-stats", own.clone(), 0, OWN_ITEMS_DAYS), ("hero-stats", all.clone(), min, DRAFT_DAYS), ("item-stats", theirs.clone(), min, DRAFT_DAYS)]);
+            let of = |rows: &[popular::HeroStat]| {
+                rows.iter().find(|r| r.hero_id == hero_id).map(|r| engine::own_items::Played { matches: r.matches, wins: r.wins }).unwrap_or_default()
+            };
+            let everyone: Vec<popular::HeroStat> = parse(&cache.over("hero-stats", &all, min, DRAFT_DAYS)?)?;
+            let mine: Vec<popular::ItemStat> = parse(&cache.over("item-stats", &own, 0, OWN_ITEMS_DAYS)?)?;
+            let others: Vec<popular::ItemStat> = parse(&cache.over("item-stats", &theirs, min, DRAFT_DAYS)?)?;
+            Some(engine::own_items::own_items(&data, hero_id, &mine, of(&heroes), &others, of(&everyone)))
+        }
+    };
+    Ok(OwnItemsReport { items, played, days: OWN_ITEMS_DAYS, enough: engine::own_items::ENOUGH_MATCHES, badge, against: ranks })
 }
 
 /// The matches on a hero its note is made from.

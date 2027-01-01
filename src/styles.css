@@ -8656,6 +8656,11 @@ textarea:focus {
   height: 40px;
   object-fit: cover;
 }
+/* An item, drawn whole on a quiet square. */
+.mg-fit img.mg-fit-item {
+  object-fit: contain;
+  background: var(--panel-2);
+}
 .mg-fit > div {
   display: flex;
   flex-direction: column;

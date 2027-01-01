@@ -424,6 +424,7 @@ export default function App() {
       <Kept shown={mode === "mygame"}>
         <MyGame
           shown={mode === "mygame"}
+          catalog={items}
           onOpenMatch={(id) => {
             setOpenMatch({ id, key: Date.now() });
             setMode("match");

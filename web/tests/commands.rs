@@ -343,6 +343,8 @@ fn everything() -> Vec<(&'static str, Value)> {
         ("session_report", json!({ "accountId": account, "utcOffsetS": 3_600 })),
         ("growth", json!({ "accountId": account })),
         ("recent_review", json!({ "accountId": account, "count": 10, "hero": null, "against": "top" })),
+        ("own_items", json!({ "accountId": ACCOUNT.to_string(), "hero": null, "against": "own" })),
+        ("own_items", json!({ "accountId": ACCOUNT.to_string(), "hero": 15, "against": "top" })),
         ("hero_note", json!({ "accountId": account, "heroId": hero() })),
         ("lesson_habits", json!({ "accountId": account, "except": 1 })),
         ("death_trend", json!({ "accountId": account, "count": 10, "hero": null })),
