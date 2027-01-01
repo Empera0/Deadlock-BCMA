@@ -19,7 +19,7 @@ import CommandPalette, { heroCommands, SEARCH_KEYS } from "./components/CommandP
 import PostMatch from "./components/PostMatch";
 import LaneNote from "./components/LaneNote";
 import LiveView from "./components/LiveView";
-import WindowsApp from "./components/WindowsApp";
+import WindowsApp, { GetApp, onWindows } from "./components/WindowsApp";
 import { useLive } from "./liveMatch";
 import { SETTINGS, useSetting } from "./settings";
 import PatchNotes from "./components/PatchNotes";
@@ -340,6 +340,7 @@ export default function App() {
           </button>
           <GuideButton onOpen={() => guide.show(mode)} />
         </div>
+        {WEB && onWindows() && <GetApp label={t("Download")} />}
       </header>
       <CommandPalette
         open={searching}
