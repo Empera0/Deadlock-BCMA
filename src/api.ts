@@ -610,6 +610,67 @@ export interface ItemTier {
 /** An ability upgrade: the ability's slot (0 to 3) and the tier it reaches (1 to 3). */
 export type PointStep = [number, number];
 
+/** An item of a build made in the game. What its author wrote is in `written` fields, kept as it is. */
+export interface GameBuildItem {
+  item: string;
+  written_note: string;
+  imbue: number | null;
+  /** The author sells the ones with the highest number first; 0 for an item that is kept. */
+  sell: number;
+}
+
+export interface GameBuildGroup {
+  /** One of the game's own headings, or empty for the author's. */
+  heading: "" | "lane" | "early" | "mid" | "late";
+  written: string;
+  written_note: string;
+  optional: boolean;
+  items: GameBuildItem[];
+}
+
+export interface GameBuildRecord {
+  matches: number;
+  players: number;
+  win_rate: number;
+  /** Points above the average of the hero's in-game builds, pulled toward it when there are few matches. */
+  edge: number;
+}
+
+/** A build that a player made and shared inside the game. */
+export interface GameBuild {
+  id: number;
+  version: number;
+  hero_id: number;
+  written: string;
+  written_note: string;
+  updated: number | null;
+  groups: GameBuildGroup[];
+  order: PointStep[];
+  /** Items it lists that are no longer in the game. */
+  gone: number;
+  /** Null when too few matches with it are known. */
+  record: GameBuildRecord | null;
+}
+
+export interface GameBuilds {
+  /** Percent of the matches won with any in-game build of the hero, and how many those are. */
+  average: number;
+  matches: number;
+  builds: GameBuild[];
+}
+
+export interface GameBuildStudy {
+  /** What its players do with its items; empty when too few matches are known. */
+  used: { item: string; bought: number; kept: number; minute: number }[];
+  /** Points each item's win rate on the hero is over others of its cost. */
+  edges: Record<string, number>;
+  /** Items that do badly on the hero, each with one of its kind and cost that does well. */
+  swaps: { item: string; edge: number; other: string; other_edge: number; listed: boolean }[];
+  build: Build;
+  /** Items always bought but sold later: they are not in `build`. */
+  sold: string[];
+}
+
 /** Where a hero's ability points win the most in Street Brawl. */
 export interface BrawlPoints {
   rounds: PointStep[][];
@@ -786,6 +847,9 @@ export const api = {
   importBackup: (content: string) => call<{ settings: Record<string, string>; builds: number; matches: number }>("import_backup", { content }),
   heroPage: (mode: Mode, heroId: number, badge: number, maxBadge: number | null) => call<HeroPageReport>("hero_page", { mode, heroId, badge, maxBadge }),
   itemTiers: (mode: Mode, badge: number, maxBadge: number | null, heroId: number | null) => call<ItemTier[]>("item_tiers", { mode, badge, maxBadge, heroId }),
+  /** In-game builds of a hero: the most played and most winning ones, or the ones with the text in their name. */
+  gameBuilds: (heroId: number, search: string, badge: number, maxBadge: number | null) => call<GameBuilds>("game_builds", { heroId, search, badge, maxBadge }),
+  gameBuildStudy: (heroId: number, buildId: number, badge: number, maxBadge: number | null) => call<GameBuildStudy>("game_build_study", { heroId, buildId, badge, maxBadge }),
   heroTiers: (mode: Mode, badge: number, maxBadge: number | null) => call<HeroTier[]>("hero_tiers", { mode, badge, maxBadge }),
   brawlGuide: (heroId: number) => call<BrawlGuide>("brawl_guide", { heroId }),
   abilityOrder: (build: Build) => call<OrderReport>("ability_order", { build }),

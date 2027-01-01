@@ -59,6 +59,9 @@ function readCode(text: string): Shared {
   return { hero: h, items: i.map((id: number) => ({ id, on: !!a?.includes(id), imbued: imbued.get(id) })), upto: u ?? null, souls: s ?? null, tiers: t, copied: c ?? null };
 }
 
+/** Whether a text is meant as a link to a build, and not as the name of one. */
+export const isLink = (text: string): boolean => text.includes(LINK) || text.trim().startsWith(CODE) || /^\s*https?:\/\//.test(text);
+
 /** The build a link (or an old code) stands for, or an error that says what is wrong with it. */
 export function readLink(pasted: string, heroes: Hero[], items: Item[]): Partial<Build> {
   const text = pasted.trim();

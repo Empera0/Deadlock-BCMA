@@ -10,6 +10,7 @@ pub mod host;
 pub mod service;
 
 mod builds;
+mod game_builds;
 mod game_data;
 mod heroes;
 mod master;
@@ -100,6 +101,9 @@ commands! {
     builds::delete_build(name: String);
     builds::backup(settings: serde_json::Value, include_matches: bool);
     builds::import_backup(content: String);
+
+    game_builds::game_builds(hero_id: u64, search: String, badge: u32, max_badge: Option<u32>);
+    game_builds::game_build_study(hero_id: u64, build_id: u64, badge: u32, max_badge: Option<u32>);
 
     master::popular_build(hero_id: u64, min_badge: Option<u32>, max_badge: Option<u32>);
     master::master_build(

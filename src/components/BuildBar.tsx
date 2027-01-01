@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { Build, fmt, Hero, Item, Sheet } from "../api";
-import { buildLink, readLink } from "../share";
+import { buildLink } from "../share";
 import { buildCard } from "../buildCard";
 import BuildCompare from "./BuildCompare";
+import BuildFinder from "./BuildFinder";
 import { t } from "../i18n";
 
 interface Props {
@@ -13,20 +14,20 @@ interface Props {
   onChange: (patch: Partial<Build>) => void;
 }
 
-/** Copies a link to the build, and opens a pasted one. */
+/** Copies a link or a picture of the build, puts it next to a saved one, and opens one from a link or from the game. */
 function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "build" | "heroes" | "items" | "sheet" | "onChange">) {
   const [importing, setImporting] = useState(false);
   const [comparing, setComparing] = useState(false);
+  /** The link to copy by hand, where the app may not copy it. */
   const [link, setLink] = useState("");
   const [note, setNote] = useState("");
   const share = () => {
+    setLink("");
     const text = buildLink(build, heroes, items);
     navigator.clipboard.writeText(text).then(
       () => setNote(t("Link copied. Send it to anyone")),
       () => {
-        // Without clipboard access the link is shown to copy by hand.
         setLink(text);
-        setImporting(true);
         setNote(t("Copy the link from the field"));
       },
     );
@@ -35,6 +36,7 @@ function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "bu
   const picture = async () => {
     const hero = heroes.find((h) => h.class_name === build.hero);
     if (!hero) return;
+    setLink("");
     setNote(t("Drawing…"));
     try {
       const blob = await buildCard(build, hero, heroes, items, sheet);
@@ -52,16 +54,6 @@ function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "bu
       setNote(e instanceof Error ? e.message : String(e));
     }
   };
-  const load = () => {
-    try {
-      onChange(readLink(link, heroes, [...items.values()]));
-      setImporting(false);
-      setLink("");
-      setNote(t("Opened the build from the link"));
-    } catch (e) {
-      setNote(e instanceof Error ? e.message : String(e));
-    }
-  };
   return (
     <span className="share">
       <button className="ghost" onClick={share} title={t("Copy a link to this build. It opens in any browser, with nothing to install.")}>
@@ -74,25 +66,23 @@ function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "bu
         {t("Compare")}
       </button>
       {comparing && <BuildCompare current={build} heroes={heroes} items={items} onClose={() => setComparing(false)} />}
-      <button className="ghost" onClick={() => setImporting(!importing)} title={t("Open a build from a link")}>
+      <button className="ghost" onClick={() => setImporting(true)} title={t("Open a build from a link, or one made in the game")}>
         {t("Import")}
       </button>
       {importing && (
-        <>
-          <input
-            className="share-code"
-            placeholder={t("Paste a build link")}
-            value={link}
-            onChange={(e) => setLink(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && load()}
-            onFocus={(e) => e.target.select()}
-            autoFocus
-          />
-          <button onClick={load} disabled={!link.trim()}>
-            {t("Load")}
-          </button>
-        </>
+        <BuildFinder
+          hero={build.hero}
+          heroes={heroes}
+          items={items}
+          onClose={() => setImporting(false)}
+          onOpen={(opened, what) => {
+            onChange(opened);
+            setLink("");
+            setNote(what);
+          }}
+        />
       )}
+      {link && <input className="share-code" value={link} readOnly onFocus={(e) => e.target.select()} autoFocus />}
       {note && <span className="muted">{note}</span>}
     </span>
   );

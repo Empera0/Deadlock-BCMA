@@ -982,6 +982,7 @@ export const SENTENCES: [string, string][] = [
   ["Unreadable match history: {e}", "比赛历史读不出来：{e}"],
   ["The match history is not a list", "比赛历史不是一个列表"],
   ["Unknown hero", "未知英雄"],
+  ["This build isn't in the game any more.", "这套出装已经不在游戏里了。"],
   ["Unreadable live match data: {e}", "实时比赛数据读不出来：{e}"],
   ["Your account isn't among the players of this match", "这场比赛的玩家里没有你的账号"],
   ["{item} is the better buy here", "这里买{item}更好"],

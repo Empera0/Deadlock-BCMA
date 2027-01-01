@@ -18,6 +18,7 @@ pub mod matches;
 pub mod measure;
 pub mod meta;
 pub mod farm;
+pub mod game_builds;
 pub mod misc;
 pub mod order;
 pub mod parallel;

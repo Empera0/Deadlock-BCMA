@@ -410,8 +410,8 @@ function statList(s: string): string | null {
 /** One of its values: a factor's sign, the number, its unit and what it goes with. */
 const VALUE = /^(×?)([−+-]?[\d,.]+)(%|s|m)?( scaling|\/stack| \/ meter)?$/;
 
-/** Fields that hold keys and names rather than sentences: left as they are. */
-const KEEP = new Set(["hero", "item", "class_name", "icon", "hero_icon", "key", "purchases", "active", "owned", "imbues", "player_name", "build", "image", "path", "url"]);
+/** Fields that hold keys and names rather than sentences, and what players wrote: left as they are. */
+const KEEP = new Set(["hero", "item", "class_name", "icon", "hero_icon", "key", "purchases", "active", "owned", "imbues", "player_name", "build", "image", "path", "url", "written", "written_note"]);
 
 /** A field of KEEP. `item` and `hero` hold the game's name in some answers instead of the class name, a match's
  *  purchases are items with a name of their own rather than a list of class names, and a popular `build` has names and

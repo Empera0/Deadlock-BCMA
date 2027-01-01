@@ -94,6 +94,17 @@ fn service(url: &str) -> Answer {
             let times = if param(url, "game_mode").is_some() { 3 } else { 4 };
             vec![json!({ "abilities": abilities.repeat(times), "matches": 900, "wins": 500 })]
         }
+        "/analytics/hero-build-stats" => (1..40)
+            .map(|id| {
+                let (matches, wins) = played(&[id, 7]);
+                json!({ "hero_id": param(url, "hero_ids").unwrap().parse::<u64>().unwrap(), "hero_build_id": id, "matches": matches, "wins": wins, "losses": matches - wins, "players": matches / 4 })
+            })
+            .collect(),
+        "/builds" => {
+            let id: u64 = param(url, "build_id").and_then(|x| x.parse().ok()).unwrap_or(3);
+            // One of the builds shown first is gone.
+            if id == GONE_BUILD { vec![] } else { vec![game_build(id)] }
+        }
         "/players/hero-stats" => data
             .heroes
             .iter()
@@ -125,6 +136,19 @@ fn service(url: &str) -> Answer {
         _ => return Err(Failure::Status(404)),
     };
     Ok(Value::from(rows).to_string().into_bytes())
+}
+
+/// An in-game build of Haze that the service no longer has.
+const GONE_BUILD: u64 = 5;
+
+/// An in-game build of Haze as the service gives it.
+fn game_build(id: u64) -> Value {
+    let data = &*DATA;
+    let haze = data.heroes.iter().find(|h| h.name == "Haze").unwrap();
+    let mods: Vec<Value> = data.items.iter().filter(|i| i.cost == 1_600 + 1_600 * (id % 2) as u32).take(9).map(|i| json!({ "ability_id": i.id, "annotation": "Good early", "sell_priority": 0 })).collect();
+    let order: Vec<Value> = [1, 2, 5].iter().flat_map(|cost| haze.abilities.iter().take(4).map(move |a| json!({ "ability_id": a.id, "currency_type": 1, "delta": -cost }))).collect();
+    json!({ "hero_build": { "hero_id": haze.id, "hero_build_id": id, "author_account_id": 1, "version": 3, "name": format!("Build {id}"), "description": "", "last_updated_timestamp": NOW - DAY,
+        "details": { "mod_categories": [{ "name": "#Citadel_HeroBuilds_EarlyGame", "description": null, "optional": null, "mods": mods }], "ability_order": { "currency_changes": order } } } })
 }
 
 /// A player of the match, by their slot.
@@ -288,6 +312,10 @@ fn everything() -> Vec<(&'static str, Value)> {
         ("hero_tiers", with(json!({ "mode": "normal" }))),
         ("hero_page", with(json!({ "mode": "normal", "heroId": id("Haze") }))),
         ("item_tiers", with(json!({ "mode": "normal", "heroId": null }))),
+        ("game_builds", with(json!({ "heroId": id("Haze"), "search": "" }))),
+        ("game_builds", with(json!({ "heroId": id("Haze"), "search": "Ünlü build 1" }))),
+        ("game_builds", with(json!({ "heroId": id("Haze"), "search": "7" }))),
+        ("game_build_study", with(json!({ "heroId": id("Haze"), "buildId": 7 }))),
         ("meta_shift", with(json!({ "mode": "normal", "patch": null }))),
         ("my_heroes", with(json!({ "mode": "normal", "accountId": ACCOUNT.to_string() }))),
         ("hero_tiers", with(json!({ "mode": "street_brawl" }))),

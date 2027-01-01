@@ -1,0 +1,581 @@
+[
+ {
+  "hero_build": {
+   "hero_id": 1,
+   "hero_build_id": 256053,
+   "version": 311,
+   "name": "SN|P3R : Molten Fury",
+   "description": "→ Featured in Top Daily Builds for 16 heroes: Nurse Harrow, Rat King, Solomon, Baba, Deadman Danny, Haze, Infernus, Wraith, Mirage, Grey Talon, Doorman, Victor, Mina, Rem, Apollo & Yamato!\n\r\n→ Your most trusted & reliable Infernus build : forged for domination!",
+   "last_updated_timestamp": 1795817403,
+   "details": {
+    "mod_categories": [
+     {
+      "name": "1. Early",
+      "description": "L-R || Q.Silver Reload ⇌ Duration Extender || Dispel Magic ⇌ Spirit Resil / Fortitude || Can get E.Speed →",
+      "optional": null,
+      "mods": [
+       {
+        "ability_id": 668299740
+       },
+       {
+        "ability_id": 7409189,
+        "annotation": ""
+       },
+       {
+        "ability_id": 4104549924,
+        "annotation": "Infernus's Bullet Size was buffed from 3 → 4, making him a stronger laner. That's why you rush Swift Striker and Titanic for the Ammo and Fire Rate to stack Afterburn faster."
+       },
+       {
+        "ability_id": 2603935618,
+        "annotation": "Fantastic Item & if you dont prefer Enduring Speed, you need to get this every game."
+       },
+       {
+        "ability_id": 2356412290,
+        "annotation": "Optional: Can pick up Escalating Resilience later instead if you prefer the extra Bullet Resistance, but you'll have much less Ammo."
+       },
+       {
+        "ability_id": 876563814,
+        "annotation": ""
+       },
+       {
+        "ability_id": 2951612397,
+        "annotation": "",
+        "imbue_target_ability_id": 1593133799
+       },
+       {
+        "ability_id": 2081037738
+       },
+       {
+        "ability_id": 3696726732,
+        "annotation": "Will always remain an excellent item for Infernus"
+       }
+      ]
+     },
+     {
+      "name": "Early Options",
+      "description": "",
+      "optional": true,
+      "mods": [
+       {
+        "ability_id": 2447176615,
+        "annotation": "Infernus has one of the slowest base movement speeds in the game. As an aim-based hero, he can be easily targeted in the late game without sufficient mobility. This makes it an important item for him."
+       },
+       {
+        "ability_id": 3633614685
+       }
+      ]
+     },
+     {
+      "name": "2. CORE",
+      "description": "Flexible buys || Can Buy Rapid Recharge after Max Dash + Napalm || Indomitable ⇌ Other Tier 4 Item",
+      "optional": null,
+      "mods": [
+       {
+        "ability_id": 3731635960,
+        "annotation": ""
+       },
+       {
+        "ability_id": 2717651715,
+        "annotation": "Helps add more time to Dash & extends damage time for Afterburn + Toxic Bullets! Forms a Devastating late combo with Escalating Exposure"
+       },
+       {
+        "ability_id": 1144549437,
+        "annotation": ""
+       },
+       {
+        "ability_id": 3005970438,
+        "annotation": "Select this to AMP Spirit Damage. Great combo with S.Duration !"
+       },
+       {
+        "ability_id": 2480592370,
+        "annotation": ""
+       },
+       {
+        "ability_id": 2226497419,
+        "annotation": ""
+       },
+       {
+        "ability_id": 2519598785,
+        "annotation": ""
+       },
+       {
+        "ability_id": 951866250
+       },
+       {
+        "ability_id": 4075861416,
+        "annotation": ""
+       }
+      ]
+     },
+     {
+      "name": "Key Items",
+      "description": "",
+      "optional": true,
+      "mods": [
+       {
+        "ability_id": 2163598980
+       },
+       {
+        "ability_id": 787198704,
+        "annotation": "Buy this once you have maximum Flame Dash & Napalm"
+       }
+      ]
+     },
+     {
+      "name": "End Game : Attack",
+      "description": "",
+      "optional": true,
+      "mods": [
+       {
+        "ability_id": 343572757
+       },
+       {
+        "ability_id": 2037039379
+       },
+       {
+        "ability_id": 1113837674
+       },
+       {
+        "ability_id": 3884003354,
+        "annotation": "Excellent Endgame Gun Option with -35% Anti-Heal + Reducing Resists"
+       },
+       {
+        "ability_id": 3919289022,
+        "annotation": "",
+        "imbue_target_ability_id": 491391007
+       }
+      ]
+     },
+     {
+      "name": "End Game : Defense",
+      "description": "",
+      "optional": true,
+      "mods": [
+       {
+        "ability_id": 865846625,
+        "annotation": ""
+       },
+       {
+        "ability_id": 1250307611,
+        "annotation": "GOATED item and must against Melee/Gun Opponents."
+       },
+       {
+        "ability_id": 1955841979,
+        "annotation": "A must item in the Ultra late game, if facing a Spirit stacked team who give you heavy Spirit Damage"
+       },
+       {
+        "ability_id": 3491236900
+       }
+      ]
+     },
+     {
+      "name": "Green Options",
+      "description": "",
+      "optional": true,
+      "mods": [
+       {
+        "ability_id": 3357231760
+       },
+       {
+        "ability_id": 1797283378
+       }
+      ]
+     },
+     {
+      "name": "Gun Options",
+      "description": "",
+      "optional": true,
+      "mods": [
+       {
+        "ability_id": 2739107182,
+        "annotation": ""
+       },
+       {
+        "ability_id": 2463960640
+       },
+       {
+        "ability_id": 989206714
+       },
+       {
+        "ability_id": 811521119
+       },
+       {
+        "ability_id": 710436191
+       }
+      ]
+     },
+     {
+      "name": "Green Options",
+      "description": "",
+      "optional": true,
+      "mods": [
+       {
+        "ability_id": 3270001687
+       },
+       {
+        "ability_id": 1414025773
+       },
+       {
+        "ability_id": 3585132399
+       },
+       {
+        "ability_id": 3140772621
+       }
+      ]
+     },
+     {
+      "name": "Spirit Options",
+      "description": "",
+      "optional": true,
+      "mods": [
+       {
+        "ability_id": 84321454,
+        "annotation": "Can upgrade this to Merc Mag in the late game, if needed",
+        "imbue_target_ability_id": 491391007
+       },
+       {
+        "ability_id": 1925087134
+       }
+      ]
+     }
+    ],
+    "ability_order": {
+     "currency_changes": [
+      {
+       "ability_id": 1593133799,
+       "currency_type": 2,
+       "delta": -1
+      },
+      {
+       "ability_id": 1593133799,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 2,
+       "delta": -1
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 2,
+       "delta": -1
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 2,
+       "delta": -1
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 1593133799,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 1593133799,
+       "currency_type": 1,
+       "delta": -5
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 1,
+       "delta": -5
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 1,
+       "delta": -5
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 1,
+       "delta": -5
+      },
+      {
+       "ability_id": 1593133799,
+       "currency_type": 2,
+       "delta": -1
+      },
+      {
+       "ability_id": 1593133799,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 1593133799,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 2,
+       "delta": -1
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 2,
+       "delta": -1
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 2,
+       "delta": -1
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 1,
+       "delta": -2
+      }
+     ]
+    }
+   }
+  }
+ },
+ {
+  "hero_build": {
+   "hero_id": 1,
+   "hero_build_id": 1029105,
+   "version": 1,
+   "name": "DNLP Jamside Infernus",
+   "description": "dsa32",
+   "last_updated_timestamp": 1795969184,
+   "details": {
+    "mod_categories": [
+     {
+      "name": "Ранний этап",
+      "description": "",
+      "optional": null,
+      "mods": [
+       {
+        "ability_id": 968099481,
+        "sell_priority": 100
+       },
+       {
+        "ability_id": 2829638276,
+        "sell_priority": 99
+       },
+       {
+        "ability_id": 668299740,
+        "sell_priority": 98
+       },
+       {
+        "ability_id": 1672893796,
+        "sell_priority": 97
+       },
+       {
+        "ability_id": 7409189,
+        "sell_priority": 96
+       },
+       {
+        "ability_id": 4104549924
+       },
+       {
+        "ability_id": 112198670
+       },
+       {
+        "ability_id": 2603935618
+       }
+      ]
+     },
+     {
+      "name": "Середина матча",
+      "description": "",
+      "optional": null,
+      "mods": [
+       {
+        "ability_id": 1548066885,
+        "sell_priority": 95
+       },
+       {
+        "ability_id": 876563814,
+        "sell_priority": 94
+       },
+       {
+        "ability_id": 2951612397,
+        "sell_priority": 93,
+        "imbue_target_ability_id": 1593133799
+       },
+       {
+        "ability_id": 2081037738,
+        "sell_priority": 92
+       },
+       {
+        "ability_id": 3696726732
+       },
+       {
+        "ability_id": 2717651715
+       },
+       {
+        "ability_id": 3005970438
+       }
+      ]
+     },
+     {
+      "name": "Поздний этап",
+      "description": "",
+      "optional": null,
+      "mods": [
+       {
+        "ability_id": 2463960640
+       },
+       {
+        "ability_id": 2163598980
+       },
+       {
+        "ability_id": 2480592370
+       },
+       {
+        "ability_id": 2533252781
+       },
+       {
+        "ability_id": 2226497419
+       },
+       {
+        "ability_id": 2519598785
+       }
+      ]
+     }
+    ],
+    "ability_order": {
+     "currency_changes": [
+      {
+       "ability_id": 1593133799,
+       "currency_type": 2,
+       "delta": 0
+      },
+      {
+       "ability_id": 1593133799,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 2,
+       "delta": 0
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 2,
+       "delta": 0
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 2,
+       "delta": 0
+      },
+      {
+       "ability_id": 1593133799,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 1593133799,
+       "currency_type": 1,
+       "delta": -5
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 491391007,
+       "currency_type": 1,
+       "delta": -5
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 1,
+       "delta": -1
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 1,
+       "delta": -2
+      },
+      {
+       "ability_id": 1142270357,
+       "currency_type": 1,
+       "delta": -5
+      },
+      {
+       "ability_id": 3516947824,
+       "currency_type": 1,
+       "delta": -5
+      }
+     ]
+    }
+   }
+  }
+ }
+]

@@ -983,6 +983,7 @@ export const SENTENCES: [string, string][] = [
   ["Unreadable match history: {e}", "Maç geçmişi okunamadı: {e}"],
   ["The match history is not a list", "Maç geçmişi bir liste değil"],
   ["Unknown hero", "Bilinmeyen hero"],
+  ["This build isn't in the game any more.", "Bu build artık oyunda yok."],
   ["Unreadable live match data: {e}", "Canlı maç verisi okunamadı: {e}"],
   ["Your account isn't among the players of this match", "Hesabın bu maçın oyuncuları arasında yok"],
   ["{item} is the better buy here", "Burada {item} daha iyi"],

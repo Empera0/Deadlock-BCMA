@@ -110,7 +110,7 @@ const TOPICS: Topic[] = [
       {
         title: t("Save and share"),
         body: t(
-          "Save a build under a name, or press Share to copy a link to it. Your friend sees the build in the browser, with nothing to install. To open a link yourself, press Import and paste it. Picture makes an image of the build that you can paste into a chat.",
+          "Save a build under a name, or press Share to copy a link to it. Your friend sees the build in the browser, with nothing to install. To open a link yourself, press Import and paste it. Import also finds builds made in the game, by their name or among the ones people play most. It shows how often they win, what their players really buy and what to change. Picture makes an image of the build that you can paste into a chat.",
         ),
       },
     ],

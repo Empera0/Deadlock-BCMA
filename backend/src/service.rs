@@ -22,6 +22,8 @@ pub const ASCENDANT: u32 = 101;
 /// about once a month. A player's own record changes with every match and is kept a day.
 const ANALYTICS_KEEP_S: u64 = 30 * DAY_S;
 const OWN_RECORD_KEEP_S: u64 = DAY_S;
+/// Which in-game builds are played changes within days.
+const GAME_BUILDS_KEEP_S: u64 = 4 * DAY_S;
 
 /// A Steam account ID as typed: the long SteamID64 or the short account ID.
 pub fn steam_account(text: &str) -> Result<u64, String> {
@@ -157,7 +159,11 @@ impl<'a> Analytics<'a> {
         Question {
             path: format!("{FOLDER}/v{}-{key}.json", self.version),
             ending: format!("-{key}.json"),
-            keep_s: if query.contains("account_id=") { OWN_RECORD_KEEP_S } else { ANALYTICS_KEEP_S },
+            keep_s: match query {
+                q if q.contains("account_id=") => OWN_RECORD_KEEP_S,
+                q if endpoint == "hero-build-stats" || q.contains("hero_build_id=") => GAME_BUILDS_KEEP_S,
+                _ => ANALYTICS_KEEP_S,
+            },
             url: format!("{SERVICE}/analytics/{endpoint}?{full}"),
         }
     }

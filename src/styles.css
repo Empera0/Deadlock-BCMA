@@ -9104,3 +9104,151 @@ textarea:focus {
   height: 2px;
   background: var(--danger);
 }
+
+/* Opening a build: the ones made in the game as a list, and one of them closely. */
+.game-builds {
+  display: flex;
+  flex-direction: column;
+  width: min(920px, 94vw);
+  height: min(780px, 88vh);
+  background: var(--panel);
+}
+.gb-head,
+.gb-bar,
+.gb-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+}
+.gb-head > strong {
+  margin-right: auto;
+}
+.gb-bar > input {
+  flex: 1;
+  min-width: 0;
+}
+.gb-title > strong {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.gb-body {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 14px 18px;
+  overflow-y: auto;
+}
+.gb-body > p {
+  margin: 0 0 10px;
+}
+.gb-body h3 {
+  margin: 20px 0 6px;
+}
+.gb-body .hero-tiers {
+  table-layout: fixed;
+  width: 100%;
+}
+.gb-body .hero-tiers th {
+  cursor: default;
+}
+.gb-body .hero-tiers th:nth-child(n + 2),
+.gb-body .hero-tiers td:nth-child(n + 2) {
+  width: 96px;
+  text-align: right;
+}
+.gb-body .hero-tiers th:nth-child(4) {
+  width: 138px;
+}
+.gb-body .hero-tiers tbody tr {
+  cursor: pointer;
+}
+.gb-body .hero-tiers td button {
+  display: block;
+  width: 100%;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gb-about {
+  white-space: pre-line;
+}
+.gb-body .tiles {
+  grid-template-columns: repeat(3, 1fr);
+}
+.gb-body section + section {
+  margin-top: 16px;
+}
+.gb-body h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 12.5px;
+}
+.gb-body h4 small {
+  font-weight: 400;
+  color: var(--muted);
+}
+.gb-body section > p {
+  margin: 6px 0 0;
+}
+.gb-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0 24px;
+}
+.gb-items > div,
+.gb-swap {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 10px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--line);
+}
+.gb-items > .few {
+  opacity: 0.55;
+}
+.gb-items img,
+.gb-swap img {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--r-sm);
+}
+.gb-items small,
+.gb-swap small {
+  display: block;
+  color: var(--muted);
+}
+.gb-items .gb-note {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  color: var(--text-2);
+}
+.gb-items b,
+.gb-body .hero-tiers td {
+  font-variant-numeric: tabular-nums;
+}
+.game-builds .good {
+  color: var(--good);
+}
+.game-builds .bad {
+  color: var(--bad);
+}
+.gb-body .order-steps {
+  margin-bottom: 14px;
+  padding-left: 0;
+}

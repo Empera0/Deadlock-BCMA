@@ -982,6 +982,7 @@ export const SENTENCES: [string, string][] = [
   ["Unreadable match history: {e}", "Historique de parties illisible\u00a0: {e}"],
   ["The match history is not a list", "L'historique de parties n'est pas une liste"],
   ["Unknown hero", "Héros inconnu"],
+  ["This build isn't in the game any more.", "Ce build n'est plus dans le jeu."],
   ["Unreadable live match data: {e}", "Données de la partie en direct illisibles\u00a0: {e}"],
   ["Your account isn't among the players of this match", "Ton compte n'est pas parmi les joueurs de cette partie"],
   ["{item} is the better buy here", "{item} est un meilleur achat ici"],
