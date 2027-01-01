@@ -214,6 +214,8 @@ export function applyLook() {
   if (font) tokens["--font"] = font;
   for (const [name, value] of Object.entries(tokens)) root.style.setProperty(name, value);
   applied = Object.keys(tokens);
+  // In the browser version its bars take the page's color.
+  document.querySelector("meta[name=theme-color]")?.setAttribute("content", getComputedStyle(root).getPropertyValue("--bg"));
 }
 
 const LOOK_KEYS: string[] = [SETTINGS.theme, SETTINGS.density, SETTINGS.customTheme, SETTINGS.fontScale, SETTINGS.corners, SETTINGS.font, SETTINGS.motion];

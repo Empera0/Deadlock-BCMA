@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { WEB } from "#platform";
 import { t } from "../i18n";
 import { LINK } from "../share";
+import { SEARCH_KEYS } from "./CommandPalette";
 import Overlay from "./Overlay";
 import { marked } from "./marked";
 
@@ -24,7 +25,7 @@ const TOPICS: Topic[] = [
   {
     key: "start",
     title: t("Getting started"),
-    intro: t("Deadlock BCMA makes builds from the game's own numbers and from what top players buy, and helps you learn from your matches. The main screens are in the menu at the top. Ctrl K jumps to any screen or hero."),
+    intro: t("Deadlock BCMA makes builds from the game's own numbers and from what top players buy, and helps you learn from your matches. The main screens are in the menu at the top. Ctrl K jumps to any screen or hero.").replace("Ctrl K", SEARCH_KEYS),
     steps: [
       {
         title: t("Build maker"),

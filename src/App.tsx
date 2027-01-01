@@ -15,7 +15,7 @@ import StatsPanel from "./components/StatsPanel";
 import Guide, { GuideButton, useFirstStart, useGuide } from "./components/Guide";
 import SettingsView from "./components/SettingsView";
 import TiersView from "./components/TiersView";
-import CommandPalette, { heroCommands } from "./components/CommandPalette";
+import CommandPalette, { heroCommands, SEARCH_KEYS } from "./components/CommandPalette";
 import PostMatch from "./components/PostMatch";
 import LaneNote from "./components/LaneNote";
 import LiveView from "./components/LiveView";
@@ -245,7 +245,13 @@ export default function App() {
   const owned = useMemo(() => new Set(sheet?.owned ?? []), [sheet]);
   const purchased = useMemo(() => new Set(build?.purchases ?? []), [build]);
 
-  if (!data || !build) return <div className="loading">{status || t("Loading…")}</div>;
+  if (!data || !build)
+    return (
+      <div className="loading">
+        {WEB && <img src="./icon-192.png" alt="" />}
+        {status || t("Loading…")}
+      </div>
+    );
   const hero = data.heroes.find((h) => h.class_name === build.hero) ?? data.heroes[0];
 
   const toggleItem = (className: string) => {
@@ -316,7 +322,7 @@ export default function App() {
             <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
           <span>{t("Search…")}</span>
-          <kbd>Ctrl K</kbd>
+          <kbd>{SEARCH_KEYS}</kbd>
         </button>
         <div className="top-actions">
           <UpdateBanner />

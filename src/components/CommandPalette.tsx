@@ -13,6 +13,9 @@ export interface Command {
   run: () => void;
 }
 
+/** The keys that open it. */
+export const SEARCH_KEYS = navigator.platform.startsWith("Mac") ? "⌘ K" : "Ctrl K";
+
 /** Ctrl+K: jump to a screen, open a hero, or run an action, by typing a few letters of it. */
 export default function CommandPalette({ open, onClose, commands }: { open: boolean; onClose: () => void; commands: Command[] }) {
   const [query, setQuery] = useState("");

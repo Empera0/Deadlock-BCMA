@@ -86,9 +86,15 @@ small,
 
 .loading {
   display: grid;
-  place-items: center;
+  place-content: center;
+  justify-items: center;
+  grid-template-rows: auto 1.4em;
+  gap: 8px;
   height: 100%;
   color: var(--muted);
+}
+.loading img {
+  width: 96px;
 }
 
 .app {
@@ -9282,6 +9288,9 @@ textarea:focus {
   .app {
     height: auto;
     min-height: 100%;
+  }
+  .loading {
+    height: 100dvh;
   }
   .app > .page {
     flex: none;

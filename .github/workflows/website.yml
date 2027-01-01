@@ -1,0 +1,74 @@
+# Puts the browser version on GitHub Pages, at the address in src/site.ts, whenever main changes: with every release and
+# every refresh of the game data. Pages has to be switched on once, by hand: Settings → Pages → Source: GitHub Actions.
+# Until then this builds nothing and says so.
+name: Website
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: website
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target
+    outputs:
+      built: ${{ steps.pages.outputs.on }}
+    steps:
+      - name: Is GitHub Pages switched on?
+        id: pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type 2>/dev/null)" = workflow ]; then
+            echo "on=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice title=The website isn't published yet::Switch GitHub Pages on first (Settings → Pages → Source: GitHub Actions), then run this again."
+          fi
+      - uses: actions/checkout@v4
+        if: steps.pages.outputs.on
+      - uses: actions/setup-node@v4
+        if: steps.pages.outputs.on
+        with:
+          node-version: 22
+          cache: npm
+      - uses: dtolnay/rust-toolchain@stable
+        if: steps.pages.outputs.on
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: swatinem/rust-cache@v2
+        if: steps.pages.outputs.on
+        with:
+          workspaces: ". -> target"
+          key: web
+      - if: steps.pages.outputs.on
+        run: npm ci
+      - if: steps.pages.outputs.on
+        run: npm run build:web
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.pages.outputs.on
+        with:
+          path: dist-web
+
+  publish:
+    name: Publish
+    needs: build
+    if: needs.build.outputs.built
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

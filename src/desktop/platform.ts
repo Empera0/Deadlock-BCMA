@@ -9,8 +9,7 @@ import { byWindows, Lang, LANGUAGES } from "../languages";
 /** Whether this is the browser version: it can't see the game or Steam on the computer. */
 export const WEB: boolean = false;
 
-/** Where the browser version is: links to a build lead there. */
-export const SITE = "https://empera0.github.io/Deadlock-BCMA/";
+export { SITE } from "../site";
 
 /** What only the Windows app does; everything else is shared with the browser version and goes by one door. */
 const OWN = new Set(["console_match", "match_teams", "find_local_matches", "share_cached_salts"]);
