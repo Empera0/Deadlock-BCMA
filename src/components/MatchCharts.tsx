@@ -34,10 +34,10 @@ interface LineChartProps {
   onPick?: (key: string | number) => void;
 }
 
-const PAD = { left: 62, right: 14, top: 12, bottom: 26 };
+export const PAD = { left: 62, right: 14, top: 12, bottom: 26 };
 
 /** A chart's width, and the minutes written under it. A phone shows a narrower one, so its letters stay readable. */
-function useTimes(end: number): { W: number; minutes: number[] } {
+export function useTimes(end: number): { W: number; minutes: number[] } {
   const phone = usePhone();
   const minutes: number[] = [];
   for (let t = 0; t <= end; t += phone ? 600 : 300) minutes.push(t);

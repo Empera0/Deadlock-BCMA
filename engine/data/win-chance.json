@@ -1,0 +1,19 @@
+{
+  "matches": 4000,
+  "from": "2026-12-23",
+  "to": "2026-12-31",
+  "weights": {
+    "base_guardians": 0.24,
+    "dead_later": 0.091,
+    "guardians": 0.102,
+    "lanes_late": -0.212,
+    "lead": 0.612,
+    "lead_late": -2.146,
+    "lead_later": 1.201,
+    "patron": 0.27,
+    "rejuvenator": 0.152,
+    "shrines": 0.514,
+    "shrines_late": -0.17,
+    "walkers": 0.207
+  }
+}

@@ -5,6 +5,7 @@
 use crate::brawl::Mode;
 use crate::build::BuildInput;
 use crate::calc;
+use crate::chance;
 use crate::combo::{self, TargetDebuff};
 use crate::counters::{self, Threat};
 use crate::data::{GameData, Hero, Item};
@@ -35,6 +36,8 @@ pub struct MatchReport {
     pub lanes: Vec<LaneReport>,
     /// The match in a few sentences: the lanes, the soul lead, where it turned, who carried and what cost the loser.
     pub story: Vec<Insight>,
+    /// How likely each team was to win through the match; `None` for Street Brawl and for records with gaps.
+    pub chance: Option<chance::WinChance>,
     /// Hero damage and kills between every pair of opposing players.
     pub duels: Vec<DuelCell>,
     /// Where things happened, for drawing on the minimap.
@@ -3339,8 +3342,20 @@ pub fn parse(data: &GameData, json: &str) -> Result<MatchReport, String> {
     award_titles(&mut players, &ranking, &mid_boss);
     let story = story(&players, &lane_reports, &fights, &mid_boss, &death_reports, &ranking, winning_team, duration);
     let brawl = crate::brawl::rounds(data, info);
+    let course = if brawl.is_none() { chance::Course::read(info) } else { None };
+    let chance = course.map(|course| {
+        let happened = chance::Happened {
+            fights: &fights,
+            bosses: mid_boss.iter().map(|b| b.time).collect(),
+            objectives: objectives.iter().map(|o| o.destroyed_at).collect(),
+            deaths: players.iter().flat_map(|p| p.deaths_at.iter().map(|d| (d.time, p.slot, p.team as usize))).collect(),
+            winner: winning_team as usize,
+        };
+        chance::of(&course, &happened)
+    });
     let mut report = MatchReport {
         lessons: vec![],
+        chance,
         story: if brawl.is_none() { story } else { vec![] },
         brawl,
         deaths: death_reports,

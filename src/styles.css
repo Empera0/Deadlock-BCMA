@@ -9192,6 +9192,138 @@ textarea:focus {
   margin: 0;
 }
 
+/* The chance to win through a match. */
+.chance .chart {
+  position: relative;
+}
+.chance .chart svg {
+  touch-action: pan-y;
+  outline-offset: 2px;
+}
+.chance .chart path {
+  cursor: default;
+}
+.chance-line {
+  fill: none;
+  stroke: var(--text);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.chance-lit {
+  fill: var(--text);
+  opacity: 0.1;
+}
+.chance-mark rect {
+  fill: var(--panel);
+  stroke: var(--text);
+  stroke-width: 1.5;
+}
+.chance-mark text {
+  fill: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+}
+.chance-mark.on rect {
+  fill: var(--text);
+}
+.chance-mark.on text {
+  fill: var(--panel);
+}
+.chance-tip {
+  position: absolute;
+  top: 8px;
+  margin-left: 10px;
+  padding: 5px 9px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  pointer-events: none;
+  white-space: nowrap;
+}
+.chance-tip.left {
+  margin-left: -10px;
+  transform: translateX(-100%);
+}
+.chance-tip small {
+  display: block;
+  color: var(--muted);
+}
+.chance-moments {
+  display: grid;
+  gap: 1px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.chance-moments button {
+  display: grid;
+  grid-template-columns: 22px 46px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--panel);
+  text-align: left;
+}
+.chance-moments button.on {
+  background: var(--panel-2);
+}
+.chance-moments i {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid var(--text);
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 600;
+}
+.chance-time {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.chance-what {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+}
+.chance-what > span {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+}
+.chance-what small {
+  color: var(--muted);
+}
+.chance-dead {
+  display: inline-flex;
+  gap: 3px;
+}
+.chance-dead img {
+  width: 24px;
+  height: 24px;
+}
+.chance-change {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.chance-change.good b {
+  color: var(--vitality);
+}
+.chance-change.bad b {
+  color: #e0736f;
+}
+@media (max-width: 760px) {
+  .chance-moments button {
+    grid-template-columns: 22px 1fr auto;
+  }
+  .chance-moments .chance-what {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
 /* Opening a build: the ones made in the game as a list, and one of them closely. */
 .game-builds {
   display: flex;

@@ -6,6 +6,7 @@ pub mod brawl;
 pub mod build;
 pub mod cached_meta;
 pub mod calc;
+pub mod chance;
 pub mod combo;
 pub mod counters;
 pub mod data;

@@ -9,6 +9,7 @@ import DeathAnalysisPanel from "./DeathAnalysisPanel";
 import ItemTimingPanel from "./ItemTimingPanel";
 import ReplayPanel from "./ReplayPanel";
 import MatchReplay from "./MatchReplay";
+import WinChance from "./WinChance";
 import MatchHabits from "./MatchHabits";
 import { ItemPayoffPanel, OrderComparePanel } from "./BuildReviewPanels";
 import { rankName } from "./MyHeroes";
@@ -1012,11 +1013,13 @@ function Report({
   const [section, setSection] = useState<"overview" | "lanes" | "graphs" | "player" | "habits" | "compare" | "duels" | "map" | "replay">("overview");
   const sections = useShown<HTMLDivElement>(section);
   const [selected, setSelected] = useState<number | null>(null);
+  const [watchFrom, setWatchFrom] = useState<number | null>(null);
   const [metricKey, setMetricKey] = useState("souls");
   // The player's own slot in the match, from the account in Settings: where the Habits section starts.
   const [account] = useSetting(SETTINGS.account);
   const own = accountFrom(account);
-  const mine = report.players.find((p) => own !== null && String(p.account_id) === own)?.slot ?? report.ranking[0]?.slot ?? report.players[0].slot;
+  const me = report.players.find((p) => own !== null && String(p.account_id) === own);
+  const mine = me?.slot ?? report.ranking[0]?.slot ?? report.players[0].slot;
 
   const colors = useMemo(() => {
     const map = new Map<number, string>();
@@ -1113,7 +1116,7 @@ function Report({
         <button className={section === "map" ? "on" : ""} onClick={() => setSection("map")}>
           {t("Map")}
         </button>
-        <button className={section === "replay" ? "on" : ""} onClick={() => setSection("replay")} title={t("Watch the match again on the minimap")}>
+        <button className={section === "replay" ? "on" : ""} onClick={() => (setWatchFrom(null), setSection("replay"))} title={t("Watch the match again on the minimap")}>
           {t("Replay")}
         </button>
       </div>
@@ -1139,6 +1142,13 @@ function Report({
               </div>
             </div>
           )}
+
+          <WinChance
+            report={report}
+            team={(bySlot.get(selected ?? mine) ?? report.players[0]).team}
+            own={me !== undefined && me.team === (bySlot.get(selected ?? mine) ?? me).team}
+            onWatch={(time) => (setWatchFrom(time), setSection("replay"))}
+          />
 
           <div className="group">
             <h3>{t("Player ranking")}</h3>
@@ -1705,7 +1715,7 @@ function Report({
       {section === "lanes" && <MatchLanes report={report} onOpen={open} />}
       {section === "duels" && <MatchDuels report={report} />}
       {section === "map" && <MatchMap report={report} />}
-      {section === "replay" && <MatchReplay report={report} focus={selected} />}
+      {section === "replay" && <MatchReplay report={report} focus={selected} start={watchFrom} />}
       {section === "habits" && <MatchHabits report={report} slot={selected ?? mine} onPick={setSelected} />}
 
       {section === "compare" && (

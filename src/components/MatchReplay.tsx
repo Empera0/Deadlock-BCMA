@@ -14,10 +14,11 @@ const FEED_S = 25;
 const TRAIL_S = 40;
 
 /** The match played back on the minimap: everyone's position and health, deaths and fallen objectives. */
-export default function MatchReplay({ report, focus }: { report: MatchReport; focus: number | null }) {
+export default function MatchReplay({ report, focus, start }: { report: MatchReport; focus: number | null; start: number | null }) {
   const { frames, frame_step: step } = report.map;
-  const [time, setTime] = useState(0);
-  const [playing, setPlaying] = useState(false);
+  // Sent here to watch one moment, it plays from just before it.
+  const [time, setTime] = useState(start !== null ? Math.max(0, start - LEAD_IN_S) : 0);
+  const [playing, setPlaying] = useState(start !== null);
   const [speed, setSpeed] = useState(15);
   const [follow, setFollow] = useState<number | null>(focus);
   const last = useRef<number | null>(null);

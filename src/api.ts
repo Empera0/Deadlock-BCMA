@@ -1132,6 +1132,8 @@ export interface MatchReport {
   mid_boss: MidBossKill[];
   deaths: MatchDeath[];
   lanes: MatchLane[];
+  /** How likely each team was to win through the match; none for Street Brawl and for records with gaps. */
+  chance: WinChances | null;
   /** The match in a few sentences. */
   story: { tone: "good" | "bad" | "info"; title: string; text: string }[];
   ranking: { slot: number; score: number; parts: { label: string; value: number; points: number; max_points: number }[] }[];
@@ -1540,6 +1542,31 @@ export interface FightSide {
   absent: { slot: number; doing: string; distance: number; missed: boolean }[];
   dead: number[];
   deaths: number[];
+}
+
+/** A moment that moved the chance to win: a team fight, kills, a building, the mid boss. */
+export interface WinMoment {
+  start: number;
+  end: number;
+  /** Its place in the report's `fights` and `mid_boss`. */
+  fight: number | null;
+  boss: number | null;
+  /** Slots of the players who died in it, by team. */
+  deaths: [number[], number[]];
+  /** Places in the report's `objectives` of what fell in it. */
+  objectives: number[];
+  /** The first team's chance before and after it, percent. */
+  before: number;
+  after: number;
+}
+
+export interface WinChances {
+  /** Matches the chance was measured on. */
+  matches: number;
+  /** The first team's chance, percent. */
+  points: { time: number; chance: number }[];
+  /** The biggest change first. */
+  moments: WinMoment[];
 }
 
 export interface TeamFight {
