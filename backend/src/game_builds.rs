@@ -95,7 +95,8 @@ fn tidy(host: &dyn Host) {
 pub fn game_builds(b: &Backend, hero_id: u64, search: String, badge: u32, max_badge: Option<u32>) -> Result<GameBuilds, String> {
     let (host, data) = (b.host(), b.data());
     tidy(host);
-    let search = search.trim();
+    // A number is written with or without the sign in front: #123456.
+    let search = search.trim().trim_start_matches('#').trim_start();
     let numbered = search.parse::<u64>().map(|id| by_id(&data, host, &[id])).unwrap_or_default();
     host.ready()?;
     let hero_id = numbered.first().map(|b| b.hero_id).unwrap_or(hero_id);

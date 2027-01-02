@@ -1,9 +1,8 @@
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import { Build, fmt, Hero, Item, Sheet } from "../api";
 import { buildLink } from "../share";
 import { buildCard } from "../buildCard";
 import BuildCompare from "./BuildCompare";
-import BuildFinder from "./BuildFinder";
 import { t } from "../i18n";
 
 interface Props {
@@ -12,11 +11,12 @@ interface Props {
   sheet: Sheet | null;
   items: Map<string, Item>;
   onChange: (patch: Partial<Build>) => void;
+  /** The saved builds' controls. */
+  children: ReactNode;
 }
 
-/** Copies a link or a picture of the build, puts it next to a saved one, and opens one from a link or from the game. */
-function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "build" | "heroes" | "items" | "sheet" | "onChange">) {
-  const [importing, setImporting] = useState(false);
+/** Copies a link or a picture of the build, and puts it next to a saved one. */
+function ShareButtons({ build, heroes, items, sheet }: Pick<Props, "build" | "heroes" | "items" | "sheet">) {
   const [comparing, setComparing] = useState(false);
   /** The link to copy by hand, where the app may not copy it. */
   const [link, setLink] = useState("");
@@ -66,29 +66,13 @@ function ShareButtons({ build, heroes, items, sheet, onChange }: Pick<Props, "bu
         {t("Compare")}
       </button>
       {comparing && <BuildCompare current={build} heroes={heroes} items={items} onClose={() => setComparing(false)} />}
-      <button className="ghost" onClick={() => setImporting(true)} title={t("Open a build from a link, or one made in the game")}>
-        {t("Import")}
-      </button>
-      {importing && (
-        <BuildFinder
-          hero={build.hero}
-          heroes={heroes}
-          items={items}
-          onClose={() => setImporting(false)}
-          onOpen={(opened, what) => {
-            onChange(opened);
-            setLink("");
-            setNote(what);
-          }}
-        />
-      )}
       {link && <input className="share-code" value={link} readOnly onFocus={(e) => e.target.select()} autoFocus />}
       {note && <span className="muted">{note}</span>}
     </span>
   );
 }
 
-export default function BuildBar({ build, heroes, sheet, items, onChange }: Props) {
+export default function BuildBar({ build, heroes, sheet, items, onChange, children }: Props) {
   const count = build.purchases.length;
   const upto = build.upto ?? count;
   const owned = new Set(sheet?.owned ?? []);
@@ -140,7 +124,8 @@ export default function BuildBar({ build, heroes, sheet, items, onChange }: Prop
             </button>
           </>
         )}
-        <ShareButtons build={build} heroes={heroes} items={items} sheet={sheet} onChange={onChange} />
+        <ShareButtons build={build} heroes={heroes} items={items} sheet={sheet} />
+        {children}
       </div>
       <div className="chips">
         {count === 0 && <span className="muted">{t("Click an item in the shop to add it to your build.")}</span>}

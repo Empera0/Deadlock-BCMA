@@ -2,6 +2,7 @@ import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "re
 import { WEB } from "#platform";
 import { api, Build, Combo, ComboResult, EMPTY_MAP, EMPTY_ZONE, fmt, GameData, Ranked, Sheet, MatchPreset } from "./api";
 import BuildBar from "./components/BuildBar";
+import BuildFinder from "./components/BuildFinder";
 import ComparePanel from "./components/ComparePanel";
 import DraftView from "./components/DraftView";
 import ComboPanel from "./components/ComboPanel";
@@ -106,6 +107,7 @@ export default function App() {
   const [metric, setMetric] = useState("dps_sustained");
   const [conditional, setConditional] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [finding, setFinding] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
   const [name, setName] = useState("");
   const [status, setStatus] = useState("");
@@ -409,21 +411,12 @@ export default function App() {
             </>
           )}
         </label>
-        <div className="saves" style={mode === "build" ? undefined : { display: "none" }}>
-          <input placeholder={t("Build name")} value={name} onChange={(e) => setName(e.target.value)} />
-          <button onClick={save} disabled={!name.trim()}>
-            {t("Save")}
+        {mode === "build" && (
+          <button className="find-builds" onClick={() => setFinding(true)} title={t("Open a build from a link, or one made in the game")}>
+            <strong>{t("Deadlock builds")}</strong>
+            <small>{t("Find by name or number")}</small>
           </button>
-          <select value="" onChange={(e) => e.target.value && load(e.target.value)}>
-            <option value="">{t("Load…")}</option>
-            {saved.map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-          <button className="ghost" onClick={remove} disabled={!saved.includes(name)}>
-            {t("Delete")}
-          </button>
-        </div>
+        )}
         <div className="data-info">{status && <small className="status">{status}</small>}</div>
       </header>
       {!WEB && (
@@ -601,7 +594,38 @@ export default function App() {
         )}
       </main>
 
-      {mode === "build" && <BuildBar build={build} heroes={data.heroes} sheet={sheet} items={items} onChange={patch} />}
+      {mode === "build" && (
+        <BuildBar build={build} heroes={data.heroes} sheet={sheet} items={items} onChange={patch}>
+          <span className="saves">
+            <input placeholder={t("Build name")} value={name} onChange={(e) => setName(e.target.value)} />
+            <button onClick={save} disabled={!name.trim()}>
+              {t("Save")}
+            </button>
+            <select value="" onChange={(e) => e.target.value && load(e.target.value)}>
+              <option value="">{t("Load…")}</option>
+              {saved.map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+            <button className="ghost" onClick={remove} disabled={!saved.includes(name)}>
+              {t("Delete")}
+            </button>
+          </span>
+        </BuildBar>
+      )}
+
+      {finding && (
+        <BuildFinder
+          hero={build.hero}
+          heroes={data.heroes}
+          items={items}
+          onClose={() => setFinding(false)}
+          onOpen={(opened, what) => {
+            patch(opened);
+            setStatus(what);
+          }}
+        />
+      )}
 
       {picking && (
         <HeroPicker

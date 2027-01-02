@@ -185,6 +185,7 @@ header {
 
 .buildbar-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-bottom: 6px;
@@ -1202,8 +1203,7 @@ b.heal {
 
 /* The builder's own controls make no sense while a match is shown. */
 header.match .hero-button,
-header.match .souls,
-header.match .saves {
+header.match .souls {
   display: none;
 }
 
@@ -5419,17 +5419,27 @@ textarea:focus {
   border-radius: 50%;
   object-fit: cover;
 }
-.page > header .souls,
-.page > header .saves {
+.page > header .souls {
   background: var(--panel);
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 3px 6px 3px 12px;
 }
-.page > header .saves input,
-.page > header .saves select,
 .page > header .souls input[type="number"] {
   border-radius: 999px;
+}
+/* The way to the builds made in the game, as easy to spot as the hero. */
+.page > header .find-builds {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  padding: 2px 14px;
+  text-align: left;
+  border: 1px solid var(--line);
+}
+.find-builds strong {
+  font-size: 15px;
+  color: var(--accent);
 }
 
 /* Cards: the screens' groups as rounded panels. */
@@ -6240,7 +6250,7 @@ main.arena > .side {
   padding: 1px 2px;
 }
 .buildbar-head {
-  gap: 12px;
+  gap: 6px 12px;
 }
 main.arena::before {
   background-position: 62% 40%;
@@ -8092,7 +8102,7 @@ textarea:focus {
 /* A screen's tools and cards. */
 .page > header .hero-button,
 .page > header .souls,
-.page > header .saves {
+.page > header .find-builds {
   background: transparent;
   border-color: var(--line-strong);
 }
@@ -9792,20 +9802,20 @@ textarea:focus {
     padding: 10px 12px;
   }
   .page > header .souls {
+    order: 1;
     flex: 1 1 100%;
     flex-wrap: wrap;
+  }
+  .page > header .data-info {
+    order: 2;
   }
   .page > header .souls input[type="range"] {
     order: 1;
     flex: 1 1 100%;
   }
-  .page > header .saves {
-    flex: 1 1 100%;
-    flex-wrap: wrap;
-  }
-  .page > header .saves input {
-    flex: 1 1 120px;
-    min-width: 0;
+  .page > header .hero-button,
+  .page > header .find-builds {
+    flex: 1 1 0;
   }
   .page > .arena {
     order: 1;
@@ -9818,9 +9828,6 @@ textarea:focus {
     padding: 8px 12px 10px;
     border-bottom: 1px solid var(--line);
   }
-  .buildbar-head {
-    flex-wrap: wrap;
-  }
   .buildbar-head input[type="range"] {
     flex: 1;
     min-width: 140px;
@@ -9828,6 +9835,14 @@ textarea:focus {
   .buildbar-head .share {
     flex-wrap: wrap;
     margin: 0;
+  }
+  .buildbar-head .saves {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .buildbar-head .saves input {
+    flex: 1 1 100px;
+    min-width: 0;
   }
   .buildbar .chip {
     outline: none;

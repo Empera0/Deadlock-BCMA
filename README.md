@@ -47,7 +47,7 @@ The app updates itself. When there's a new version, an **Update** button shows u
 - A shop laid out like the one in the game, with every item's stats and text.
 - Stats for any hero at any souls and level: weapon, vitality, spirit, and what they do against a target's health and resists. Click a stat to see where it comes from.
 - **Combo**: put abilities, shots, melee and items in order and see the damage, the time to kill and the healing. **Who it kills** tries it on every hero at minutes 10, 20 and 30, and tells you which extra item would kill more of them. **Who kills you** turns it around: which heroes take you down by then, and the item that saves you from most of them.
-- **Import**: find a build made in the game by its name or number, see what its players really buy and what to change, and open it here.
+- **Deadlock builds**: find a build made in the game by its name or number, see what its players really buy and what to change, and open it here.
 - **Misc**: how fast your build clears camps, and what the Unstable Rift gives the team that's behind.
 - **Advisor**: which purchase, upgrade or swap helps you most in a fight right now.
 

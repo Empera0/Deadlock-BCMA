@@ -93,7 +93,7 @@ const TOPICS: Topic[] = [
       {
         title: t("Buy items"),
         body: t(
-          "Click an item in the shop to buy it, click it again to sell it. You can search by name, by stat or by what an item does. The bar at the top shows your build in order. There you can switch on effects that only work sometimes, put an imbue item into an ability, and move or remove items.",
+          "Click an item in the shop to buy it, click it again to sell it. You can search by name, by stat or by what an item does. The purchase order bar shows your build in order. There you can switch on effects that only work sometimes, put an imbue item into an ability, and move or remove items.",
         ),
       },
       {
@@ -111,7 +111,7 @@ const TOPICS: Topic[] = [
       {
         title: t("Save and share"),
         body: t(
-          "Save a build under a name, or press Share to copy a link to it. Your friend sees the build in the browser, with nothing to install. To open a link yourself, press Import and paste it. Import also finds builds made in the game, by their name or among the ones people play most. It shows how often they win, what their players really buy and what to change. Picture makes an image of the build that you can paste into a chat.",
+          "Save a build under a name next to the purchase order, or press Share to copy a link to it. Your friend sees the build in the browser, with nothing to install. To open a link yourself, press Deadlock builds at the top and paste it. That's also where you find builds made in the game, by their name or number or among the ones people play most. You see how often they win, what their players really buy and what to change. Picture makes an image of the build that you can paste into a chat.",
         ),
       },
     ],

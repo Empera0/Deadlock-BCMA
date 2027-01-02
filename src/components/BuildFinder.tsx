@@ -196,9 +196,9 @@ export default function BuildFinder({ hero: current, heroes, items, onOpen, onCl
   const heroOf = (b: GameBuild) => heroes.find((h) => h.id === b.hero_id) ?? hero;
   return (
     <Overlay onClose={onClose}>
-      <div className="game-builds" role="dialog" aria-label={t("Open a build")}>
+      <div className="game-builds" role="dialog" aria-label={t("Deadlock builds")}>
         <div className="gb-head">
-          <strong>{t("Open a build")}</strong>
+          <strong>{t("Deadlock builds")}</strong>
           <RankRange inline />
           <button className="ghost small" onClick={onClose}>
             {t("Close")}
