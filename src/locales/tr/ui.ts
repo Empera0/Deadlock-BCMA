@@ -988,12 +988,12 @@ export const UI: Record<string, string> = {
   "sell {items}": "sat: {items}",
   "{n}% of what the build gains": "build'in kazancının %{n'si}",
   "Active: you have to use it. Counted as used once.": "Aktif: kullanman gerekir. Bir kez kullanılmış sayıldı.",
-  "Part of it needs a condition, and that part counts for half.": "Bir kısmı koşula bağlı, o kısım yarım sayıldı.",
+  "The part that needs a condition is counted for {n}% of the fight.": "Koşula bağlı kısmı savaşın %{n'si} için sayıldı.",
+  "The part that needs a condition isn't counted: you can't rely on it.": "Koşula bağlı kısmı sayılmadı, çünkü ona güvenemezsin.",
   "Sold later to make room.": "Sonra yer açmak için satılıyor.",
   "Goes into an upgrade bought later.": "Sonra alınan bir yükseltmeye giriyor.",
   "What each item does and why it was picked": "Her eşya ne yapıyor, neden seçildi",
   "{n}% of the gain": "kazancın %{n'si}",
-  conditional: "koşullu",
   "The builds below were made with other settings (souls, upgrades, target or playstyle).": "Aşağıdaki build'ler başka ayarlarla kuruldu (ruh, yükseltme, hedef ya da oyun tarzı).",
 
   // Build maker

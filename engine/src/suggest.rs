@@ -5,7 +5,8 @@
 //! phase and only the cheap items affordable then, then with the souls of the mid game, then of the late game,
 //! each stage keeping what the one before bought. The souls of each stage come from the matches looked at in the
 //! app when there are any. An item is judged by what it does as it is played: an active item is used in the
-//! rotation, and an effect that needs a condition (a stack, a low-health target, a hit) counts for half.
+//! rotation, and a bonus that needs a condition (in range, above some health, with its stacks) counts for the part
+//! of a fight it holds for in real matches.
 //!
 //! What "best" means depends on the playstyle: the gun, the abilities, melee, all of it together, or staying
 //! alive at the front.
@@ -16,6 +17,7 @@ use crate::calc;
 use crate::combo::{self, Action, ComboInput};
 use crate::data::{GameData, Item};
 use crate::parallel;
+use crate::popular;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
@@ -28,8 +30,9 @@ pub struct SuggestedItem {
     pub cost: u32,
     /// Has to be used to do its main thing.
     pub active: bool,
-    /// Part of what it gives depends on a condition; that part is counted for half.
-    pub conditional: bool,
+    /// Part of what it gives needs a condition: how much of a fight that part is counted for, percent. `None` when there
+    /// is no such part, or when it always holds.
+    pub conditional: Option<f64>,
     /// The game's own text for the item.
     pub description: String,
     /// The stage it was bought in, as an index into the build's stages.
@@ -270,6 +273,8 @@ fn window_input(data: &GameData, b: &BuildInput, abilities: usize, window: Windo
 struct Measured {
     damage: Vec<f64>,
     effective_health: f64,
+    /// What its own items take of that in a team fight: Blood Tribute drains its owner.
+    drained: f64,
     spent: u32,
     slots_used: usize,
     slot_limit: usize,
@@ -303,46 +308,87 @@ fn spirit_weighted(abilities: &[calc::AbilitySheet], r: &combo::ComboResult) -> 
         .sum()
 }
 
-/// The numbers of a build with its conditional effects switched on or off, for the windows asked for.
-fn measure_with(data: &GameData, b: &BuildInput, conditions: bool, windows: &[Window]) -> Option<Measured> {
-    let mut b = b.clone();
-    b.active = if conditions { b.purchases.clone() } else { vec![] };
-    let sheet = calc::compute(data, &b).ok()?;
+/// Their bonuses come from steady fire or from bullets that hit two heroes: nothing for fists.
+const NEEDS_GUNFIRE: [&str; 2] = ["Intensifying Magazine", "Split Shot"];
+/// How much of a fight the conditions the game's texts name hold for (0 to 1), over 300 matches of December 2026: a hero
+/// was above 65% health for 57% of its fighting time and under half for 27% of it, and 66% of the damage landed on
+/// heroes with more than half of theirs left. A kill or a parry can't be counted on: an owner of Glass Cannon has a
+/// sixth of its stacks on average, and Rebuttal goes off about twice in a match.
+const HOLDS: [(&str, f64); 6] = [
+    ("hero kill", 0.0),
+    ("successful parry", 0.0),
+    ("successful spell parry", 0.0),
+    ("you are above 65% health", 0.57),
+    ("you are below 50% health", 0.27),
+    ("enemies above 50% health", 0.66),
+];
+/// The others: owners of Berserker had half of its stacks, and what an active item gives lasts for about half of a team
+/// fight.
+const HOLDS_OTHERWISE: f64 = 0.5;
+
+/// How much of a fight an item's bonus that needs a condition holds for (0 to 1), for a hero with its gun and abilities
+/// or with its fists. What hangs on the distance holds as often as the hero kills from there.
+pub fn holds_for(item: &Item, hero_id: u64, fists: bool) -> f64 {
+    let far = if fists { 0.0 } else { popular::far_kills_pct(hero_id) / 100.0 };
+    if combo::works_close(item) {
+        1.0 - far
+    } else if combo::works_far(item) {
+        far
+    } else if fists && NEEDS_GUNFIRE.contains(&item.name.as_str()) {
+        0.0
+    } else {
+        let text = item.description.to_lowercase();
+        HOLDS.iter().find(|h| text.contains(h.0)).map_or(HOLDS_OTHERWISE, |h| h.1)
+    }
+}
+
+/// A build's numbers as it is played, for the windows asked for: a bonus that needs a condition counts for the part of a
+/// fight it holds for. Effective health never counts it, or a single big active would look like permanent armor.
+fn measure(data: &GameData, b: &BuildInput, windows: &[Window]) -> Option<Measured> {
+    let hero_id = data.hero(&b.hero)?.id;
+    let off = BuildInput { active: vec![], ..b.clone() };
+    let sheet = calc::compute(data, &off).ok()?;
+    // The reach and the length of the abilities are taken halfway between without and with what needs a condition.
+    let conditional = !windows.is_empty() && b.purchases.iter().any(|class| data.item(class).is_some_and(Item::has_conditional));
+    let at_best = if conditional { Some(calc::compute(data, &BuildInput { active: b.purchases.clone(), ..b.clone() }).ok()?) } else { None };
     let stat = |key: &str| sheet.stat(key).unwrap_or(0.0);
     let through = (1.0 - (stat("bullet_resist") + stat("spirit_resist")) / 200.0).max(0.05);
+    let drain = |i: &Item| Some(i.props.iter().find(|p| p.key == "HealthDrainedPerSecond")?.value * holds_for(i, hero_id, false));
+    let drained: f64 = sheet.owned.iter().filter_map(|class| drain(data.item(class)?)).sum::<f64>() * area::TEAM_FIGHT_S;
     let damage = WINDOWS
         .iter()
         .map(|(w, _)| {
-            if windows.contains(w) {
-                // A team fight: an ability that hits an area hurts every enemy in it.
-                // Its lockdowns count too: an enemy stunned deals nothing back.
-                let input = window_input(data, &b, sheet.abilities.len(), *w);
-                let casts: Vec<(&calc::AbilitySheet, f64)> = sheet
-                    .abilities
-                    .iter()
-                    .enumerate()
-                    .map(|(i, a)| (a, input.actions.iter().filter(|x| matches!(x, Action::Ability { index, .. } if *index == i)).count() as f64))
-                    .collect();
-                let control = area::control_share(&casts, area::TEAM_FIGHT_S);
-                combo::simulate(data, &b, &input)
-                    .map(|r| {
-                        let extra = area::extra_damage(&sheet.abilities, &r);
-                        let damage = match w {
-                            Window::Melee => melee_weighted(data, &b, &r) + extra * MELEE_OTHER,
-                            Window::SpiritFight => spirit_weighted(&sheet.abilities, &r) + extra,
-                            _ => r.total + extra,
-                        };
-                        area::with_control(damage, control)
-                    })
-                    .unwrap_or(0.0)
-            } else {
-                0.0
+            if !windows.contains(w) {
+                return 0.0;
+            }
+            let mut input = window_input(data, &off, sheet.abilities.len(), *w);
+            input.holding = combo::holding(data, &sheet, |i| holds_for(i, hero_id, *w == Window::Melee));
+            let casts: Vec<f64> = (0..sheet.abilities.len())
+                .map(|i| input.actions.iter().filter(|x| matches!(x, Action::Ability { index, .. } if *index == i)).count() as f64)
+                .collect();
+            let Ok(r) = combo::simulate(data, &off, &input) else { return 0.0 };
+            // A team fight: an ability that hits an area hurts every enemy in it.
+            // Its lockdowns count too: an enemy stunned deals nothing back.
+            let worth = |sheet: &calc::Sheet| {
+                let extra = area::extra_damage(&sheet.abilities, &r);
+                let damage = match w {
+                    Window::Melee => melee_weighted(data, &off, &r) + extra * MELEE_OTHER,
+                    Window::SpiritFight => spirit_weighted(&sheet.abilities, &r) + extra,
+                    _ => r.total + extra,
+                };
+                let casts: Vec<(&calc::AbilitySheet, f64)> = sheet.abilities.iter().zip(casts.iter().copied()).collect();
+                area::with_control(damage, area::control_share(&casts, area::TEAM_FIGHT_S))
+            };
+            match &at_best {
+                Some(best) => (worth(&sheet) + worth(best)) / 2.0,
+                None => worth(&sheet),
             }
         })
         .collect();
     Some(Measured {
         damage,
         effective_health: stat("max_health") / through,
+        drained: drained / through,
         spent: sheet.spent,
         slots_used: sheet.slots_used,
         slot_limit: sheet.slot_limit,
@@ -350,28 +396,16 @@ fn measure_with(data: &GameData, b: &BuildInput, conditions: bool, windows: &[Wi
     })
 }
 
-/// A build's numbers as it is played: conditional effects counted for half. Effective health never counts
-/// them, or a single big active would look like permanent armor.
-fn measure(data: &GameData, b: &BuildInput, windows: &[Window]) -> Option<Measured> {
-    let conditional = b.purchases.iter().any(|class| data.item(class).is_some_and(Item::has_conditional));
-    let off = measure_with(data, b, false, windows)?;
-    if !conditional || windows.is_empty() {
-        return Some(off);
-    }
-    let on = measure_with(data, b, true, windows)?;
-    let damage = off.damage.iter().zip(&on.damage).map(|(a, b)| (a + b) / 2.0).collect();
-    Some(Measured { damage, ..off })
-}
-
 /// What a playstyle maximizes.
 fn value(m: &Measured, windows: &[Window], durable: bool) -> f64 {
     let damage: f64 = windows.iter().map(|w| m.damage[window_index(*w)]).sum();
-    if durable { (damage.max(1.0) * m.effective_health.max(1.0)).sqrt() } else { damage }
+    if durable { (damage.max(1.0) * (m.effective_health - m.drained).max(1.0)).sqrt() } else { damage }
 }
 
 /// One build, stage by stage.
 fn put_together(data: &GameData, start: &BuildInput, budget: u32, stages_souls: &StageSouls, style: &(&str, &str, &str, &[Window], bool), bare: &Measured) -> Option<Suggested> {
     let (key, name, goal, windows, durable) = *style;
+    let hero_id = data.hero(&start.hero)?.id;
     let mut current = start.clone();
     // (item, gain, stage, sold)
     let mut picked: Vec<(String, f64, usize, bool)> = vec![];
@@ -437,7 +471,7 @@ fn put_together(data: &GameData, start: &BuildInput, budget: u32, stages_souls: 
                 for sell in cheap.iter().take(SELL_CANDIDATES) {
                     let mut without = current.clone();
                     without.purchases.retain(|c| c != &sell.class_name);
-                    let Some(rest) = measure_with(data, &without, false, &[]) else { continue };
+                    let Some(rest) = measure(data, &without, &[]) else { continue };
                     let refund = (sell.cost as f64 * SELL_BACK) as u32;
                     for item in &candidates {
                         let mut trial = without.clone();
@@ -495,7 +529,7 @@ fn put_together(data: &GameData, start: &BuildInput, budget: u32, stages_souls: 
                 category: item.category.clone(),
                 cost: item.cost,
                 active: item.active,
-                conditional: item.has_conditional(),
+                conditional: Some(holds_for(item, hero_id, windows == [Window::Melee]) * 100.0).filter(|pct| combo::has_condition(item) && *pct < 100.0),
                 description: item.description.clone(),
                 stage: *stage,
                 share: gain.max(0.0) / total_gain * 100.0,
@@ -661,7 +695,7 @@ pub struct PowerPoint {
     pub effective_health: f64,
 }
 
-/// The build's fight damage and effective health, with conditional effects counted for half.
+/// The build's fight damage and effective health, with what needs a condition counted for the part of a fight it holds.
 pub fn power(data: &GameData, b: &BuildInput) -> Option<PowerPoint> {
     let m = measure(data, b, &[Window::Hybrid])?;
     Some(PowerPoint { souls: b.souls.unwrap_or(m.spent), fight_damage: m.damage[window_index(Window::Hybrid)], effective_health: m.effective_health })

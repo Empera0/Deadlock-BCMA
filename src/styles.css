@@ -2645,7 +2645,7 @@ header,
   color: var(--accent);
 }
 
-.suggested .suggested-numbers {
+.suggested-numbers {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 14px;
@@ -2653,7 +2653,7 @@ header,
   color: var(--muted);
 }
 
-.suggested .suggested-numbers b {
+.suggested-numbers b {
   color: var(--text);
 }
 

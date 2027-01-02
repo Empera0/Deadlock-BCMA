@@ -17,10 +17,10 @@ use std::process::Command;
 use std::sync::mpsc;
 
 use engine::build::{BuildInput, Target};
-use engine::combo::{self, Action, ComboResult, Kind};
-use engine::data::GameData;
+use engine::combo::{self, Kind};
+use engine::data::{GameData, Item};
 use engine::item_effects::{can, protects_allies, Unnamed, COLUMNS, EVERYONE};
-use engine::{deaths, parallel, suggest};
+use engine::{calc, deaths, parallel, suggest};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 
@@ -48,6 +48,9 @@ const MIN_BUYERS: f64 = 200.0;
 /// what the gun does (magazine, fire rate, damage) add about what the players with them really deal more; with longer
 /// ones, a big magazine is worth twice that.
 const SHOOTING: [f64; 4] = [1.5, 2.0, 2.5, 3.0];
+/// How much of Glass Cannon's stacks, one for each hero killed, its owner has on average: over 300 matches of December
+/// 2026, weighed by the time spent fighting.
+const KILL_STACKS: f64 = 0.17;
 /// An item held for less than this is not tried in a fight, seconds.
 const MIN_HELD_S: f64 = 60.0;
 /// What is worked out by comparing players counts when it is this many times as much as it can be off.
@@ -488,20 +491,14 @@ fn at(times: &[f64], values: &[f64], time: f64) -> f64 {
 }
 
 /// Gun, spirit and melee damage of a build's fight, without what the item in question deals itself. Bonuses that need
-/// something to happen first count for half: the fight is played with all of them off and with all of them on.
+/// something to happen first count for the part of a fight they hold for.
 fn fight(data: &GameData, b: &BuildInput, seconds: f64, except: &str) -> Option<[f64; 3]> {
-    let by_kind = |r: &ComboResult| [Kind::Bullet, Kind::Spirit, Kind::Melee].map(|kind| r.sources.iter().filter(|s| s.kind == kind && s.source != except).map(|s| s.damage).sum::<f64>());
+    let hero = data.hero(&b.hero)?.id;
+    let holds = |i: &Item| if i.name == "Glass Cannon" { KILL_STACKS } else { suggest::holds_for(i, hero, false) };
     let mut input = suggest::all_in(data, b, seconds)?;
-    let off = combo::simulate(data, b, &input).ok()?;
-    let conditions: Vec<Action> =
-        off.usable_items.iter().filter(|i| i.condition && !i.item.starts_with("hero:")).map(|i| Action::Condition { item: i.item.clone(), count: i.max_count }).collect();
-    let off = by_kind(&off);
-    if conditions.is_empty() {
-        return Some(off);
-    }
-    input.actions.splice(0..0, conditions);
-    let on = by_kind(&combo::simulate(data, b, &input).ok()?);
-    Some([0, 1, 2].map(|k| (off[k] + on[k]) / 2.0))
+    input.holding = combo::holding(data, &calc::compute(data, b).ok()?, holds);
+    let r = combo::simulate(data, b, &input).ok()?;
+    Some([Kind::Bullet, Kind::Spirit, Kind::Melee].map(|kind| r.sources.iter().filter(|s| s.kind == kind && s.source != except).map(|s| s.damage).sum()))
 }
 
 // ---------- Comparing players ----------

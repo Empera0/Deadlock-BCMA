@@ -9,7 +9,7 @@
 use crate::build::BuildInput;
 use crate::calc::AbilitySheet;
 use crate::calc::{self, ScaledProp, Sheet};
-use crate::data::GameData;
+use crate::data::{GameData, Item};
 use crate::kit::{self, n, Buff, Context, Effect, Heal, Health, Part, Passive, Plan};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -68,6 +68,10 @@ pub struct ComboInput {
     /// The pause a person needs between two ability casts, seconds. With one, an ability that is channelled also keeps
     /// the hero from doing anything else.
     pub beat: f64,
+    /// Items whose bonus needs a condition, and the part of the fight (0 to 1) it holds for: each counts at that strength
+    /// from start to end.
+    #[serde(skip)]
+    pub holding: Vec<(String, f64)>,
 }
 
 /// Map objects around the fight.
@@ -960,50 +964,66 @@ struct Condition {
 
 /// Owned items with conditional stats that no event in the simulation grants on its own.
 fn conditions(data: &GameData, sheet: &Sheet) -> Vec<Condition> {
-    let mut out = vec![];
-    for class in &sheet.owned {
-        let Some(item) = data.item(class) else { continue };
-        // Imbue items follow their ability, the dynamic ones follow events, and Express Shot is a single shot.
-        if !item.imbue.is_empty() || DYNAMIC_BUFF_ITEMS.contains(&item.name.as_str()) || item.name == "Express Shot" {
-            continue;
-        }
-        let (mut buff, mut effect) = (Buff::default(), Effect::default());
-        for p in item.props.iter().filter(|p| p.section != "innate" && p.value > 0.0) {
-            match p.modifier.as_deref().unwrap_or("").trim_start_matches("MODIFIER_VALUE_") {
-                "TECH_POWER" => buff.spirit_power += p.value,
-                "TECH_POWER_PERCENT" => buff.spirit_power_pct += p.value,
-                "FIRE_RATE" => buff.fire_rate += p.value,
-                "WEAPON_DAMAGE_INCREASE" | "CLOSE_RANGE_WEAPON_DAMAGE_INCREASE" | "LONG_RANGE_BULLET_DAMAGE_INCREASE" => {
-                    buff.weapon_pct += p.value
-                }
-                "MELEE_DAMAGE_INCREASE" => buff.melee_pct += p.value,
-                "BULLET_LIFESTEAL" => buff.bullet_lifesteal += p.value,
-                "TECH_LIFESTEAL" => buff.spirit_lifesteal += p.value,
-                // More outgoing damage is the same as the target taking more from this hero.
-                "ALL_DAMAGE_MULTIPLIER" => effect.all_amp += p.value,
-                _ => {}
-            }
-        }
-        let v = |key: &str| item.props.iter().find(|p| p.key == key).map(|p| p.value).filter(|s| *s > 0.0);
-        // Stacking weapon damage that is not listed as a stat (Berserker, Split Shot).
-        if let Some(per_stack) = v("WeaponPowerPerStack").or(v("WeaponDamagePerStack")) {
-            buff.weapon_pct += per_stack;
-        }
-        if buff.is_empty() && effect.is_empty() {
-            continue;
-        }
-        out.push(Condition {
-            item: class.clone(),
-            name: item.name.clone(),
-            buff,
-            effect,
-            seconds: v("BuffDuration").or(v("AbilityDuration")).unwrap_or(f64::INFINITY),
-            note: None,
-            max_count: v("MaxStacks"),
-            unit: "stacks".into(),
-        });
+    sheet.owned.iter().filter_map(|class| condition(data.item(class)?)).collect()
+}
+
+/// Does the item have a bonus for damage that holds for only part of a fight: in range, above some health, with its
+/// stacks, while its effect lasts, after a kill?
+pub fn has_condition(item: &Item) -> bool {
+    condition(item).is_some()
+}
+
+/// Is the item's bonus only for hitting from up close, fists included, or only from far away?
+pub fn works_close(item: &Item) -> bool {
+    item.props.iter().any(|p| p.modifier.as_deref() == Some("MODIFIER_VALUE_CLOSE_RANGE_WEAPON_DAMAGE_INCREASE"))
+}
+
+pub fn works_far(item: &Item) -> bool {
+    item.props.iter().any(|p| p.modifier.as_deref() == Some("MODIFIER_VALUE_LONG_RANGE_BULLET_DAMAGE_INCREASE"))
+}
+
+/// The owned items whose bonus needs a condition, each with the part of a fight it holds for (0 to 1).
+pub fn holding(data: &GameData, sheet: &Sheet, share: impl Fn(&Item) -> f64) -> Vec<(String, f64)> {
+    let items = sheet.owned.iter().filter_map(|class| data.item(class));
+    items.filter(|i| has_condition(i)).map(|i| (i.class_name.clone(), share(i))).filter(|(_, share)| *share > 0.0).collect()
+}
+
+/// The item's bonus that has to be switched on, when it has one.
+fn condition(item: &Item) -> Option<Condition> {
+    // Imbue items follow their ability, the dynamic ones follow events, and Express Shot is a single shot.
+    if !item.imbue.is_empty() || DYNAMIC_BUFF_ITEMS.contains(&item.name.as_str()) || item.name == "Express Shot" {
+        return None;
     }
-    out
+    let (mut buff, mut effect) = (Buff::default(), Effect::default());
+    for p in item.props.iter().filter(|p| p.section != "innate" && p.value > 0.0) {
+        match p.modifier.as_deref().unwrap_or("").trim_start_matches("MODIFIER_VALUE_") {
+            "TECH_POWER" => buff.spirit_power += p.value,
+            "TECH_POWER_PERCENT" => buff.spirit_power_pct += p.value,
+            "FIRE_RATE" => buff.fire_rate += p.value,
+            "WEAPON_DAMAGE_INCREASE" | "CLOSE_RANGE_WEAPON_DAMAGE_INCREASE" | "LONG_RANGE_BULLET_DAMAGE_INCREASE" => buff.weapon_pct += p.value,
+            "MELEE_DAMAGE_INCREASE" => buff.melee_pct += p.value,
+            "BULLET_LIFESTEAL" => buff.bullet_lifesteal += p.value,
+            "TECH_LIFESTEAL" => buff.spirit_lifesteal += p.value,
+            // More outgoing damage is the same as the target taking more from this hero.
+            "ALL_DAMAGE_MULTIPLIER" => effect.all_amp += p.value,
+            _ => {}
+        }
+    }
+    let v = |key: &str| item.props.iter().find(|p| p.key == key).map(|p| p.value).filter(|s| *s > 0.0);
+    // Stacking weapon damage that is not listed as a stat (Berserker, Split Shot).
+    if let Some(per_stack) = v("WeaponPowerPerStack").or(v("WeaponDamagePerStack")) {
+        buff.weapon_pct += per_stack;
+    }
+    (!buff.is_empty() || !effect.is_empty()).then(|| Condition {
+        item: item.class_name.clone(),
+        name: item.name.clone(),
+        buff,
+        effect,
+        seconds: v("BuffDuration").or(v("AbilityDuration")).unwrap_or(f64::INFINITY),
+        note: None,
+        max_count: v("MaxStacks"),
+        unit: "stacks".into(),
+    })
 }
 
 impl Condition {
@@ -2691,6 +2711,17 @@ pub fn simulate_on(data: &GameData, b: &BuildInput, combo: &ComboInput, target: 
             passives.push(format!("Hunter's Aura: -{}% bullet resist on the target while it is near (doubled: it is the only enemy)", n(shred)));
         }
     }
+    for (c, share) in combo.holding.iter().filter_map(|(item, share)| Some((conditions.iter().find(|c| &c.item == item)?, share))) {
+        let stacks = c.max_count.unwrap_or(1.0) * share;
+        let mut buff = Buff::default();
+        buff.add(&c.buff, stacks);
+        sim.buffs.push(ActiveBuff { source: c.name.clone(), buff, end: f64::INFINITY });
+        // All an item's condition does to the target is more damage of every kind.
+        if c.effect.all_amp != 0.0 {
+            let more = Effect { all_amp: c.effect.all_amp * stacks, ..Default::default() };
+            sim.debuffs.push(Debuff { source: c.name.clone(), per_stack: more, stacks: 1, end: f64::INFINITY });
+        }
+    }
     if combo.zone.own_walker {
         let shred = crate::misc::WALKER_FIREBALL_SHRED;
         sim.debuffs.push(Debuff {
@@ -2731,6 +2762,8 @@ pub fn simulate_on(data: &GameData, b: &BuildInput, combo: &ComboInput, target: 
         .collect();
     let mut ability_ready = vec![0.0; sheet.abilities.len()];
     let mut cast_before = false;
+    // The abilities as the last spirit power buff made them: (flat, percent, abilities).
+    let mut boosted: Option<(f64, f64, Vec<AbilitySheet>)> = None;
     // Hero conditions switched on so far.
     let mut flags: Vec<(String, f64)> = vec![];
 
@@ -2795,13 +2828,15 @@ pub fn simulate_on(data: &GameData, b: &BuildInput, combo: &ComboInput, target: 
                 }
                 // An active spirit power buff raises the damage of abilities cast while it lasts.
                 let buff = sim.buff();
-                let boosted: Option<Vec<AbilitySheet>> = if buff.spirit_power != 0.0 || buff.spirit_power_pct != 0.0 {
-                    let with_buff = BuildInput { bonus_spirit: buff.spirit_power, bonus_spirit_pct: buff.spirit_power_pct, ..b.clone() };
-                    Some(calc::compute(data, &with_buff)?.abilities)
-                } else {
-                    None
+                let (flat, pct) = (buff.spirit_power, buff.spirit_power_pct);
+                if (flat != 0.0 || pct != 0.0) && boosted.as_ref().is_none_or(|b| (b.0, b.1) != (flat, pct)) {
+                    let with_buff = BuildInput { bonus_spirit: flat, bonus_spirit_pct: pct, ..b.clone() };
+                    boosted = Some((flat, pct, calc::compute(data, &with_buff)?.abilities));
+                }
+                let abilities = match &boosted {
+                    Some(b) if flat != 0.0 || pct != 0.0 => &b.2,
+                    _ => &sheet.abilities,
                 };
-                let abilities = boosted.as_deref().unwrap_or(&sheet.abilities);
                 let cast_ctx = Context { per_shot: ctx.per_shot, shots_per_second: ctx.shots_per_second, abilities, flags: &flags };
                 if let Some(ability) = abilities.get(*index) {
                     let plan = kit::plan(ability, &cast_ctx, *duration, *hits);

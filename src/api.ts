@@ -182,8 +182,8 @@ export interface SuggestedBuild {
     cost: number;
     /** Has to be used to do its main thing; used once in the rotation. */
     active: boolean;
-    /** Part of what it gives depends on a condition; that part counts for half. */
-    conditional: boolean;
+    /** Part of what it gives needs a condition: how much of a fight that part is counted for, percent. */
+    conditional: number | null;
     description: string;
     stage: number;
     share: number;

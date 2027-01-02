@@ -57,7 +57,7 @@ The app updates itself. When there's a new version, an **Update** button shows u
 
 ![Suggested builds](docs/images/builds.png)
 
-- **Calculated**: pick a playstyle (full kit, gun, spirit, melee or frontline) and the app builds it from scratch, the way a match goes: cheap items in the lane, bigger ones later, selling the cheapest once the slots are full. Each time it buys whatever helps that playstyle most for its souls, with your hero's own abilities counted in.
+- **Calculated**: pick a playstyle (full kit, gun, spirit, melee or frontline) and the app builds it from scratch, the way a match goes: cheap items in the lane, bigger ones later, selling the cheapest once the slots are full. Each time it buys whatever helps that playstyle most for its souls, with your hero's own abilities counted in. A bonus that needs a condition, such as being close to your target or above some health, counts for as much of a fight as it holds in real matches.
 - **Popular**: the core build top players use on a hero, from the last two weeks of Eternus lobbies, and the items they add when a match calls for them.
 - **Master builder**: pick both teams, mark your lane opponents and choose your role. The app builds your hero phase by phase (lane, first rift, second rift, all boons). It looks at what top players of your hero buy at each point, what each item adds to your own numbers and what it answers on the enemy team, and skips what your team already brings. It also tells you why it left the other good items out.
 

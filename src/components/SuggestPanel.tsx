@@ -19,6 +19,14 @@ const STYLES: [string, string, string][] = [
   ["frontline", "Frontline", "Kit damage and staying alive in balance"],
 ];
 
+/** How much of a fight the part of an item that needs a condition is counted for. */
+const conditionNote = (pct: number | null) =>
+  pct === null
+    ? ""
+    : pct > 0
+      ? t("The part that needs a condition is counted for {n}% of the fight.", { n: fmt(pct, 0) })
+      : t("The part that needs a condition isn't counted: you can't rely on it.");
+
 /** Builds the calculator puts together itself for the hero, at the souls the builder is set to. */
 export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
   const [result, setResult] = useState<Suggestions | null>(null);
@@ -134,7 +142,7 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
                           title={[
                             `${i.name} · ${t("{n} souls", { n: fmt(i.cost) })} · ${t("{n}% of what the build gains", { n: fmt(i.share, 0) })}`,
                             i.active ? t("Active: you have to use it. Counted as used once.") : "",
-                            i.conditional ? t("Part of it needs a condition, and that part counts for half.") : "",
+                            conditionNote(i.conditional),
                             i.sold ? t("Sold later to make room.") : i.upgraded ? t("Goes into an upgrade bought later.") : "",
                             i.description,
                           ]
@@ -157,8 +165,8 @@ export default function SuggestPanel({ hero, build, souls, onUse }: Props) {
                     <small>
                       {bracketed([b.stages[i.stage]?.name, t("{n}% of the gain", { n: fmt(i.share, 0) }), i.sold ? t("sold later") : i.upgraded ? t("upgraded later") : ""].filter(Boolean).join(CLAUSE))}
                     </small>
-                    {i.active && <small className="tag-active">  {t("active")}</small>}
-                    {i.conditional && <small className="tag-cond">  {t("conditional")}</small>} {i.description || t("No description in the game data.")}
+                    {i.active && <small className="tag-active">  {t("active")}</small>} {i.description || t("No description in the game data.")}
+                    {i.conditional !== null && <small className="tag-cond"> {conditionNote(i.conditional)}</small>}
                   </p>
                 ))}
               </details>

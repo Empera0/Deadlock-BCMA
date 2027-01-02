@@ -219,23 +219,34 @@ pub fn deals_spirit(data: &GameData, build: &PopularBuild) -> bool {
 const SPLIT_SOULS: u32 = 30_000;
 const SPLIT_TIERS: [u8; 4] = [2, 2, 2, 2];
 
-/// Share of each hero's damage to enemy heroes that is bullet or melee damage, measured on recent high-rank
-/// matches by examples/damage_split.rs (run again about once a month).
-const MEASURED_GUN: &str = include_str!("../data/gun-share.json");
+/// How each hero fights, by hero id, measured on recent high-rank matches by examples/damage_split.rs (run again about
+/// once a month).
+#[derive(Default, Deserialize)]
+struct HowHeroesFight {
+    /// Share of the hero's damage to enemy heroes that is bullet or melee damage, percent.
+    gun_pct: HashMap<u64, f64>,
+    /// Share of the hero's kills made from more than 15 m away, percent: where the close-range items stop working and
+    /// the long-range ones start.
+    far_pct: HashMap<u64, f64>,
+    /// The same over every kill in the sample.
+    far_pct_all: f64,
+}
+
+fn how_heroes_fight() -> &'static HowHeroesFight {
+    static FILE: std::sync::OnceLock<HowHeroesFight> = std::sync::OnceLock::new();
+    FILE.get_or_init(|| serde_json::from_str(include_str!("../data/gun-share.json")).unwrap_or_default())
+}
 
 /// The measured gun share of a hero, percent, when the sample had enough of it.
 pub fn measured_gun_pct(hero_id: u64) -> Option<f64> {
-    static TABLE: std::sync::OnceLock<HashMap<u64, f64>> = std::sync::OnceLock::new();
-    TABLE
-        .get_or_init(|| {
-            let v: serde_json::Value = serde_json::from_str(MEASURED_GUN).unwrap_or_default();
-            v.get("gun_pct")
-                .and_then(|g| g.as_object())
-                .map(|o| o.iter().filter_map(|(k, v)| Some((k.parse().ok()?, v.as_f64()?))).collect())
-                .unwrap_or_default()
-        })
-        .get(&hero_id)
-        .copied()
+    how_heroes_fight().gun_pct.get(&hero_id).copied()
+}
+
+/// How much of a hero's killing is done from more than 15 m away, percent; of every hero's when the sample had too
+/// little of this one.
+pub fn far_kills_pct(hero_id: u64) -> f64 {
+    let fights = how_heroes_fight();
+    fights.far_pct.get(&hero_id).copied().unwrap_or(fights.far_pct_all)
 }
 
 /// Share of a hero's damage that is gun damage, percent: as measured in real matches when known (a hero's kit
