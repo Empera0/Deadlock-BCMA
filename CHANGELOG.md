@@ -2,6 +2,27 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.17.0] – 2027-01-02
+
+See what every item really does, in one match and in all of them together. The Build generator also counts the bonuses that only work some of the time.
+
+### Added
+
+1. **Items.** This new page shows what every item does in real matches: how often it's bought, how its buyers do, and how much it heals, hits, blocks and stuns. You see it for one match, for each minute it's held, for what it costs, and for all matches of the last 30 days together. Restorative Shot, for one, heals about 1,400 in a match and 27 billion in a month. Look at every hero or just one, in 6v6 and in Street Brawl.
+2. **Items side by side.** Click up to four items to compare them. The best of each number is marked. Click just one to see which heroes get the most out of it.
+3. **Helps win.** Expensive items are bought by players who are already ahead, so their win rate makes them look better than they are. This number compares each purchase with what else the player could have bought at that moment.
+
+### Changed
+
+1. **The Build generator counts bonuses that need a condition.** Some items only help up close, above some health or for a few seconds. That part used to count for nothing. Now it counts for as much of a fight as it holds in real matches, and a note on the item says how much that is. So Haze gets Burst Fire and Vindicta gets Sharpshooter, which most of their players buy anyway. The Master builder, the power curve and the advice in the Build maker count the same way.
+2. **Deadlock builds.** The button that opens builds made in the game used to be called Import, and it was easy to miss. Now it's at the top of the Build maker. When you look for a build by its number, you can type the # too. The build's name and Save moved next to the purchase order.
+3. **The item list in Hero tiers** moved to the Items page.
+
+### Fixed
+
+1. In Draft, Infernus, Seven, Vindicta and Lady Geist could stay on the board as a seventh place after you took them off a team.
+2. The fire rate from Vampiric Burst and Fury Trance wasn't counted. Now it is.
+
 ## [0.16.0] – 2027-01-02
 
 See which heroes kill you, how your chance to win moved through a match, and how your whole year went.
@@ -895,6 +916,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.17.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.15.1...v0.16.0
 [0.15.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.14.0...v0.15.0

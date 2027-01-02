@@ -2,6 +2,27 @@
 
 O que mudou em cada versão, curto e direto.
 
+## [0.17.0] – 2027-01-02
+
+Agora você vê o que cada item faz de verdade, em uma partida e em todas juntas. E o Gerador de builds também conta os bônus que nem sempre funcionam.
+
+### Novidades
+
+1. **Itens.** Esta página nova mostra o que cada item faz em partidas de verdade: quanto é comprado, como vai quem compra e quanto cura, bate, bloqueia e atordoa. Você vê isso em uma partida, por minuto com ele, pelo que ele custa e em todas as partidas dos últimos 30 dias juntas. O Disparo Restaurador, por exemplo, cura uns 1.400 em uma partida e 27 bilhões em um mês. Veja todos os heróis ou só um, no 6v6 e no Street Brawl.
+2. **Itens lado a lado.** Clique em até quatro itens para comparar. O melhor de cada número fica marcado. Clique em um só para ver quais heróis mais aproveitam.
+3. **Ajuda a vencer.** Item caro é comprado por quem já está na frente, então a taxa de vitória faz ele parecer melhor do que é. Este número compara cada compra com o que mais o jogador podia comprar naquele momento.
+
+### Mudanças
+
+1. **O Gerador de builds conta os bônus que dependem de uma condição.** Alguns itens só ajudam de perto, com bastante vida ou por alguns segundos. Antes, essa parte não contava nada. Agora ela conta pela parte da luta em que funciona em partidas de verdade, e a nota do item diz quanto é. Assim, a Bruma recebe Rajada de Balas e a Vindicta recebe Tiro de Elite. A maioria de quem joga com elas já compra esses itens. A Build de mestre, a curva de poder e o conselheiro do Montador de builds contam do mesmo jeito.
+2. **Builds de Deadlock.** O botão que abre builds feitas no jogo se chamava Importar e passava batido. Agora ele fica no topo do Montador de builds. Quando procurar uma build pelo número, você pode digitar o # também. O nome da build e o botão Salvar agora ficam ao lado da ordem de compra.
+3. **A lista de itens da Tier list** foi para a página Itens.
+
+### Correções
+
+1. No Draft, Infernus, Sete, Vindicta e Lady Geist podiam ficar no quadro como uma sétima vaga depois que você tirava eles de uma equipe.
+2. A taxa de disparo que a Rajada Vampírica e o Transe de Fúria dão não era contada. Agora é.
+
 ## [0.16.0] – 2027-01-02
 
 Agora você vê quais heróis te matam, como a sua chance de vitória mudou durante a partida e como foi o seu ano inteiro.

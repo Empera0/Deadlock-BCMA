@@ -2,6 +2,27 @@
 
 Ce qui a changé dans chaque version, en court et en clair.
 
+## [0.17.0] – 2027-01-02
+
+Tu vois maintenant ce que chaque objet fait vraiment, dans une partie et dans toutes. Et le générateur de build compte aussi les bonus qui ne marchent pas tout le temps.
+
+### Nouveautés
+
+1. **Objets.** Cette nouvelle page montre ce que fait chaque objet dans de vraies parties : combien on l'achète, comment s'en sortent ses acheteurs, et combien il soigne, tape, bloque et étourdit. Tu le vois dans une partie, par minute où on l'a, pour son prix, et au total sur toutes les parties des 30 derniers jours. « Tir curatif », par exemple, soigne environ 1 400 PV dans une partie et 27 milliards en un mois. Regarde tous les héros ou un seul, en 6v6 et en Street Brawl.
+2. **Objets côte à côte.** Clique sur quatre objets au maximum pour les comparer. Le meilleur de chaque chiffre est mis en avant. Clique sur un seul pour voir quels héros en profitent le plus.
+3. **Aide à gagner.** Les objets chers sont achetés par des joueurs qui ont déjà de l'avance, donc leur taux de victoire les fait paraître meilleurs qu'ils ne sont. Ce chiffre compare chaque achat à ce que le joueur aurait pu acheter d'autre à ce moment-là.
+
+### Changements
+
+1. **Le générateur de build compte les bonus soumis à une condition.** Certains objets n'aident que de près, avec beaucoup de PV ou pendant quelques secondes. Avant, ces effets ne comptaient pas du tout. Maintenant, ils comptent pour la part du combat où ils sont actifs dans de vraies parties, et la note de l'objet te dit combien. Du coup, Nébula reçoit « Rafale » et Vindicta « Tir d'élite ». La plupart de leurs joueurs les achètent déjà. « Build sur mesure », la courbe de puissance et le conseiller de l'éditeur de build comptent pareil.
+2. **Builds de Deadlock.** Le bouton qui ouvre les builds faits dans le jeu s'appelait « Importer », et on passait facilement à côté. Maintenant, il est tout en haut de l'éditeur de build. Si tu cherches un build par son numéro, tu peux aussi taper le #. Le nom du build et « Enregistrer » sont maintenant à côté de l'ordre d'achat.
+3. **La liste des objets de la Tier list des héros** est maintenant sur la page « Objets ».
+
+### Corrections
+
+1. Dans le draft, Infernus, Seven, Vindicta et Dame Geist pouvaient rester sur le plateau comme une septième place après avoir été retirés d'une équipe.
+2. La cadence de tir donnée par « Pulsion vampirique » et « Transe furieuse » n'était pas comptée. Maintenant, elle l'est.
+
 ## [0.16.0] – 2027-01-02
 
 Tu vois maintenant quels héros te tuent, comment tes chances de victoire ont bougé pendant une partie et comment s'est passée toute ton année.

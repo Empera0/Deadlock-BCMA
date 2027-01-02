@@ -2,6 +2,27 @@
 
 Was sich in jeder Version geändert hat, kurz und einfach.
 
+## [0.17.0] – 2027-01-02
+
+Du siehst jetzt, was jedes Item wirklich bringt, in einem Match und in allen zusammen. Und der Build-Generator zählt jetzt auch Boni, die nicht immer wirken.
+
+### Neu
+
+1. **Items.** Diese neue Seite zeigt, was jedes Item in echten Matches bringt: wie oft es gekauft wird, wie es für die Käufer läuft und wie viel es heilt, austeilt, blockt und betäubt. Das siehst du für ein Match, pro Minute im Besitz, für seinen Preis und für alle Matches der letzten 30 Tage zusammen. „Heilende Kugel“ zum Beispiel heilt etwa 1.400 pro Match und 27 Milliarden im Monat. Du kannst dir alle Helden ansehen oder nur einen, in 6v6 und in Street Brawl.
+2. **Items nebeneinander.** Klick bis zu vier Items an, um sie zu vergleichen. Der beste Wert in jeder Zeile ist markiert. Klick nur eins an, dann siehst du, welche Helden am meisten rausholen.
+3. **Beitrag zum Sieg.** Teure Items kaufen Spieler, die sowieso schon vorne liegen. Die Siegquote lässt diese Items deshalb besser aussehen, als sie sind. Diese Zahl vergleicht jeden Kauf mit dem, was der Spieler in dem Moment sonst hätte kaufen können.
+
+### Geändert
+
+1. **Der Build-Generator zählt Boni mit Bedingung.** Manche Items helfen nur aus der Nähe, mit vielen LP oder ein paar Sekunden lang. Dieser Teil zählte bisher gar nicht. Jetzt zählt er für so viel vom Kampf, wie er in echten Matches wirkt, und beim Item steht, wie viel das ist. So bekommt Haze jetzt „Feuerstoß“ und Vindicta „Scharfschütze“. Die meisten ihrer Spieler kaufen sie sowieso. Der Build-Meister, die Powerkurve und der Berater im Build-Editor zählen genauso.
+2. **Deadlock-Builds.** Der Knopf für Builds aus dem Spiel hieß bisher „Importieren“ und war leicht zu übersehen. Jetzt ist er ganz oben im Build-Editor. Wenn du einen Build über seine Nummer suchst, kannst du das # mittippen. Der Build-Name und „Speichern“ sind jetzt neben der Kaufreihenfolge.
+3. **Die Item-Liste aus der Helden-Tierlist** ist jetzt auf der Seite „Items“.
+
+### Behoben
+
+1. Im Draft konnten Infernus, Seven, Vindicta und Lady Geist als siebter Platz stehen bleiben, nachdem du sie aus einem Team genommen hattest.
+2. Die Feuerrate von „Vampirischer Kraftstoß“ und „Trance der Raserei“ wurde nicht mitgezählt. Jetzt schon.
+
 ## [0.16.0] – 2027-01-02
 
 Du siehst jetzt, welche Helden dich killen, wie sich deine Siegchance im Match verschoben hat und wie dein ganzes Jahr lief.

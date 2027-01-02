@@ -2,6 +2,27 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.17.0] – 2027-01-02
+
+Her eşyanın gerçekte ne yaptığını artık görebiliyorsun, hem bir maçta hem bütün maçların toplamında. Build önerici de sadece bazen işe yarayan bonusları artık hesaba katıyor.
+
+### Eklenenler
+
+1. **Eşyalar.** Bu yeni sayfa her eşyanın gerçek maçlarda ne yaptığını gösteriyor: ne kadar alınıyor, alanlar ne kadar kazanıyor, ne kadar iyileştiriyor, vuruyor, engelliyor ve sersemletiyor. Hepsine bir maç için, elde olduğu her dakika için, fiyatına göre ve son 30 günün bütün maçlarında toplam olarak bakabilirsin. Mesela Şifalı Atış bir maçta yaklaşık 1.400, bir ayda 27 milyar iyileştiriyor. İster bütün herolara ister tek bir heroya bak, 6v6'da da Street Brawl'da da.
+2. **Eşyalar yan yana.** En fazla dört eşyaya tıkla, yan yana gelsinler. Her sayının en iyisi işaretli. Tek bir eşyaya tıklarsan ondan en çok hangi heroların yararlandığını görürsün.
+3. **Galibiyete katkısı.** Pahalı eşyaları zaten önde olanlar alıyor, o yüzden kazanma oranı onları olduklarından iyi gösteriyor. Bu sayı her alımı, oyuncunun o anda alabileceği diğer eşyalarla kıyaslıyor.
+
+### Değişenler
+
+1. **Build önerici koşula bağlı bonusları da sayıyor.** Bazı eşyalar sadece yakındayken, sağlığın yüksekken ya da birkaç saniyeliğine işe yarıyor. O kısım eskiden hiç sayılmıyordu. Artık gerçek maçlarda savaşın ne kadarında geçerliyse o kadar sayılıyor, ne kadar sayıldığı da eşyanın notunda yazıyor. Böylece Duman'a Hızlı Atış, İntikamcı'ya Keskin Nişancı geliyor. Oyuncularının çoğu onları zaten alıyor. Usta build, güç eğrisi ve Build kur'daki öneri kutusu da aynı şekilde sayıyor.
+2. **Deadlock builds.** Oyunda yapılmış build'leri açan düğmenin adı İçe aktar'dı ve gözden kaçıyordu. Artık Build kur'un en üstünde. Build'i numarasıyla ararken # işaretini de yazabilirsin. Build'in adı ve Kaydet düğmesi satın alma sırasının yanına taşındı.
+3. **Hero sıralamasındaki eşya listesi** Eşyalar sayfasına taşındı.
+
+### Düzeltilenler
+
+1. Hero seçimi'nde takımdan çıkardığın Kundakçı, Yedi, İntikamcı ya da Leydi Geist tahtada yedinci bir yer olarak kalabiliyordu.
+2. Vampir Coşkusu ve Öfke Transı'nın verdiği atış hızı hesaba katılmıyordu. Artık katılıyor.
+
 ## [0.16.0] – 2027-01-02
 
 Seni hangi heroların öldürdüğünü, maç boyunca kazanma şansının nasıl değiştiğini ve bütün bir yılının nasıl geçtiğini artık görebiliyorsun.

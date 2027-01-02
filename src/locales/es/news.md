@@ -2,6 +2,27 @@
 
 Qué ha cambiado en cada versión, corto y claro.
 
+## [0.17.0] – 2027-01-02
+
+Ahora ves lo que hace de verdad cada objeto, en una partida y en todas juntas. Y el Generador de builds ya cuenta los bonus que solo funcionan a ratos.
+
+### Nuevo
+
+1. **Objetos.** Esta página nueva muestra lo que hace cada objeto en partidas reales: cuánto se compra, cómo les va a quienes lo compran y cuánto cura, pega, bloquea y aturde. Lo ves en una partida, por cada minuto que se lleva, por lo que cuesta y en todas las partidas de los últimos 30 días juntas. Disparo Reparador, por ejemplo, cura unos 1400 en una partida y 27 mil millones en un mes. Puedes ver todos los héroes o solo uno, en 6v6 y en Street Brawl.
+2. **Objetos lado a lado.** Haz clic en hasta cuatro objetos para compararlos. El mejor de cada número sale marcado. Haz clic en uno solo para ver qué héroes le sacan más provecho.
+3. **Ayuda a ganar.** Los objetos caros los compran jugadores que ya van por delante, así que su porcentaje de victorias los hace parecer mejores de lo que son. Este número compara cada compra con lo demás que el jugador podía comprar en ese momento.
+
+### Cambios
+
+1. **El Generador de builds cuenta los bonus que dependen de una condición.** Algunos objetos solo ayudan de cerca, con mucha vida o durante unos segundos. Antes, esa parte no contaba nada. Ahora cuenta durante la parte de la pelea en la que funciona en partidas reales, y la nota del objeto dice cuánto es. Así, a Bruma le sale Fuego a Discreción y a Vindicta, Tiro Certero. La mayoría de sus jugadores ya los compra. La pestaña A medida, la curva de poder y los consejos de Crear build cuentan igual.
+2. **Builds de Deadlock.** El botón que abre builds hechas en el juego se llamaba Importar y era fácil no verlo. Ahora está arriba del todo en Crear build. Si buscas una build por su número, también puedes escribir el #. El nombre de la build y Guardar están ahora junto a la orden de compra.
+3. **La lista de objetos de la Tier list** está ahora en la página Objetos.
+
+### Correcciones
+
+1. En el Draft, Infernus, Siete, Vindicta y Lady Geist podían quedarse en el tablero como un séptimo puesto después de quitarlos de un equipo.
+2. La cadencia de tiro que dan Ráfaga Vampírica y Trance de Furia no se contaba. Ahora sí.
+
 ## [0.16.0] – 2027-01-02
 
 Ahora ves qué héroes te matan, cómo cambió tu probabilidad de ganar durante una partida y cómo te fue en todo el año.
