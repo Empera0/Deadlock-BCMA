@@ -4374,8 +4374,28 @@ header.settings {
   display: flex;
   gap: 8px;
   align-items: flex-start;
-  padding: 6px 0;
+  margin: 0 -8px;
+  padding: 6px 8px;
   border-bottom: 1px solid var(--line);
+}
+.draft-pick.adds {
+  cursor: pointer;
+}
+.draft-pick.adds:hover {
+  background: var(--hover);
+}
+.draft-pick.used {
+  opacity: 0.35;
+}
+button.draft-pick-name,
+button.draft-pick-name:hover:not(:disabled) {
+  padding: 0;
+  border: none;
+  background: none;
+  font-weight: 700;
+}
+button.draft-pick-name:disabled {
+  opacity: 1;
 }
 .draft-pick > img {
   width: 40px;

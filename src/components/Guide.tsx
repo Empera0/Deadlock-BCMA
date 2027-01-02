@@ -185,7 +185,7 @@ const TOPICS: Topic[] = [
       {
         title: t("Read the list"),
         body: t(
-          "Heroes are ranked by how they do into the enemy picks and in your lane. Each line says what counted and how many matches are behind it.",
+          "Heroes are ranked by how they do into the enemy picks and in your lane. Each line says what counted and how many matches are behind it. Click a hero to add it to the team that's picked at the top.",
         ),
       },
       {

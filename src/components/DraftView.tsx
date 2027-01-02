@@ -10,6 +10,8 @@ import { named } from "../engineText";
 import { percent, t } from "../i18n";
 
 const TEAM_SIZE = 6;
+/** Heroes a side takes: your team without you, the enemy team, the bans. */
+const LIMIT: Record<Side, number> = { allies: TEAM_SIZE - 1, enemies: TEAM_SIZE, banned: 12 };
 /** With an account, "my heroes" are the ones played at least this often. */
 const MY_HERO_MATCHES = 3;
 const SHOWN = 12;
@@ -101,14 +103,18 @@ function Reasons({ reasons, enemy = false }: { reasons: DraftReason[]; enemy?: b
   );
 }
 
-function PickRow({ pick, rank, onPlan }: { pick: DraftPick; rank: number; onPlan: () => void }) {
+/** A hero worth picking. A click anywhere on the row adds it, unless there is nothing to add it to. */
+function PickRow({ pick, rank, used, onAdd, onPlan }: { pick: DraftPick; rank: number; used: boolean; onAdd?: () => void; onPlan: () => void }) {
   return (
-    <div className="draft-pick">
+    <div className={"draft-pick" + (used ? " used" : onAdd ? " adds" : "")} onClick={onAdd}>
       <span className="draft-rank">{rank}</span>
       <img src={pick.icon} alt="" />
       <div className="draft-pick-main">
         <div className="draft-pick-head">
-          <strong>{pick.name}</strong>
+          {/* The keyboard's way to the same click: it goes up to the row. */}
+          <button className="draft-pick-name" disabled={used || !onAdd} title={t("Add {name} to the side you're adding to", { name: pick.name })}>
+            {pick.name}
+          </button>
           <span className="muted">{t(pick.hero_type)}</span>
           <b className={pick.edge >= 0 ? "good" : "bad"} title={t("How many win rate points the pick adds to your team's chances")}>
             {t("{n} pts", { n: signed(pick.edge, 2) })}
@@ -121,7 +127,7 @@ function PickRow({ pick, rank, onPlan }: { pick: DraftPick; rank: number; onPlan
         </div>
         <Reasons reasons={pick.reasons} />
       </div>
-      <button className="ghost small" onClick={onPlan} title={t("Open the master builder for this hero with both teams and the lane")}>
+      <button className="ghost small" onClick={(e) => (e.stopPropagation(), onPlan())} title={t("Open the master builder for this hero with both teams and the lane")}>
         {t("Plan build")}
       </button>
     </div>
@@ -167,10 +173,9 @@ export default function DraftView({ heroes, onPlan }: { heroes: Hero[]; onPlan: 
     };
   }, [teams, lane, badge, maxBadge, account, attempt]);
 
+  const full = teams[side].length >= LIMIT[side];
   const add = (id: number) => {
-    if (placed.has(id)) return;
-    const limit = side === "allies" ? TEAM_SIZE - 1 : side === "enemies" ? TEAM_SIZE : 12;
-    if (teams[side].length >= limit) return;
+    if (placed.has(id) || full) return;
     setTeams({ ...teams, [side]: [...teams[side], id] });
   };
   const remove = (s: Side, id: number) => {
@@ -329,8 +334,17 @@ export default function DraftView({ heroes, onPlan }: { heroes: Hero[]; onPlan: 
                 )}
               </h3>
               {shown.length === 0 && <p className="muted">{t("No hero fits.")}</p>}
+              {shown.length > 0 && !full && (
+                <p className="muted">
+                  {side === "allies"
+                    ? t("Click a hero to add it to your team.")
+                    : side === "enemies"
+                      ? t("Click a hero to add it to the enemy team.")
+                      : t("Click a hero to ban it.")}
+                </p>
+              )}
               {shown.map((p, i) => (
-                <PickRow key={p.hero_id} pick={p} rank={i + 1} onPlan={() => plan(p)} />
+                <PickRow key={p.hero_id} pick={p} rank={i + 1} used={placed.has(p.hero_id)} onAdd={full ? undefined : () => add(p.hero_id)} onPlan={() => plan(p)} />
               ))}
             </div>
             <div className="group">
