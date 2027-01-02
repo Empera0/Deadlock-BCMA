@@ -987,7 +987,8 @@ function Report({
   const [selected, setSelected] = useState<number | null>(report.players.some((p) => p.slot === at) ? at! : null);
   const [watchFrom, setWatchFrom] = useState<number | null>(null);
   const [metricKey, setMetricKey] = useState("souls");
-  // The player's own slot in the match, from the account in Settings: where the Habits section starts.
+  // The player's own slot in the match, from the account in Settings, or the best player's: where the Player and
+  // Habits sections start.
   const [account] = useSetting(SETTINGS.account);
   const own = accountFrom(account);
   const me = report.players.find((p) => own !== null && String(p.account_id) === own);
@@ -1073,7 +1074,7 @@ function Report({
         <button className={section === "graphs" ? "on" : ""} onClick={() => setSection("graphs")}>
           {t("Graphs")}
         </button>
-        <button className={section === "player" ? "on" : ""} onClick={() => setSection("player")}>
+        <button className={section === "player" ? "on" : ""} onClick={() => open(selected ?? mine)}>
           {player ? t("Player: {hero}", { hero: player.hero_name }) : t("Player")}
         </button>
         <button className={section === "habits" ? "on" : ""} onClick={() => setSection("habits")} title={t("Where the time went, where on the map, the lane minute by minute and the match next to the player's average")}>
@@ -1699,21 +1700,18 @@ function Report({
         />
       )}
 
-      {section === "player" &&
-        (player ? (
-          <>
-            <div className="player-picker">
-              {report.players.map((p) => (
-                <button key={p.slot} className={p.slot === selected ? "on" : ""} onClick={() => setSelected(p.slot)} title={p.hero_name}>
-                  <img src={p.hero_icon} alt={p.hero_name} style={{ borderColor: TEAM_COLOR[p.team] }} />
-                </button>
-              ))}
-            </div>
-            <PlayerDetail report={report} player={player} color={colors.get(player.slot) ?? "inherit"} names={names} onOpenBuild={onOpenBuild} onOpenMaster={onOpenMaster} />
-          </>
-        ) : (
-          <p className="muted">{t("Pick a player in the overview.")}</p>
-        ))}
+      {section === "player" && player && (
+        <>
+          <div className="player-picker">
+            {report.players.map((p) => (
+              <button key={p.slot} className={p.slot === selected ? "on" : ""} onClick={() => setSelected(p.slot)} title={p.hero_name}>
+                <img src={p.hero_icon} alt={p.hero_name} style={{ borderColor: TEAM_COLOR[p.team] }} />
+              </button>
+            ))}
+          </div>
+          <PlayerDetail report={report} player={player} color={colors.get(player.slot) ?? "inherit"} names={names} onOpenBuild={onOpenBuild} onOpenMaster={onOpenMaster} />
+        </>
+      )}
     </>
   );
 }
