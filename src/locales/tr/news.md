@@ -2,6 +2,31 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.16.0] – 2027-01-02
+
+Seni hangi heroların öldürdüğünü, maç boyunca kazanma şansının nasıl değiştiğini ve bütün bir yılının nasıl geçtiğini artık görebiliyorsun.
+
+### Eklenenler
+
+1. **Seni kim öldürüyor.** Kombo sekmesinde bütün herolar 10, 20 ve 30. dakikalarda, o zamana kadar genelde aldıkları eşyalarla üstüne geliyor. Seni 6 saniyede kimin öldürdüğünü, sana neyin vurduğunu ve seni çoğundan kurtaran tek eşyayı görüyorsun.
+2. **Kazanma şansı.** Maç analizi, maçın her anında iki takımın kazanma şansını gösteriyor. Altında şansı en çok değiştiren öldürmeler, yapılar ve savaşlar var. Birine tıklarsan tekrarda izlersin. Daha önce görmediği maçlarda denedik: %85 şans verdiği takımlar maçların %85'ini kazandı.
+3. **Bir hero karşısında ne almalı.** Hero sıralamasındaki hero sayfası artık o hero karşısında aynı fiyattaki diğer eşyalardan daha çok kazandıranları da gösteriyor. Hem 6v6'da hem Street Brawl'da. Oyuncuların onları o heroya karşı ne kadar daha sık aldığı da yazıyor.
+4. **Maç bağlantısı.** Maç analizindeki Paylaş bir bağlantı kopyalıyor. Açan kişi aynı analizi tarayıcısında görüyor, baktığın oyuncu da seçili geliyor. Bağlantıyı Maç numarası kutusuna da yapıştırabilirsin.
+5. **Bütün bir yıl.** Oyunum'daki yeni Yıl sayfası bir yıllık maçlarını inceliyor: göze çarpanlar, ay ay maçların, ikinci yarının ilkinden farkı, bütün heroların ve ne zaman kazandığın. Eski yıllarına da bakabilirsin.
+
+### Değişenler
+
+1. **En iyi seçimler'deki herolara tıklayabiliyorsun.** Hero seçimi'nde tıkladığın hero, yukarıda seçili olan takıma ekleniyor.
+2. **Oyuncu sekmesi artık boş açılmıyor.** Maç analizinde o maçın bütün heroları baştan orada. Önce Genel bakış'tan birini seçmen gerekmiyor.
+3. **Heroya karşı eşyalar daha doğru ölçülüyor.** Build önerici ve Canlı ekranı bir eşyayı artık aynı fiyattaki diğerleriyle kıyaslıyor. Eskiden güçlü bir hero karşısında her eşya kötü görünüyordu. Şansla kazanılan birkaç maç da zayıf bir eşyayı iyi gösterebiliyordu.
+4. **Gelişim ve Oturumlar sadece şansla açıklanması zor farkları öne çıkarıyor.** Orada daha az yeşil ve kırmızı göreceksin ama gördüğüne güvenebilirsin.
+5. **Kimi öldürüyor** heroları artık yüksek rütbeli 1.000 yeni maçtan alıyor. Eskiden 300 maçtı.
+
+### Düzeltilenler
+
+1. Kombo'da Apollo'nun Kusursuz Saplama'sı ve Fare Kral'ın Hurda Bombası bütün hasarını tek anda veriyordu. Artık vuruşlar oyundaki gibi peş peşe geliyor.
+2. İstatistik servisi bazen bir soruda takılıyor, uygulamanın o kısmı da saatlerce hata gösteriyordu. Uygulama artık soruyu biraz değiştirip soruyor ve cevabını alıyor.
+
 ## [0.15.1] – 2027-01-02
 
 Windows uygulamasını artık doğrudan siteden indirebiliyorsun. Uygulama da son maçlardan gelen yeni sayılarla hesaplıyor.

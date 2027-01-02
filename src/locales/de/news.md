@@ -2,6 +2,31 @@
 
 Was sich in jeder Version geändert hat, kurz und einfach.
 
+## [0.16.0] – 2027-01-02
+
+Du siehst jetzt, welche Helden dich killen, wie sich deine Siegchance im Match verschoben hat und wie dein ganzes Jahr lief.
+
+### Neu
+
+1. **Wer dich killt.** Im Tab „Kombo“ geht jeder Held in Minute 10, 20 und 30 voll auf deinen Build los, mit den Items, die er bis dahin meistens hat. Du siehst, wer dich in 6 Sekunden killt, was dich trifft und welches eine Item dich vor den meisten rettet.
+2. **Siegchance.** Die Matchanalyse zeigt, wie wahrscheinlich der Sieg jedes Teams in jedem Moment war. Darunter stehen die Kills, Gebäude und Kämpfe, die das am meisten verschoben haben. Klick einen Moment an, dann siehst du ihn im Replay. Wir haben das an Matches geprüft, die sie noch nie gesehen hatte: Teams, denen sie 85 % gab, haben 85 % davon gewonnen.
+3. **Was du gegen einen Helden kaufen solltest.** Die Heldenseite in der Helden-Tierlist nennt jetzt die Items, mit denen man gegen diesen Helden öfter gewinnt als mit anderen zum selben Preis, in 6v6 und in Street Brawl. Du siehst auch, wie viel öfter sie gegen ihn gekauft werden.
+4. **Links zu einem Match.** „Teilen“ kopiert in der Matchanalyse einen Link. Wer ihn öffnet, sieht dieselbe Analyse im Browser, mit dem Spieler, den du gerade angeschaut hast. Du kannst den Link auch ins Feld „Match-ID“ einfügen.
+5. **Ein ganzes Jahr.** „Jahr“, eine neue Seite in „Mein Spiel“, geht ein Jahr deiner Matches durch: was heraussticht, jeder Monat, die zweite Hälfte neben der ersten, alle deine Helden und wann du gewinnst. Ältere Jahre kannst du dir auch ansehen.
+
+### Geändert
+
+1. **Die Helden in „Beste Picks“ kannst du anklicken.** Im Draft kommt ein Held damit in das Team, das oben gewählt ist.
+2. **Der Tab „Spieler“ ist nicht mehr leer.** In der Matchanalyse sind dort jetzt gleich alle Helden des Matches. Du musst vorher niemanden in der Übersicht auswählen.
+3. **Items gegen einen Helden sind besser gemessen.** Der Build-Generator und die Live-Seite vergleichen ein Item jetzt mit anderen zum selben Preis. Vorher sah gegen einen starken Helden jedes Item schlecht aus, und ein paar glückliche Matches konnten ein schwaches Item gut aussehen lassen.
+4. **„Fortschritt“ und „Sessions“ heben nur noch hervor, was sich mit Glück kaum erklären lässt.** Du siehst dort weniger Grün und Rot, aber darauf kannst du dich verlassen.
+5. **„Wen sie killt“** nimmt die Helden jetzt aus 1.000 aktuellen Matches in hohen Rängen. Vorher waren es 300.
+
+### Behoben
+
+1. In der Kombo machten Apollos „Tadelloser Fechtstoß“ und Rat Kings „Schrottgranate“ ihren ganzen Schaden auf einen Schlag. Jetzt kommen die Treffer nacheinander, wie im Spiel.
+2. Manchmal bleibt der Statistikdienst an einer Frage hängen, und dieser Teil der App zeigte dann stundenlang einen Fehler. Jetzt fragt die App ein bisschen anders und bekommt ihre Antwort.
+
 ## [0.15.1] – 2027-01-02
 
 Die Windows-App bekommst du jetzt direkt auf der Webseite, und die App rechnet mit frischen Zahlen aus aktuellen Matches.

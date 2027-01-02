@@ -2,6 +2,31 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.16.0] – 2027-01-02
+
+See which heroes kill you, how your chance to win moved through a match, and how your whole year went.
+
+### Added
+
+1. **Who kills you.** In the Combo tab, every hero goes all in on your build at minutes 10, 20 and 30, with the items it usually has by then. You see who kills you within 6 seconds, what hits you, and the one item that saves you from most of them.
+2. **Chance to win.** Match analysis shows how likely each team was to win at every moment. Under it are the kills, buildings and fights that moved it the most. Click one to watch it in the replay. We checked it on matches it had never seen: teams it gave 85% won 85% of them.
+3. **What to buy against a hero.** A hero's page in Hero tiers lists the items that win more often against that hero than others at the same cost, in 6v6 and in Street Brawl. You also see how much more often people buy them against that hero.
+4. **Links to a match.** Share in Match analysis copies a link. Whoever opens it sees the same analysis in their browser, on the player you were looking at. You can also paste it into the Match ID field.
+5. **A whole year.** Year, a new page in My game, goes through a year of your matches: what stands out, every month, the second half next to the first, every hero and when you win. You can look at older years too.
+
+### Changed
+
+1. **You can click the heroes in Best picks.** In Draft, that adds a hero to the team you've chosen at the top.
+2. **The Player tab opens on a hero.** In Match analysis, all the heroes of the match are there right away. You don't have to pick one in the overview first.
+3. **Items against a hero are measured better.** The Build generator and the Live screen now compare an item with others at the same cost. Before, every item looked bad against a strong hero, and a few lucky matches could make a weak item look good.
+4. **Growth and Sessions only point out what luck hardly explains.** You'll see less green and red there, but you can rely on what you see.
+5. **Who it kills** now takes the heroes from 1,000 recent high-rank matches. It used to be 300.
+
+### Fixed
+
+1. In Combo, Apollo's Flawless Advance and Rat King's Scrap Grenade did all their damage in one instant. Now the hits come one after another, like in the game.
+2. Sometimes the statistics service gets stuck on a question, and that part of the app showed an error for hours. The app now asks it a little differently and gets its answer.
+
 ## [0.15.1] – 2027-01-02
 
 You can get the Windows app straight from the website now, and the app works with fresh numbers from recent matches.
@@ -870,6 +895,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.16.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.15.1...v0.16.0
 [0.15.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.15.0...v0.15.1
 [0.15.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.13.0...v0.14.0

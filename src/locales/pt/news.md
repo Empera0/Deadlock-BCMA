@@ -2,6 +2,31 @@
 
 O que mudou em cada versão, curto e direto.
 
+## [0.16.0] – 2027-01-02
+
+Agora você vê quais heróis te matam, como a sua chance de vitória mudou durante a partida e como foi o seu ano inteiro.
+
+### Novidades
+
+1. **Quem te mata.** Na aba Combo, cada herói vem com tudo para cima de você nos minutos 10, 20 e 30, com os itens que costuma ter até ali. Você vê quem te mata em 6 segundos, o que te acerta e o item que te salva da maioria deles.
+2. **Chance de vitória.** A Análise de partidas mostra a chance de cada equipe vencer a cada momento. Embaixo estão os abates, construções e lutas que mais mexeram nela. Clique num momento para ver no replay. Testamos em partidas que ela nunca tinha visto: as equipes a que ela dava 85% ganharam 85% delas.
+3. **O que comprar contra um herói.** A página do herói, na Tier list, agora mostra os itens com que se ganha mais contra ele do que com outros do mesmo custo, no 6v6 e no Street Brawl. Você também vê quantas vezes mais eles são comprados contra ele.
+4. **Links de partidas.** Na Análise de partidas, Compartilhar copia um link. Quem abrir vê a mesma análise no navegador, com o jogador que você estava vendo. Você também pode colar o link no campo Número da partida.
+5. **Um ano inteiro.** Ano, uma página nova em Meu jogo, passa por um ano das suas partidas: o que chama a atenção, cada mês, a segunda metade contra a primeira, todos os seus heróis e quando você ganha. Dá para ver anos anteriores também.
+
+### Mudanças
+
+1. **Dá para clicar nos heróis de Melhores escolhas.** No Draft, o herói vai para a equipe escolhida lá em cima.
+2. **A aba Jogador não abre mais vazia.** Na Análise de partidas, todos os heróis da partida já estão lá desde o começo. Você não precisa mais escolher um antes na Visão geral.
+3. **Os itens contra um herói são medidos melhor.** O Gerador de builds e a tela Ao vivo agora comparam um item com outros do mesmo custo. Antes, contra um herói forte qualquer item parecia ruim, e umas poucas partidas de sorte podiam fazer um item fraco parecer bom.
+4. **Evolução e Sessões só destacam o que a sorte dificilmente explica.** Você vai ver menos verde e vermelho, mas pode confiar no que aparecer.
+5. **Quem ele mata** agora tira os heróis de 1.000 partidas recentes de ranque alto. Antes eram 300.
+
+### Correções
+
+1. No Combo, a Investida Impecável do Apollo e a Granada de Sucata do Rato Rei causavam todo o dano de uma vez. Agora os golpes vêm um depois do outro, como no jogo.
+2. Às vezes o serviço de estatísticas trava numa pergunta, e essa parte do app ficava horas mostrando um erro. Agora o app pergunta de um jeito um pouco diferente e recebe a resposta.
+
 ## [0.15.1] – 2027-01-02
 
 Agora dá para baixar o app do Windows direto do site, e o app calcula com números novos, tirados de partidas recentes.

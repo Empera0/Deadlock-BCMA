@@ -2,6 +2,31 @@
 
 Ce qui a changé dans chaque version, en court et en clair.
 
+## [0.16.0] – 2027-01-02
+
+Tu vois maintenant quels héros te tuent, comment tes chances de victoire ont bougé pendant une partie et comment s'est passée toute ton année.
+
+### Nouveautés
+
+1. **Qui te tue.** Dans l'onglet Combo, chaque héros te fonce dessus aux minutes 10, 20 et 30, avec les objets qu'il a d'habitude à ce moment-là. Tu vois qui te tue en 6 secondes, ce qui te touche et l'objet qui te sauve de la plupart d'entre eux.
+2. **Chances de victoire.** L'analyse de partie montre les chances de chaque équipe à chaque instant. En dessous, tu as les éliminations, bâtiments et combats qui les ont fait le plus bouger. Clique sur un moment pour le voir dans le replay. On l'a vérifié sur des parties qu'elle n'avait jamais vues : les équipes à qui elle donnait 85 % en ont gagné 85 %.
+3. **Quoi acheter contre un héros.** Dans la Tier list des héros, la page d'un héros donne maintenant les objets avec lesquels on gagne plus souvent contre lui qu'avec d'autres au même prix, en 6v6 et en Street Brawl. Tu vois aussi combien de fois plus on les achète contre lui.
+4. **Des liens vers une partie.** Dans l'analyse de partie, « Partager » copie un lien. Qui l'ouvre voit la même analyse dans son navigateur, sur le joueur que tu regardais. Tu peux aussi le coller dans le champ « ID de partie ».
+5. **Une année entière.** « Année », une nouvelle page de Mon jeu, reprend un an de tes parties : ce qui ressort, chaque mois, la seconde moitié face à la première, tous tes héros et quand tu gagnes. Tu peux aussi regarder les années d'avant.
+
+### Changements
+
+1. **Tu peux cliquer sur les héros de « Meilleurs picks ».** Dans le draft, ça ajoute le héros à l'équipe choisie en haut.
+2. **L'onglet « Joueur » n'est plus vide.** Dans l'analyse de partie, tous les héros de la partie y sont dès le début. Plus besoin d'en choisir un d'abord dans la vue d'ensemble.
+3. **Les objets contre un héros sont mieux mesurés.** Le générateur de build et l'écran « En direct » comparent maintenant un objet aux autres du même prix. Avant, tous les objets avaient l'air mauvais contre un héros fort, et quelques parties chanceuses pouvaient faire passer un objet faible pour un bon.
+4. **« Progrès » et « Sessions » ne signalent plus que ce que la chance explique mal.** Tu y verras moins de vert et de rouge, mais tu peux t'y fier.
+5. **« Qui il tue »** prend maintenant ses héros dans 1 000 parties récentes de haut rang. Avant, c'était 300.
+
+### Corrections
+
+1. Dans Combo, l'Attaque en flèche d'Apollon et la Grenade de ferraille du Roi des rats faisaient tous leurs dégâts d'un seul coup. Maintenant, les coups arrivent l'un après l'autre, comme dans le jeu.
+2. Parfois, le service de stats reste bloqué sur une question, et cette partie de l'appli affichait une erreur pendant des heures. Maintenant, l'appli pose la question un peu autrement et obtient sa réponse.
+
 ## [0.15.1] – 2027-01-02
 
 Tu peux maintenant télécharger l'appli Windows directement sur le site, et l'appli calcule avec de nouveaux chiffres tirés de parties récentes.

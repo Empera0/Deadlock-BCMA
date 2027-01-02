@@ -2,6 +2,31 @@
 
 Qué ha cambiado en cada versión, corto y claro.
 
+## [0.16.0] – 2027-01-02
+
+Ahora ves qué héroes te matan, cómo cambió tu probabilidad de ganar durante una partida y cómo te fue en todo el año.
+
+### Nuevo
+
+1. **Quién te mata.** En la pestaña Combo, cada héroe va a por ti con todo en los minutos 10, 20 y 30, con los objetos que suele tener para entonces. Ves quién te mata en 6 segundos, qué te golpea y qué objeto te salva de la mayoría.
+2. **Probabilidad de ganar.** El Análisis de partida muestra qué probabilidad tenía cada equipo de ganar en cada momento. Debajo están las bajas, estructuras y peleas que más la movieron. Haz clic en una para verla en la repetición. Lo probamos con partidas que nunca había visto: los equipos a los que daba un 85 % ganaron el 85 % de ellas.
+3. **Qué comprar contra un héroe.** La página de cada héroe, en la Tier list, muestra ahora los objetos con los que se gana más contra él que con otros del mismo precio, en 6v6 y en Street Brawl. También ves cuánto más se compran contra él.
+4. **Enlaces a una partida.** En el Análisis de partida, Compartir copia un enlace. Quien lo abra ve el mismo análisis en su navegador, con el jugador que estabas mirando. También puedes pegarlo en el campo ID de partida.
+5. **Un año entero.** Año, una página nueva de Mi juego, repasa un año de tus partidas: lo que llama la atención, cada mes, la segunda mitad frente a la primera, todos tus héroes y cuándo ganas. También puedes ver años anteriores.
+
+### Cambios
+
+1. **Puedes hacer clic en los héroes de Mejores picks.** En el Draft, así añades un héroe al equipo que está elegido arriba.
+2. **La pestaña Jugador ya no sale vacía.** En el Análisis de partida, todos los héroes de la partida están ahí desde el principio. Ya no hace falta elegir uno antes en el resumen.
+3. **Los objetos contra un héroe se miden mejor.** El Generador de builds y la pantalla En vivo comparan ahora un objeto con otros del mismo precio. Antes, contra un héroe fuerte cualquier objeto parecía malo, y unas pocas partidas con suerte podían hacer que un objeto flojo pareciera bueno.
+4. **Progreso y Sesiones solo destacan lo que la suerte difícilmente explica.** Verás menos verde y menos rojo, pero puedes fiarte de lo que veas.
+5. **A quién mata** toma ahora los héroes de 1000 partidas recientes de rango alto. Antes eran 300.
+
+### Correcciones
+
+1. En Combo, el Avance Impecable de Apolo y la Granada de Chatarra de Rey Rata hacían todo su daño de una vez. Ahora los golpes llegan uno tras otro, como en el juego.
+2. A veces el servicio de estadísticas se atasca con una pregunta, y esa parte de la app daba error durante horas. Ahora la app pregunta de una forma un poco distinta y recibe su respuesta.
+
 ## [0.15.1] – 2027-01-02
 
 Ya puedes descargar la app de Windows directamente desde la web, y la app calcula con números nuevos de partidas recientes.
