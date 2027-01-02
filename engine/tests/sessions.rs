@@ -18,14 +18,15 @@ fn sessions_split_on_an_hour_apart() {
     ];
     let json = format!("[{}]", rows.join(","));
     let r = sessions::sessions(&json, 0, day + 86_400).unwrap();
-    assert_eq!((r.matches, r.sessions), (6, 2));
-    assert_eq!(r.by_place[0].matches, 2);
-    assert_eq!(r.by_place[2].matches, 2);
+    let s = &r.sittings;
+    assert_eq!((r.matches, s.sessions), (6, 2));
+    assert_eq!(s.by_place[0].matches, 2);
+    assert_eq!(s.by_place[2].matches, 2);
     // After two wins in a row: one match (the loss); after two losses: one (the win).
-    assert_eq!((r.by_streak[1].matches, r.by_streak[1].wins), (1, 0));
-    assert_eq!((r.by_streak[3].matches, r.by_streak[3].wins), (1, 1));
+    assert_eq!((s.by_streak[1].matches, s.by_streak[1].wins), (1, 0));
+    assert_eq!((s.by_streak[3].matches, s.by_streak[3].wins), (1, 1));
     // Too few matches for anything to be clear.
-    assert!(r.notes.is_empty());
+    assert!(s.by_place.iter().chain(&s.by_streak).chain(&s.by_hour).all(|g| !g.clear));
 }
 
 #[test]

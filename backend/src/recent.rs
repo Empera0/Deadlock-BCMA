@@ -20,6 +20,13 @@ pub fn session_report(b: &Backend, account_id: String, utc_offset_s: i64) -> Res
     engine::sessions::sessions(&players::history(b.host(), id, false)?, utc_offset_s, b.host().now())
 }
 
+/// A year of the player's matches: the one picked, or the newest with enough of them. One request for the match
+/// history.
+pub fn year_report(b: &Backend, account_id: String, year: Option<i64>, utc_offset_s: i64) -> Result<engine::year::Year, String> {
+    let id = steam_account(&account_id)?;
+    engine::year::year(&b.data(), &players::history(b.host(), id, false)?, year, utc_offset_s)
+}
+
 /// How the player's numbers on each hero moved from match to match. One request for the match history.
 pub fn growth(b: &Backend, account_id: String) -> Result<engine::progress::Growth, String> {
     let id = steam_account(&account_id)?;

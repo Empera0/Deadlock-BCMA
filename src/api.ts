@@ -948,6 +948,7 @@ export const api = {
   itemPayoff: (matchId: number, slot: number) => call<ItemPayoff[]>("item_payoff", { matchId, slot }),
   matchOrder: (matchId: number, slot: number) => call<OrderCompare | null>("match_order", { matchId, slot }),
   sessionReport: (accountId: string) => call<SessionReport>("session_report", { accountId, utcOffsetS: -new Date().getTimezoneOffset() * 60 }),
+  yearReport: (accountId: string, year: number | null) => call<YearReport>("year_report", { accountId, year, utcOffsetS: -new Date().getTimezoneOffset() * 60 }),
   metaShift: (mode: Mode, patch: number | null, badge: number, maxBadge: number | null) => call<MetaReport>("meta_shift", { mode, patch, badge, maxBadge }),
   shareHistory: (accountId: string) => call<HistoryShare>("share_history", { accountId }),
   findLocalMatches: () => call<LocalScan>("find_local_matches"),
@@ -1276,7 +1277,46 @@ export interface SessionReport {
   by_place: SessionGroup[];
   by_streak: SessionGroup[];
   by_hour: SessionGroup[];
-  notes: string[];
+}
+
+/** A hero of the year: its matches as a group beside the others, with the hero's name as the label. */
+export interface YearHero extends SessionGroup {
+  hero_id: number;
+  icon: string;
+  souls_min: number;
+  deaths_10: number;
+  kda: number;
+}
+
+/** A year of a player's normal matches. */
+export interface YearReport {
+  year: number;
+  /** Every year with matches, the newest first, and how many it has. */
+  years: [number, number][];
+  matches: number;
+  win_pct: number;
+  hours: number;
+  /** Street Brawl matches, counted nowhere else. */
+  brawl: number;
+  first: number;
+  last: number;
+  /** The year before, when it had enough matches: how many, and the win rate. */
+  before: [number, number] | null;
+  /** Rank badges of the ranked matches. */
+  ranks: { first: number; last: number; best: number } | null;
+  /** January to December. */
+  months: { matches: number; wins: number }[];
+  /** The two halves of the matches on the heroes played in both; `at` is when the second one starts. */
+  halves: { at: number; matches: number; heroes: number; changes: GrowthChange[] } | null;
+  heroes: YearHero[];
+  other_heroes: number;
+  others: SessionGroup;
+  by_hero: SessionGroup[];
+  by_length: SessionGroup[];
+  by_kind: [SessionGroup, SessionGroup][];
+  by_place: SessionGroup[];
+  by_streak: SessionGroup[];
+  by_hour: SessionGroup[];
 }
 
 /** A stat of the player's on a hero against the average player of the rank: a share (0.12 is 12% more), or
@@ -1330,6 +1370,23 @@ export interface GrowthPoint {
 
 export type GrowthStat = "win_rate" | "souls_min" | "deaths_10" | "kda" | "last_hits_min";
 
+/** The stats of the growth charts and the digits shown; translated where shown. */
+export const GROWTH_STATS: [Exclude<GrowthStat, "win_rate">, string, number][] = [
+  ["souls_min", "Souls a minute", 0],
+  ["deaths_10", "Deaths per 10 minutes", 1],
+  ["kda", "KDA", 1],
+  ["last_hits_min", "Last hits a minute", 1],
+];
+
+/** A stat in older matches and in newer ones, and whether it moved by more than luck. */
+export interface GrowthChange {
+  stat: GrowthStat;
+  before: number;
+  after: number;
+  better: boolean;
+  clear: boolean;
+}
+
 export interface HeroGrowth {
   hero_id: number;
   hero: string;
@@ -1337,7 +1394,7 @@ export interface HeroGrowth {
   icon: string;
   /** Oldest first. */
   points: GrowthPoint[];
-  trend: { stat: GrowthStat; before: number; after: number; better: boolean; clear: boolean }[];
+  trend: GrowthChange[];
 }
 
 export interface Growth {

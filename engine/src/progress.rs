@@ -6,9 +6,9 @@
 use std::collections::BTreeMap;
 
 use serde::Serialize;
-use serde_json::Value;
 
 use crate::data::GameData;
+use crate::history::{self, CLEAR_SE};
 use crate::tiers::{HeroRow, Mastery};
 
 /// A hero is judged from this many matches on; heroes worth a try are those played fewer times than this.
@@ -174,8 +174,6 @@ pub fn fits(data: &GameData, mastery: &[Mastery], average: &[HeroRow]) -> HeroFi
 const GROWTH_DAYS: u64 = 180;
 const GROWTH_MATCHES: usize = 6;
 const GROWTH_HEROES: usize = 12;
-/// A change between the older and the newer matches is clear past this many standard errors.
-const CLEAR_SE: f64 = 1.5;
 
 #[derive(Debug, Clone, Serialize)]
 pub struct GrowthPoint {
@@ -230,37 +228,26 @@ fn mean_var(values: &[f64]) -> (f64, f64) {
 /// How the player's numbers on each hero moved from match to match, from their match history (deadlock-api
 /// `/v1/players/{id}/match-history`); `now` is the current Unix time.
 pub fn growth(data: &GameData, history_json: &str, now: u64) -> Result<Growth, String> {
-    let rows: Vec<Value> = serde_json::from_str(history_json).map_err(|e| format!("Unreadable match history: {e}"))?;
-    let num = |r: &Value, k: &str| r.get(k).and_then(Value::as_u64).unwrap_or(0);
     let mut by_hero: BTreeMap<u64, Vec<GrowthPoint>> = BTreeMap::new();
-    for r in &rows {
-        let duration = num(r, "match_duration_s");
-        if num(r, "game_mode") != 1 || num(r, "abandoned_time_s") > 0 || duration < 300 || num(r, "start_time") + GROWTH_DAYS * 86_400 < now {
+    for m in history::matches(history_json, history::NORMAL)? {
+        if m.duration_s < 300 || m.start + GROWTH_DAYS * 86_400 < now {
             continue;
         }
-        let minutes = duration as f64 / 60.0;
-        let (kills, deaths, assists) = (num(r, "player_kills") as f64, num(r, "player_deaths") as f64, num(r, "player_assists") as f64);
-        let won = match num(r, "player_match_outcome") {
-            0 => r.get("match_result").and_then(Value::as_u64) == r.get("player_team").and_then(Value::as_u64),
-            outcome => outcome == 1,
-        };
-        by_hero.entry(num(r, "hero_id")).or_default().push(GrowthPoint {
-            match_id: num(r, "match_id"),
-            start_time: num(r, "start_time"),
-            won,
-            souls_min: num(r, "net_worth") as f64 / minutes,
-            deaths_10: deaths / minutes * 10.0,
-            kda: (kills + assists) / deaths.max(1.0),
-            last_hits_min: num(r, "last_hits") as f64 / minutes,
+        by_hero.entry(m.hero_id).or_default().push(GrowthPoint {
+            match_id: m.id,
+            start_time: m.start,
+            won: m.won,
+            souls_min: m.souls_min(),
+            deaths_10: m.deaths_10(),
+            kda: m.kda(),
+            last_hits_min: m.last_hits_min(),
         });
     }
     let mut heroes: Vec<HeroGrowth> = by_hero
         .into_iter()
         .filter(|(_, p)| p.len() >= GROWTH_MATCHES)
-        .filter_map(|(id, mut points)| {
+        .filter_map(|(id, points)| {
             let h = data.heroes.iter().find(|h| h.id == id)?;
-            points.sort_by_key(|p| p.start_time);
-            points.dedup_by_key(|p| p.match_id);
             let half = points.len() / 2;
             let (older, newer) = points.split_at(half);
             let stat = |name: &str, f: &dyn Fn(&GrowthPoint) -> f64, higher: bool| {

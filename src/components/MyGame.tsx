@@ -1,5 +1,5 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
-import { api, DeathMap, DeathTrend, Fit, FitsReport, fmt, Growth, GrowthPoint, GrowthStat, HABIT_KINDS, HeroTiming, Item, MinuteShares, RecentReport, Timeline, signed } from "../api";
+import { api, DeathMap, DeathTrend, Fit, FitsReport, fmt, Growth, GROWTH_STATS, GrowthPoint, GrowthStat, HABIT_KINDS, HeroTiming, Item, MinuteShares, RecentReport, Timeline, YearReport, signed } from "../api";
 import { gameName } from "../engineText";
 import { COLON, STOP, capital, date, percent, t, tn } from "../i18n";
 import { useShown } from "../phone";
@@ -13,8 +13,9 @@ import { MasteryTable, rankName, rankSpan } from "./MyHeroes";
 import OwnItemsView from "./OwnItems";
 import RankRange from "./RankRange";
 import SessionView from "./SessionView";
+import YearView from "./YearView";
 
-type Section = "lessons" | "time" | "deaths" | "items" | "buys" | "heroes" | "growth" | "sessions" | "matches";
+type Section = "lessons" | "time" | "deaths" | "items" | "buys" | "heroes" | "growth" | "sessions" | "year" | "matches";
 /** The parts of the screen, in order; the names translated where shown. */
 const SECTIONS: [Section, string, string][] = [
   ["lessons", "Lessons", "What keeps costing you points"],
@@ -25,6 +26,7 @@ const SECTIONS: [Section, string, string][] = [
   ["heroes", "Heroes", "The heroes that suit you"],
   ["growth", "Growth", "How you grow on each hero"],
   ["sessions", "Sessions", "How you do over a sitting"],
+  ["year", "Year", "How your whole year went"],
   ["matches", "Matches", "Every match side by side"],
 ];
 /** The parts read from the last matches together, and those of them that put other players beside the player. */
@@ -119,12 +121,17 @@ export default function MyGame({ shown, catalog, onOpenMatch }: { shown: boolean
   const [hero, setHero] = useState<number | null>(null);
   const [played, setPlayed] = useState<RecentReport["played"]>([]);
   const [buyHeroes, setBuyHeroes] = useState<RecentReport["played"]>([]);
+  // The newest year with enough matches until another is picked from those the last report named.
+  const [year, setYear] = useState<number | null>(null);
+  const [years, setYears] = useState<YearReport["years"]>([]);
   const [against] = useSetting(SETTINGS.compareWith);
   const only = hero === null ? null : ([...played, ...buyHeroes].find((p) => p.hero_id === hero) ?? null);
   useEffect(() => {
     setHero(null);
     setPlayed([]);
     setBuyHeroes([]);
+    setYear(null);
+    setYears([]);
   }, [id]);
 
   const fromRecent = FROM_RECENT.includes(section);
@@ -140,6 +147,10 @@ export default function MyGame({ shown, catalog, onOpenMatch }: { shown: boolean
   const fits = useLoad(id && `${id}:${badge}:${maxBadge}`, shown && section === "heroes", () => api.heroFits(id, badge, maxBadge));
   const growth = useLoad(id, shown && section === "growth", () => api.growth(id));
   const sessions = useLoad(id, shown && section === "sessions", () => api.sessionReport(id));
+  const whole = useLoad(id && `${id}:${year ?? ""}`, shown && section === "year", () => api.yearReport(id, year));
+  useEffect(() => {
+    if (whole.data) setYears(whole.data.years);
+  }, [whole.data]);
   const duels = useLoad<DeathTrend>(id && `${id}:${count}:${hero ?? ""}`, shown && section === "deaths" && duelsWanted, () => api.deathTrend(id, count, hero));
 
   if (!id) return <Welcome />;
@@ -207,6 +218,20 @@ export default function MyGame({ shown, catalog, onOpenMatch }: { shown: boolean
             {COMPARED.includes(section) && <CompareWith badge={compared?.badge ?? r?.badge ?? fits.data?.badge ?? 0} />}
           </div>
         )}
+        {section === "year" && years.length > 1 && (
+          <div className="mg-filters">
+            <label className="mg-count">
+              {t("Year")}
+              <select value={year ?? whole.data?.year ?? ""} onChange={(e) => setYear(Number(e.target.value))}>
+                {years.map(([y, n]) => (
+                  <option key={y} value={y}>
+                    {y} ({fmt(n)})
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
       </aside>
 
       <div className="mg-main">
@@ -214,7 +239,7 @@ export default function MyGame({ shown, catalog, onOpenMatch }: { shown: boolean
           {String(SECTIONS.indexOf(current) + 1).padStart(2, "0")} / {String(SECTIONS.length).padStart(2, "0")} · {t("My game")}
         </span>
         <h2 className="mg-title">
-          {t(current[1]) + STOP}
+          {(section === "year" && whole.data ? t("The year {year}", { year: whole.data.year }) : t(current[1])) + STOP}
           <small>{t(current[2]) + STOP}</small>
         </h2>
         {fromRecent && only && (
@@ -242,6 +267,10 @@ export default function MyGame({ shown, catalog, onOpenMatch }: { shown: boolean
         ) : section === "sessions" ? (
           <Loaded state={sessions} working={t("Getting the match history…")}>
             {(s) => <SessionView report={s} />}
+          </Loaded>
+        ) : section === "year" ? (
+          <Loaded state={whole} working={t("Getting the match history…")}>
+            {(y) => <YearView report={y} />}
           </Loaded>
         ) : (
           <Loaded state={recent} working={reading}>
@@ -780,14 +809,6 @@ function HeroesView({ report }: { report: FitsReport }) {
     </>
   );
 }
-
-/** The stats of the growth charts: which way is better and the digits shown; translated where shown. */
-const GROWTH_STATS: [Exclude<GrowthStat, "win_rate">, string, number][] = [
-  ["souls_min", "Souls a minute", 0],
-  ["deaths_10", "Deaths per 10 minutes", 1],
-  ["kda", "KDA", 1],
-  ["last_hits_min", "Last hits a minute", 1],
-];
 
 /** A stat over the matches, oldest on the left: each match a dot, the average of the last five a line. */
 function Spark({ points, stat, digits, label, trend }: { points: GrowthPoint[]; stat: Exclude<GrowthStat, "win_rate">; digits: number; label: string; trend?: Growth["heroes"][number]["trend"][number] }) {

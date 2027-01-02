@@ -4,16 +4,14 @@
 //! analytics service's item statistics.
 
 use serde::{Deserialize, Serialize};
-use serde_json::Value;
 
 use crate::data::GameData;
+use crate::history;
 use crate::matches::{self, MatchSummary, Purchase};
 use crate::popular::ItemStat;
 use crate::review::{self, Lesson, KINDS};
 use crate::timing;
 
-/// The game mode read: the normal 6 against 6 (Street Brawl plays differently).
-const NORMAL_MODE: u64 = 1;
 /// The minute the timeline stops at, and the matches a minute needs to be shown.
 const MAX_MINUTES: usize = 45;
 const MINUTE_MATCHES: u32 = 2;
@@ -38,19 +36,9 @@ const VERY_LATE_S: u32 = 180;
 /// A hero is offered on its own from this many normal matches on.
 const PLAYED: u32 = 3;
 
-/// The normal matches of a player's history (deadlock-api `/v1/players/{id}/match-history`) the player did not
-/// leave, newest first, as (match, hero).
+/// The normal matches of a player's history, newest first, as (match, hero).
 fn normal(history_json: &str) -> Result<Vec<(u64, u64)>, String> {
-    let rows: Vec<Value> = serde_json::from_str(history_json).map_err(|e| format!("Unreadable match history: {e}"))?;
-    let num = |r: &Value, k: &str| r.get(k).and_then(Value::as_u64).unwrap_or(0);
-    let mut all: Vec<(u64, u64, u64)> = rows
-        .iter()
-        .filter(|r| num(r, "game_mode") == NORMAL_MODE && num(r, "abandoned_time_s") == 0 && num(r, "match_id") > 0)
-        .map(|r| (num(r, "start_time"), num(r, "match_id"), num(r, "hero_id")))
-        .collect();
-    all.sort_by(|a, b| b.cmp(a));
-    all.dedup_by_key(|m| m.1);
-    Ok(all.into_iter().map(|m| (m.1, m.2)).collect())
+    Ok(history::matches(history_json, history::NORMAL)?.iter().rev().map(|m| (m.id, m.hero_id)).collect())
 }
 
 /// The newest of a player's matches worth reading, on one hero (by id) when given.

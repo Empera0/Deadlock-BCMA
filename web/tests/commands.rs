@@ -345,6 +345,7 @@ fn everything() -> Vec<(&'static str, Value)> {
         ("scout_lobby", json!({ "players": [{ "account_id": ACCOUNT, "hero": id("Haze"), "ally": true, "lane": 1 }] })),
         ("match_history", json!({ "accountId": account })),
         ("session_report", json!({ "accountId": account, "utcOffsetS": 3_600 })),
+        ("year_report", json!({ "accountId": account, "year": null, "utcOffsetS": 3_600 })),
         ("growth", json!({ "accountId": account })),
         ("recent_review", json!({ "accountId": account, "count": 10, "hero": null, "against": "top" })),
         ("own_items", json!({ "accountId": ACCOUNT.to_string(), "hero": null, "against": "own" })),

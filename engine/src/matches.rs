@@ -3598,10 +3598,7 @@ pub fn parse_history(data: &GameData, json: &str, limit: usize) -> Result<Vec<Hi
                 assists: int(r, "player_assists"),
                 net_worth: int(r, "net_worth"),
                 brawl: Mode::of(int(r, "game_mode") as u64) == Mode::StreetBrawl,
-                won: match r.get("player_match_outcome").and_then(Value::as_u64) {
-                    Some(outcome) if outcome > 0 => outcome == 1,
-                    _ => r.get("match_result").and_then(Value::as_u64) == r.get("player_team").and_then(Value::as_u64),
-                },
+                won: crate::history::won(r),
             }
         })
         .filter(|e| e.match_id > 0)

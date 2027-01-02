@@ -143,6 +143,7 @@ commands! {
 
     recent::match_history(account_id: String);
     recent::session_report(account_id: String, utc_offset_s: i64);
+    recent::year_report(account_id: String, year: Option<i64>, utc_offset_s: i64);
     recent::growth(account_id: String);
     recent::recent_review(account_id: String, count: usize, hero: Option<u64>, against: String);
     recent::own_items(account_id: String, hero: Option<u64>, against: String);
