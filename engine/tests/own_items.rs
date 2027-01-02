@@ -70,7 +70,7 @@ fn own_results_count_only_as_far_as_they_can_be_trusted() {
     let d = data();
     let theirs = everyone();
     let o = own_items(&d, VYPER, &mine(), MINE, &theirs, THEIRS);
-    let plain = tiers::item_tiers(&d, &theirs, THEIRS.matches);
+    let plain = tiers::item_tiers(&d, engine::brawl::Mode::Normal, &theirs, THEIRS.matches);
     for i in &o.items {
         // What is left of it is everyone's result.
         let all = plain.iter().find(|t| t.item == i.item).unwrap();

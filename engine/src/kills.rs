@@ -15,8 +15,6 @@ use crate::data::{GameData, Hero, Item};
 use crate::order::{self, AP_COST};
 use crate::{calc, parallel};
 
-/// Items of this cost are only in Street Brawl.
-pub(crate) const NOT_IN_SHOP: u32 = 9_999;
 /// An item can do this much more to a hero than to the one it was tried on first, who may resist it better.
 const SPREAD: f64 = 1.6;
 /// The most items tried on one hero, and the most counted over all of them, per minute.
@@ -210,7 +208,7 @@ fn trials<'a>(data: &'a GameData, b: &BuildInput, combo: &ComboInput, target: &T
     let shop: Vec<&Item> = data
         .items
         .iter()
-        .filter(|i| i.cost < NOT_IN_SHOP && !now.owned.iter().any(|o| o.class_name == i.class_name) && !inside.contains(&&i.class_name))
+        .filter(|i| i.in_shop() && !now.owned.iter().any(|o| o.class_name == i.class_name) && !inside.contains(&&i.class_name))
         .collect();
     let mut out: Vec<Trial> = parallel::map(&shop, |item| {
         // An item imbued into an ability is tried in each one it can go into.

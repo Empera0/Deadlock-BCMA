@@ -1,5 +1,5 @@
 import { CSSProperties, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { Category, CATEGORY_LABEL, fmt, Item } from "../api";
+import { Category, CATEGORY_LABEL, fmt, inShop, Item } from "../api";
 import { englishName, named, searched } from "../engineText";
 import { bracketed, t, withUnit } from "../i18n";
 import { useTouch } from "../phone";
@@ -77,7 +77,8 @@ function Tooltip({ item, x, y, onClose }: { item: Item; x: number; y: number; on
   );
 }
 
-export default function Shop({ items, owned, purchased, onToggle }: Props) {
+export default function Shop({ items: all, owned, purchased, onToggle }: Props) {
+  const items = useMemo(() => all.filter(inShop), [all]);
   const [category, setCategory] = useState<Category>("weapon");
   const [query, setQuery] = useState("");
   const [hover, setHover] = useState<{ item: Item; x: number; y: number } | null>(null);

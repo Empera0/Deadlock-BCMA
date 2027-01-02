@@ -26,7 +26,7 @@ fn bought() -> Vec<ItemStat> {
 fn infernus_tiers(d: &GameData) -> Vec<tiers::ItemTier> {
     let rows: Vec<ItemStat> = serde_json::from_str(include_str!("popular/items-infernus.json")).unwrap();
     let heroes: Vec<HeroStat> = serde_json::from_str(include_str!("popular/hero-stats.json")).unwrap();
-    tiers::item_tiers(d, &rows, heroes.iter().filter(|h| h.hero_id == 1).map(|h| h.matches).sum())
+    tiers::item_tiers(d, engine::brawl::Mode::Normal, &rows, heroes.iter().filter(|h| h.hero_id == 1).map(|h| h.matches).sum())
 }
 
 fn name<'a>(d: &'a GameData, class: &str) -> &'a str {

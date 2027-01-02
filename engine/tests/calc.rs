@@ -101,6 +101,8 @@ fn ranking_is_sorted_and_skips_owned() {
     assert!(!ranked.is_empty());
     assert!(ranked.windows(2).all(|w| w[0].per_1k >= w[1].per_1k));
     assert!(ranked.iter().all(|r| r.item != "upgrade_headshot_booster"));
+    // Nor what the shop doesn't sell.
+    assert!(ranked.iter().all(|r| d.item(&r.item).unwrap().in_shop()));
 }
 
 #[test]

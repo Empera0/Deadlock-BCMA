@@ -97,7 +97,7 @@ fn clear(p1: f64, n1: u64, p2: f64, n2: u64) -> bool {
 pub fn shift(data: &GameData, mode: Mode, heroes_before: &[HeroRow], heroes_after: &[HeroRow], items_before: &[ItemStat], items_after: &[ItemStat]) -> MetaShift {
     let (hb, ha) = (tiers(data, mode, heroes_before, &[]), tiers(data, mode, heroes_after, &[]));
     let players = |rows: &[HeroRow]| rows.iter().map(|r| r.matches).sum::<u64>();
-    let (ib, ia) = (item_tiers(data, items_before, players(heroes_before)), item_tiers(data, items_after, players(heroes_after)));
+    let (ib, ia) = (item_tiers(data, mode, items_before, players(heroes_before)), item_tiers(data, mode, items_after, players(heroes_after)));
     let mut heroes: Vec<Shift> = ha
         .iter()
         .filter_map(|a| {

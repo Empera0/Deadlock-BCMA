@@ -439,7 +439,7 @@ fn put_together(data: &GameData, start: &BuildInput, budget: u32, stages_souls: 
             let candidates = data
                 .items
                 .iter()
-                .filter(|i| i.cost > 0 && i.tier <= 4 && i.cost <= max_cost && i.cost >= min_cost)
+                .filter(|i| i.in_shop() && i.cost <= max_cost && i.cost >= min_cost)
                 .filter(|i| !current.purchases.contains(&i.class_name) && !picked.iter().any(|p| p.0 == i.class_name));
             // (score, gain, item, paid, item sold for it, worth its slot)
             let mut best: Option<(f64, f64, String, u32, Option<String>, bool)> = None;

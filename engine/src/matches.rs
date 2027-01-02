@@ -2117,7 +2117,7 @@ fn build_timing(data: &GameData, players: &mut [PlayerReport], matrix: &Value) {
             let mut options: Vec<&Item> = data
                 .items
                 .iter()
-                .filter(|i| i.cost > 0 && i.tier <= 4 && fits(i) && !p.purchases.iter().any(|x| x.item == i.class_name))
+                .filter(|i| i.in_shop() && fits(i) && !p.purchases.iter().any(|x| x.item == i.class_name))
                 .filter(|i| late.is_none_or(|l| i.cost < l.cost))
                 .collect();
             options.sort_by(|a, b| a.cost.cmp(&b.cost).then(amount(b).total_cmp(&amount(a))).then(a.name.cmp(&b.name)));

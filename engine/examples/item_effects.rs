@@ -705,7 +705,8 @@ fn mode(reader: &Reader, plan: &Plan, dir: &str, now: u64) -> String {
     let text = |row: &[f64]| format!("[{}]", row.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(","));
     let mut lines = vec![];
     let mut rows = 0;
-    for (i, (r, a)) in everyone.iter().filter(|(_, (r, _))| r.buyers >= MIN_BUYERS) {
+    let listed = |i: usize| plan.mode == "street_brawl" || items[i].in_shop();
+    for (i, (r, a)) in everyone.iter().filter(|(i, (r, _))| listed(**i) && r.buyers >= MIN_BUYERS) {
         let mut of = vec![format!("\"{EVERYONE}\":{}", text(&row(*i, EVERYONE, r, a)))];
         for ((hero, _), r) in all.recorded.iter().filter(|((_, item), r)| item == i && r.buyers >= plan.min_buyers) {
             let a = all.added.get(&(*hero, *i)).copied().unwrap_or_default();

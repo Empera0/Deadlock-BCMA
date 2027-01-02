@@ -37,7 +37,7 @@ fn items_are_ranked_against_their_own_cost() {
     };
     // The expensive item wins 65% but is alone at its cost: average there, not above.
     let rows = vec![row(cheap[0].id, 6_000, 10_000), row(cheap[1].id, 4_000, 10_000), row(dear.id, 6_500, 10_000)];
-    let t = engine::tiers::item_tiers(&d, &rows, 40_000);
+    let t = engine::tiers::item_tiers(&d, Mode::Normal, &rows, 40_000);
     assert_eq!(t.len(), 3);
     assert_eq!(t[0].item, cheap[0].class_name);
     assert_eq!(t[0].tier, "S");
@@ -47,6 +47,17 @@ fn items_are_ranked_against_their_own_cost() {
     assert!((t[0].edge - 10.0 * 10.0 / 11.0).abs() < 1e-9 && t[2].edge.abs() < 1e-9);
     assert!((t[0].pick_rate - 25.0).abs() < 1e-9);
     assert!((t[0].buy_minute - 5.0).abs() < 1e-9);
+}
+
+#[test]
+fn legendary_items_are_only_listed_in_street_brawl() {
+    let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
+    let (gift, sold) = (d.items.iter().find(|i| i.name == "Eternal Gift").unwrap(), d.items.iter().find(|i| i.cost == 800).unwrap());
+    let rows: Vec<engine::popular::ItemStat> =
+        [gift, sold].iter().map(|i| serde_json::from_value(serde_json::json!({ "item_id": i.id, "wins": 600, "matches": 1_000, "avg_buy_time_s": 300.0 })).unwrap()).collect();
+    let listed = |mode| engine::tiers::item_tiers(&d, mode, &rows, 4_000).into_iter().map(|t| t.item).collect::<Vec<_>>();
+    assert_eq!(listed(Mode::Normal), [sold.class_name.clone()]);
+    assert_eq!(listed(Mode::StreetBrawl), [sold.class_name.clone(), gift.class_name.clone()]);
 }
 
 #[test]
@@ -124,6 +135,10 @@ fn an_answer_to_an_enemy_wins_more_than_others_of_its_price() {
     assert!((items[0].bought - 2.0).abs() < 0.01, "{}", items[0].bought);
     // 4 points seen in 100,000 matches, and about 1 that being bought twice as often says.
     assert!((items[0].win_pp - 3.4).abs() < 0.05, "{}", items[0].win_pp);
+    // Something the shop doesn't sell is no answer to a hero, however well it did.
+    let legendary = d.items.iter().find(|i| !i.in_shop()).unwrap();
+    let won = engine::popular::Lift { item_id: legendary.id, bought: 2.0, win_pp: 5.0 };
+    assert!(engine::tiers::counter_items(&d, &[won]).is_empty());
     // The item the enemy itself buys is like any other once its own purchases are out.
     let usual = all.iter().find(|l| l.item_id == cheap[4].id).unwrap();
     assert!((usual.bought - 1.0).abs() < 0.01 && usual.win_pp.abs() < 0.05, "{usual:?}");

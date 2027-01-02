@@ -199,6 +199,11 @@ pub struct Item {
 }
 
 impl Item {
+    /// Whether the shop of 6v6 sells it. The legendary items are only offered in Street Brawl.
+    pub fn in_shop(&self) -> bool {
+        self.cost > 0 && self.tier <= 4
+    }
+
     /// Does it grant conditional stats (in the passive/active section)?
     pub fn has_conditional(&self) -> bool {
         self.props

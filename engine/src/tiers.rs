@@ -134,9 +134,9 @@ pub struct ItemTier {
     pub buy_minute: f64,
 }
 
-/// Every item of the shop with purchases, the best of each cost first; `players` is the number of player matches
-/// the purchases come from.
-pub fn item_tiers(data: &GameData, rows: &[crate::popular::ItemStat], players: u64) -> Vec<ItemTier> {
+/// Every item of a mode with purchases, the best of each cost first; `players` is the number of player matches the
+/// purchases come from.
+pub fn item_tiers(data: &GameData, mode: Mode, rows: &[crate::popular::ItemStat], players: u64) -> Vec<ItemTier> {
     let mut by_item: BTreeMap<u64, (u64, u64, f64)> = BTreeMap::new();
     for r in rows {
         let e = by_item.entry(r.item_id).or_insert((0, 0, 0.0));
@@ -144,8 +144,12 @@ pub fn item_tiers(data: &GameData, rows: &[crate::popular::ItemStat], players: u
         e.1 += r.matches;
         e.2 += r.avg_buy_time_s * r.matches as f64;
     }
-    let shop: Vec<(&crate::data::Item, (u64, u64, f64))> =
-        data.items.iter().filter_map(|i| by_item.get(&i.id).filter(|r| r.1 > 0).map(|r| (i, *r))).collect();
+    let shop: Vec<(&crate::data::Item, (u64, u64, f64))> = data
+        .items
+        .iter()
+        .filter(|i| mode == Mode::StreetBrawl || i.in_shop())
+        .filter_map(|i| by_item.get(&i.id).filter(|r| r.1 > 0).map(|r| (i, *r)))
+        .collect();
     // Each cost's average win rate, weighted by purchases.
     let mut per_cost: BTreeMap<u32, (u64, u64)> = BTreeMap::new();
     for (i, (wins, matches, _)) in &shop {
@@ -398,7 +402,7 @@ pub fn counter_items(data: &GameData, lifts: &[crate::popular::Lift]) -> Vec<Cou
         .iter()
         .filter(|l| l.win_pp >= COUNTER_WIN_PP)
         .filter_map(|l| {
-            let i = data.items.iter().find(|i| i.id == l.item_id)?;
+            let i = data.items.iter().find(|i| i.id == l.item_id && i.in_shop())?;
             Some(CounterItem {
                 item: i.class_name.clone(),
                 name: i.name.clone(),

@@ -6789,20 +6789,6 @@ main.arena > .shop.store,
   grid-template-columns: repeat(auto-fill, var(--card));
   min-width: calc(var(--card) * 5 + 24px);
 }
-/* Legendary items (9,999) the shop does not sell: a row of their own under the four tiers. */
-.store-grid {
-  grid-template-areas:
-    "logo t2"
-    "t1 t2"
-    "t3 t4"
-    "t5 t5";
-}
-.store-tier.t5 {
-  background: rgba(0, 0, 0, 0.12);
-}
-.store-tier.t5 .store-items {
-  grid-template-columns: repeat(12, var(--card));
-}
 
 /* The item tooltip keeps the app's own type and colors, wherever it is drawn (the shop's paper sets dark ink). */
 .tooltip {
@@ -10445,7 +10431,6 @@ textarea:focus {
   }
   .store-items,
   .store-tier.t1 .store-items,
-  .store-tier.t5 .store-items,
   .store-results .store-items {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     min-width: 0;

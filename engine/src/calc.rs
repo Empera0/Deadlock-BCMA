@@ -1442,7 +1442,7 @@ pub struct Ranked {
     pub per_1k: f64,
 }
 
-/// Ranks every unowned item by how much it adds to the chosen stat per soul.
+/// Ranks every item of the shop that isn't owned by how much it adds to the chosen stat per soul.
 /// The level is held fixed so only the item's own effect is measured.
 pub fn rank_next(data: &GameData, b: &BuildInput, metric: &str, conditional: bool) -> Result<Vec<Ranked>, String> {
     let base = compute(data, b)?;
@@ -1454,7 +1454,7 @@ pub fn rank_next(data: &GameData, b: &BuildInput, metric: &str, conditional: boo
     let mut out: Vec<Ranked> = data
         .items
         .iter()
-        .filter(|i| !base.owned.contains(&i.class_name))
+        .filter(|i| i.in_shop() && !base.owned.contains(&i.class_name))
         .filter_map(|item| {
             let mut t = trial.clone();
             t.purchases.push(item.class_name.clone());

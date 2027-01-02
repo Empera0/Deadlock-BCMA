@@ -576,7 +576,7 @@ pub fn master_build(data: &GameData, input: &MasterInput) -> Result<MasterBuild,
     // The counter plan's picks are bought into the build and marked as counters there.
     let counter_items: Vec<String> = counter.stages.iter().flat_map(|s| s.picks.iter().map(|p| p.advice.item.clone())).collect();
 
-    let shop: Vec<&Item> = data.items.iter().filter(|i| i.cost > 0 && i.tier <= 4).collect();
+    let shop: Vec<&Item> = data.items.iter().filter(|i| i.in_shop()).collect();
     let mut b = BuildInput { hero: hero.class_name.clone(), ..Default::default() };
     let mut items: Vec<MasterItem> = vec![];
     let mut phases: Vec<MasterPhase> = vec![];

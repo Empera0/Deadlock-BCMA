@@ -20,8 +20,6 @@ use crate::{parallel, suggest};
 pub(crate) const SHOOTING: f64 = 8.0;
 /// The dearest item worth trying, by the minute of the death: the lane, the mid game, the late game.
 const ITEM_CAPS: [(u32, u32); 3] = [(9 * 60, 1_600), (20 * 60, 3_200), (u32::MAX, 6_400)];
-/// Items that only come from the Unstable Rift cost this; they are not in the shop.
-const NOT_IN_SHOP: u32 = 9_999;
 /// Fixes listed per death, and over the whole match.
 const FIXES: usize = 3;
 const MATCH_FIXES: usize = 4;
@@ -199,7 +197,7 @@ fn fixes(data: &GameData, killer: &BuildInput, me: &BuildInput, time: u32, their
         data.items
             .iter()
             .filter(|i| ["vitality", "weapon", "spirit"].contains(&i.category.as_str()))
-            .filter(|i| i.cost <= cap && i.cost < NOT_IN_SHOP && !me.purchases.contains(&i.class_name))
+            .filter(|i| i.cost <= cap && i.in_shop() && !me.purchases.contains(&i.class_name))
             .map(|i| (i.class_name.clone(), false)),
     );
     let margin = theirs - mine;

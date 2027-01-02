@@ -49,6 +49,9 @@ export interface Item {
   description: string;
 }
 
+/** Whether the shop of 6v6 sells an item. The legendary ones are only offered in Street Brawl. */
+export const inShop = (i: Item) => i.tier <= 4;
+
 export interface Hero {
   id: number;
   class_name: string;

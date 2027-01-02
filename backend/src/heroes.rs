@@ -150,7 +150,7 @@ pub fn item_tiers(b: &Backend, mode: Mode, badge: u32, max_badge: Option<u32>, h
         None => heroes.iter().map(|r| r.matches).sum(),
     };
     let rows: Vec<popular::ItemStat> = parse(&cache.over("item-stats", &items_query, badge, DRAFT_DAYS)?)?;
-    Ok(engine::tiers::item_tiers(&data, &rows, players))
+    Ok(engine::tiers::item_tiers(&data, mode, &rows, players))
 }
 
 /// What buying each item does to the chance to win at a rank range, for every hero or for one: a purchase next to the

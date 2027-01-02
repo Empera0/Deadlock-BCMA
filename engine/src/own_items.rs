@@ -5,6 +5,7 @@ use std::collections::BTreeMap;
 
 use serde::Serialize;
 
+use crate::brawl::Mode;
 use crate::data::GameData;
 use crate::popular::ItemStat;
 use crate::tiers::{self, ItemTier};
@@ -104,7 +105,7 @@ pub fn own_items(data: &GameData, hero_id: u64, mine: &[ItemStat], my: Played, t
     }
     let (own, others) = (sides(data, mine, my), sides(data, theirs, their));
     // Everyone's result with each item, moved by what the player wins more with it than usual, next to what others do.
-    let mut ranked: Vec<ItemTier> = tiers::item_tiers(data, theirs, their.matches);
+    let mut ranked: Vec<ItemTier> = tiers::item_tiers(data, Mode::Normal, theirs, their.matches);
     for t in &mut ranked {
         let m = own.get(&t.item).copied().unwrap_or_default();
         let shift = if m.matches > 0 { (m.win_rate - my.rate()) - (t.win_rate - their.rate()) } else { 0.0 };

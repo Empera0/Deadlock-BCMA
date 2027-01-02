@@ -12,7 +12,7 @@ use crate::build::{self, BuildInput, MapBuffs, SLOT_LIMIT};
 use crate::combo::{self, Action, ComboInput, ComboResult, TargetInfo};
 use crate::data::{GameData, Item};
 use crate::deaths::{Hit, SHOOTING};
-use crate::kills::{at_souls, measured, NOT_IN_SHOP};
+use crate::kills::{at_souls, measured};
 use crate::{parallel, suggest};
 
 /// A hero that needs longer than this leaves the player time to get away: only a kill within it counts, seconds.
@@ -186,7 +186,7 @@ fn trials<'a>(data: &'a GameData, me: &BuildInput, target: &TargetInfo) -> Vec<T
     let shop: Vec<&Item> = data
         .items
         .iter()
-        .filter(|i| i.cost < NOT_IN_SHOP && !now.owned.iter().any(|o| o.class_name == i.class_name) && !inside.contains(&&i.class_name))
+        .filter(|i| i.in_shop() && !now.owned.iter().any(|o| o.class_name == i.class_name) && !inside.contains(&&i.class_name))
         .collect();
     let mut bought: Vec<Trial> = parallel::map(&shop, |item| {
         let mut build = me.clone();

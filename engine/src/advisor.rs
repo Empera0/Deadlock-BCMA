@@ -10,8 +10,6 @@ use crate::suggest;
 
 /// Selling returns half of what an item cost.
 const SELL_BACK: f64 = 0.5;
-/// Items that only come from the Unstable Rift cost this; they are not in the shop.
-const NOT_IN_SHOP: u32 = 9_999;
 /// A move has to improve the playstyle's value by at least this share to be listed.
 const WORTH: f64 = 0.005;
 /// Moves listed of each kind.
@@ -108,7 +106,7 @@ pub fn advise(data: &GameData, b: &BuildInput, style: &str) -> Result<Advice, St
     let candidates: Vec<String> = data
         .items
         .iter()
-        .filter(|i| i.cost < NOT_IN_SHOP && !owned.contains(&i.class_name) && !inside.contains(&i.class_name) && !b.purchases.contains(&i.class_name))
+        .filter(|i| i.in_shop() && !owned.contains(&i.class_name) && !inside.contains(&i.class_name) && !b.purchases.contains(&i.class_name))
         .map(|i| i.class_name.clone())
         .collect();
     let upgrades_owned = |class: &str| data.parts(class).iter().any(|p| owned.contains(p));

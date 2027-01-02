@@ -101,7 +101,7 @@ pub fn popular_build(data: &GameData, hero_id: u64, hero_matches: u64, stats: &[
     let hero = data.heroes.iter().find(|h| h.id == hero_id)?;
     let mut rows: Vec<PopularItem> = stats
         .iter()
-        .filter_map(|row| data.items.iter().find(|i| i.id == row.item_id && i.cost > 0 && i.tier <= 4).map(|item| popular_item(item, row, hero_matches)))
+        .filter_map(|row| data.items.iter().find(|i| i.id == row.item_id && i.in_shop()).map(|item| popular_item(item, row, hero_matches)))
         .collect();
     rows.sort_by(|a, b| b.kept_pct.total_cmp(&a.kept_pct));
     let mut core: Vec<PopularItem> = rows.iter().take(CORE_ITEMS).cloned().collect();
@@ -920,7 +920,7 @@ pub fn counter_plan(data: &GameData, m: &Matchup) -> CounterPlan {
     }
     let in_lane: Vec<bool> = enemies.iter().map(|e| m.lane.contains(&e.hero_id)).collect();
     let everyone = vec![true; enemies.len()];
-    let shop: Vec<&Item> = data.items.iter().filter(|i| i.cost > 0 && i.tier <= 4).collect();
+    let shop: Vec<&Item> = data.items.iter().filter(|i| i.in_shop()).collect();
 
     let jobs_for = |included: &[bool], with_allies: bool| -> Vec<Job> {
         JOBS.iter()
