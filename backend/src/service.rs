@@ -198,7 +198,13 @@ impl<'a> Analytics<'a> {
                 return Ok(json);
             }
         }
-        match get(self.host, &q.url, "The statistics service has no data for this.") {
+        // The service can be stuck on one question for hours, when answering it once took too long. Over one day less it
+        // is another question, with nearly the same answer.
+        let answer = match self.host.get(&q.url) {
+            Err(Failure::Status(500..)) if days > 1 => self.host.get(&self.question(endpoint, query, badge, days - 1).url),
+            answer => answer,
+        };
+        match text(answer, "The statistics service has no data for this.") {
             Ok(json) => {
                 self.keep(&q, &json);
                 Ok(json)

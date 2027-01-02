@@ -21,7 +21,7 @@ fn the_master_build_fills_every_phase_within_its_souls() {
     let haze = popular::popular_build(&d, 13, hero_matches(13), &stats(include_str!("popular/items-haze.json"))).unwrap();
     let infernus = popular::popular_build(&d, 1, hero_matches(1), &stats(include_str!("popular/items-infernus.json"))).unwrap();
     let general = stats(include_str!("popular/items-all.json"));
-    let vs_infernus = popular::lifts(&general, &stats(include_str!("popular/items-vs-infernus.json")));
+    let vs_infernus = popular::lifts(&d, &general, &stats(include_str!("popular/items-infernus.json")), &stats(include_str!("popular/items-vs-infernus.json")));
     let enemies = [Enemy { hero_id: 1, build: &infernus, lifts: &vs_infernus }];
     let core: Vec<String> = haze.core.iter().map(|c| c.item.clone()).collect();
     let phase_stats = stats(include_str!("popular/phases-haze.json"));
@@ -118,7 +118,7 @@ fn counter_picks_are_in_the_build_and_no_component_follows_its_upgrade() {
     let d = data();
     let haze = popular::popular_build(&d, 13, hero_matches(13), &stats(include_str!("popular/items-haze.json"))).unwrap();
     let infernus = popular::popular_build(&d, 1, hero_matches(1), &stats(include_str!("popular/items-infernus.json"))).unwrap();
-    let vs_infernus = popular::lifts(&stats(include_str!("popular/items-all.json")), &stats(include_str!("popular/items-vs-infernus.json")));
+    let vs_infernus = popular::lifts(&d, &stats(include_str!("popular/items-all.json")), &stats(include_str!("popular/items-infernus.json")), &stats(include_str!("popular/items-vs-infernus.json")));
     let enemies = [Enemy { hero_id: 1, build: &infernus, lifts: &vs_infernus }];
     let core: Vec<String> = haze.core.iter().map(|c| c.item.clone()).collect();
     let phase_stats = stats(include_str!("popular/phases-haze.json"));

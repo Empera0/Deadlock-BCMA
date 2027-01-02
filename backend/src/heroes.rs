@@ -115,6 +115,28 @@ pub fn hero_page(b: &Backend, mode: Mode, hero_id: u64, badge: u32, max_badge: O
     Ok(HeroPage { tier, against, with })
 }
 
+/// What is bought against one hero in a mode at a rank range: the items that win more there than others of their price,
+/// the best first. Everybody's purchases and the hero's own are those of the item tiers, so they share their cache.
+pub fn hero_counters(b: &Backend, mode: Mode, hero_id: u64, badge: u32, max_badge: Option<u32>) -> Result<Vec<engine::tiers::CounterItem>, String> {
+    let data = b.data();
+    let cache = Analytics::of(mode, b.host(), &data);
+    let (badge, max_badge) = ranks(mode, badge, max_badge);
+    let queries = counter_queries(hero_id).map(|query| with_max(&query, max_badge));
+    cache.ahead(queries.iter().map(|query| ("item-stats", query.clone(), badge, DRAFT_DAYS)).collect());
+    counters_from(&data, &queries, |query| cache.over("item-stats", query, badge, DRAFT_DAYS))
+}
+
+/// The three sets of item statistics that tell what works against a hero: everybody's purchases, its own and those
+/// made against it.
+fn counter_queries(hero_id: u64) -> [String; 3] {
+    [String::new(), format!("hero_id={hero_id}"), format!("enemy_hero_ids={hero_id}")]
+}
+
+fn counters_from(data: &engine::data::GameData, queries: &[String; 3], read: impl Fn(&str) -> Result<String, String>) -> Result<Vec<engine::tiers::CounterItem>, String> {
+    let rows = |query: &String| parse::<Vec<popular::ItemStat>>(&read(query)?);
+    Ok(engine::tiers::counter_items(data, &popular::lifts(data, &rows(&queries[0])?, &rows(&queries[1])?, &rows(&queries[2])?)))
+}
+
 /// The items ranked in a mode at a rank range, for every hero or for one.
 pub fn item_tiers(b: &Backend, mode: Mode, badge: u32, max_badge: Option<u32>, hero_id: Option<u64>) -> Result<Vec<engine::tiers::ItemTier>, String> {
     let data = b.data();
@@ -281,10 +303,9 @@ pub fn lane_note(b: &Backend, hero_id: u64, lane: Vec<u64>, badge: u32, max_badg
         ("hero-counter-stats", upto("same_lane_filter=true"), badge, DRAFT_DAYS),
         ("hero-stats", upto(&format!("min_duration_s={LONG_MATCH_S}")), badge, DRAFT_DAYS),
         ("hero-stats", upto(&format!("max_duration_s={SHORT_MATCH_S}")), badge, DRAFT_DAYS),
-        ("item-stats", upto(""), badge, DRAFT_DAYS),
     ];
-    for id in &lane {
-        jobs.push(("item-stats", upto(&format!("enemy_hero_ids={id}")), badge, DRAFT_DAYS));
+    for query in lane.iter().flat_map(|id| counter_queries(*id)) {
+        jobs.push(("item-stats", upto(&query), badge, DRAFT_DAYS));
     }
     cache.ahead(jobs);
     let read = |endpoint: &str, query: &str| cache.over(endpoint, &upto(query), badge, DRAFT_DAYS);
@@ -299,12 +320,11 @@ pub fn lane_note(b: &Backend, hero_id: u64, lane: Vec<u64>, badge: u32, max_badg
     let rate = |rows: &[popular::HeroStat], id: u64| {
         rows.iter().find(|h| h.hero_id == id).filter(|h| h.matches >= ENOUGH_SCALING_MATCHES).map(|h| h.wins as f64 / h.matches as f64 * 100.0)
     };
-    let general: Vec<popular::ItemStat> = parse(&read("item-stats", "")?)?;
     lane.iter()
         .filter_map(|id| data.heroes.iter().find(|h| h.id == *id))
         .map(|h| {
             let (overall, lane_fit) = engine::draft::matchup(&stats, hero_id, h.id);
-            let against: Vec<popular::ItemStat> = parse(&read("item-stats", &format!("enemy_hero_ids={}", h.id))?)?;
+            let counters = counters_from(&data, &counter_queries(h.id), |query| read("item-stats", query))?;
             Ok(engine::tiers::LaneEnemy {
                 hero_id: h.id,
                 name: h.name.clone(),
@@ -312,7 +332,7 @@ pub fn lane_note(b: &Backend, hero_id: u64, lane: Vec<u64>, badge: u32, max_badg
                 lane: lane_fit,
                 overall,
                 late: rate(&long, h.id).zip(rate(&short, h.id)).map(|(l, s)| l - s),
-                counters: engine::tiers::counter_items(&data, &popular::lifts(&general, &against)),
+                counters: engine::tiers::by_stage(&counters),
             })
         })
         .collect()

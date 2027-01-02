@@ -8902,8 +8902,15 @@ textarea:focus {
   gap: 0 24px;
   margin-top: 12px;
 }
+.counters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0 24px;
+  margin-top: 12px;
+}
 .brawl-picks h4,
-.brawl-taken h4 {
+.brawl-taken h4,
+.counters h4 {
   margin: 0;
   padding: 6px 0;
   border-bottom: 1px solid var(--line-strong);
@@ -9238,6 +9245,10 @@ textarea:focus {
   background: var(--panel-2);
   pointer-events: none;
   white-space: nowrap;
+}
+.chance-tip.low {
+  top: auto;
+  bottom: 34px;
 }
 .chance-tip.left {
   margin-left: -10px;

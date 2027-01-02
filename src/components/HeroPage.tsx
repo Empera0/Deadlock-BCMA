@@ -3,6 +3,7 @@ import { api, DraftFitRow, fmt, Hero, HeroPageReport, Mode, PopularReport, signe
 import { percent, t } from "../i18n";
 import BrawlGuide from "./BrawlGuide";
 import ErrorNote from "./ErrorNote";
+import HeroCounters from "./HeroCounters";
 import HeroGuide from "./HeroGuide";
 
 /** Rows shown in each list of matchups. */
@@ -30,8 +31,8 @@ function Matchups({ title, help, rows, byId }: { title: string; help: string; ro
   );
 }
 
-/** One hero of a mode at the chosen ranks: its numbers, who it beats and loses to, who it pairs well with, and its
- *  build, or in Street Brawl what to pick. */
+/** One hero of a mode at the chosen ranks: its numbers, who it beats and loses to, who it pairs well with, what to buy
+ *  against it, and its build, or in Street Brawl what to pick. */
 export default function HeroPage({
   mode,
   hero,
@@ -143,6 +144,7 @@ export default function HeroPage({
           <Matchups title={t("Best teammates")} help={t("The win rate of the two together. First come the pairs that do better than their own win rates would suggest")} rows={page.with.slice(0, SHOWN)} byId={byId} />
         </div>
       )}
+      <HeroCounters mode={mode} hero={hero} badge={badge} maxBadge={maxBadge} />
       {!brawl && <HeroGuide hero={hero} situational={build?.build.situational ?? []} />}
     </div>
   );

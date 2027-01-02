@@ -791,7 +791,20 @@ export interface LaneEnemy {
   overall: DraftFitRow;
   /** Win rate points it gains in long matches over short ones. */
   late: number | null;
-  counters: { item: string; name: string; icon: string; cost: number; win_pp: number }[];
+  /** The best item against it for each stage of the match, the cheapest first. */
+  counters: CounterItem[];
+}
+
+/** An item that wins more against a hero than others of its price. */
+export interface CounterItem {
+  item: string;
+  name: string;
+  icon: string;
+  category: string;
+  cost: number;
+  /** How many times as often as usual it is bought against the hero. */
+  bought: number;
+  win_pp: number;
 }
 
 export interface AdviceMove {
@@ -900,6 +913,8 @@ export const api = {
   exportBackup: (settings: Record<string, string>, includeMatches: boolean) => translated(saveBackup(settings, includeMatches)),
   importBackup: (content: string) => call<{ settings: Record<string, string>; builds: number; matches: number }>("import_backup", { content }),
   heroPage: (mode: Mode, heroId: number, badge: number, maxBadge: number | null) => call<HeroPageReport>("hero_page", { mode, heroId, badge, maxBadge }),
+  /** The items that win more against a hero than others of their price, the best first. */
+  heroCounters: (mode: Mode, heroId: number, badge: number, maxBadge: number | null) => call<CounterItem[]>("hero_counters", { mode, heroId, badge, maxBadge }),
   itemTiers: (mode: Mode, badge: number, maxBadge: number | null, heroId: number | null) => call<ItemTier[]>("item_tiers", { mode, badge, maxBadge, heroId }),
   /** In-game builds of a hero: the most played and most winning ones, or the ones with the text in their name. */
   gameBuilds: (heroId: number, search: string, badge: number, maxBadge: number | null) => call<GameBuilds>("game_builds", { heroId, search, badge, maxBadge }),

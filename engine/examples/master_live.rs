@@ -55,9 +55,8 @@ fn main() {
     let lifts: Vec<_> = enemies
         .iter()
         .map(|id| {
-            let general: Vec<ItemStat> = serde_json::from_str(&fetch(dir, "item-stats", "", ETERNUS)).unwrap();
-            let against: Vec<ItemStat> = serde_json::from_str(&fetch(dir, "item-stats", &format!("enemy_hero_ids={id}"), ETERNUS)).unwrap();
-            popular::lifts(&general, &against)
+            let stats = |query: &str| -> Vec<ItemStat> { serde_json::from_str(&fetch(dir, "item-stats", query, ETERNUS)).unwrap() };
+            popular::lifts(&data, &stats(""), &stats(&format!("hero_id={id}")), &stats(&format!("enemy_hero_ids={id}")))
         })
         .collect();
     let team: Vec<Enemy> = enemies.iter().zip(&builds).zip(&lifts).map(|((id, build), lifts)| Enemy { hero_id: *id, build, lifts }).collect();

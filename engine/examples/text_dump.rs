@@ -146,7 +146,7 @@ fn kits(data: &GameData) -> Vec<Value> {
 fn generated(data: &GameData) -> Vec<Value> {
     let stats = |f: &str| -> Vec<ItemStat> { serde_json::from_str(&std::fs::read_to_string(format!("engine/tests/popular/{f}")).unwrap()).unwrap() };
     let (haze, infernus, phases) = (stats("items-haze.json"), stats("items-infernus.json"), stats("phases-haze.json"));
-    let lifts = popular::lifts(&stats("items-all.json"), &stats("items-vs-infernus.json"));
+    let lifts = popular::lifts(&data, &stats("items-all.json"), &stats("items-infernus.json"), &stats("items-vs-infernus.json"));
     let matches = 20_000;
     let heroes: Vec<_> = data.heroes.iter().filter_map(|h| popular::popular_build(data, h.id, matches, if h.id % 2 == 0 { &haze } else { &infernus }).map(|b| (h, b))).collect();
     each(&heroes, |i, (me, own)| {

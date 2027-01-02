@@ -110,19 +110,29 @@ pub fn popular_build(data: &GameData, hero_id: u64, hero_matches: u64, stats: &[
     Some(PopularBuild { hero: hero.class_name.clone(), hero_name: hero.name.clone(), matches: hero_matches, core, situational })
 }
 
-/// How much more often each item is bought against an enemy than in general, from two sets of statistics with
-/// the same filters, one of them limited to matches against that enemy. Both are measured against the most
-/// bought item of their own set, so the two sets need not be the same size.
-/// How an item does against one enemy compared with in general.
+/// How an item does against one enemy, beside how it does in other matches. A hard enemy lowers every item's win rate
+/// and a long match favors the expensive ones, so both numbers are measured beside the other items of the same price.
 #[derive(Debug, Clone, Copy)]
 pub struct Lift {
     pub item_id: u64,
-    /// How many times as often top players buy it against this enemy.
+    /// How many times as often as usual it is bought against this enemy.
     pub bought: f64,
-    /// How many points more (or fewer) of the matches are won with it against this enemy than with it in general,
-    /// shrunk towards zero when there are few matches.
+    /// How many points more (or fewer) of the matches against this enemy are won with it than with other items of its
+    /// price: the difference seen, as far as the number of matches makes it certain.
     pub win_pp: f64,
 }
+
+/// Most of a difference in win rate against one enemy is chance, so what is seen counts half from this many matches.
+/// The other half is what being bought more often says: an item bought e (2.7) times as often wins this many points
+/// more. Both were measured on one half of December 2026 and held in the other, for 14 enemies in ranked matches and 7
+/// in Street Brawl: items said to win 0.3 points more won 0.3 more there, those said 0.6 won 0.6 and those said 1.5 won
+/// 1.5.
+const LIFT_HALF: f64 = 25_000.0;
+const BOUGHT_PP: f64 = 1.5;
+/// How much more often an item is bought counts half from this many purchases.
+const BOUGHT_HALF: f64 = 100.0;
+/// An item bought less than this share of the most bought one says nothing.
+const LEAST_BOUGHT: f64 = 0.01;
 
 /// A win rate from this many matches counts half: fewer move a lot by chance.
 pub const WIN_PRIOR: f64 = 300.0;
@@ -138,21 +148,57 @@ pub fn shrunk(diff_pp: f64, matches: f64) -> f64 {
     diff_pp * matches / (matches + WIN_PRIOR)
 }
 
-pub fn lifts(general: &[ItemStat], against: &[ItemStat]) -> Vec<Lift> {
+/// Every item against an enemy, from three sets of statistics with the same filters: everybody's purchases, the enemy
+/// hero's `own` and those made `against` it. Its own are taken out of everybody's, as it never plays against itself and
+/// would otherwise make the items it likes look different against it.
+pub fn lifts(data: &GameData, general: &[ItemStat], own: &[ItemStat], against: &[ItemStat]) -> Vec<Lift> {
+    struct Row {
+        item_id: u64,
+        cost: u32,
+        matches: f64,
+        bought: f64,
+        won: f64,
+    }
     let top = |rows: &[ItemStat]| rows.iter().map(|r| r.matches).max().unwrap_or(1).max(1) as f64;
     let (g_top, a_top) = (top(general), top(against));
-    against
+    let mut rows: Vec<Row> = against
         .iter()
+        .filter(|a| a.matches > 0)
         .filter_map(|a| {
+            let item = data.items.iter().find(|i| i.id == a.item_id)?;
             let g = general.iter().find(|g| g.item_id == a.item_id)?;
-            let base = g.matches as f64 / g_top;
-            // Items almost nobody buys move a lot by chance.
-            if base < 0.03 {
-                return None;
-            }
-            let (wr_a, n_a) = win_rate(&[a]);
-            let (wr_g, _) = win_rate(&[g]);
-            Some(Lift { item_id: a.item_id, bought: (a.matches as f64 / a_top) / base, win_pp: shrunk(wr_a - wr_g, n_a) })
+            let (own_wins, own_matches) = own.iter().find(|o| o.item_id == a.item_id).map_or((0, 0), |o| (o.wins, o.matches));
+            let (wins, matches) = (g.wins.saturating_sub(own_wins) as f64, g.matches.saturating_sub(own_matches) as f64);
+            let n = a.matches as f64;
+            (matches / g_top >= LEAST_BOUGHT).then(|| Row {
+                item_id: item.id,
+                cost: item.cost,
+                matches: n,
+                bought: (n / a_top) / (matches / g_top),
+                won: (a.wins as f64 / n - wins / matches) * 100.0,
+            })
+        })
+        .collect();
+    let median = |mut values: Vec<f64>| {
+        values.sort_by(f64::total_cmp);
+        values[values.len() / 2]
+    };
+    let mut prices: Vec<u32> = rows.iter().map(|r| r.cost).collect();
+    prices.sort_unstable();
+    prices.dedup();
+    for price in prices {
+        let of = |value: fn(&Row) -> f64| median(rows.iter().filter(|r| r.cost == price).map(value).collect());
+        let (bought, won) = (of(|r| r.bought), of(|r| r.won));
+        for r in rows.iter_mut().filter(|r| r.cost == price) {
+            r.bought /= bought;
+            r.won -= won;
+        }
+    }
+    rows.iter()
+        .map(|r| {
+            let often = r.bought.ln() * r.matches / (r.matches + BOUGHT_HALF);
+            let win_pp = (r.won * r.matches + often * BOUGHT_PP * LIFT_HALF) / (r.matches + LIFT_HALF);
+            Lift { item_id: r.item_id, bought: often.exp(), win_pp }
         })
         .collect()
 }
@@ -404,15 +450,15 @@ const ABILITY_ESCAPE_KEYS: [&str; 6] = ["ImmunityDuration", "InvisFadeToDuration
 /// An item bought this much more often against an enemy than in general is a counter top players reach for.
 const LIFT_FROM: f64 = 1.1;
 /// A difference in win rate against an enemy is mentioned from this many points.
-const WIN_SAY_PP: f64 = 2.0;
+const WIN_SAY_PP: f64 = 1.0;
 /// What a point of win rate against an enemy adds to an item's answer: 5 points more is about half a job.
 const WIN_K: f64 = 10.0;
 
 fn win_text(pp: f64, enemy: &str) -> String {
     if pp > 0.0 {
-        format!("Top players win {pp:.0} points more often with it against {enemy} than with it in general")
+        format!("Top players win {pp:.1} points more often with it against {enemy} than with other items at its price")
     } else {
-        format!("Top players win {:.0} points less often with it against {enemy} than with it in general", -pp)
+        format!("Top players win {:.1} points less often with it against {enemy} than with other items at its price", -pp)
     }
 }
 /// Each job lists its best items in each of these price ranges: two cheap ones for the lane, then one each.
@@ -1089,7 +1135,7 @@ pub fn counter_plan(data: &GameData, m: &Matchup) -> CounterPlan {
                     score += (l.bought - 1.0) * 2.5 * easy * answers;
                     reasons.push(format!("Top players buy it {:.1}× as often against {}", l.bought, p.hero_name));
                 }
-                // Winning more with it against this enemy than with it in general is the item working against them.
+                // Winning more with it against this enemy than with others of its price is the item working against them.
                 if l.win_pp.abs() >= WIN_SAY_PP {
                     score += l.win_pp / 100.0 * WIN_K * answers;
                     reasons.push(win_text(l.win_pp, &p.hero_name));

@@ -114,9 +114,10 @@ pub fn master_build(b: &Backend, my_hero: String, allies: Vec<u64>, enemies: Vec
         let mut found = vec![];
         for (at, range) in ladder.iter().enumerate() {
             let general: Vec<popular::ItemStat> = parse(&cache.ranked("item-stats", "", *range)?)?;
+            let own: Vec<popular::ItemStat> = parse(&cache.ranked("item-stats", &format!("hero_id={id}"), *range)?)?;
             let against: Vec<popular::ItemStat> = parse(&cache.ranked("item-stats", &format!("enemy_hero_ids={id}"), *range)?)?;
             let sample = against.iter().map(|r| r.matches).max().unwrap_or(0);
-            found = popular::lifts(&general, &against);
+            found = popular::lifts(&data, &general, &own, &against);
             if sample >= ENOUGH_ITEM_MATCHES || at + 1 == ladder.len() {
                 lowest = lowest.max(at);
                 break;

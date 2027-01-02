@@ -86,20 +86,53 @@ fn a_players_heroes_stand_beside_the_average_player() {
 }
 
 #[test]
-fn answers_to_an_enemy_are_measured_against_the_median_item_against_it() {
-    use engine::popular::Lift;
+fn an_answer_to_an_enemy_wins_more_than_others_of_its_price() {
+    use engine::popular::{lifts, ItemStat};
     let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
-    let ids: Vec<u64> = d.items.iter().take(5).map(|i| i.id).collect();
-    // A strong enemy: everything wins about 2 points less against it; one item loses less and is bought more.
-    let lifts = vec![
-        Lift { item_id: ids[0], bought: 1.5, win_pp: 0.0 },
-        Lift { item_id: ids[1], bought: 1.0, win_pp: -2.0 },
-        Lift { item_id: ids[2], bought: 1.0, win_pp: -2.1 },
-        Lift { item_id: ids[3], bought: 1.0, win_pp: -1.9 },
-        Lift { item_id: ids[4], bought: 1.5, win_pp: -2.0 },
-    ];
-    let c = engine::tiers::counter_items(&d, &lifts);
-    assert_eq!(c.len(), 1);
-    assert_eq!(c[0].item, d.items[0].class_name);
-    assert!((c[0].win_pp - 2.0).abs() < 1e-9);
+    let of = |cost: u32, count: usize| -> Vec<&engine::data::Item> { d.items.iter().filter(|i| i.cost == cost).take(count).collect() };
+    let (cheap, dear) = (of(1_600, 5), of(6_400, 5));
+    let stat = |item_id: u64, matches: u64, rate: f64| ItemStat { item_id, matches, wins: (matches as f64 * rate) as u64, losses: matches - (matches as f64 * rate) as u64, ..Default::default() };
+    // Everybody wins half the matches, and the enemy hero itself buys one of the cheap items a lot and loses with it.
+    let own = vec![stat(cheap[4].id, 100_000, 0.40)];
+    let general: Vec<ItemStat> = cheap.iter().chain(&dear).map(|i| if i.id == cheap[4].id { stat(i.id, 500_000, 0.48) } else { stat(i.id, 400_000, 0.50) }).collect();
+    // A strong enemy: a cheap item wins 4 points less against it, an expensive one 2, as those matches are longer. One
+    // cheap item loses nothing and is bought twice as often.
+    let against: Vec<ItemStat> = cheap
+        .iter()
+        .map(|i| if i.id == cheap[0].id { stat(i.id, 100_000, 0.50) } else { stat(i.id, 50_000, 0.46) })
+        .chain(dear.iter().map(|i| stat(i.id, 50_000, 0.48)))
+        .collect();
+    let all = lifts(&d, &general, &own, &against);
+    let items = engine::tiers::counter_items(&d, &all);
+    assert_eq!(items.iter().map(|i| &i.item).collect::<Vec<_>>(), [&cheap[0].class_name], "{items:?}");
+    assert!((items[0].bought - 2.0).abs() < 0.01, "{}", items[0].bought);
+    // 4 points seen in 100,000 matches, and about 1 that being bought twice as often says.
+    assert!((items[0].win_pp - 3.4).abs() < 0.05, "{}", items[0].win_pp);
+    // The item the enemy itself buys is like any other once its own purchases are out.
+    let usual = all.iter().find(|l| l.item_id == cheap[4].id).unwrap();
+    assert!((usual.bought - 1.0).abs() < 0.01 && usual.win_pp.abs() < 0.05, "{usual:?}");
+    // The same difference in few matches says little.
+    let few: Vec<ItemStat> = against.iter().map(|r| ItemStat { wins: r.wins / 100, losses: r.losses / 100, matches: r.matches / 100, ..r.clone() }).collect();
+    let sure = lifts(&d, &general, &own, &few).into_iter().find(|l| l.item_id == cheap[0].id).unwrap();
+    assert!(sure.win_pp < 1.3, "{sure:?}");
+}
+
+#[test]
+fn metal_skin_is_what_works_against_haze() {
+    use engine::popular::{lifts, ItemStat};
+    let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
+    let stats = |json: &str| -> Vec<ItemStat> { serde_json::from_str(json).unwrap() };
+    let items = engine::tiers::counter_items(
+        &d,
+        &lifts(&d, &stats(include_str!("popular/items-all.json")), &stats(include_str!("popular/items-haze.json")), &stats(include_str!("popular/items-vs-haze.json"))),
+    );
+    for i in &items {
+        println!("{:<24} {:>5} {:.2}x {:+.2}", i.name, i.cost, i.bought, i.win_pp);
+    }
+    assert_eq!(items[0].name, "Metal Skin");
+    assert!(items.windows(2).all(|w| w[0].win_pp >= w[1].win_pp));
+    // For the lane note: one for each stage of the match, the cheapest first, each the best of its price.
+    let stages = engine::tiers::by_stage(&items);
+    assert!(stages.len() <= 3 && stages.iter().any(|i| i.name == "Metal Skin"));
+    assert!(stages.windows(2).all(|w| w[0].cost < w[1].cost));
 }

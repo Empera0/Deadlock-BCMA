@@ -33,9 +33,9 @@ export function LaneEnemies({ enemies }: { enemies: LaneEnemy[] }) {
             )}
             {e.counters.length > 0 && (
               <div className="lane-note-items">
-                <small className="muted">{t("Bought against it:")}</small>
+                <small className="muted">{t("Good against it:")}</small>
                 {e.counters.map((i) => (
-                  <span key={i.item} title={t("{name}: wins {p} points more than usual against this hero", { name: i.name, p: signed(i.win_pp, 1) })}>
+                  <span key={i.item} title={t("{name}: wins {p} points more against this hero than other items at its price", { name: i.name, p: signed(i.win_pp, 1) })}>
                     <img src={i.icon} alt="" />
                     {i.name}
                   </span>

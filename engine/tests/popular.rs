@@ -30,8 +30,8 @@ fn counters_are_planned_job_by_job_against_the_enemy_team() {
     let general = stats(include_str!("popular/items-all.json"));
     let haze = popular::popular_build(&d, 13, hero_matches(13), &stats(include_str!("popular/items-haze.json"))).unwrap();
     let infernus = popular::popular_build(&d, 1, hero_matches(1), &stats(include_str!("popular/items-infernus.json"))).unwrap();
-    let vs_haze = popular::lifts(&general, &stats(include_str!("popular/items-vs-haze.json")));
-    let vs_infernus = popular::lifts(&general, &stats(include_str!("popular/items-vs-infernus.json")));
+    let vs_haze = popular::lifts(&d, &general, &stats(include_str!("popular/items-haze.json")), &stats(include_str!("popular/items-vs-haze.json")));
+    let vs_infernus = popular::lifts(&d, &general, &stats(include_str!("popular/items-infernus.json")), &stats(include_str!("popular/items-vs-infernus.json")));
     let enemies = [Enemy { hero_id: 13, build: &haze, lifts: &vs_haze }, Enemy { hero_id: 1, build: &infernus, lifts: &vs_infernus }];
     let plan = popular::counter_plan(&d, &Matchup { my_hero: Some("hero_dynamo"), my_spirit: Some(true), my_gun_pct: None, my_core: &[], allies: &[], enemies: &enemies, lane: &[], ranged: false });
     // Two counter slots for each stage, two different items at the stage's price.

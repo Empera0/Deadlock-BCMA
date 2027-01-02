@@ -53,13 +53,17 @@ export default function WinChance({ report, team, own, onWatch }: { report: Matc
   const listed = chance.moments.slice(0, LISTED).sort((a, b) => a.start - b.start);
   const change = (m: WinMoment) => of(m.after) - of(m.before);
 
-  // The numbers sit above a rise and below a fall, moved on where another number already is.
+  // The numbers sit above a rise and below a fall. Where another number already is they move on, and to the left at
+  // the chart's edge.
   const marks: { x: number; y: number }[] = [];
   for (const m of listed) {
     const up = change(m) > 0 ? -1 : 1;
-    const at = { x: x(m.end), y: y(of(m.after)) + up * AWAY };
-    while (marks.some((o) => Math.abs(o.x - at.x) < 20 && Math.abs(o.y - at.y) < 20)) at.y += up * 20;
-    at.y = Math.max(PAD.top + 9, Math.min(H - PAD.bottom - 9, at.y));
+    const [top, bottom] = [PAD.top + 9, H - PAD.bottom - 9];
+    const at = { x: x(m.end), y: Math.max(top, Math.min(bottom, y(of(m.after)) + up * AWAY)) };
+    while (marks.some((o) => Math.abs(o.x - at.x) < 20 && Math.abs(o.y - at.y) < 20)) {
+      if (at.y + up * 20 < top || at.y + up * 20 > bottom) at.x -= 20;
+      else at.y += up * 20;
+    }
     marks.push(at);
   }
 
@@ -151,7 +155,7 @@ export default function WinChance({ report, team, own, onWatch }: { report: Matc
           )}
         </svg>
         {now && (
-          <div className={"chance-tip" + (x(now.time) > W * (phone ? 0.5 : 0.75) ? " left" : "")} style={{ left: `${(x(now.time) / W) * 100}%` }}>
+          <div className={"chance-tip" + (x(now.time) > W * (phone ? 0.5 : 0.75) ? " left" : "") + (now.chance >= 50 ? " low" : "")} style={{ left: `${(x(now.time) / W) * 100}%` }}>
             <b>{percent(Math.round(now.chance))}</b> {names[0]}
             <small>
               {clock(now.time)}

@@ -325,43 +325,52 @@ pub struct LaneEnemy {
     pub overall: crate::draft::Fit,
     /// Win rate points this hero gains in long matches over short ones: above zero it grows strong late.
     pub late: Option<f64>,
-    /// Items bought against it that win more than usual, the cheapest first.
+    /// The best item against it at each price, the cheapest first.
     pub counters: Vec<CounterItem>,
 }
 
+/// An item that wins more against a hero than others of its price.
 #[derive(Debug, Clone, Serialize)]
 pub struct CounterItem {
     pub item: String,
     pub name: String,
     pub icon: String,
+    pub category: String,
     pub cost: u32,
-    /// Win rate points over the item's usual against this hero, beyond the median item against it.
+    /// How many times as often as usual it is bought against the hero.
+    pub bought: f64,
+    /// How many points more of the matches against the hero are won with it than with other items of its price.
     pub win_pp: f64,
 }
 
-/// Items bought against an enemy at least this many times as often as usual, and winning at least this many points
-/// more, count as answers to it.
-const COUNTER_BOUGHT: f64 = 1.2;
-const COUNTER_WIN_PP: f64 = 0.5;
-const COUNTERS: usize = 3;
+/// An item is named against a hero from this many points more.
+const COUNTER_WIN_PP: f64 = 0.3;
+/// What is bought early, in the middle and late, by price.
+const STAGES: [std::ops::RangeInclusive<u32>; 3] = [0..=1_600, 1_601..=3_200, 3_201..=u32::MAX];
 
-/// The answers to an enemy among the items bought against it: the cheapest first, so the first is what to buy early.
-/// Facing a strong enemy lowers every item's win rate, so each is measured against the median item against it.
+/// The items that win more against a hero than others of their price, the best first.
 pub fn counter_items(data: &GameData, lifts: &[crate::popular::Lift]) -> Vec<CounterItem> {
-    let mut shifts: Vec<f64> = lifts.iter().map(|l| l.win_pp).collect();
-    shifts.sort_by(f64::total_cmp);
-    let median = shifts.get(shifts.len() / 2).copied().unwrap_or(0.0);
     let mut out: Vec<CounterItem> = lifts
         .iter()
-        .map(|l| (l, l.win_pp - median))
-        .filter(|(l, win)| l.bought >= COUNTER_BOUGHT && *win >= COUNTER_WIN_PP)
-        .filter_map(|(l, win)| {
+        .filter(|l| l.win_pp >= COUNTER_WIN_PP)
+        .filter_map(|l| {
             let i = data.items.iter().find(|i| i.id == l.item_id)?;
-            Some(CounterItem { item: i.class_name.clone(), name: i.name.clone(), icon: i.icon.clone(), cost: i.cost, win_pp: win })
+            Some(CounterItem {
+                item: i.class_name.clone(),
+                name: i.name.clone(),
+                icon: i.icon.clone(),
+                category: i.category.clone(),
+                cost: i.cost,
+                bought: l.bought,
+                win_pp: l.win_pp,
+            })
         })
         .collect();
     out.sort_by(|a, b| b.win_pp.total_cmp(&a.win_pp));
-    out.truncate(COUNTERS);
-    out.sort_by(|a, b| a.cost.cmp(&b.cost).then(b.win_pp.total_cmp(&a.win_pp)));
     out
+}
+
+/// The best of them for each stage of a match, the cheapest first: what to buy in the lane, and what after it.
+pub fn by_stage(items: &[CounterItem]) -> Vec<CounterItem> {
+    STAGES.iter().filter_map(|prices| items.iter().find(|i| prices.contains(&i.cost)).cloned()).collect()
 }
