@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { WEB } from "#platform";
 import { t } from "../i18n";
-import { LINK } from "../share";
+import { linked } from "../share";
 import { SEARCH_KEYS } from "./CommandPalette";
 import Overlay from "./Overlay";
 import { marked } from "./marked";
@@ -519,10 +519,10 @@ export default function Guide({ open, topic, onClose, onTopic }: { open: boolean
   );
 }
 
-/** Whether the guide should open on its own: the first time the app starts, but not in front of a friend's build. */
+/** Whether the guide should open on its own: the first time the app starts, but not in front of what a friend sent. */
 export function useFirstStart(open: () => void) {
   useEffect(() => {
-    if (location.hash.startsWith(LINK)) return;
+    if (linked()) return;
     try {
       if (localStorage.getItem(SEEN_KEY)) return;
       localStorage.setItem(SEEN_KEY, "1");

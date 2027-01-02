@@ -13,10 +13,11 @@ import WinChance from "./WinChance";
 import MatchHabits from "./MatchHabits";
 import { ItemPayoffPanel, OrderComparePanel } from "./BuildReviewPanels";
 import { rankName } from "./MyHeroes";
-import { matchCard } from "../matchCard";
+import MatchShare from "./MatchShare";
 import MatchNotes from "./MatchNotes";
 import { allTags, useMatchNotes } from "../matchNotes";
 import { useShown } from "../phone";
+import { dropLink, MATCH_LINK, matchLink, readMatch, MatchRef } from "../share";
 import { accountFrom, readSetting, SETTINGS, useSetting } from "../settings";
 import ErrorNote from "./ErrorNote";
 import { CLAUSE, COLON, COMMA, SPACE, STOP, between, bracketed, capital, counted, date, dateTime, inside, listed, percent, t, tn, withUnit } from "../i18n";
@@ -28,7 +29,7 @@ interface Props {
   /** Opens a player of the match in the master builder, teams and purchases included. */
   onOpenMaster: (preset: MatchPreset) => void;
   /** A match to open, handed over from elsewhere; `key` changes with each hand-over. */
-  open?: { id: number; key: number } | null;
+  open?: (MatchRef & { key: number }) | null;
 }
 
 /** A player of the match as the master builder takes it: both teams, the lane, and every purchase with the
@@ -172,38 +173,6 @@ function Lessons({ report, slot, onOpen }: { report: MatchReport; slot: number; 
         ))}
       </div>
     </div>
-  );
-}
-
-/** Copies a picture of a player's match to paste in a chat; saves it when the clipboard is not allowed. */
-function MatchPicture({ report, slot }: { report: MatchReport; slot: number }) {
-  const [note, setNote] = useState("");
-  const hero = report.players.find((p) => p.slot === slot)?.hero_name ?? "";
-  const copy = async () => {
-    setNote(t("Working…"));
-    try {
-      const blob = await matchCard(report, slot);
-      try {
-        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
-        setNote(t("Match picture copied. Paste it into any chat"));
-      } catch {
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = `${report.match_id} ${hero}.png`;
-        a.click();
-        setNote(t("Match picture saved"));
-      }
-    } catch (e) {
-      setNote(e instanceof Error ? e.message : String(e));
-    }
-  };
-  return (
-    <span className="match-picture">
-      <button className="ghost small" onClick={copy} title={t("Copy {hero}'s match as a picture: the result, numbers, items and lessons", { hero })}>
-        {t("Picture")}
-      </button>
-      {note && <small className="muted">{note}</small>}
-    </span>
   );
 }
 
@@ -1003,16 +972,19 @@ function PlayerDetail({
 
 function Report({
   report,
+  at,
   onOpenBuild,
   onOpenMaster,
 }: {
   report: MatchReport;
+  /** The player a link opens the match on. */
+  at?: number;
   onOpenBuild: (build: Build, target?: Build["target"]) => void;
   onOpenMaster: Props["onOpenMaster"];
 }) {
   const [section, setSection] = useState<"overview" | "lanes" | "graphs" | "player" | "habits" | "compare" | "duels" | "map" | "replay">("overview");
   const sections = useShown<HTMLDivElement>(section);
-  const [selected, setSelected] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(report.players.some((p) => p.slot === at) ? at! : null);
   const [watchFrom, setWatchFrom] = useState<number | null>(null);
   const [metricKey, setMetricKey] = useState("souls");
   // The player's own slot in the match, from the account in Settings: where the Habits section starts.
@@ -1087,7 +1059,7 @@ function Report({
         <span className="match-winner" style={{ ["--team" as string]: TEAM_COLOR[report.winning_team] }}>
           {t("{team} won", { team: TEAM_NAME[report.winning_team] })}
         </span>
-        <MatchPicture report={report} slot={selected ?? mine} />
+        <MatchShare report={report} slot={selected ?? me?.slot} picture={selected ?? mine} />
       </div>
       <MatchNotes matchId={report.match_id} />
       <div className="match-nav">
@@ -1754,6 +1726,8 @@ export default function MatchView({ heroes, onOpenBuild, onOpenMaster, open }: P
   const [accountId, setAccountId] = useState(() => readSetting(SETTINGS.account));
   useEffect(() => setAccountId(mine), [mine]);
   const [report, setReport] = useState<MatchReport | null>(null);
+  /** The player the match was opened on, by a link. */
+  const [at, setAt] = useState<number | undefined>();
   const [history, setHistory] = useState<HistoryEntry[]>([]);
   const [notes] = useMatchNotes();
   const [tagFilter, setTagFilter] = useState("");
@@ -1765,9 +1739,10 @@ export default function MatchView({ heroes, onOpenBuild, onOpenMaster, open }: P
   const [failure, setFailure] = useState<{ error: unknown; retry: () => void } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const loadMatch = async (id: string) => {
-    const value = Number(id.trim());
-    if (!Number.isInteger(value) || value <= 0) {
+  /** Opens a match by its number, or by a link to it. */
+  const loadMatch = async (text: string) => {
+    const wanted = readMatch(text);
+    if (!wanted) {
       setStatus(t("Type a match ID (digits only)."));
       return;
     }
@@ -1775,20 +1750,22 @@ export default function MatchView({ heroes, onOpenBuild, onOpenMaster, open }: P
     setFailure(null);
     setStatus(t("Loading match…"));
     try {
-      setReport(await api.fetchMatch(value));
-      setMatchId(String(value));
+      setReport(await api.fetchMatch(wanted.id));
+      setAt(wanted.slot);
+      setMatchId(String(wanted.id));
       setStatus("");
+      if (location.hash.startsWith(MATCH_LINK) && readMatch(location.hash)?.id !== wanted.id) dropLink();
     } catch (e) {
       setStatus("");
-      setFailure({ error: e, retry: () => loadMatch(id) });
+      setFailure({ error: e, retry: () => loadMatch(text) });
     } finally {
       setBusy(false);
     }
   };
 
-  // A match handed over from elsewhere (the card after a match): opened once per hand-over.
+  // A match handed over from elsewhere (a link, the card after a match): opened once per hand-over.
   useEffect(() => {
-    if (open) loadMatch(String(open.id));
+    if (open) loadMatch(matchLink(open.id, open.slot));
   }, [open?.key]);
 
   const loadHistory = async () => {
@@ -1948,10 +1925,12 @@ export default function MatchView({ heroes, onOpenBuild, onOpenMaster, open }: P
 
         <div className="match-main" onClick={toggleDetails}>
           {report?.brawl ? (
-            <BrawlMatch key={report.match_id} report={report} heroes={heroes} />
+            <BrawlMatch key={`${report.match_id}.${at}`} report={report} at={at} heroes={heroes} />
           ) : report ? (
-            // A new match starts from the overview with nobody selected.
-            <Report key={report.match_id} report={report} onOpenBuild={onOpenBuild} onOpenMaster={onOpenMaster} />
+            // A new match starts from the overview with nobody selected, unless a link opens it on a player.
+            <Report key={`${report.match_id}.${at}`} report={report} at={at} onOpenBuild={onOpenBuild} onOpenMaster={onOpenMaster} />
+          ) : open && busy ? (
+            <p className="muted match-loading">{t("Loading match…")}</p>
           ) : (
             <div className="empty-state">
               <span className="eyebrow">{t("Match analysis")}</span>

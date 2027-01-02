@@ -7796,7 +7796,7 @@ button.link {
   border-radius: 999px;
   background: color-mix(in srgb, var(--accent) 18%, transparent);
 }
-.match-picture {
+.match-share {
   display: inline-flex;
   gap: 6px;
   align-items: center;

@@ -925,6 +925,7 @@ export const api = {
   deathTrend: (accountId: string, count: number, hero: number | null) => call<DeathTrend>("death_trend", { accountId, count, hero }),
   consoleMatch: () => call<ConsoleState>("console_match"),
   shareMatch: (matchId: number) => call<SharedMatch>("share_match", { matchId }),
+  openToOthers: (matchId: number) => call<boolean>("open_to_others", { matchId }),
   itemTiming: (matchId: number, slot: number) => call<ItemTimingReport>("item_timing", { matchId, slot }),
   replayStudy: (matchId: number, slot: number) => call<ReplayStudy>("replay_study", { matchId, slot }),
   matchReview: (matchId: number, slot: number) => call<MatchReview>("match_review", { matchId, slot }),

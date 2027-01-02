@@ -137,6 +137,7 @@ commands! {
     matches::death_analysis(match_id: u64, slot: u32);
     matches::replay_study(match_id: u64, slot: u32);
     matches::share_match(match_id: u64);
+    matches::open_to_others(match_id: u64);
     matches::share_history(account_id: String);
     matches::scout_lobby(players: Vec<LivePlayer>);
 

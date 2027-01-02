@@ -3,6 +3,7 @@
 use engine::brawl::Mode;
 use engine::{matches, popular};
 
+use crate::host::Host;
 use crate::service::{days_ago, get, kept, matches_once, parse, steam_account, Analytics, ASCENDANT, DAY_S, SERVICE};
 use crate::{players, Backend};
 
@@ -178,6 +179,22 @@ pub fn share_match(b: &Backend, match_id: u64) -> Result<Shared, String> {
     Ok(shared)
 }
 
+/// Of some matches, those the statistics service has.
+fn known(host: &dyn Host, matches: &[u64]) -> Result<Vec<u64>, String> {
+    let list = matches.iter().map(u64::to_string).collect::<Vec<_>>().join(",");
+    let url = format!("{SERVICE}/matches/metadata?match_ids={list}&include_info=true&limit={}", matches.len());
+    // The service answers "not found" when it has none of them.
+    let have = get(host, &url, "[]").or_else(|e| if e == "[]" { Ok("[]".into()) } else { Err(e) })?;
+    let have: Vec<serde_json::Value> = serde_json::from_str(&have).unwrap_or_default();
+    Ok(have.iter().filter_map(|m| m.get("match_id").and_then(serde_json::Value::as_u64)).collect())
+}
+
+/// Whether others can open a match they get a link to: the statistics service has it, or gets it from Steam now. A
+/// match opened from this computer's own files may be unknown to it.
+pub fn open_to_others(b: &Backend, match_id: u64) -> Result<bool, String> {
+    Ok(known(b.host(), &[match_id])?.contains(&match_id) || share_match(b, match_id).is_ok_and(|s| s.metadata))
+}
+
 /// The player's recent matches looked at for ones the statistics service does not have, and how many of those are
 /// shared in one go.
 const HISTORY_LOOKED_AT: usize = 30;
@@ -211,15 +228,7 @@ pub fn share_history(b: &Backend, account_id: String) -> Result<HistoryShare, St
     if unknown.is_empty() {
         return Ok(out);
     }
-    let list = unknown.iter().map(u64::to_string).collect::<Vec<_>>().join(",");
-    let url = format!("{SERVICE}/matches/metadata?match_ids={list}&include_info=true&limit={}", unknown.len());
-    // The service answers "not found" when it has none of them.
-    let have = get(host, &url, "[]").or_else(|e| if e == "[]" { Ok("[]".into()) } else { Err(e) })?;
-    let have: Vec<u64> = serde_json::from_str::<Vec<serde_json::Value>>(&have)
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|m| m.get("match_id").and_then(serde_json::Value::as_u64))
-        .collect();
+    let have = known(host, &unknown)?;
     done.extend(have.iter().copied());
     let missing: Vec<u64> = unknown.into_iter().filter(|id| !have.contains(id)).collect();
     out.missing = missing.len();

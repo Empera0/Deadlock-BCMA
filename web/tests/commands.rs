@@ -340,6 +340,7 @@ fn everything() -> Vec<(&'static str, Value)> {
         ("death_analysis", one),
         ("replay_study", json!({ "matchId": KEPT, "slot": KEPT_SLOT })),
         ("share_match", json!({ "matchId": MATCH })),
+        ("open_to_others", json!({ "matchId": MATCH })),
         ("share_history", json!({ "accountId": account })),
         ("scout_lobby", json!({ "players": [{ "account_id": ACCOUNT, "hero": id("Haze"), "ally": true, "lane": 1 }] })),
         ("match_history", json!({ "accountId": account })),
@@ -379,7 +380,7 @@ fn every_command_answers_the_same_in_a_browser() {
 #[test]
 fn what_is_kept_is_not_asked_for_again() {
     // These ask anew each time: whether there is a new version or a new match, and the service's share of a match.
-    let fresh = ["refresh_data", "match_history", "session_report", "share_match", "share_history", "scout_lobby", "recent_review", "death_trend"];
+    let fresh = ["refresh_data", "match_history", "session_report", "share_match", "open_to_others", "share_history", "scout_lobby", "recent_review", "death_trend"];
     let mut browser = Browser::open();
     let all: Vec<_> = everything().into_iter().filter(|(name, _)| !fresh.contains(name)).collect();
     for (name, args) in &all {

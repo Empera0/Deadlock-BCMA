@@ -27,7 +27,7 @@ import ShareMatches from "./components/ShareMatches";
 import UpdateBanner from "./components/UpdateBanner";
 import WhatsNew from "./components/WhatsNew";
 import { usePhone, useShown } from "./phone";
-import { LINK, readLink } from "./share";
+import { dropLink, LINK, MATCH_LINK, readLink, readMatch, MatchRef } from "./share";
 import { COMMA, date, t } from "./i18n";
 
 const STORAGE_KEY = "current-build";
@@ -113,7 +113,9 @@ export default function App() {
   // A phone has no room for the shop beside the rest: it is the first of the tabs there. A link is opened to be looked at.
   const phone = usePhone();
   const [shopping, setShopping] = useState(() => !location.hash.startsWith(LINK));
-  const [mode, setMode] = useState<Mode>("build");
+  // The match of the link the page was opened with.
+  const [asked] = useState(() => (location.hash.startsWith(MATCH_LINK) ? readMatch(location.hash) : null));
+  const [mode, setMode] = useState<Mode>(asked ? "match" : "build");
   const menu = useShown<HTMLElement>(mode);
   // On a phone the page itself scrolls: each screen starts at its top.
   useEffect(() => {
@@ -122,13 +124,13 @@ export default function App() {
   const guide = useGuide();
   useFirstStart(() => guide.show("start"));
   // The build of the link the page was opened with. The player's own build is kept until this one is changed.
-  const linked = useRef<Build | null>(null);
+  const opened = useRef<Build | null>(null);
   const openLink = (d: GameData) => {
     if (!location.hash.startsWith(LINK)) return null;
     try {
-      linked.current = { ...emptyBuild(""), ...readLink(location.hash, d.heroes, d.items) };
+      opened.current = { ...emptyBuild(""), ...readLink(location.hash, d.heroes, d.items) };
       setStatus(t("Opened the build from the link"));
-      return linked.current;
+      return opened.current;
     } catch (e) {
       setStatus(e instanceof Error ? e.message : String(e));
       return null;
@@ -145,8 +147,11 @@ export default function App() {
   useEffect(() => {
     if ((live.phase === "loading" || live.phase === "ready") && live.matchId !== null && liveSwitch !== "0") setMode("live");
   }, [live.matchId]);
-  // A match to open in Match analysis, from the card shown after a match.
-  const [openMatch, setOpenMatch] = useState<{ id: number; key: number } | null>(null);
+  // A match to open in Match analysis, from a link or from another screen.
+  const [openMatch, setOpenMatch] = useState<(MatchRef & { key: number }) | null>(asked && { ...asked, key: 0 });
+  useEffect(() => {
+    if (mode !== "match" && location.hash.startsWith(MATCH_LINK)) dropLink();
+  }, [mode]);
   // Ctrl+K (or Cmd+K) opens the search from anywhere.
   useEffect(() => {
     const on = (e: KeyboardEvent) => {
@@ -189,6 +194,12 @@ export default function App() {
   useEffect(() => {
     if (!data) return;
     const on = () => {
+      const match = location.hash.startsWith(MATCH_LINK) && readMatch(location.hash);
+      if (match) {
+        setOpenMatch({ ...match, key: Date.now() });
+        setMode("match");
+        return;
+      }
       const build = openLink(data);
       if (!build) return;
       setBuild(build);
@@ -200,9 +211,8 @@ export default function App() {
 
   useEffect(() => {
     if (!build) return;
-    if (build !== linked.current) {
-      // The link no longer says what is on the screen.
-      if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+    if (build !== opened.current) {
+      if (location.hash.startsWith(LINK)) dropLink();
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(build));
       } catch {

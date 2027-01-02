@@ -6,6 +6,7 @@ import { edgeClass, Steps, useBrawlGuide } from "./BrawlGuide";
 import ErrorNote from "./ErrorNote";
 import { clock } from "./MatchCharts";
 import MatchNotes from "./MatchNotes";
+import MatchShare from "./MatchShare";
 
 const TEAM_NAME = ["Hidden King", "Archmother"].map((x) => t(x));
 const TEAM_COLOR = ["#f2b84b", "#4fc3f7"];
@@ -66,11 +67,12 @@ function Taken({ report, player, hero }: { report: MatchReport; player: MatchPla
 
 /** A Street Brawl match: the rounds, both teams, and what each player took before every round. The 6v6 analysis is about
  *  lanes, farming and the shop, and none of them are there. */
-export default function BrawlMatch({ report, heroes }: { report: MatchReport; heroes: Hero[] }) {
+export default function BrawlMatch({ report, at, heroes }: { report: MatchReport; /** The player a link opens the match on. */ at?: number; heroes: Hero[] }) {
   const [account] = useSetting(SETTINGS.account);
   const own = accountFrom(account);
-  const [selected, setSelected] = useState<number | null>(null);
-  const player = report.players.find((p) => (selected !== null ? p.slot === selected : own !== null && String(p.account_id) === own)) ?? report.players[0];
+  const [selected, setSelected] = useState<number | null>(at ?? null);
+  const found = report.players.find((p) => (selected !== null ? p.slot === selected : own !== null && String(p.account_id) === own));
+  const player = found ?? report.players[0];
   const hero = heroes.find((h) => h.class_name === player.hero);
   return (
     <>
@@ -83,6 +85,7 @@ export default function BrawlMatch({ report, heroes }: { report: MatchReport; he
           {t("{team} won", { team: TEAM_NAME[report.winning_team] })}
           {bracketed(`${roundsWon(report, report.winning_team)}–${roundsWon(report, 1 - report.winning_team)}`)}
         </span>
+        <MatchShare report={report} slot={found?.slot} />
       </div>
       <MatchNotes matchId={report.match_id} />
       <div className="brawl-strip">

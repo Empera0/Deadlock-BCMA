@@ -4,6 +4,8 @@ import { Build, Hero, Item } from "./api";
 
 /** Where a link carries its build: the browser version opens it, and both versions read it when it is pasted. */
 export const LINK = "#b=";
+/** The same for a match. */
+export const MATCH_LINK = "#m=";
 /** The first and the last part of a link's build: a link that was cut off on its way has no end. */
 const FORMAT = "2";
 const END = "z";
@@ -19,6 +21,28 @@ interface Shared {
   tiers: number[];
   copied: number | null;
 }
+
+/** A match and, when it is looked at from one player's side, that player. */
+export interface MatchRef {
+  id: number;
+  slot?: number;
+}
+
+/** A link that opens a match's analysis, on a player when one is given. */
+export const matchLink = (id: number, slot?: number): string => SITE + MATCH_LINK + id + (slot === undefined ? "" : `.${slot}`);
+
+/** The match a link, or a plain match number, stands for. */
+export function readMatch(text: string): MatchRef | null {
+  const at = text.indexOf(MATCH_LINK);
+  const [, id, slot] = (at < 0 ? /^(\d{1,15})$/ : /^(\d{1,15})(?:\.(\d{1,2}))?\b/).exec(at < 0 ? text.trim() : text.slice(at + MATCH_LINK.length)) ?? [];
+  return Number(id) > 0 ? { id: Number(id), slot: slot === undefined ? undefined : Number(slot) } : null;
+}
+
+/** Whether the page was opened with a link to a build or a match: that is what the visitor came for. */
+export const linked = (): boolean => [LINK, MATCH_LINK].some((mark) => location.hash.startsWith(mark));
+
+/** Takes the link out of the address when it no longer says what is on the screen. */
+export const dropLink = () => history.replaceState(null, "", location.pathname + location.search);
 
 const short = (n: number) => n.toString(36);
 const long = (text: string) => parseInt(text, 36);

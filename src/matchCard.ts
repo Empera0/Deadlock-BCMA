@@ -28,8 +28,8 @@ function wrap(ctx: CanvasRenderingContext2D, text: string, width: number, max: n
 }
 
 /** A player's match as a picture to paste anywhere: the result, the hero, K/D/A, souls, place, titles, the items
- *  kept at the end and the lessons. */
-export async function matchCard(report: MatchReport, slot: number): Promise<Blob> {
+ *  kept at the end, the lessons, and the link that opens it. */
+export async function matchCard(report: MatchReport, slot: number, link: string): Promise<Blob> {
   const p = report.players.find((x) => x.slot === slot);
   if (!p) throw new Error(t("Pick a player in the overview."));
   const lessons = report.lessons.find(([s]) => s === slot)?.[1] ?? [];
@@ -158,6 +158,10 @@ export async function matchCard(report: MatchReport, slot: number): Promise<Blob
     });
   }
 
+  // The link that opens it, and where it comes from.
+  ctx.fillStyle = "#6f6b63";
+  ctx.font = `500 13px ui-monospace, Consolas, monospace`;
+  ctx.fillText(link, 48, H - 26, W - 280);
   ctx.textAlign = "right";
   ctx.fillStyle = "#e6cf9c";
   ctx.font = `700 15px ${font}`;
