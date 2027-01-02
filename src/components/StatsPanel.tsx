@@ -148,7 +148,7 @@ export default function StatsPanel(p: Props) {
           </small>
         </h3>
         {sheet.abilities.map((a, i) => (
-          <div key={a.class_name} className="ability">
+          <div key={a.class_name} id={"ability-" + a.class_name} className="ability">
             <div className="ability-head">
               <img src={a.icon} alt="" />
               <strong>{a.name}</strong>

@@ -13,6 +13,14 @@ import RankRange from "./RankRange";
 import { COLON, COMMA, LOCALE, SPACE, STOP, between, bracketed, inside, listed, percent, t, tn } from "../i18n";
 import { startsLike } from "../engineText";
 
+export type GeneratorTab = "calculated" | "popular" | "master";
+/** The ways builds are put together, in order; the names translated where shown. */
+export const GENERATOR_TABS: [GeneratorTab, string][] = [
+  ["calculated", "Calculated"],
+  ["popular", "Popular"],
+  ["master", "Master builder"],
+];
+
 interface Props {
   heroes: Hero[];
   hero: Hero;
@@ -20,8 +28,8 @@ interface Props {
   souls: number;
   /** A match player handed over from the match analysis. */
   preset: MatchPreset | null;
-  /** When last asked to open on the Popular tab (0: never). */
-  popularAt?: number;
+  tab: GeneratorTab;
+  onTab: (tab: GeneratorTab) => void;
   /** Loads a build into the builder, with the abilities imbued items go into, for a hero when it is not the builder's. */
   onUse: (purchases: string[], what: string, imbues?: Record<string, number>, hero?: string) => void;
   /** Opens the combo with the player's build at some souls against an enemy's usual build at the same souls. */
@@ -941,26 +949,15 @@ function MasterPanel({
 }
 
 /** Builds put together for the hero: by the calculator, from what players build, and for a match by the master builder. */
-export default function GeneratorView({ heroes, hero, build, souls, preset, popularAt = 0, onUse, onFight }: Props) {
-  const [tab, setTab] = useState<"calculated" | "popular" | "master">(preset ? "master" : popularAt ? "popular" : "calculated");
-  useEffect(() => {
-    if (preset) setTab("master");
-  }, [preset?.key]);
-  useEffect(() => {
-    if (popularAt) setTab("popular");
-  }, [popularAt]);
+export default function GeneratorView({ heroes, hero, build, souls, preset, tab, onTab, onUse, onFight }: Props) {
   return (
     <div className="generator-view">
       <div className="side-tabs gen-tabs">
-        <button className={tab === "calculated" ? "on" : ""} onClick={() => setTab("calculated")}>
-          {t("Calculated")}
-        </button>
-        <button className={tab === "popular" ? "on" : ""} onClick={() => setTab("popular")}>
-          {t("Popular")}
-        </button>
-        <button className={tab === "master" ? "on" : ""} onClick={() => setTab("master")}>
-          {t("Master builder")}
-        </button>
+        {GENERATOR_TABS.map(([key, label]) => (
+          <button key={key} className={tab === key ? "on" : ""} onClick={() => onTab(key)}>
+            {t(label)}
+          </button>
+        ))}
       </div>
       <div className="gen-body">
         {tab !== "calculated" && (

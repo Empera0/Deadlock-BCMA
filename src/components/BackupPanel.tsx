@@ -56,7 +56,7 @@ export default function BackupPanel() {
   };
 
   return (
-    <section className="group">
+    <section className="group" id="set-backup">
       <h3>{t("Backup")}</h3>
       <p className="muted">{t("Puts your settings, saved builds and, if you like, the matches on this computer into one file, to keep safe or take to another computer.")}</p>
       {WEB && <p className="muted">{t("Your builds are kept in this browser only. Clearing its data deletes them, so save a backup now and then. The Windows app can open it too.")}</p>}

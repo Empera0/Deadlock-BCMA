@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { api, Category, CATEGORY_LABEL, EffectsReport, fmt, Hero, Item, ItemTier, ItemWorth, Mode } from "../api";
+import { api, Category, CATEGORY_LABEL, EffectsReport, fmt, Hero, inShop, Item, ItemTier, ItemWorth, Mode } from "../api";
 import { named } from "../engineText";
 import { date, t } from "../i18n";
 import { AMOUNT, healthOf, ItemRow, Measure, measures, Topic, TOPICS } from "../itemNumbers";
@@ -27,6 +27,21 @@ const ABOUT_EDGE = "\"Helps win\" is how far an item's win rate is above or belo
 const HELPS = "Wins it adds in 100 matches, next to what else its buyer could have bought at that moment";
 const HELPS_EDGE = "How far its win rate is above or below the others at its cost, in points";
 
+/** What to open on, when another part of the app asks for it: an item or a topic. */
+export interface AskedItems {
+  item?: string;
+  topic?: Topic;
+}
+
+interface Props {
+  shown: boolean;
+  heroes: Hero[];
+  catalog: Map<string, Item>;
+  asked: AskedItems | null;
+  hero: number | null;
+  onHero: (id: number | null) => void;
+}
+
 interface Loaded {
   /** What was asked for. */
   key: string;
@@ -41,7 +56,7 @@ const day = (d: string) => date(Date.parse(d) / 1000 + 43_200);
 
 /** Every item of a mode: how often it is bought, whether it wins matches, and how much it heals, hurts, blocks and holds
  *  enemies, in one match and in all of them. Up to four items go side by side. */
-export default function ItemsView({ shown, heroes, catalog, hero, onHero }: { shown: boolean; heroes: Hero[]; catalog: Map<string, Item>; hero: number | null; onHero: (id: number | null) => void }) {
+export default function ItemsView({ shown, heroes, catalog, asked, hero, onHero }: Props) {
   const [modeSetting, setMode] = useSetting(SETTINGS.tiersMode);
   const mode: Mode = modeSetting === "street_brawl" ? "street_brawl" : "normal";
   const brawl = mode === "street_brawl";
@@ -62,6 +77,20 @@ export default function ItemsView({ shown, heroes, catalog, hero, onHero }: { sh
   const [looking, setLooking] = useState(false);
   const narrow = useNarrow();
   const topics = useShown<HTMLDivElement>(topic);
+  // An item asked for is chosen, and its row brought into view once its list is there.
+  const [finding, setFinding] = useState(false);
+  const table = useRef<HTMLTableElement>(null);
+  useEffect(() => {
+    if (asked?.topic) setTopic(asked.topic);
+    const item = asked?.item && catalog.get(asked.item);
+    if (!item) return;
+    if (!inShop(item)) setMode("street_brawl");
+    setCategory("");
+    setQuery("");
+    setChosen([item.class_name]);
+    setLooking(true);
+    setFinding(true);
+  }, [asked]);
   // A card, or the first two items side by side, are read from their top.
   const panel = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -91,6 +120,15 @@ export default function ItemsView({ shown, heroes, catalog, hero, onHero }: { sh
       stale = true;
     };
   }, [shown, key, attempt]);
+  const ready = shown && data?.key === key;
+  useEffect(() => {
+    if (!finding || !ready) return;
+    const row = table.current?.querySelector("tr.on");
+    // What Street Brawl doesn't offer is found in 6v6.
+    if (!row && brawl) return setMode("normal");
+    setFinding(false);
+    row?.scrollIntoView({ block: "center" });
+  }, [finding, ready]);
   // One mode's items are never shown as the other's.
   const loaded = data?.key.startsWith(mode + " ") ? data : null;
 
@@ -202,7 +240,7 @@ export default function ItemsView({ shown, heroes, catalog, hero, onHero }: { sh
             <div className="it-list">
               {legend.length > 0 && <Legend parts={legend} />}
               <div className="it-scroll">
-                <table className="it-table">
+                <table className="it-table" ref={table}>
                   <thead>
                     <tr>
                       <th className="it-pick" />

@@ -5499,9 +5499,14 @@ textarea:focus {
   padding: 7px 10px;
   text-align: left;
   border-radius: var(--r-sm);
+  transition: none;
 }
-.palette-item.on {
-  background: var(--panel-2);
+/* One row is marked, the one Enter opens: the mouse and the arrow keys both move it. */
+.palette-item:hover:not(.on) {
+  background: transparent;
+}
+.palette-item.on:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
 }
 .palette-item img {
   width: 22px;
@@ -5861,9 +5866,11 @@ textarea:focus {
   padding: 8px 16px 30px;
 }
 .settings-view {
-  width: 100%;
-  max-width: 880px;
-  margin: 0 auto;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  max-width: none;
+  padding-inline: max(16px, calc(50% - 424px));
 }
 .theme-grid {
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
@@ -7898,6 +7905,10 @@ button.link {
   --good: #2f8a4f;
   --bad: #c8443a;
   --warn: #a46a12;
+}
+/* The game draws its ability icons white: on a light page they are dark. */
+:root[data-theme="paper"] img[src*="/abilities/"] {
+  filter: brightness(0.2);
 }
 
 /* Square: every corner at 90 degrees; the small round dots that mean "live" stay round. */
@@ -10243,6 +10254,7 @@ textarea:focus {
   .page > .generator-view,
   .draft-view,
   .tiers-view,
+  .settings-view,
   .match-view,
   .match-body,
   .match-main {
@@ -10253,6 +10265,7 @@ textarea:focus {
   .gen-body,
   .draft-view,
   .tiers-view,
+  .settings-view,
   .match-main,
   .mg-nav,
   .mg-main {
@@ -10807,6 +10820,10 @@ textarea:focus {
 
   .settings-view {
     padding: 12px;
+  }
+  /* Below the menu, which stays at the top. */
+  .settings-view > .group {
+    scroll-margin-top: 96px;
   }
   .settings-view .fields {
     flex-wrap: wrap;

@@ -1,12 +1,13 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { WEB } from "#platform";
-import { api, Build, Combo, ComboResult, EMPTY_MAP, EMPTY_ZONE, fmt, GameData, Ranked, Sheet, MatchPreset } from "./api";
+import { api, Build, Combo, ComboResult, EMPTY_MAP, EMPTY_ZONE, fmt, GameData, Hero, Ranked, Sheet, MatchPreset } from "./api";
+import { costName } from "./components/BrawlGuide";
 import BuildBar from "./components/BuildBar";
 import BuildFinder from "./components/BuildFinder";
 import ComparePanel from "./components/ComparePanel";
 import DraftView from "./components/DraftView";
 import ComboPanel from "./components/ComboPanel";
-import GeneratorView from "./components/GeneratorView";
+import GeneratorView, { GENERATOR_TABS, GeneratorTab } from "./components/GeneratorView";
 import MiscPanel from "./components/MiscPanel";
 import HeroPicker from "./components/HeroPicker";
 import MatchView from "./components/MatchView";
@@ -14,14 +15,15 @@ import MyGame from "./components/MyGame";
 import Shop from "./components/Shop";
 import StatsPanel from "./components/StatsPanel";
 import Guide, { GuideButton, useFirstStart, useGuide } from "./components/Guide";
-import SettingsView from "./components/SettingsView";
-import ItemsView from "./components/ItemsView";
+import SettingsView, { SETTINGS_PARTS } from "./components/SettingsView";
+import ItemsView, { AskedItems } from "./components/ItemsView";
 import TiersView from "./components/TiersView";
-import CommandPalette, { heroCommands, SEARCH_KEYS } from "./components/CommandPalette";
+import CommandPalette, { Command, SEARCH_KEYS, showPart } from "./components/CommandPalette";
 import PostMatch from "./components/PostMatch";
 import LaneNote from "./components/LaneNote";
 import LiveView from "./components/LiveView";
 import WindowsApp, { GetApp, onWindows } from "./components/WindowsApp";
+import { TOPICS } from "./itemNumbers";
 import { useLive } from "./liveMatch";
 import { SETTINGS, useSetting } from "./settings";
 import PatchNotes from "./components/PatchNotes";
@@ -142,10 +144,18 @@ export default function App() {
   };
   /** A match player handed to the master builder. */
   const [masterPreset, setMasterPreset] = useState<MatchPreset | null>(null);
-  // Set to open the Build generator on its Popular tab, from the hero list.
-  const [popularAt, setPopularAt] = useState(0);
-  // The hero the Items screen is about; null for all of them.
+  const [generatorTab, setGeneratorTab] = useState<GeneratorTab>("calculated");
+  const openGenerator = (tab: GeneratorTab) => {
+    setGeneratorTab(tab);
+    setMode("generator");
+  };
+  const plan = (preset: MatchPreset) => {
+    setMasterPreset(preset);
+    openGenerator("master");
+  };
+  // The hero the Items screen is about; null for all of them. And what it was last asked to open on.
   const [itemHero, setItemHero] = useState<number | null>(null);
+  const [askedItems, setAskedItems] = useState<AskedItems | null>(null);
   const [searching, setSearching] = useState(false);
   // The match being played: the Live tab is marked while one is on, and opens when one starts.
   const live = useLive();
@@ -310,6 +320,87 @@ export default function App() {
     run(t("Data updated"), async () => setData(await api.refreshData(true)));
   };
 
+  const openHero = (h: Hero) => {
+    if (h.class_name !== build.hero) patch({ hero: h.class_name, ability_tiers: [0, 0, 0, 0] });
+    setMode("build");
+  };
+  const openTab = (key: Tab) => {
+    setMode("build");
+    setTab(key);
+    setShopping(false);
+  };
+  const openItems = (what: AskedItems) => {
+    setAskedItems(what);
+    setMode("items");
+  };
+  /** What the search at the top finds, those a name fits equally well in this order. */
+  const everything = (): Command[] => {
+    const nameOf = new Map(SCREENS);
+    const part = (screen: Mode, label: string, run: () => void, inside: string[] = []): Command => ({
+      key: `${screen}: ${label}`,
+      label: t(label),
+      hint: t(nameOf.get(screen)!),
+      also: [label, ...inside].flatMap((x) => [x, t(x)]),
+      run,
+    });
+    return [
+      ...data.heroes.map((h) => ({ key: h.class_name, label: h.name, hint: t("Hero"), icon: h.icon, run: () => openHero(h) })),
+      ...data.items.map((i) => ({
+        key: i.class_name,
+        label: i.name,
+        hint: `${t("Item")} · ${costName(i.cost)}`,
+        icon: i.icon,
+        run: () => {
+          setItemHero(null);
+          openItems({ item: i.class_name });
+        },
+      })),
+      ...data.heroes.flatMap((h) =>
+        (h.abilities ?? []).map((a) => ({
+          key: `${h.class_name}: ${a.class_name}`,
+          label: a.name,
+          hint: `${t("Ability")} · ${h.name}`,
+          icon: a.icon,
+          run: () => {
+            openHero(h);
+            openTab("stats");
+            showPart("ability-" + a.class_name);
+          },
+        })),
+      ),
+      ...SCREENS.map(([key, label]) => ({ key, label: t(label), hint: t("Screen"), also: [label], run: () => setMode(key) })),
+      { key: "refresh", label: t("Update data"), hint: t("Action"), run: refresh },
+      { key: "guide", label: t("Open the guide"), hint: t("Action"), run: () => guide.show(mode) },
+      ...saved.map((n) => ({
+        key: "saved: " + n,
+        label: n,
+        hint: t("Your builds"),
+        run: () => {
+          setMode("build");
+          load(n);
+        },
+      })),
+      part("build", "Deadlock builds", () => {
+        setMode("build");
+        setFinding(true);
+      }),
+      ...SIDE_TABS.map(([key, label]) => part("build", label, () => openTab(key))),
+      ...GENERATOR_TABS.map(([key, label]) => part("generator", label, () => openGenerator(key))),
+      ...TOPICS.map(([topic, label]) => part("items", label, () => openItems({ topic }))),
+      ...SETTINGS_PARTS.map(([id, label, inside]) =>
+        part(
+          "settings",
+          label,
+          () => {
+            setMode("settings");
+            showPart(id);
+          },
+          inside,
+        ),
+      ),
+    ];
+  };
+
   const maxSouls = hero.levels[hero.levels.length - 1]?.required_souls ?? 50000;
   const souls = Math.max(build.souls ?? 0, sheet?.spent ?? 0);
 
@@ -333,7 +424,7 @@ export default function App() {
             </button>
           ))}
         </nav>
-        <button className="search" onClick={() => setSearching(true)} title={t("Search a screen, a hero or an action")}>
+        <button className="search" onClick={() => setSearching(true)} title={t("Search heroes, items, abilities and screens")}>
           <svg viewBox="0 0 24 24" width="14" height="14">
             <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
           </svg>
@@ -358,19 +449,7 @@ export default function App() {
         </div>
         {WEB && onWindows() && <GetApp label={t("Download")} />}
       </header>
-      <CommandPalette
-        open={searching}
-        onClose={() => setSearching(false)}
-        commands={[
-          ...SCREENS.map(([key, label]) => ({ key: "screen-" + key, label: t(label), hint: t("Screen"), run: () => setMode(key) })),
-          ...heroCommands(data.heroes, (h) => {
-            patch({ hero: h.class_name, ability_tiers: [0, 0, 0, 0] });
-            setMode("build");
-          }),
-          { key: "refresh", label: t("Update data"), hint: t("Action"), run: refresh },
-          { key: "guide", label: t("Open the guide"), hint: t("Action"), run: () => guide.show(mode) },
-        ]}
-      />
+      {searching && <CommandPalette commands={everything()} onClose={() => setSearching(false)} />}
       <div className="page">
       <header className={mode}>
         <button className="hero-button" onClick={() => setPicking(true)}>
@@ -446,10 +525,7 @@ export default function App() {
             setMode("build");
             setStatus(target ? t("Opened a build from the match, with that enemy as the target") : t("Opened a build from the match"));
           }}
-          onOpenMaster={(preset) => {
-            setMasterPreset(preset);
-            setMode("generator");
-          }}
+          onOpenMaster={plan}
         />
       </Kept>
 
@@ -469,13 +545,7 @@ export default function App() {
       )}
 
       <Kept shown={mode === "draft"}>
-        <DraftView
-          heroes={data.heroes}
-          onPlan={(preset) => {
-            setMasterPreset(preset);
-            setMode("generator");
-          }}
-        />
+        <DraftView heroes={data.heroes} onPlan={plan} />
       </Kept>
 
       {mode === "live" &&
@@ -484,13 +554,7 @@ export default function App() {
             <WindowsApp />
           </div>
         ) : (
-          <LiveView
-            heroes={data.heroes}
-            onPlan={(preset) => {
-              setMasterPreset(preset);
-              setMode("generator");
-            }}
-          />
+          <LiveView heroes={data.heroes} onPlan={plan} />
         ))}
 
       {mode === "heroes" && (
@@ -498,8 +562,7 @@ export default function App() {
           heroes={data.heroes}
           onBuild={(heroClass) => {
             if (heroClass !== build.hero) setBuild({ ...emptyBuild(heroClass), target: build.target, map: build.map });
-            setPopularAt(Date.now());
-            setMode("generator");
+            openGenerator("popular");
           }}
           onItems={(heroId) => {
             setItemHero(heroId);
@@ -509,7 +572,7 @@ export default function App() {
       )}
 
       <Kept shown={mode === "items"}>
-        <ItemsView shown={mode === "items"} heroes={data.heroes} catalog={items} hero={itemHero} onHero={setItemHero} />
+        <ItemsView shown={mode === "items"} heroes={data.heroes} catalog={items} asked={askedItems} hero={itemHero} onHero={setItemHero} />
       </Kept>
 
       {mode === "generator" && sheet && (
@@ -519,7 +582,8 @@ export default function App() {
           build={build}
           souls={sheet.souls}
           preset={masterPreset}
-          popularAt={popularAt}
+          tab={generatorTab}
+          onTab={setGeneratorTab}
           onUse={(purchases, what, imbues, heroClass) => {
             // A build for another hero (the master builder's) switches the builder to that hero.
             if (heroClass && heroClass !== build.hero) {

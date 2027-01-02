@@ -1258,12 +1258,12 @@ export const UI: Record<string, string> = {
   Spacing: "Sıklık",
   Compact: "Sıkı",
   Comfortable: "Rahat",
-  "Search a screen, a hero or an action": "Ekran, hero ya da işlem ara",
+  "Search heroes, items, abilities and screens": "Hero, eşya, yetenek ya da ekran ara",
   "Search…": "Ara…",
   Screen: "Ekran",
   Action: "İşlem",
   Search: "Ara",
-  "Type a screen, a hero or an action…": "Bir ekran, hero ya da işlem yaz…",
+  "Type a hero, an item, an ability or a screen…": "Bir hero, eşya, yetenek ya da ekran yaz…",
   "Nothing found.": "Bir şey bulunamadı.",
   Imbue: "Aşılama",
   "In your build": "Build'inde",
@@ -1830,7 +1830,7 @@ export const UI: Record<string, string> = {
 
   // Guide
   "Getting started": "Başlarken",
-  "Deadlock BCMA makes builds from the game's own numbers and from what top players buy, and helps you learn from your matches. The main screens are in the menu at the top. Ctrl K jumps to any screen or hero.": "Deadlock BCMA, oyunun kendi sayılarından ve en iyi oyuncuların aldıklarından build çıkarır, maçlarından ders çıkarmana yardım eder. Ana ekranlar üstteki menüde. Ctrl K ile istediğin ekrana ya da heroya atlayabilirsin.",
+  "Deadlock BCMA makes builds from the game's own numbers and from what top players buy, and helps you learn from your matches. The main screens are in the menu at the top. Ctrl K finds any hero, item, ability or screen.": "Deadlock BCMA, oyunun kendi sayılarından ve en iyi oyuncuların aldıklarından build çıkarır, maçlarından ders çıkarmana yardım eder. Ana ekranlar üstteki menüde. Ctrl K ile istediğin heroyu, eşyayı, yeteneği ya da ekranı bulabilirsin.",
   "Put a build together item by item and see what it does: damage, health, resists, a fight against a target and the order to upgrade your abilities in.": "Eşya eşya bir build kur ve ne yaptığını gör: hasar, sağlık, dirençler, bir hedefe karşı savaş ve yetenekleri hangi sırayla yükselteceğin.",
   "Let the app build for you. Take the popular build of top players, or tell the Master builder who you're up against and get a build made for that match.": "Build'i uygulama kursun. İster en iyi oyuncuların popüler build'ini al, ister Usta build'e rakiplerini söyle, o maça göre bir build çıksın.",
   "While heroes are being picked: who does well into the enemy picks, who fits your team and who the enemy will probably ban.": "Herolar seçilirken bak: kim rakiplere karşı iyi, kim takımına uyuyor, rakip büyük ihtimalle kimi banlar.",

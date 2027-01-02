@@ -25,7 +25,7 @@ const TOPICS: Topic[] = [
   {
     key: "start",
     title: t("Getting started"),
-    intro: t("Deadlock BCMA makes builds from the game's own numbers and from what top players buy, and helps you learn from your matches. The main screens are in the menu at the top. Ctrl K jumps to any screen or hero.").replace("Ctrl K", SEARCH_KEYS),
+    intro: t("Deadlock BCMA makes builds from the game's own numbers and from what top players buy, and helps you learn from your matches. The main screens are in the menu at the top. Ctrl K finds any hero, item, ability or screen.").replace("Ctrl K", SEARCH_KEYS),
     steps: [
       {
         title: t("Build maker"),

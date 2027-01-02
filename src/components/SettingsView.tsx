@@ -10,7 +10,22 @@ import ErrorNote from "./ErrorNote";
 import WindowsApp from "./WindowsApp";
 import { DAMAGES, FOCUSES } from "./GeneratorView";
 
-/** What the player sets once: their account, the defaults of each screen, and what runs in the background. */
+/** The parts of this screen: what to find each by on the page, its name, and what there is in it; translated where
+ *  shown. */
+export const SETTINGS_PARTS: [id: string, label: string, inside?: string[]][] = [
+  ["set-language", "Language"],
+  ["set-look", "Look", ["Light theme", "Spacing", "Corners", "Font", "Animations", ...THEMES.map(([, name]) => name)]],
+  ["set-account", "Your account", ["Steam account ID"]],
+  ["set-defaults", "Defaults", ["Master builder role", "Master builder damage"]],
+  ["set-backup", "Backup"],
+];
+if (!WEB) {
+  SETTINGS_PARTS.push(
+    ["set-log", "The game's console log"],
+    ["set-background", "In the background", ["Watch for my match", "Follow my matches", "Lane note at the start of a match", "Show me how my match went", "Share my finished matches"]],
+  );
+}
+
 /** The colors of the Custom theme, each with a picker and its code; the rest of the theme is worked out from them. */
 function ThemeEditor({ colors, onChange }: { colors: CustomColors; onChange: (c: CustomColors) => void }) {
   const field = (key: "bg" | "panel" | "text" | "accent" | "weapon" | "vitality" | "spirit", label: string, fallback: string) => {
@@ -73,6 +88,7 @@ const languages = Object.entries(LANGUAGES).map(([code, { name }]) => (
   </option>
 ));
 
+/** What the player sets once: their account, the defaults of each screen, and what runs in the background. */
 export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }: { version: number | null; fetchedAt: number; onRefresh: () => void; onGuide: () => void }) {
   const [account, setAccount] = useSetting(SETTINGS.account);
   const [typed, setTyped] = useState(account);
@@ -146,7 +162,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
 
   return (
     <div className="settings-view">
-      <section className="group">
+      <section className="group" id="set-language">
         {/* In English as well, for someone who can't read the language the app is in. */}
         <h3>{t("Language") + (LANG === "en" ? "" : " · Language")}</h3>
         <div className="fields">
@@ -170,7 +186,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
         </p>
       </section>
 
-      <section className="group">
+      <section className="group" id="set-look">
         <h3>{t("Look")}</h3>
         <div className="theme-grid">
           {swatches.map(([key, name, [bg, panel, text, accent]]) => (
@@ -226,7 +242,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
         </div>
       </section>
 
-      <section className="group">
+      <section className="group" id="set-account">
         <h3>{t("Your account")}</h3>
         <p className="muted">
           {t(
@@ -251,7 +267,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
       {WEB ? (
         <WindowsApp />
       ) : (
-        <section className="group">
+        <section className="group" id="set-log">
           <h3>{t("The game's console log")}</h3>
           <ErrorNote error={logError} onRetry={readLog} />
           {log && log.found && (
@@ -279,7 +295,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
         </section>
       )}
 
-      <section className="group">
+      <section className="group" id="set-defaults">
         <h3>{t("Defaults")}</h3>
         <div className="fields">
           <RankRange label="Draft and hero ranks from" />
@@ -308,7 +324,7 @@ export default function SettingsView({ version, fetchedAt, onRefresh, onGuide }:
       </section>
 
       {!WEB && (
-        <section className="group">
+        <section className="group" id="set-background">
           <h3>{t("In the background")}</h3>
           <label className="toggle-row">
             <input type="checkbox" checked={watch === "1"} onChange={(e) => setWatch(e.target.checked ? "1" : "0")} />
