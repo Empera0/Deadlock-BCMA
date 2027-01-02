@@ -65,11 +65,23 @@ The app updates itself. When there's a new version, an **Update** button shows u
 
 ## Hero tiers and draft
 
-- **Hero tiers**: how often every hero and item wins at the ranks you choose, and a page for each hero: who it beats, who beats it, what to buy against it, who it plays well with and a guide.
+- **Hero tiers**: how often every hero wins at the ranks you choose, and a page for each hero: who it beats, who beats it, what to buy against it, who it plays well with and a guide.
 - **Draft**: add the heroes as they're picked and see who works against their team and who the other side will probably ban.
 - **Street Brawl**: its own tiers, the order to put your points in round by round, and what to pick. Type the items you're offered and take the one on top.
 
 ![Street Brawl](docs/images/street-brawl.png)
+
+## Items
+
+What every item really does in matches, for every hero or just one.
+
+![Items side by side](docs/images/items.png)
+
+- **Usage and wins**: how often it's bought at the ranks you choose, how its buyers do, and whether it helps them win more than what else they could have bought at that moment.
+- **Healing, damage, protection and crowd control**: what it does in one match, for each minute it's held, for what it costs, and in all matches of the last 30 days put together. Restorative Shot, for one, heals about 1,400 in a match and 27 billion in a month.
+- **Compare**: click up to four items and they stand side by side, with the best of each number marked. Click just one to see which heroes get the most out of it.
+
+The game writes down how much each item heals and hits. What an item blocks, how long it holds enemies and what its stats add are worked out from thousands of matches, so those numbers have a ≈ next to them.
 
 ## Match analysis
 

@@ -50,6 +50,22 @@ fn items_are_ranked_against_their_own_cost() {
 }
 
 #[test]
+fn an_items_tier_is_what_it_does_to_the_chance_to_win() {
+    use engine::tiers::{item_worth, WorthRow};
+    let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
+    let ids: Vec<u64> = d.items.iter().take(5).map(|i| i.id).collect();
+    let row = |item_id, wpa, standard_error| WorthRow { item_id, wpa, standard_error, purchases: 1_000 };
+    // The last one is not in the game data.
+    let rows = [row(ids[0], -2.0, 0.05), row(ids[1], 0.2, 0.05), row(ids[2], 2.0, 0.05), row(ids[3], 6.0, 6.0), row(ids[4], 0.6, 0.05), row(1, 9.0, 0.05)];
+    let worth = item_worth(&d, &rows);
+    assert_eq!(worth.iter().map(|w| w.tier.as_str()).collect::<Vec<_>>(), ["S", "A", "A", "B", "D"]);
+    assert_eq!(worth[0].item, d.items[2].class_name);
+    // Six points from a handful of purchases say less than two from thousands.
+    let few = worth.iter().find(|w| w.item == d.items[3].class_name).unwrap();
+    assert!(few.wins > 0.0 && few.wins < worth[0].wins);
+}
+
+#[test]
 fn a_players_heroes_stand_beside_the_average_player() {
     use engine::tiers::{mastery, MyHeroRow};
     let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();

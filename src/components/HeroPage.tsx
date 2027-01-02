@@ -124,14 +124,12 @@ export default function HeroPage({
               </span>
             </div>
           )}
-          {!brawl && (
-            <div className="hero-page-actions">
-              <button onClick={onBuild}>{t("Open its build")}</button>
-              <button className="ghost" onClick={onItems}>
-                {t("Its items")}
-              </button>
-            </div>
-          )}
+          <div className="hero-page-actions">
+            {!brawl && <button onClick={onBuild}>{t("Open its build")}</button>}
+            <button className="ghost" onClick={onItems}>
+              {t("Its items")}
+            </button>
+          </div>
         </div>
       </div>
       {brawl && <BrawlGuide hero={hero} />}

@@ -153,6 +153,26 @@ pub fn item_tiers(b: &Backend, mode: Mode, badge: u32, max_badge: Option<u32>, h
     Ok(engine::tiers::item_tiers(&data, &rows, players))
 }
 
+/// What buying each item does to the chance to win at a rank range, for every hero or for one: a purchase next to the
+/// others its buyer could have made at that moment. The service works it out for 6v6 only.
+pub fn item_worth(b: &Backend, badge: u32, max_badge: Option<u32>, hero_id: Option<u64>) -> Result<Vec<engine::tiers::ItemWorth>, String> {
+    let data = b.data();
+    let cache = Analytics::new(b.host(), &data);
+    let query = with_max(&hero_id.map(|h| format!("hero_ids={h}")).unwrap_or_default(), max_badge);
+    let rows: Vec<engine::tiers::WorthRow> = parse(&cache.over("item-wpa-stats", &query, badge, DRAFT_DAYS)?)?;
+    Ok(engine::tiers::item_worth(&data, &rows))
+}
+
+/// What each item of a mode does in a match, for every hero or for one. It was measured beforehand, so nobody is asked.
+pub fn item_effects(_: &Backend, mode: Mode, hero_id: Option<u64>) -> Result<engine::item_effects::EffectsReport, String> {
+    Ok(engine::item_effects::effects(mode, hero_id))
+}
+
+/// What one item does on each hero that buys it, the most frequent buyers first.
+pub fn item_heroes(_: &Backend, mode: Mode, item: String) -> Result<Vec<engine::item_effects::Effects>, String> {
+    Ok(engine::item_effects::by_hero(mode, &item))
+}
+
 #[derive(serde::Serialize)]
 pub struct BrawlGuide {
     /// The items by how they do on the hero, the best of each cost first.

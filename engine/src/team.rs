@@ -132,7 +132,8 @@ fn effects_of_props<'a>(props: impl Iterator<Item = (&'a str, f64, Option<&'a st
 /// Whether an item's own text says it slows enemies. Some items carry slow numbers they no longer use (Glass
 /// Cannon), or ones that are not on enemies.
 pub fn slows_enemies(item: &Item) -> bool {
-    let t = item.description.to_lowercase();
+    // Some only keep their owner from being slowed.
+    let t = item.description.to_lowercase().replace("slow resistance", "").replace("immune to slows", "");
     t.contains("slow") && !t.contains("fire rate slowed") || t.contains("move speed reduc") || t.contains("move speed reduced")
 }
 

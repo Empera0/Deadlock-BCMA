@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { api, fmt, Hero, HeroTier, Mode } from "../api";
 import HeroPage from "./HeroPage";
-import ItemTiers from "./ItemTiers";
 import MyHeroes from "./MyHeroes";
 import MetaShift from "./MetaShift";
 import { named } from "../engineText";
@@ -32,10 +31,9 @@ const TYPES = ["brawler", "marksman", "mystic", "assassin", "healer"];
 const kda = (h: HeroTier) => (h.kills + h.assists) / Math.max(h.deaths, 1);
 
 /** Every hero at the chosen ranks: how often it wins, is picked and banned, and what its players average. */
-export default function TiersView({ heroes, onBuild }: { heroes: Hero[]; onBuild: (heroClass: string) => void }) {
-  const [view, setView] = useState<"heroes" | "items" | "mine" | "meta">("heroes");
+export default function TiersView({ heroes, onBuild, onItems }: { heroes: Hero[]; onBuild: (heroClass: string) => void; onItems: (heroId: number) => void }) {
+  const [view, setView] = useState<"heroes" | "mine" | "meta">("heroes");
   const [open, setOpen] = useState<number | null>(null);
-  const [itemHero, setItemHero] = useState<number | null>(null);
   const [modeSetting, setMode] = useSetting(SETTINGS.tiersMode);
   const mode: Mode = modeSetting === "street_brawl" ? "street_brawl" : "normal";
   const brawl = mode === "street_brawl";
@@ -84,9 +82,6 @@ export default function TiersView({ heroes, onBuild }: { heroes: Hero[]; onBuild
         <button className={view === "heroes" && open === null ? "on" : ""} onClick={() => (setView("heroes"), setOpen(null))}>
           {t("Heroes")}
         </button>
-        <button className={view === "items" ? "on" : ""} onClick={() => (setView("items"), setOpen(null))}>
-          {t("Items")}
-        </button>
         <button className={view === "mine" && open === null ? "on" : ""} onClick={() => (setView("mine"), setOpen(null))}>
           {t("My heroes")}
         </button>
@@ -117,7 +112,7 @@ export default function TiersView({ heroes, onBuild }: { heroes: Hero[]; onBuild
           maxBadge={maxBadge}
           onBack={() => setOpen(null)}
           onBuild={() => onBuild(opened.class_name)}
-          onItems={() => (setItemHero(opened.id), setView("items"), setOpen(null))}
+          onItems={() => onItems(opened.id)}
         />
       </div>
     );
@@ -133,13 +128,6 @@ export default function TiersView({ heroes, onBuild }: { heroes: Hero[]; onBuild
       <div className="tiers-view">
         {tabs}
         <MetaShift mode={mode} badge={badge} maxBadge={maxBadge} />
-      </div>
-    );
-  if (view === "items")
-    return (
-      <div className="tiers-view">
-        {tabs}
-        <ItemTiers mode={mode} heroes={heroes} badge={badge} maxBadge={maxBadge} hero={itemHero} onHero={setItemHero} />
       </div>
     );
   return (

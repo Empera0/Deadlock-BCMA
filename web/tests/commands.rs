@@ -78,6 +78,11 @@ fn service(url: &str) -> Answer {
                 })
                 .collect()
         }
+        "/analytics/item-wpa-stats" => data
+            .items
+            .iter()
+            .map(|i| json!({ "item_id": i.id, "bucket": 0, "wpa": made_up(&[i.id, of], 600) as f64 / 100.0 - 3.0, "standard_error": 0.2, "grade": "unclear", "purchases": 9_000 }))
+            .collect(),
         "/analytics/hero-counter-stats" | "/analytics/hero-synergy-stats" => data
             .heroes
             .iter()
@@ -273,6 +278,7 @@ fn everything() -> Vec<(&'static str, Value)> {
     let data = &*DATA;
     let class = |name: &str| data.heroes.iter().find(|h| h.name == name).unwrap().class_name.clone();
     let id = |name: &str| data.heroes.iter().find(|h| h.name == name).unwrap().id;
+    let item = |name: &str| data.items.iter().find(|i| i.name == name).unwrap().class_name.clone();
     let items: Vec<&str> = data.items.iter().filter(|i| i.cost == 1_600).take(5).map(|i| i.class_name.as_str()).collect();
     let build = json!({ "hero": class("Infernus"), "purchases": items, "souls": 20_000, "ability_tiers": [2, 1, 1, 0] });
     let account = account().to_string();
@@ -314,6 +320,9 @@ fn everything() -> Vec<(&'static str, Value)> {
         ("hero_page", with(json!({ "mode": "normal", "heroId": id("Haze") }))),
         ("hero_counters", with(json!({ "mode": "normal", "heroId": id("Haze") }))),
         ("item_tiers", with(json!({ "mode": "normal", "heroId": null }))),
+        ("item_worth", with(json!({ "heroId": null }))),
+        ("item_effects", json!({ "mode": "normal", "heroId": null })),
+        ("item_heroes", json!({ "mode": "normal", "item": item("Restorative Shot") })),
         ("game_builds", with(json!({ "heroId": id("Haze"), "search": "" }))),
         ("game_builds", with(json!({ "heroId": id("Haze"), "search": "Ünlü build 1" }))),
         ("game_builds", with(json!({ "heroId": id("Haze"), "search": "7" }))),
@@ -324,6 +333,7 @@ fn everything() -> Vec<(&'static str, Value)> {
         ("hero_page", with(json!({ "mode": "street_brawl", "heroId": id("Haze") }))),
         ("hero_counters", with(json!({ "mode": "street_brawl", "heroId": id("Haze") }))),
         ("item_tiers", with(json!({ "mode": "street_brawl", "heroId": null }))),
+        ("item_effects", json!({ "mode": "street_brawl", "heroId": id("Haze") })),
         ("meta_shift", with(json!({ "mode": "street_brawl", "patch": null }))),
         ("my_heroes", with(json!({ "mode": "street_brawl", "accountId": ACCOUNT.to_string() }))),
         ("brawl_guide", json!({ "heroId": id("Haze") })),

@@ -8,7 +8,7 @@ import { marked } from "./marked";
 
 const SEEN_KEY = "guide-seen";
 
-export type GuideTopic = "start" | "build" | "generator" | "draft" | "live" | "heroes" | "mygame" | "match" | "setup" | "settings";
+export type GuideTopic = "start" | "build" | "generator" | "draft" | "live" | "heroes" | "items" | "mygame" | "match" | "setup" | "settings";
 
 interface Step {
   title: string;
@@ -49,6 +49,12 @@ const TOPICS: Topic[] = [
         title: t("Hero tiers"),
         body: t(
           "How every hero is doing at the ranks you choose: wins, picks, bans and what their players average.",
+        ),
+      },
+      {
+        title: t("Items"),
+        body: t(
+          "What every item does in real matches: how often it's bought, whether it wins games, and how much it heals, hits, blocks and stuns, in one match and in all of them. Put up to four side by side.",
         ),
       },
       {
@@ -275,15 +281,46 @@ const TOPICS: Topic[] = [
         ),
       },
       {
-        title: t("Items"),
-        body: t(
-          "The Items tab ranks the shop at the same ranks, for every hero or just one: win rate, how many players buy it and when. Items are compared with others at the same price, because expensive ones are bought by players who are already ahead.",
-        ),
-      },
-      {
         title: t("My heroes and Patch effect"),
         body: t(
           "My heroes puts your own numbers next to the average player's at your rank. Patch effect shows which heroes and items win or get picked more since the last patch.",
+        ),
+      },
+    ],
+  },
+  {
+    key: "items",
+    title: t("Items"),
+    intro: t("What every item does in real matches, and how it holds up next to the others."),
+    steps: [
+      {
+        title: t("Does it win games?"),
+        body: t(
+          "The win rate alone can fool you: expensive items are bought by players who are already ahead. **Helps win** puts each purchase next to what else its buyer could have bought at that moment. +1 means one more win in 100 matches. In Street Brawl nobody buys anything, so it's how far an item's win rate is from the others at its cost.",
+        ),
+      },
+      {
+        title: t("What does it do?"),
+        body: t(
+          "**Healing**, **Damage**, **Protection** and **Crowd control** show what an item does in one match, for each minute it's held, for what it costs, and added up over every match of the last 30 days. Click a column to sort by it.",
+        ),
+      },
+      {
+        title: t("Numbers with ≈"),
+        body: t(
+          "The game writes down how much an item heals and hits. It doesn't say which item blocked the damage, held an enemy or made your gun stronger. The app works that out from thousands of matches, so take a number with ≈ as a rough one.",
+        ),
+      },
+      {
+        title: t("Compare items"),
+        body: t(
+          "Click an item to see everything about it, and the heroes that get the most out of it. Click more items and they stand side by side, with the best of each number marked.",
+        ),
+      },
+      {
+        title: t("One hero, or your ranks"),
+        body: t(
+          "Pick a hero at the top and every number is about that hero. The ranks change how often an item is bought and how its buyers do. What an item does in a match is measured over all ranks.",
         ),
       },
     ],

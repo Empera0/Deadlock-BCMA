@@ -165,7 +165,9 @@ fn prop(key: &str, p: &Value) -> (Prop, bool) {
         .unwrap_or("")
         .to_string();
     let modifier = Some(text(p, "provided_property_type"))
-        .filter(|m| !m.is_empty() && m != "MODIFIER_VALUE_INVALID");
+        .filter(|m| !m.is_empty() && m != "MODIFIER_VALUE_INVALID")
+        // Vampiric Burst's and Fury Trance's fire rate comes without the name of the stat it raises.
+        .or_else(|| (key == "ActiveBonusFireRate").then(|| "MODIFIER_VALUE_FIRE_RATE".to_string()));
     (
         Prop {
             key: key.to_string(),

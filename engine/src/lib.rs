@@ -14,6 +14,7 @@ pub mod deaths;
 pub mod draft;
 pub mod fights;
 pub mod history;
+pub mod item_effects;
 pub mod kills;
 pub mod kit;
 pub mod matches;

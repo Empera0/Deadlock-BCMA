@@ -116,6 +116,9 @@ commands! {
     heroes::hero_page(mode: Mode, hero_id: u64, badge: u32, max_badge: Option<u32>);
     heroes::hero_counters(mode: Mode, hero_id: u64, badge: u32, max_badge: Option<u32>);
     heroes::item_tiers(mode: Mode, badge: u32, max_badge: Option<u32>, hero_id: Option<u64>);
+    heroes::item_worth(badge: u32, max_badge: Option<u32>, hero_id: Option<u64>);
+    heroes::item_effects(mode: Mode, hero_id: Option<u64>);
+    heroes::item_heroes(mode: Mode, item: String);
     heroes::brawl_guide(hero_id: u64);
     heroes::meta_shift(mode: Mode, patch: Option<u64>, badge: u32, max_badge: Option<u32>);
     heroes::my_heroes(mode: Mode, account_id: String, badge: u32, max_badge: Option<u32>);

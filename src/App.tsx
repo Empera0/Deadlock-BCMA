@@ -15,6 +15,7 @@ import Shop from "./components/Shop";
 import StatsPanel from "./components/StatsPanel";
 import Guide, { GuideButton, useFirstStart, useGuide } from "./components/Guide";
 import SettingsView from "./components/SettingsView";
+import ItemsView from "./components/ItemsView";
 import TiersView from "./components/TiersView";
 import CommandPalette, { heroCommands, SEARCH_KEYS } from "./components/CommandPalette";
 import PostMatch from "./components/PostMatch";
@@ -77,7 +78,7 @@ function Kept({ shown, children }: { shown: boolean; children: ReactNode }) {
   return opened && <div style={{ display: shown ? "contents" : "none" }}>{children}</div>;
 }
 
-type Mode = "build" | "generator" | "draft" | "live" | "heroes" | "mygame" | "match" | "settings";
+type Mode = "build" | "generator" | "draft" | "live" | "heroes" | "items" | "mygame" | "match" | "settings";
 /** The screens, in the order of the top menu; the names translated where shown. */
 const SCREENS: [Mode, string][] = [
   ["build", "Build maker"],
@@ -85,6 +86,7 @@ const SCREENS: [Mode, string][] = [
   ["draft", "Draft"],
   ["live", "Live"],
   ["heroes", "Hero tiers"],
+  ["items", "Items"],
   ["mygame", "My game"],
   ["match", "Match analysis"],
   ["settings", "Settings"],
@@ -142,6 +144,8 @@ export default function App() {
   const [masterPreset, setMasterPreset] = useState<MatchPreset | null>(null);
   // Set to open the Build generator on its Popular tab, from the hero list.
   const [popularAt, setPopularAt] = useState(0);
+  // The hero the Items screen is about; null for all of them.
+  const [itemHero, setItemHero] = useState<number | null>(null);
   const [searching, setSearching] = useState(false);
   // The match being played: the Live tab is marked while one is on, and opens when one starts.
   const live = useLive();
@@ -497,8 +501,16 @@ export default function App() {
             setPopularAt(Date.now());
             setMode("generator");
           }}
+          onItems={(heroId) => {
+            setItemHero(heroId);
+            setMode("items");
+          }}
         />
       )}
+
+      <Kept shown={mode === "items"}>
+        <ItemsView shown={mode === "items"} heroes={data.heroes} catalog={items} hero={itemHero} onHero={setItemHero} />
+      </Kept>
 
       {mode === "generator" && sheet && (
         <GeneratorView

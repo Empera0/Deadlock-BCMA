@@ -179,6 +179,50 @@ pub fn item_tiers(data: &GameData, rows: &[crate::popular::ItemStat], players: u
     out
 }
 
+/// A row of the API's item-wpa-stats: how much more often a purchase ended in a win than the other items of the same
+/// tier, bought by the same hero at the same time of a match that stood the same.
+#[derive(Debug, Clone, Default, Deserialize)]
+#[serde(default)]
+pub struct WorthRow {
+    pub item_id: u64,
+    /// Percentage points, and the standard error of them.
+    pub wpa: f64,
+    pub standard_error: f64,
+    pub purchases: u64,
+}
+
+/// What buying an item does to the chance to win, next to what else its buyers could have bought at that moment.
+#[derive(Debug, Clone, Serialize)]
+pub struct ItemWorth {
+    pub item: String,
+    /// Wins more in 100 matches with it, pulled toward none by how little is known.
+    pub wins: f64,
+    /// S, A, B, C or D by that.
+    pub tier: String,
+    pub purchases: u64,
+}
+
+/// How far apart items usually are in what they do to the chance to win, percentage points.
+const WORTH_SPREAD: f64 = 1.5;
+/// Tiers by how many more matches in 100 an item wins.
+const WORTH_TIERS: [(&str, f64); 4] = [("S", 1.0), ("A", 0.35), ("B", -0.35), ("C", -1.0)];
+
+/// What each item does to the chance to win, the best first. An item the game data doesn't know is left out.
+pub fn item_worth(data: &GameData, rows: &[WorthRow]) -> Vec<ItemWorth> {
+    let mut out: Vec<ItemWorth> = rows
+        .iter()
+        .filter_map(|r| {
+            let item = data.items.iter().find(|i| i.id == r.item_id)?;
+            let known = WORTH_SPREAD.powi(2) / (WORTH_SPREAD.powi(2) + r.standard_error.powi(2));
+            let wins = r.wpa * known;
+            let tier = WORTH_TIERS.iter().find(|(_, above)| wins >= *above).map(|(t, _)| *t).unwrap_or("D");
+            Some(ItemWorth { item: item.class_name.clone(), wins, tier: tier.to_string(), purchases: r.purchases })
+        })
+        .collect();
+    out.sort_by(|a, b| b.wins.total_cmp(&a.wins));
+    out
+}
+
 /// An item does badly or well from this many points under or over the others of its cost, in this many matches.
 pub const CLEAR: f64 = 1.0;
 pub const ENOUGH_BOUGHT: u64 = 200;

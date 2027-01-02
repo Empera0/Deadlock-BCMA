@@ -14,6 +14,9 @@ const media = (query: string) => {
  *  The window on Windows never gets there, the browser version does. */
 export const usePhone = media("(max-width: 760px)");
 
+/** Whether the window is too narrow for two things beside each other. */
+export const useNarrow = media("(max-width: 1000px)");
+
 /** Whether fingers do the clicking. They can't point at a thing without pressing it, and have no right button. */
 export const useTouch = media("(hover: none)");
 

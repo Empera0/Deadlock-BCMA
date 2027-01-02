@@ -652,6 +652,58 @@ export interface ItemTier {
   buy_minute: number;
 }
 
+/** What buying an item does to the chance to win, next to what else its buyers could have bought at that moment. */
+export interface ItemWorth {
+  item: string;
+  /** Matches won more in 100. */
+  wins: number;
+  tier: string;
+  purchases: number;
+}
+
+/** What an item does for one buyer in a match, on average: amounts of health, and seconds added up over the enemies. */
+export interface ItemEffects {
+  item: string;
+  /** The hero the numbers are for; null for all of them together. */
+  hero_id: number | null;
+  /** Players in the measured matches who bought it, and their percent of all, or of that hero's. */
+  buyers: number;
+  share: number;
+  /** Minutes it is held. */
+  minutes: number;
+  /** Percent of its buyers who built it into a bigger item, and who sold it. */
+  built: number;
+  sold: number;
+  healing: number;
+  healing_allies: number;
+  healing_cut: number;
+  /** Its own damage to heroes, the part of it in kills, and its damage to everything else. */
+  damage: number;
+  damage_kills: number;
+  damage_other: number;
+  /** What its stats add to its owner's damage to heroes. */
+  stats_gun: number;
+  stats_spirit: number;
+  stats_melee: number;
+  blocked_bullets: number;
+  blocked_spirit: number;
+  blocked_any: number;
+  blocked_allies: number;
+  stun: number;
+  silence: number;
+  disarm: number;
+  root: number;
+  slow: number;
+}
+
+export interface EffectsReport {
+  matches: number;
+  /** Days of the first and the last match measured, like 2027-01-02. */
+  from: string;
+  to: string;
+  items: ItemEffects[];
+}
+
 /** An ability upgrade: the ability's slot (0 to 3) and the tier it reaches (1 to 3). */
 export type PointStep = [number, number];
 
@@ -916,6 +968,11 @@ export const api = {
   /** The items that win more against a hero than others of their price, the best first. */
   heroCounters: (mode: Mode, heroId: number, badge: number, maxBadge: number | null) => call<CounterItem[]>("hero_counters", { mode, heroId, badge, maxBadge }),
   itemTiers: (mode: Mode, badge: number, maxBadge: number | null, heroId: number | null) => call<ItemTier[]>("item_tiers", { mode, badge, maxBadge, heroId }),
+  /** What each item does to the chance to win in 6v6; the statistics service knows it for no other mode. */
+  itemWorth: (badge: number, maxBadge: number | null, heroId: number | null) => call<ItemWorth[]>("item_worth", { badge, maxBadge, heroId }),
+  itemEffects: (mode: Mode, heroId: number | null) => call<EffectsReport>("item_effects", { mode, heroId }),
+  /** What one item does on each hero that buys it, the most frequent buyers first. */
+  itemHeroes: (mode: Mode, item: string) => call<ItemEffects[]>("item_heroes", { mode, item }),
   /** In-game builds of a hero: the most played and most winning ones, or the ones with the text in their name. */
   gameBuilds: (heroId: number, search: string, badge: number, maxBadge: number | null) => call<GameBuilds>("game_builds", { heroId, search, badge, maxBadge }),
   gameBuildStudy: (heroId: number, buildId: number, badge: number, maxBadge: number | null) => call<GameBuildStudy>("game_build_study", { heroId, buildId, badge, maxBadge }),

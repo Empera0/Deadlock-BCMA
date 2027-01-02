@@ -2944,6 +2944,7 @@ header {
 header.match,
 header.draft,
 header.heroes,
+header.items,
 header.mygame,
 header.settings {
   display: none;
@@ -9691,6 +9692,549 @@ textarea:focus {
   pointer-events: auto;
 }
 
+/* ================================================================== Items
+   The table on the left and what is chosen from it on the right, each scrolling on its own. A bar shows what an amount
+   is made of: a filled piece is what the game wrote down, an outlined one what was worked out. */
+.items-view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 12px 20px 16px;
+}
+.items-view .draft-bar > input {
+  margin-left: auto;
+}
+.it-topics {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.it-topics button {
+  flex: none;
+}
+.it-about {
+  margin: 0;
+  max-width: 1100px;
+}
+.it-body {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 33vw, 540px);
+  gap: 16px;
+}
+.it-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+  container-type: inline-size;
+}
+.it-scroll {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.it-none {
+  margin: 0;
+  padding: 14px;
+}
+.it-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+.it-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  font: 500 10px/1.3 var(--mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.it-table th.left {
+  padding: 8px;
+}
+.it-table th > button {
+  width: 100%;
+  padding: 8px;
+  border: none;
+  background: none;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: inherit;
+  color: inherit;
+}
+.it-table th > button:hover {
+  color: var(--text);
+}
+.it-table th.on {
+  color: var(--accent);
+}
+.it-table th[aria-sort="descending"] > button::after {
+  content: "\00a0↓";
+}
+.it-table th[aria-sort="ascending"] > button::after {
+  content: "\00a0↑";
+}
+.it-table td {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+}
+.it-table tr:last-child td {
+  border-bottom: none;
+}
+.it-table .left,
+.it-table th:nth-child(2),
+.it-table td:nth-child(2),
+.it-table .left + th,
+.it-table .left + td {
+  text-align: left;
+}
+.it-table tbody tr {
+  cursor: pointer;
+}
+.it-table tbody tr:hover td {
+  background: var(--hover);
+}
+.it-table tbody tr.on td {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.it-table .item-cell {
+  vertical-align: middle;
+}
+.it-table .item-cell img {
+  width: 26px;
+  height: 26px;
+}
+/* The cost stands under the name where its column has no room. */
+.it-table .item-cell small {
+  display: none;
+}
+.it-table .good {
+  color: var(--good);
+}
+.it-table .bad {
+  color: var(--bad);
+}
+.it-pick {
+  width: 30px;
+}
+.it-table td.it-pick {
+  padding: 3px 0 3px 10px;
+}
+.it-pick button {
+  display: block;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  border: 1px solid var(--line-hover);
+  background: none;
+}
+.it-pick button[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent);
+  box-shadow: inset 0 0 0 2px var(--panel);
+}
+
+/* Bars. */
+.it-amount {
+  display: grid;
+  grid-template-columns: minmax(40px, 1fr) 46px;
+  align-items: center;
+  gap: 8px;
+}
+.it-table .wide {
+  width: 26%;
+  min-width: 120px;
+}
+.it-bar {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+  min-width: 0;
+}
+.it-bar i,
+.it-legend i {
+  --fill: color-mix(in srgb, var(--vitality) 90%, var(--panel));
+  flex: none;
+  min-width: 2px;
+  background: var(--fill);
+}
+.it-bar i {
+  height: 100%;
+}
+:is(.it-bar, .it-legend) :is(.own, .bullets, .stats) {
+  --fill: color-mix(in srgb, var(--weapon) 90%, var(--panel));
+}
+:is(.it-bar, .it-legend) :is(.allies, .spirit, .held) {
+  --fill: color-mix(in srgb, var(--spirit) 90%, var(--panel));
+}
+:is(.it-bar, .it-legend) .share {
+  --fill: var(--line-hover);
+}
+:is(.it-bar, .it-legend) .stats {
+  background: color-mix(in srgb, var(--fill) 22%, transparent);
+  box-shadow: inset 0 0 0 1px var(--fill);
+}
+.it-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  font-size: 12px;
+  color: var(--text-2);
+}
+.it-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.it-legend i {
+  width: 10px;
+  height: 10px;
+}
+
+/* What is chosen. */
+.it-side {
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+.it-empty {
+  padding: 22px 20px;
+}
+.it-empty p {
+  margin: 6px 0 0;
+}
+.it-card {
+  display: flex;
+  flex-direction: column;
+}
+.it-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+}
+.it-head img {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid var(--cat);
+}
+.it-head > span:not(.tier-badge) {
+  flex: 1;
+  min-width: 0;
+}
+.it-head b {
+  display: block;
+  font-size: 17px;
+  font-weight: 560;
+}
+.it-rivals {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 16px 14px;
+  padding: 6px 10px;
+  text-align: left;
+}
+.it-rivals span {
+  display: flex;
+  gap: 4px;
+}
+.it-rivals img {
+  width: 24px;
+  height: 24px;
+}
+.it-card section,
+.it-card > p {
+  margin: 0;
+  padding: 14px 16px;
+  border-top: 1px solid var(--line);
+}
+.it-card h4 {
+  margin: 0 0 8px;
+}
+.it-lead {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+.it-lead b {
+  display: block;
+  font-size: 25px;
+  font-weight: 560;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.it-card section > .it-bar {
+  height: 10px;
+}
+.it-card .it-legend {
+  margin: 6px 0 8px;
+}
+.it-card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: 20px;
+  margin: 0;
+}
+.it-card dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 0;
+  border-bottom: 1px solid var(--line);
+}
+.it-card dt {
+  color: var(--text-2);
+}
+.it-card dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.it-hero {
+  display: grid;
+  grid-template-columns: 24px minmax(70px, 110px) 1fr 52px;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 3px 4px;
+  border: none;
+  text-align: left;
+}
+.it-hero.on {
+  background: color-mix(in srgb, var(--accent) 11%, transparent);
+}
+.it-hero img {
+  width: 24px;
+  height: 24px;
+}
+.it-hero > span:not(.it-bar) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.it-hero b {
+  text-align: right;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Side by side. */
+.it-several {
+  container-type: inline-size;
+}
+.it-several-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+}
+.it-several table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+}
+.it-several thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 4px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  text-align: left;
+  font-weight: 500;
+}
+.it-several thead img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 6px;
+  border: 1.5px solid var(--cat);
+}
+.it-several thead span {
+  display: block;
+  font-size: 12px;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+.it-several thead button {
+  float: right;
+  padding: 0 7px;
+}
+.it-several tbody th,
+.it-several td {
+  padding: 5px 4px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+.it-several th:first-child {
+  width: 36%;
+  padding-left: 14px;
+}
+.it-several.many th:first-child {
+  width: 27%;
+}
+.it-several tbody th {
+  font-weight: 400;
+  color: var(--text-2);
+}
+.it-several .it-group th {
+  padding: 16px 14px 6px;
+  font: 500 10.5px/1.3 var(--mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.it-several .best {
+  color: var(--good);
+  font-weight: 650;
+}
+.it-several .it-bar {
+  height: 6px;
+  margin-top: 4px;
+}
+/* Three or four items and little room: what a row is about stands over its numbers. */
+@container (max-width: 460px) {
+  .it-several.many :is(table, thead, tbody) {
+    display: block;
+  }
+  .it-several.many thead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--panel);
+  }
+  .it-several.many tr {
+    display: grid;
+    grid-template-columns: repeat(var(--items), minmax(0, 1fr));
+    padding: 0 10px;
+    border-bottom: 1px solid var(--line);
+  }
+  .it-several.many :is(th, td) {
+    border: none;
+  }
+  .it-several.many thead th:first-child {
+    display: none;
+  }
+  .it-several.many tbody th:first-child {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 6px 4px 0;
+    font-size: 12px;
+  }
+  .it-several.many td {
+    padding: 1px 4px 6px;
+  }
+  .it-several.many .it-group th:first-child {
+    padding: 16px 4px 6px;
+    font-size: 10.5px;
+  }
+}
+
+/* No room for both: what is chosen waits at the bottom and opens over the table. */
+.it-tray {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+}
+.it-tray .item-cell {
+  padding: 0;
+  border: none;
+}
+.it-tray .item-cell img {
+  width: 34px;
+  height: 34px;
+}
+.it-tray .primary {
+  margin-left: auto;
+}
+.it-sheet {
+  display: flex;
+  flex-direction: column;
+  width: min(620px, 94vw);
+  max-height: 88vh;
+  overflow: auto;
+  padding: 0;
+  background: var(--panel);
+}
+.it-close {
+  order: 1;
+  flex: none;
+  margin: 14px 16px;
+}
+@container (max-width: 900px) {
+  .it-table th {
+    letter-spacing: 0;
+  }
+  .it-table :is(th > button, td) {
+    padding-left: 6px;
+    padding-right: 6px;
+  }
+  /* A long name takes two lines rather than pushing the last numbers out. */
+  .it-table .item-cell {
+    white-space: normal;
+  }
+}
+@container (max-width: 760px) {
+  .it-table .spare {
+    display: none;
+  }
+}
+@container (max-width: 640px) {
+  .it-table .minor {
+    display: none;
+  }
+  .it-table td {
+    white-space: normal;
+  }
+  .it-table .item-cell small {
+    display: block;
+  }
+  .it-table .wide {
+    min-width: 96px;
+  }
+  .it-amount {
+    grid-template-columns: minmax(20px, 1fr) auto;
+    gap: 6px;
+  }
+}
+@media (max-width: 1000px) {
+  .it-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* ================================================================== Phones
    The browser version in a narrow window (src/phone.ts has the same width). The page itself scrolls, one column wide;
    what is wider than that, such as tables, scrolls sideways in its own place. */
@@ -10002,6 +10546,40 @@ textarea:focus {
   .teams .gen-actions {
     flex-wrap: wrap;
     margin-left: 0;
+  }
+
+  /* Items: the page scrolls, and what is chosen waits at the bottom of the screen. */
+  .items-view {
+    flex: none;
+    padding: 12px;
+  }
+  .items-view .draft-bar {
+    gap: 8px;
+  }
+  .items-view .draft-bar > input {
+    flex: 1 1 100%;
+    max-width: none;
+    margin: 0;
+  }
+  .it-topics {
+    max-width: 100%;
+  }
+  .it-scroll {
+    overflow: auto visible;
+  }
+  .it-table {
+    display: table;
+  }
+  .it-tray {
+    position: sticky;
+    bottom: 10px;
+    z-index: 5;
+  }
+  .it-card dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .it-several table {
+    display: table;
   }
 
   /* Dialogs. */

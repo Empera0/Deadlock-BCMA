@@ -9,6 +9,9 @@ export const SETTINGS = {
   draftMaxBadge: "draft-max-badge",
   /** The mode the tier lists are about: "normal" or "street_brawl". */
   tiersMode: "tiers-mode",
+  /** The ranks the Items screen is about: all of them to start with, as it adds up every match. */
+  itemsBadge: "items-badge",
+  itemsMaxBadge: "items-max-badge",
   /** The ranks the Build generator reads what players build at: "" for the top of the ladder, else as the Draft's. */
   buildBadge: "build-badge",
   buildMaxBadge: "build-max-badge",
@@ -46,6 +49,8 @@ export const DEFAULTS: Record<string, string> = {
   [SETTINGS.draftBadge]: "101",
   [SETTINGS.draftMaxBadge]: "",
   [SETTINGS.tiersMode]: "normal",
+  [SETTINGS.itemsBadge]: "0",
+  [SETTINGS.itemsMaxBadge]: "",
   [SETTINGS.buildBadge]: "",
   [SETTINGS.buildMaxBadge]: "",
   [SETTINGS.compareWith]: "top",

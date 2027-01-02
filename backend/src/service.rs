@@ -154,7 +154,10 @@ impl<'a> Analytics<'a> {
     fn question(&self, endpoint: &str, query: &str, badge: u32, days: u64) -> Question {
         let (of, filter) = matches_of(self.mode, badge);
         let key: String = format!("{endpoint}-{query}-{of}-d{days}").chars().map(|c| if c.is_ascii_alphanumeric() { c } else { '_' }).collect();
-        let filters = format!("min_unix_timestamp={}&{filter}", days_ago(self.host, days));
+        // Every rank goes without a lowest one: the service has the answers over all of them ready, and works the others
+        // out as they are asked for.
+        let filter = if self.mode == Mode::Normal && badge == 0 { String::new() } else { format!("&{filter}") };
+        let filters = format!("min_unix_timestamp={}{filter}", days_ago(self.host, days));
         let full = if query.is_empty() { filters } else { format!("{query}&{filters}") };
         Question {
             path: format!("{FOLDER}/v{}-{key}.json", self.version),
