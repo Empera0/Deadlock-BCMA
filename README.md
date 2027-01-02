@@ -27,7 +27,7 @@
 
 ![On a phone](docs/images/phone.png)
 
-**Share** turns a build into a link. Whoever opens it sees the build with all its numbers, right in their browser.
+**Share** turns a build or a match into a link. Whoever opens it sees the build with all its numbers, or the whole analysis of the match, right in their browser.
 
 A web page can't see your game, though. The Windows app can: when your match starts it shows both teams and your lane and makes your build on its own, and when the match ends it tells you how it went.
 
@@ -46,7 +46,7 @@ The app updates itself. When there's a new version, an **Update** button shows u
 
 - A shop laid out like the one in the game, with every item's stats and text.
 - Stats for any hero at any souls and level: weapon, vitality, spirit, and what they do against a target's health and resists. Click a stat to see where it comes from.
-- **Combo**: put abilities, shots, melee and items in order and see the damage, the time to kill and the healing. **Who it kills** tries it on every hero at minutes 10, 20 and 30, and tells you which extra item would kill more of them.
+- **Combo**: put abilities, shots, melee and items in order and see the damage, the time to kill and the healing. **Who it kills** tries it on every hero at minutes 10, 20 and 30, and tells you which extra item would kill more of them. **Who kills you** turns it around: which heroes take you down by then, and the item that saves you from most of them.
 - **Import**: find a build made in the game by its name or number, see what its players really buy and what to change, and open it here.
 - **Misc**: how fast your build clears camps, and what the Unstable Rift gives the team that's behind.
 - **Advisor**: which purchase, upgrade or swap helps you most in a fight right now.
@@ -65,7 +65,7 @@ The app updates itself. When there's a new version, an **Update** button shows u
 
 ## Hero tiers and draft
 
-- **Hero tiers**: how often every hero and item wins at the ranks you choose, and a page for each hero: who it beats, who beats it, who it plays well with and a guide.
+- **Hero tiers**: how often every hero and item wins at the ranks you choose, and a page for each hero: who it beats, who beats it, what to buy against it, who it plays well with and a guide.
 - **Draft**: add the heroes as they're picked and see who works against their team and who the other side will probably ban.
 - **Street Brawl**: its own tiers, the order to put your points in round by round, and what to pick. Type the items you're offered and take the one on top.
 
@@ -78,9 +78,12 @@ Type a match ID, or your Steam account to pick from your recent matches, Street 
 ![The match in short](docs/images/match-story.png)
 
 - **The match in short**: the lanes, the soul lead, the biggest swing, who carried and what cost the losing team.
+- **Chance to win**: how likely each team was to win at every moment, and the kills, buildings and fights that moved it the most.
 - **Player ranking** from 0 to 100, scored by role, with the reasons behind every place.
 - **Team fights**: who was there, who wasn't and what they were doing instead, and what the winners made of it.
 - **Mid boss, objectives and deaths**: who took what, and which deaths left the team a player short.
+
+![Chance to win](docs/images/chance-to-win.png)
 
 ![Titles](docs/images/titles.png)
 
@@ -108,12 +111,15 @@ Your own matches, read together. You only set your Steam account once.
 - **Heroes**: which heroes go better and worse for you than for the average player of your rank and why, plus a few worth a try because they play like your best ones.
 - **Growth**: souls, deaths, KDA and last hits on each hero over the last half year, your older matches against the newer ones.
 - **Sessions**: how you do in the first match of a sitting and in the fifth, after a win and after a loss, in the morning and at night.
+- **Year**: a whole year of your matches. What stands out, every month, the second half next to the first, every hero, and when you win.
 
 Read all your heroes together or just one, and pick who you're compared with: top players, your own rank or one rank up.
 
 ![Every death on one map](docs/images/my-game-deaths.png)
 
 ![What to buy](docs/images/what-to-buy.png)
+
+![A whole year](docs/images/year.png)
 
 ## Data
 

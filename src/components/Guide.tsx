@@ -99,7 +99,7 @@ const TOPICS: Topic[] = [
       {
         title: t("Read the tabs on the right"),
         body: t(
-          "**Stats**: every stat and where it comes from, the next item worth buying and the upgrade order for your abilities. **Combo**: line up abilities, shooting, melee and items, and see step by step what they do to a target and which heroes they kill at minutes 10, 20 and 30. **Misc**: how fast the build clears camps, and the Unstable Rift. **Compare**: your build next to a saved one or a friend's.",
+          "**Stats**: every stat and where it comes from, the next item worth buying and the upgrade order for your abilities. **Combo**: line up abilities, shooting, melee and items, and see step by step what they do to a target and which heroes they kill at minutes 10, 20 and 30. Below that you see which heroes kill you by then, and the item that saves you from most of them. **Misc**: how fast the build clears camps, and the Unstable Rift. **Compare**: your build next to a saved one or a friend's.",
         ),
       },
       {
@@ -271,7 +271,7 @@ const TOPICS: Topic[] = [
       {
         title: t("A hero's page"),
         body: t(
-          "Click a hero to see their numbers, who they're strong and weak against, their best teammates and their popular build. You can open the build from there.",
+          "Click a hero to see their numbers, who they're strong and weak against, what to buy against them, their best teammates and their popular build. You can open the build from there.",
         ),
       },
       {
@@ -359,6 +359,12 @@ const TOPICS: Topic[] = [
           "How you do in the first match of a sitting and in the fifth, after a win and after a loss, in the morning and at night.",
         ),
       },
+      {
+        title: t("Year"),
+        body: t(
+          "A whole year: what stands out, every month, the second half next to the first, every hero, and when you win. Only what luck hardly explains is pointed out. You can pick an older year on the left.",
+        ),
+      },
     ],
   },
   {
@@ -382,6 +388,12 @@ const TOPICS: Topic[] = [
         title: t("The match in short"),
         body: t(
           "The story comes first: the lanes, the soul lead, where it turned and who carried. Then each player: build timing, the team fights they joined and missed, map play, objectives and titles.",
+        ),
+      },
+      {
+        title: t("Chance to win"),
+        body: t(
+          "How likely each team was to win at every moment, and the kills, buildings and fights that moved it the most. Click one to watch it in the replay.",
         ),
       },
       {
@@ -418,6 +430,12 @@ const TOPICS: Topic[] = [
         title: t("Open the build"),
         body: t(
           "Open final build in the builder loads a player's build from that match into the Build maker.",
+        ),
+      },
+      {
+        title: t("Share a match"),
+        body: t(
+          "Share copies a link to the match. Whoever opens it sees the same analysis in the browser, on the player you were looking at. Picture makes an image of the match that you can paste into a chat.",
         ),
       },
     ],
