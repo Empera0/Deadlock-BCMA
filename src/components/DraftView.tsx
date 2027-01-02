@@ -220,7 +220,8 @@ export default function DraftView({ heroes, onPlan }: { heroes: Hero[]; onPlan: 
           {Array.from({ length: size }, (_, i) => {
             const id = teams[s][i];
             const h = id !== undefined ? byId.get(id) : undefined;
-            if (!h) return <span key={i} className="lobby-slot empty" />;
+            // Not just the number: some heroes have the same one for an id, and would stay on the board when removed.
+            if (!h) return <span key={`empty ${i}`} className="lobby-slot empty" />;
             const inLane = lane.includes(h.id);
             return (
               <span key={h.id} className={"lobby-slot " + s + (inLane ? " lane" : "")} title={h.name}>
