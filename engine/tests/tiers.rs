@@ -77,6 +77,19 @@ fn an_items_tier_is_what_it_does_to_the_chance_to_win() {
 }
 
 #[test]
+fn what_items_do_for_everyone_is_known_without_asking() {
+    let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();
+    let worth = engine::tiers::everyones_worth(&d);
+    // Most of the shop, with an item in each tier and none that decides matches by itself.
+    assert!(worth.len() > 120, "{} items", worth.len());
+    for tier in ["S", "A", "B", "C", "D"] {
+        assert!(worth.iter().any(|w| w.tier == tier), "no item in {tier}");
+    }
+    assert!(worth.iter().all(|w| w.wins.abs() < 15.0 && w.purchases > 0));
+    assert!(worth.iter().filter(|w| w.purchases > 100_000).count() > 100);
+}
+
+#[test]
 fn a_players_heroes_stand_beside_the_average_player() {
     use engine::tiers::{mastery, MyHeroRow};
     let d: GameData = serde_json::from_str(include_str!("data/snapshot.json")).unwrap();

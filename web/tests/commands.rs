@@ -174,6 +174,8 @@ fn hero() -> u64 {
 struct Plain {
     files: Mutex<BTreeMap<String, String>>,
     asked: Mutex<BTreeSet<String>>,
+    /// An address the service gives up on.
+    stuck: String,
 }
 
 impl Host for Plain {
@@ -199,7 +201,7 @@ impl Host for Plain {
     }
     fn get(&self, url: &str) -> Answer {
         self.asked.lock().unwrap().insert(url.into());
-        service(url)
+        if url == self.stuck { Err(Failure::Status(504)) } else { service(url) }
     }
     fn match_json(&self, match_id: u64) -> Result<String, String> {
         if let Some(json) = self.read(&match_path(match_id)) {
@@ -227,6 +229,8 @@ struct Browser {
     backend: Backend,
     storage: BTreeMap<String, String>,
     asked: BTreeSet<String>,
+    /// An address the service gives up on.
+    stuck: String,
     commands: u32,
 }
 
@@ -236,7 +240,7 @@ impl Browser {
         let page = Page::new(storage.keys().map(|path| (path.clone(), NOW - DAY)).collect());
         let Run::Done(backend, files) = page.run(0, NOW, || Backend::new(Box::new(page.clone()), SNAPSHOT)) else { panic!("a first visit misses nothing") };
         storage.extend(files.into_iter().filter_map(|(path, text)| Some((path, text?))));
-        Browser { page, backend, storage, asked: BTreeSet::new(), commands: 0 }
+        Browser { page, backend, storage, asked: BTreeSet::new(), stuck: String::new(), commands: 0 }
     }
 
     /// Runs a command the way src/web/worker.ts does, and says how many runs it took.
@@ -260,7 +264,7 @@ impl Browser {
                             "F" => self.storage.get(what).map(|text| text.clone().into_bytes()).ok_or(Failure::Status(404)),
                             "U" => {
                                 self.asked.insert(what.into());
-                                service(what)
+                                if what == self.stuck { Err(Failure::Hidden("Failed to fetch".into())) } else { service(what) }
                             }
                             _ => Ok(replay_answer(what.split_once(' ').unwrap().1)),
                         };
@@ -321,6 +325,7 @@ fn everything() -> Vec<(&'static str, Value)> {
         ("hero_counters", with(json!({ "mode": "normal", "heroId": id("Haze") }))),
         ("item_tiers", with(json!({ "mode": "normal", "heroId": null }))),
         ("item_worth", with(json!({ "heroId": null }))),
+        ("item_worth", json!({ "badge": 0, "maxBadge": null, "heroId": null })),
         ("item_effects", json!({ "mode": "normal", "heroId": null })),
         ("item_heroes", json!({ "mode": "normal", "item": item("Restorative Shot") })),
         ("game_builds", with(json!({ "heroId": id("Haze"), "search": "" }))),
@@ -386,6 +391,22 @@ fn every_command_answers_the_same_in_a_browser() {
         }
     }
     assert_eq!(tried, COMMANDS.iter().copied().collect(), "a command without a test, or a test without its command");
+}
+
+#[test]
+fn a_question_the_service_gives_up_on_is_asked_another_way() {
+    let args = json!({ "badge": 61, "maxBadge": null, "heroId": null });
+    let mut browser = Browser::open();
+    let (answer, _) = browser.call("item_worth", &args);
+    assert!(answer.is_ok(), "{answer:?}");
+    let stuck = browser.asked.pop_first().unwrap();
+
+    let plain = Backend::new(Box::new(Plain { stuck: stuck.clone(), ..Default::default() }), SNAPSHOT);
+    assert_eq!(plain.call("item_worth", &args.to_string()), answer);
+    let mut browser = Browser { stuck: stuck.clone(), ..Browser::open() };
+    assert_eq!(browser.call("item_worth", &args).0, answer);
+    assert_eq!(browser.asked.len(), 2, "{:?}", browser.asked);
+    assert!(browser.asked.contains(&stuck));
 }
 
 #[test]

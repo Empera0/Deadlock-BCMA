@@ -2,8 +2,9 @@
 # each hero's damage and how many of its kills it makes from far away (300 recent high-rank matches), what each hero
 # usually is at minutes 10, 20 and 30 (1,000 of them, asked for in two requests), what the board says about who wins
 # (4,000 matches of every rank, in five requests), what each item does for its buyers (15,000 matches of both modes, in
-# fifteen requests), the enemies each ability hits in team fights (150 match replays), and the game's own texts in the
-# app's languages. The result is opened as a pull request to look over and merge, never pushed straight to main.
+# fifteen requests) and to their chance to win (everyone's matches of 30 days, one request), the enemies each ability
+# hits in team fights (150 match replays), and the game's own texts in the app's languages. The result is opened as a
+# pull request to look over and merge, never pushed straight to main.
 name: Monthly data
 
 on:
@@ -63,6 +64,8 @@ jobs:
       # After the gun share and the typical heroes: its fights are against them, at the distance each hero fights at.
       - name: What each item does for its buyers in a match
         run: cargo run --release -p engine --example item_effects -- measure/items
+      - name: What buying each item does to the chance to win
+        run: cargo run --release -p engine --example item_worth -- measure/worth
 
       - name: Enemies each ability hits, from match replays
         run: |
@@ -109,6 +112,7 @@ jobs:
             engine/data/typical-heroes.json
             engine/data/win-chance.json
             engine/data/item-effects.json
+            engine/data/item-worth.json
             engine/data/area-density.json
             src/locales/*/game.json
             src/locales/*/names.json
@@ -122,6 +126,7 @@ jobs:
             - `engine/data/typical-heroes.json`: each hero's usual souls, health, resists and build at minutes 10, 20 and 30, from 1,000 recent high-rank matches.
             - `engine/data/win-chance.json`: how much the soul lead, the buildings, the dead and the rejuvenator count for a team's chance to win, from 4,000 recent matches of every rank.
             - `engine/data/item-effects.json`: what each item heals, hits, blocks and holds for its buyers in a match, from 10,000 recent 6v6 and 5,000 Street Brawl matches of every rank.
+            - `engine/data/item-worth.json`: what buying each item does to the chance to win, over everyone's 6v6 matches of the last 30 days.
             - `engine/data/area-density.json`: the enemies each ability hits in team fights, from 150 match replays.
             - `src/locales/*/game.json`: the game's own item and ability texts in the app's languages.
             - `src/locales/*/names.json`: the game's names of heroes, items and abilities in them.

@@ -3,6 +3,7 @@
 //! so a hero played rarely is not put at the top on a lucky run.
 
 use std::collections::BTreeMap;
+use std::sync::LazyLock;
 
 use serde::{Deserialize, Serialize};
 
@@ -225,6 +226,25 @@ pub fn item_worth(data: &GameData, rows: &[WorthRow]) -> Vec<ItemWorth> {
         .collect();
     out.sort_by(|a, b| b.wins.total_cmp(&a.wins));
     out
+}
+
+/// The same over everyone's matches of a month, asked for beforehand: at busy hours the service gives up on so many.
+/// `examples/item_worth.rs` writes `data/item-worth.json`.
+pub fn everyones_worth(data: &GameData) -> Vec<ItemWorth> {
+    #[derive(Deserialize)]
+    struct File {
+        items: BTreeMap<String, (f64, f64, u64)>,
+    }
+    static FILE: LazyLock<File> = LazyLock::new(|| serde_json::from_str(include_str!("../data/item-worth.json")).expect("item-worth.json"));
+    let rows: Vec<WorthRow> = data
+        .items
+        .iter()
+        .filter_map(|i| {
+            let &(wpa, standard_error, purchases) = FILE.items.get(&i.class_name)?;
+            Some(WorthRow { item_id: i.id, wpa, standard_error, purchases })
+        })
+        .collect();
+    item_worth(data, &rows)
 }
 
 /// An item does badly or well from this many points under or over the others of its cost, in this many matches.

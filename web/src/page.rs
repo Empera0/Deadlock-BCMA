@@ -183,7 +183,7 @@ impl Host for Page {
             .map(|query| match s.ask(replay(match_id, query)) {
                 Some(Ok(file)) => Ok(file),
                 // The page says what went wrong in the app's own words.
-                Some(Err(Failure::Unreachable(why))) => Err(why),
+                Some(Err(Failure::Unreachable(why) | Failure::Hidden(why))) => Err(why),
                 Some(Err(Failure::Status(code))) => Err(format!("Download failed: status code {code}")),
                 None => Err(WAITING.into()),
             })

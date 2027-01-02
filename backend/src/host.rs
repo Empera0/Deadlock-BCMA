@@ -9,6 +9,9 @@ pub enum Failure {
     Status(u16),
     /// Nothing came back.
     Unreachable(String),
+    /// What a browser says of a failure it keeps from the page: nothing came back, or a server in front of the service
+    /// answered that it gave up.
+    Hidden(String),
 }
 
 /// What a web address answers.

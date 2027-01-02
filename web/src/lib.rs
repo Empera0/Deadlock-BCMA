@@ -87,7 +87,7 @@ pub unsafe extern "C" fn files(at: *mut u8, len: usize) {
     *PAGE.lock().unwrap() = Some(Page::new(files));
 }
 
-/// Gives a command what it misses. Status 200 comes with the bytes, 0 with why nothing came back.
+/// Gives a command what it misses. Status 200 comes with the bytes, 0 with what the browser says of a failure.
 ///
 /// # Safety
 /// The bytes are two filled `room`s.
@@ -96,7 +96,7 @@ pub unsafe extern "C" fn give(command: u32, question: *mut u8, question_len: usi
     let (question, bytes) = (text(taken(question, question_len)), taken(at, len));
     let answer: Answer = match status {
         200 => Ok(bytes),
-        0 => Err(Failure::Unreachable(text(bytes))),
+        0 => Err(Failure::Hidden(text(bytes))),
         code => Err(Failure::Status(code as u16)),
     };
     if let Some(page) = PAGE.lock().unwrap().as_ref() {

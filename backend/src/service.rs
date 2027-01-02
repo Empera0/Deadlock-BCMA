@@ -41,7 +41,7 @@ pub fn text(answer: Answer, missing: &str) -> Result<String, String> {
         Failure::Status(404) => missing.to_string(),
         Failure::Status(429) => "The match service is rate limiting requests. Try again in a moment.".into(),
         Failure::Status(code) => format!("Download failed: status code {code}"),
-        Failure::Unreachable(why) => format!("Download failed: {why}"),
+        Failure::Unreachable(why) | Failure::Hidden(why) => format!("Download failed: {why}"),
     })?;
     String::from_utf8(bytes).map_err(|e| format!("Download failed: {e}"))
 }
@@ -204,7 +204,7 @@ impl<'a> Analytics<'a> {
         // The service can be stuck on one question for hours, when answering it once took too long. Over one day less it
         // is another question, with nearly the same answer.
         let answer = match self.host.get(&q.url) {
-            Err(Failure::Status(500..)) if days > 1 => self.host.get(&self.question(endpoint, query, badge, days - 1).url),
+            Err(Failure::Status(500..) | Failure::Hidden(_)) if days > 1 => self.host.get(&self.question(endpoint, query, badge, days - 1).url),
             answer => answer,
         };
         match text(answer, "The statistics service has no data for this.") {

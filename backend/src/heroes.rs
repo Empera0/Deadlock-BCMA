@@ -157,6 +157,9 @@ pub fn item_tiers(b: &Backend, mode: Mode, badge: u32, max_badge: Option<u32>, h
 /// others its buyer could have made at that moment. The service works it out for 6v6 only.
 pub fn item_worth(b: &Backend, badge: u32, max_badge: Option<u32>, hero_id: Option<u64>) -> Result<Vec<engine::tiers::ItemWorth>, String> {
     let data = b.data();
+    if badge == 0 && max_badge.is_none() && hero_id.is_none() {
+        return Ok(engine::tiers::everyones_worth(&data));
+    }
     let cache = Analytics::new(b.host(), &data);
     let query = with_max(&hero_id.map(|h| format!("hero_ids={h}")).unwrap_or_default(), max_badge);
     let rows: Vec<engine::tiers::WorthRow> = parse(&cache.over("item-wpa-stats", &query, badge, DRAFT_DAYS)?)?;
