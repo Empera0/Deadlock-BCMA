@@ -2,6 +2,21 @@
 
 O que mudou em cada versão, curto e direto.
 
+## [0.17.1] – 2027-01-02
+
+A busca lá em cima agora acha tudo o que tem no app, e as listas do 6v6 só mostram itens que você pode comprar.
+
+### Mudanças
+
+1. **A busca acha tudo.** Antes, o Ctrl K só conhecia telas e heróis. Agora ele também acha itens, habilidades, suas builds salvas, abas e configurações. Escolha um item e o cartão dele abre na página Itens. Escolha uma habilidade e você vê os números dela no herói. Dá para digitar o nome em português ou em inglês.
+2. **No 6v6, só o que dá para comprar.** Itens lendários como Dádiva Eterna não são vendidos no 6v6. Por isso eles saíram da página Itens, da loja do Montador de builds e das sugestões. Continuam aparecendo no Street Brawl e na análise de uma partida antiga em que alguém tinha um.
+
+### Correções
+
+1. Na página Itens, o Ajuda a vencer demorava para aparecer nos horários de pico, e às vezes era só um número aproximado. Agora os números de todos os jogadores vêm com o app, então aparecem na hora. Eles são medidos de novo todo mês.
+2. Em Configurações, o menu de cima sumia quando você rolava para baixo. Agora ele fica.
+3. Nos temas claros, os ícones das habilidades eram brancos no fundo branco. Agora são escuros.
+
 ## [0.17.0] – 2027-01-02
 
 Agora você vê o que cada item faz de verdade, em uma partida e em todas juntas. E o Gerador de builds também conta os bônus que nem sempre funcionam.

@@ -2,6 +2,21 @@
 
 Was sich in jeder Version geändert hat, kurz und einfach.
 
+## [0.17.1] – 2027-01-02
+
+Die Suche oben findet jetzt alles in der App, und die 6v6-Listen zeigen nur noch Items, die du kaufen kannst.
+
+### Geändert
+
+1. **Die Suche findet alles.** Ctrl K kannte bisher nur Seiten und Helden. Jetzt findest du damit auch Items, Fähigkeiten, deine gespeicherten Builds, Tabs und Einstellungen. Wählst du ein Item, öffnet sich seine Karte auf der Seite „Items“. Wählst du eine Fähigkeit, siehst du ihre Werte bei ihrem Helden. Den Namen kannst du auf Deutsch oder auf Englisch eintippen.
+2. **6v6 zeigt nur, was du kaufen kannst.** Legendäre Items wie „Geschenk der Ewigkeit“ gibt es in 6v6 nicht zu kaufen. Deshalb sind sie von der Seite „Items“, aus dem Shop im Build-Editor und aus den Vorschlägen verschwunden. In Street Brawl siehst du sie weiterhin, und auch in der Analyse eines alten Matches, in dem jemand eins hatte.
+
+### Behoben
+
+1. Auf der Seite „Items“ kam „Beitrag zum Sieg“ zu Stoßzeiten erst spät, und manchmal war es nur eine grobe Zahl. Die Zahlen für alle Spieler bringt die App jetzt selbst mit, also sind sie sofort da. Sie werden jeden Monat neu gemessen.
+2. In den Einstellungen verschwand das Menü oben, wenn du nach unten gescrollt hast. Jetzt bleibt es da.
+3. In hellen Designs waren die Icons der Fähigkeiten weiß auf weiß. Jetzt sind sie dunkel.
+
 ## [0.17.0] – 2027-01-02
 
 Du siehst jetzt, was jedes Item wirklich bringt, in einem Match und in allen zusammen. Und der Build-Generator zählt jetzt auch Boni, die nicht immer wirken.

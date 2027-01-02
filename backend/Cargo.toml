@@ -1,6 +1,6 @@
 [package]
 name = "backend"
-version = "0.17.0"
+version = "0.17.1"
 edition = "2021"
 description = "The app's commands, shared by the Windows app and the browser version"
 

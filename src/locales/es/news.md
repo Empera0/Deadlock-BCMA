@@ -2,6 +2,21 @@
 
 Qué ha cambiado en cada versión, corto y claro.
 
+## [0.17.1] – 2027-01-02
+
+La búsqueda de arriba ahora encuentra todo lo que hay en la app, y las listas de 6v6 solo muestran objetos que puedes comprar.
+
+### Cambios
+
+1. **La búsqueda lo encuentra todo.** Antes, Ctrl K solo conocía las pantallas y los héroes. Ahora también encuentra objetos, habilidades, tus builds guardadas, pestañas y ajustes. Elige un objeto y se abre su ficha en la página Objetos. Elige una habilidad y ves sus números en su héroe. Puedes escribir el nombre en español o en inglés.
+2. **En 6v6 solo sale lo que puedes comprar.** Los objetos legendarios como Regalo Eterno no se venden en 6v6, así que ya no están en la página Objetos, ni en la tienda de Crear build, ni en las sugerencias. En Street Brawl siguen estando, y también en el análisis de una partida antigua en la que alguien tenía uno.
+
+### Correcciones
+
+1. En la página Objetos, Ayuda a ganar tardaba en salir en las horas punta, y a veces era solo un número aproximado. Ahora los números de todos los jugadores vienen con la app, así que salen al momento. Se miden de nuevo cada mes.
+2. En Ajustes, el menú de arriba desaparecía al bajar. Ahora se queda.
+3. En los temas claros, los iconos de las habilidades eran blancos sobre blanco. Ahora son oscuros.
+
 ## [0.17.0] – 2027-01-02
 
 Ahora ves lo que hace de verdad cada objeto, en una partida y en todas juntas. Y el Generador de builds ya cuenta los bonus que solo funcionan a ratos.

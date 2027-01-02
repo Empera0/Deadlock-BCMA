@@ -2,6 +2,21 @@
 
 Uygulamanın Türkçe yenilik notları. Her sürümde neyin değiştiği, kısa ve sade.
 
+## [0.17.1] – 2027-01-02
+
+Üstteki arama artık uygulamadaki her şeyi buluyor. 6v6 listelerinde de sadece alabileceğin eşyalar var.
+
+### Değişenler
+
+1. **Arama her şeyi buluyor.** Ctrl K eskiden sadece ekranları ve heroları biliyordu. Artık eşyaları, yetenekleri, kayıtlı build'lerini, sekmeleri ve ayarları da buluyor. Eşyayı seçince Eşyalar sayfasında kartı açılıyor. Yeteneği seçince sayılarını o heronun değerlerinde görüyorsun. Adı Türkçe de yazabilirsin, İngilizce de.
+2. **6v6'da sadece alabileceğin eşyalar.** Ebedi Hediye gibi efsanevi eşyalar 6v6'da satılmıyor. O yüzden Eşyalar sayfasından, Build kur'daki dükkândan ve önerilerden çıktılar. Street Brawl'da duruyorlar. Eski bir maçta birinde varsa o maçın analizinde de görünürler.
+
+### Düzeltilenler
+
+1. Eşyalar sayfasındaki Galibiyete katkısı yoğun saatlerde geç geliyordu, bazen de sadece kaba bir sayı oluyordu. Bütün oyuncuların sayıları artık uygulamayla birlikte geliyor ve hemen görünüyor. Her ay yeniden ölçülüyor.
+2. Ayarlar'da aşağı inince üstteki menü kayboluyordu. Artık yerinde kalıyor.
+3. Açık temalarda yetenek ikonları beyaz üstüne beyazdı. Artık koyu renkte.
+
 ## [0.17.0] – 2027-01-02
 
 Her eşyanın gerçekte ne yaptığını artık görebiliyorsun, hem bir maçta hem bütün maçların toplamında. Build önerici de sadece bazen işe yarayan bonusları artık hesaba katıyor.

@@ -2,6 +2,21 @@
 
 All notable changes to Deadlock BCMA are listed here. Versions follow [semantic versioning](https://semver.org).
 
+## [0.17.1] – 2027-01-02
+
+The search at the top now finds everything in the app, and the 6v6 lists only show items you can buy.
+
+### Changed
+
+1. **The search finds everything.** Ctrl K used to know only screens and heroes. Now it also finds items, abilities, your saved builds, tabs and settings. Pick an item and its card opens on the Items page. Pick an ability and you see its numbers on its hero. You can type a name in your language or in English.
+2. **6v6 only lists what you can buy.** Legendary items like Eternal Gift aren't sold in 6v6, so they're gone from the Items page, the shop in the Build maker and the suggestions. You still see them in Street Brawl, and in the analysis of an old match where someone had one.
+
+### Fixed
+
+1. On the Items page, Helps win took long to show up at busy hours, and sometimes it was only a rough number. The numbers for all players now come with the app, so they're there right away. They're measured again every month.
+2. In Settings, the menu at the top went away when you scrolled down. Now it stays.
+3. On light themes, ability icons were white on white. Now they're dark.
+
 ## [0.17.0] – 2027-01-02
 
 See what every item really does, in one match and in all of them together. The Build generator also counts the bonuses that only work some of the time.
@@ -916,6 +931,7 @@ This release adds the **Build generator**, with builds read from top-ranked matc
   - trends across your last matches.
 - Windows installer with a desktop shortcut and automatic updates from GitHub releases.
 
+[0.17.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.17.0...v0.17.1
 [0.17.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.16.0...v0.17.0
 [0.16.0]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.15.1...v0.16.0
 [0.15.1]: https://github.com/Empera0/Deadlock-BCMA/compare/v0.15.0...v0.15.1
